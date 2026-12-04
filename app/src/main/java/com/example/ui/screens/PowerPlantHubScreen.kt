@@ -1,0 +1,306 @@
+package com.example.ui.screens
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.ElectricBolt
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.ui.components.MapnaLogoMark
+import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.MapnaDeepBlue
+import com.example.ui.theme.SolarSunGold
+
+@Composable
+fun PowerPlantHubScreen(
+  onSolarClick: () -> Unit,
+  onCombinedCycleClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val scrollState = rememberScrollState()
+
+  Box(
+    modifier = modifier.fillMaxSize(),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    Column(
+      modifier =
+        Modifier.widthIn(max = 900.dp)
+          .fillMaxWidth()
+          .verticalScroll(scrollState)
+          .padding(horizontal = 16.dp, vertical = 16.dp)
+          .navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      BreadcrumbBar(items = listOf("خانه", "مجتمع صنعتی", "نیروگاه"))
+
+      // MAPNA Partnership Highlight Banner
+      Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+        tonalElevation = 2.dp,
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(16.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+          MapnaLogoMark(size = 46.dp)
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = "زیرساخت نیروگاهی چادرملو و گروه مپنا",
+              style = MaterialTheme.typography.titleMedium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text =
+                "تأمین پایدار انرژی الکتریکی مجتمع از دو منبع انرژی پاک خورشیدی و نیروگاه سیکل ترکیبی با فناوری گروه مپنا",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+
+      BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val isWide = maxWidth >= 600.dp
+        if (isWide) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            PowerOptionCard(
+              title = "نیروگاه خورشیدی",
+              subtitle =
+                "تولید برق پاک فتوولتائیک در اقلیم آفتابی اردکان با پنل‌های راندمان بالا و کاهش انتشار کربن",
+              badge = "انرژی تجدیدپذیر",
+              specs = listOf("۱۰۰+ مگاوات", "۳٬۲۰۰ ساعت آفتابی", "ردیاب خورشید"),
+              imageRes = R.drawable.img_solar_power_plant,
+              icon = Icons.Rounded.WbSunny,
+              accentColor = SolarSunGold,
+              buttonColor = Color(0xFFD97706),
+              testTag = "solar_power_plant_card",
+              onClick = onSolarClick,
+              modifier = Modifier.weight(1f),
+            )
+            PowerOptionCard(
+              title = "نیروگاه سیکل ترکیبی",
+              subtitle =
+                "بلوک ۵۰۰ مگاواتی ساخت گروه مپنا با ۲ توربین گاز، ۲ بویلر HRSG و ۱ توربین بخار با خنک‌کن خشک",
+              badge = "فناوری گروه مپنا",
+              specs = listOf("۵۰۰ مگاوات", "آرایش ۲+۲+۱", "برج خنک‌کن هلر"),
+              imageRes = R.drawable.img_combined_cycle_plant,
+              icon = Icons.Rounded.ElectricBolt,
+              accentColor = MapnaCyan,
+              buttonColor = MapnaDeepBlue,
+              testTag = "combined_cycle_power_plant_card",
+              onClick = onCombinedCycleClick,
+              modifier = Modifier.weight(1f),
+            )
+          }
+        } else {
+          Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            PowerOptionCard(
+              title = "نیروگاه خورشیدی",
+              subtitle =
+                "تولید برق پاک فتوولتائیک در اقلیم آفتابی اردکان با پنل‌های راندمان بالا و کاهش انتشار کربن",
+              badge = "انرژی تجدیدپذیر",
+              specs = listOf("۱۰۰+ مگاوات", "۳٬۲۰۰ ساعت آفتابی", "ردیاب خورشید"),
+              imageRes = R.drawable.img_solar_power_plant,
+              icon = Icons.Rounded.WbSunny,
+              accentColor = SolarSunGold,
+              buttonColor = Color(0xFFD97706),
+              testTag = "solar_power_plant_card",
+              onClick = onSolarClick,
+              modifier = Modifier.fillMaxWidth(),
+            )
+            PowerOptionCard(
+              title = "نیروگاه سیکل ترکیبی",
+              subtitle =
+                "بلوک ۵۰۰ مگاواتی ساخت گروه مپنا با ۲ توربین گاز، ۲ بویلر HRSG و ۱ توربین بخار با خنک‌کن خشک",
+              badge = "فناوری گروه مپنا",
+              specs = listOf("۵۰۰ مگاوات", "آرایش ۲+۲+۱", "برج خنک‌کن هلر"),
+              imageRes = R.drawable.img_combined_cycle_plant,
+              icon = Icons.Rounded.ElectricBolt,
+              accentColor = MapnaCyan,
+              buttonColor = MapnaDeepBlue,
+              testTag = "combined_cycle_power_plant_card",
+              onClick = onCombinedCycleClick,
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun PowerOptionCard(
+  title: String,
+  subtitle: String,
+  badge: String,
+  specs: List<String>,
+  @DrawableRes imageRes: Int,
+  icon: ImageVector,
+  accentColor: Color,
+  buttonColor: Color,
+  testTag: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Card(
+    onClick = onClick,
+    modifier = modifier.testTag(testTag),
+    shape = RoundedCornerShape(24.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+  ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+      Box(modifier = Modifier.fillMaxWidth().height(165.dp)) {
+        Image(
+          painter = painterResource(id = imageRes),
+          contentDescription = title,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+          modifier =
+            Modifier.fillMaxSize()
+              .background(
+                Brush.verticalGradient(
+                  listOf(Color.Black.copy(alpha = 0.1f), Color.Black.copy(alpha = 0.72f)),
+                ),
+              ),
+        )
+        Surface(
+          shape = RoundedCornerShape(50),
+          color = accentColor,
+          modifier = Modifier.align(Alignment.TopStart).padding(14.dp),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+              imageVector = icon,
+              contentDescription = null,
+              tint = Color.White,
+              modifier = Modifier.size(15.dp),
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+              text = badge,
+              style = MaterialTheme.typography.labelSmall,
+              color = Color.White,
+              fontWeight = FontWeight.Bold,
+            )
+          }
+        }
+        Text(
+          text = title,
+          style = MaterialTheme.typography.headlineMedium,
+          color = Color.White,
+          modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
+        )
+      }
+
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          specs.forEach { spec ->
+            Surface(
+              shape = RoundedCornerShape(10.dp),
+              color = MaterialTheme.colorScheme.surfaceVariant,
+              modifier = Modifier.weight(1f),
+            ) {
+              Text(
+                text = spec,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp),
+              )
+            }
+          }
+        }
+
+        Button(
+          onClick = onClick,
+          modifier = Modifier.fillMaxWidth().height(48.dp),
+          shape = RoundedCornerShape(14.dp),
+          contentPadding = PaddingValues(horizontal = 16.dp),
+          colors = ButtonDefaults.buttonColors(containerColor = buttonColor, contentColor = Color.White),
+        ) {
+          Text(
+            text = "مشاهده مشخصات فنی",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Icon(
+            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "شرکت صنعتی و معدنی چادرملو",
+  "description": "اپلیکیشن معرفی مجتمع صنعتی (فولادسازی و نیروگاه‌های خورشیدی و سیکل ترکیبی) و مجتمع معدنی شرکت صنعتی و معدنی چادرملو با همکاری گروه مپنا",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
