@@ -1,7 +1,9 @@
 <resources>
-    <string name="app_name">شرکت صنعتی و معدنی چادرملو</string>
-    <string name="chadormalu_logo_desc">لوگوی شرکت صنعتی و معدنی چادرملو</string>
-    <string name="mapna_logo_desc">لوگوی گروه مپنا</string>
+    <string name="app_name">شرکت معدنی و صنعتی چادرملو</string>
     <string name="back_button_desc">بازگشت</string>
     <string name="theme_toggle_desc">تغییر پوسته روشن و تاریک</string>
+    <string name="bookmark_add_desc">افزودن به نشان‌شده‌ها</string>
+    <string name="bookmark_remove_desc">حذف از نشان‌شده‌ها</string>
+    <string name="guide_button_desc">راهنمای برنامه</string>
+    <string name="about_button_desc">درباره برنامه</string>
 </resources>

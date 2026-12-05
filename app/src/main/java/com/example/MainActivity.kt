@@ -6,147 +6,457 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.ai.configureAppCheck
+import com.example.data.ThemeMode
 import com.example.model.AppSectionRoute
 import com.example.model.ChadormaluRepository
-import com.example.ui.components.CorporateTopBar
+import com.example.ui.components.AppTopBar
+import com.example.ui.screens.AboutScreen
+import com.example.ui.screens.AiAssistantScreen
+import com.example.ui.screens.GuideScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.IndustrialComplexScreen
+import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.PowerEstimatorMode
 import com.example.ui.screens.PowerPlantHubScreen
+import com.example.ui.screens.ProfileScreen
+import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.UnitDetailScreen
 import com.example.ui.theme.ChadormaluTheme
+import com.example.viewmodel.AiAssistantViewModel
+import com.example.viewmodel.AppViewModel
+
+private data class BottomTabItem(
+  val route: AppSectionRoute,
+  val label: String,
+  val selectedIcon: ImageVector,
+  val unselectedIcon: ImageVector,
+  val testTag: String,
+)
+
+private val mainTabs =
+  listOf(
+    BottomTabItem(
+      route = AppSectionRoute.HOME,
+      label = "خانه",
+      selectedIcon = Icons.Rounded.Home,
+      unselectedIcon = Icons.Outlined.Home,
+      testTag = "nav_tab_home",
+    ),
+    BottomTabItem(
+      route = AppSectionRoute.LIBRARY,
+      label = "کتابخانه",
+      selectedIcon = Icons.Rounded.MenuBook,
+      unselectedIcon = Icons.Outlined.MenuBook,
+      testTag = "nav_tab_library",
+    ),
+    BottomTabItem(
+      route = AppSectionRoute.AI_ASSISTANT,
+      label = "هوش مصنوعی",
+      selectedIcon = Icons.Rounded.AutoAwesome,
+      unselectedIcon = Icons.Outlined.AutoAwesome,
+      testTag = "nav_tab_ai",
+    ),
+    BottomTabItem(
+      route = AppSectionRoute.PROFILE,
+      label = "پروفایل",
+      selectedIcon = Icons.Rounded.Person,
+      unselectedIcon = Icons.Outlined.Person,
+      testTag = "nav_tab_profile",
+    ),
+    BottomTabItem(
+      route = AppSectionRoute.SETTINGS,
+      label = "تنظیمات",
+      selectedIcon = Icons.Rounded.Settings,
+      unselectedIcon = Icons.Outlined.Settings,
+      testTag = "nav_tab_settings",
+    ),
+  )
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    configureAppCheck(this, intent)
     enableEdgeToEdge()
     setContent {
+      val appViewModel: AppViewModel = viewModel()
+      val aiViewModel: AiAssistantViewModel = viewModel()
+      val prefs by appViewModel.uiState.collectAsStateWithLifecycle()
       val systemDark = isSystemInDarkTheme()
-      var isDarkTheme by rememberSaveable { mutableStateOf(systemDark) }
+      val isDarkTheme =
+        when (prefs.themeMode) {
+          ThemeMode.SYSTEM -> systemDark
+          ThemeMode.DARK -> true
+          ThemeMode.LIGHT -> false
+        }
 
-      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+      val baseDensity = LocalDensity.current
+      val scaledDensity =
+        Density(
+          density = baseDensity.density,
+          fontScale = baseDensity.fontScale * prefs.fontScaleMode.scale,
+        )
+
+      var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
+
+      CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalDensity provides scaledDensity,
+      ) {
         ChadormaluTheme(darkTheme = isDarkTheme) {
           val navController = rememberNavController()
           val backStackEntry by navController.currentBackStackEntryAsState()
-          val currentRoute = backStackEntry?.destination?.route
-          val showBack = currentRoute != null && currentRoute != AppSectionRoute.HOME.name
+          val currentRouteName = backStackEntry?.destination?.route ?: AppSectionRoute.HOME.name
+          val currentRoute =
+            runCatching { AppSectionRoute.valueOf(currentRouteName) }
+              .getOrDefault(AppSectionRoute.HOME)
 
-          Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = MaterialTheme.colorScheme.background,
-            topBar = {
-              CorporateTopBar(
-                showBackButton = showBack,
-                onBackClick = { navController.popBackStack() },
-                isDarkTheme = isDarkTheme,
-                onToggleTheme = { isDarkTheme = !isDarkTheme },
-              )
-            },
-          ) { innerPadding ->
-            NavHost(
-              navController = navController,
-              startDestination = AppSectionRoute.HOME.name,
-              modifier = Modifier.fillMaxSize().padding(innerPadding),
-              enterTransition = { slideInHorizontally { -it / 4 } + fadeIn() },
-              exitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
-              popEnterTransition = { slideInHorizontally { it / 4 } + fadeIn() },
-              popExitTransition = { slideOutHorizontally { -it / 4 } + fadeOut() },
-            ) {
-              composable(AppSectionRoute.HOME.name) {
-                HomeScreen(
-                  onIndustrialClick = {
-                    navController.navigate(AppSectionRoute.INDUSTRIAL_COMPLEX.name)
-                  },
-                  onMiningClick = {
-                    navController.navigate(AppSectionRoute.MINING_COMPLEX.name)
-                  },
-                )
+          val isRootTab =
+            currentRoute == AppSectionRoute.HOME ||
+              currentRoute == AppSectionRoute.LIBRARY ||
+              currentRoute == AppSectionRoute.AI_ASSISTANT ||
+              currentRoute == AppSectionRoute.PROFILE ||
+              currentRoute == AppSectionRoute.SETTINGS
+
+          val activeUnitId =
+            when (currentRoute) {
+              AppSectionRoute.MINING_COMPLEX -> ChadormaluRepository.miningComplexDetail.id
+              AppSectionRoute.SOLAR_POWER_PLANT -> ChadormaluRepository.solarPowerPlantDetail.id
+              AppSectionRoute.COMBINED_CYCLE_POWER_PLANT -> ChadormaluRepository.combinedCycleDetail.id
+              AppSectionRoute.STEELMAKING -> ChadormaluRepository.steelmakingDetail.id
+              AppSectionRoute.PELLETIZING_DRI -> ChadormaluRepository.pelletizingDriDetail.id
+              else -> null
+            }
+
+          LaunchedEffect(activeUnitId) {
+            if (activeUnitId != null) {
+              appViewModel.markUnitVisited(activeUnitId)
+            }
+          }
+
+          val (topTitle, topSubtitle) =
+            when (currentRoute) {
+              AppSectionRoute.HOME -> "شرکت معدنی و صنعتی چادرملو" to "سامانه معرفی مجتمع‌های صنعتی و معدنی"
+              AppSectionRoute.LIBRARY -> "کتابخانه و تجهیزات" to "جستجو، بارکدخوان و بارکدساز فنی"
+              AppSectionRoute.AI_ASSISTANT -> "هوش مصنوعی" to "دستیار تخصصی شرکت چادرملو"
+              AppSectionRoute.PROFILE -> "پروفایل کاربری" to prefs.userDepartment
+              AppSectionRoute.SETTINGS -> "تنظیمات" to "پوسته، خوانایی و ترجیحات برنامه"
+              AppSectionRoute.ABOUT -> "درباره" to "معرفی شرکت و مشخصات برنامه"
+              AppSectionRoute.GUIDE -> "راهنما" to "آموزش بخش‌های مختلف سامانه"
+              AppSectionRoute.INDUSTRIAL_COMPLEX -> "مجتمع صنعتی" to "اردکان — کیلومتر ۲۵ جاده نائین"
+              AppSectionRoute.MINING_COMPLEX -> "مجتمع معدنی" to "۱۸۰ کیلومتری شمال شرقی یزد"
+              AppSectionRoute.POWER_PLANT_HUB -> "بخش نیروگاهی" to "خورشیدی و سیکل ترکیبی"
+              AppSectionRoute.SOLAR_POWER_PLANT -> "نیروگاه خورشیدی" to "انرژی پاک و تجدیدپذیر"
+              AppSectionRoute.COMBINED_CYCLE_POWER_PLANT -> "نیروگاه سیکل ترکیبی" to "بلوک ۴۹۲ مگاواتی سرو"
+              AppSectionRoute.STEELMAKING -> "فولاد سازی" to "تولید شمش فولادی اردکان"
+              AppSectionRoute.PELLETIZING_DRI -> "گندله‌سازی و احیا مستقیم" to "تأمین آهن اسفنجی"
+            }
+
+          fun navigateToTab(route: AppSectionRoute) {
+            navController.navigate(route.name) {
+              popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+              }
+              launchSingleTop = true
+              restoreState = true
+            }
+          }
+
+          BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val useNavRail = maxWidth >= 720.dp
+
+            Row(modifier = Modifier.fillMaxSize()) {
+              if (useNavRail && isRootTab) {
+                NavigationRail(
+                  modifier = Modifier.fillMaxHeight().statusBarsPadding(),
+                  containerColor = MaterialTheme.colorScheme.surface,
+                ) {
+                  Spacer(modifier = Modifier.weight(1f))
+                  mainTabs.forEach { tab ->
+                    val selected = currentRoute == tab.route
+                    NavigationRailItem(
+                      selected = selected,
+                      onClick = { navigateToTab(tab.route) },
+                      icon = {
+                        Icon(
+                          imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                          contentDescription = tab.label,
+                        )
+                      },
+                      label = {
+                        Text(
+                          text = tab.label,
+                          maxLines = 1,
+                          overflow = TextOverflow.Ellipsis,
+                        )
+                      },
+                      modifier = Modifier.testTag(tab.testTag),
+                    )
+                  }
+                  Spacer(modifier = Modifier.weight(1f))
+                }
               }
 
-              composable(AppSectionRoute.INDUSTRIAL_COMPLEX.name) {
-                IndustrialComplexScreen(
-                  onPowerPlantClick = {
-                    navController.navigate(AppSectionRoute.POWER_PLANT_HUB.name)
-                  },
-                  onSteelmakingClick = {
-                    navController.navigate(AppSectionRoute.STEELMAKING.name)
-                  },
-                  onPelletizingClick = {
-                    navController.navigate(AppSectionRoute.PELLETIZING_DRI.name)
-                  },
-                )
-              }
+              Scaffold(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                containerColor = MaterialTheme.colorScheme.background,
+                topBar = {
+                  AppTopBar(
+                    title = topTitle,
+                    subtitle = topSubtitle,
+                    showBackButton = !isRootTab,
+                    onBackClick = { navController.popBackStack() },
+                    isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
+                    onToggleBookmark = activeUnitId?.let { unitId ->
+                      { appViewModel.toggleBookmark(unitId) }
+                    },
+                    showUtilityActions = isRootTab,
+                    onGuideClick = { navController.navigate(AppSectionRoute.GUIDE.name) },
+                    onAboutClick = { navController.navigate(AppSectionRoute.ABOUT.name) },
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = {
+                      appViewModel.setThemeMode(if (isDarkTheme) ThemeMode.LIGHT else ThemeMode.DARK)
+                    },
+                  )
+                },
+                bottomBar = {
+                  if (!useNavRail && isRootTab) {
+                    BottomNavBar(
+                      currentRoute = currentRoute,
+                      onSelectTab = ::navigateToTab,
+                    )
+                  }
+                },
+              ) { innerPadding ->
+                NavHost(
+                  navController = navController,
+                  startDestination = AppSectionRoute.HOME.name,
+                  modifier = Modifier.fillMaxSize().padding(innerPadding),
+                  enterTransition = { fadeIn() },
+                  exitTransition = { fadeOut() },
+                ) {
+                  composable(AppSectionRoute.HOME.name) {
+                    HomeScreen(
+                      userName = prefs.userName,
+                      visitedCount = prefs.visitedUnits.size,
+                      totalUnitsCount = ChadormaluRepository.allUnits.size,
+                      hapticsEnabled = prefs.hapticsEnabled,
+                      onIndustrialClick = {
+                        navController.navigate(AppSectionRoute.INDUSTRIAL_COMPLEX.name)
+                      },
+                      onMiningClick = {
+                        navController.navigate(AppSectionRoute.MINING_COMPLEX.name)
+                      },
+                    )
+                  }
 
-              composable(AppSectionRoute.MINING_COMPLEX.name) {
-                UnitDetailScreen(
-                  content = ChadormaluRepository.miningComplexDetail,
-                  breadcrumbs = listOf("خانه", "مجتمع معدنی"),
-                )
-              }
+                  composable(AppSectionRoute.LIBRARY.name) {
+                    LibraryScreen(
+                      onAskAi = { prompt ->
+                        pendingAiPrompt = prompt
+                        navigateToTab(AppSectionRoute.AI_ASSISTANT)
+                      },
+                    )
+                  }
 
-              composable(AppSectionRoute.POWER_PLANT_HUB.name) {
-                PowerPlantHubScreen(
-                  onSolarClick = {
-                    navController.navigate(AppSectionRoute.SOLAR_POWER_PLANT.name)
-                  },
-                  onCombinedCycleClick = {
-                    navController.navigate(AppSectionRoute.COMBINED_CYCLE_POWER_PLANT.name)
-                  },
-                )
-              }
+                  composable(AppSectionRoute.AI_ASSISTANT.name) {
+                    AiAssistantScreen(
+                      viewModel = aiViewModel,
+                      pendingPrompt = pendingAiPrompt,
+                      onConsumePendingPrompt = { pendingAiPrompt = null },
+                    )
+                  }
 
-              composable(AppSectionRoute.SOLAR_POWER_PLANT.name) {
-                UnitDetailScreen(
-                  content = ChadormaluRepository.solarPowerPlantDetail,
-                  breadcrumbs = listOf("خانه", "مجتمع صنعتی", "نیروگاه", "نیروگاه خورشیدی"),
-                  estimatorMode = PowerEstimatorMode.SOLAR,
-                )
-              }
+                  composable(AppSectionRoute.PROFILE.name) {
+                    ProfileScreen(
+                      prefs = prefs,
+                      onUpdateProfile = { name, dept, role, avatar ->
+                        appViewModel.updateProfile(name, dept, role, avatar)
+                      },
+                      onNavigateToUnit = { route ->
+                        navController.navigate(route.name)
+                      },
+                    )
+                  }
 
-              composable(AppSectionRoute.COMBINED_CYCLE_POWER_PLANT.name) {
-                UnitDetailScreen(
-                  content = ChadormaluRepository.combinedCycleDetail,
-                  breadcrumbs = listOf("خانه", "مجتمع صنعتی", "نیروگاه", "نیروگاه سیکل ترکیبی"),
-                  estimatorMode = PowerEstimatorMode.COMBINED_CYCLE,
-                )
-              }
+                  composable(AppSectionRoute.SETTINGS.name) {
+                    SettingsScreen(
+                      prefs = prefs,
+                      onThemeModeChange = { appViewModel.setThemeMode(it) },
+                      onFontScaleChange = { appViewModel.setFontScaleMode(it) },
+                      onHapticsChange = { appViewModel.setHapticsEnabled(it) },
+                      onShowEstimatorChange = { appViewModel.setShowPowerEstimator(it) },
+                      onOpenGuide = { navController.navigate(AppSectionRoute.GUIDE.name) },
+                      onOpenAbout = { navController.navigate(AppSectionRoute.ABOUT.name) },
+                      onResetAll = { appViewModel.resetPreferences() },
+                    )
+                  }
 
-              composable(AppSectionRoute.STEELMAKING.name) {
-                UnitDetailScreen(
-                  content = ChadormaluRepository.steelmakingDetail,
-                  breadcrumbs = listOf("خانه", "مجتمع صنعتی", "فولاد سازی"),
-                )
-              }
+                  composable(AppSectionRoute.ABOUT.name) {
+                    AboutScreen()
+                  }
 
-              composable(AppSectionRoute.PELLETIZING_DRI.name) {
-                UnitDetailScreen(
-                  content = ChadormaluRepository.pelletizingDriDetail,
-                  breadcrumbs = listOf("خانه", "مجتمع صنعتی", "گندله‌سازی و احیا مستقیم"),
-                )
+                  composable(AppSectionRoute.GUIDE.name) {
+                    GuideScreen()
+                  }
+
+                  composable(AppSectionRoute.INDUSTRIAL_COMPLEX.name) {
+                    IndustrialComplexScreen(
+                      onPowerPlantClick = {
+                        navController.navigate(AppSectionRoute.POWER_PLANT_HUB.name)
+                      },
+                      onSteelmakingClick = {
+                        navController.navigate(AppSectionRoute.STEELMAKING.name)
+                      },
+                      onPelletizingClick = {
+                        navController.navigate(AppSectionRoute.PELLETIZING_DRI.name)
+                      },
+                    )
+                  }
+
+                  composable(AppSectionRoute.MINING_COMPLEX.name) {
+                    UnitDetailScreen(
+                      content = ChadormaluRepository.miningComplexDetail,
+                      breadcrumbs = listOf("خانه", "مجتمع معدنی"),
+                      showPowerEstimator = prefs.showPowerEstimator,
+                    )
+                  }
+
+                  composable(AppSectionRoute.POWER_PLANT_HUB.name) {
+                    PowerPlantHubScreen(
+                      onSolarClick = {
+                        navController.navigate(AppSectionRoute.SOLAR_POWER_PLANT.name)
+                      },
+                      onCombinedCycleClick = {
+                        navController.navigate(AppSectionRoute.COMBINED_CYCLE_POWER_PLANT.name)
+                      },
+                    )
+                  }
+
+                  composable(AppSectionRoute.SOLAR_POWER_PLANT.name) {
+                    UnitDetailScreen(
+                      content = ChadormaluRepository.solarPowerPlantDetail,
+                      breadcrumbs = listOf("خانه", "مجتمع صنعتی", "نیروگاه", "نیروگاه خورشیدی"),
+                      estimatorMode = PowerEstimatorMode.SOLAR,
+                      showPowerEstimator = prefs.showPowerEstimator,
+                    )
+                  }
+
+                  composable(AppSectionRoute.COMBINED_CYCLE_POWER_PLANT.name) {
+                    UnitDetailScreen(
+                      content = ChadormaluRepository.combinedCycleDetail,
+                      breadcrumbs = listOf("خانه", "مجتمع صنعتی", "نیروگاه", "نیروگاه سیکل ترکیبی"),
+                      estimatorMode = PowerEstimatorMode.COMBINED_CYCLE,
+                      showPowerEstimator = prefs.showPowerEstimator,
+                    )
+                  }
+
+                  composable(AppSectionRoute.STEELMAKING.name) {
+                    UnitDetailScreen(
+                      content = ChadormaluRepository.steelmakingDetail,
+                      breadcrumbs = listOf("خانه", "مجتمع صنعتی", "فولاد سازی"),
+                      showPowerEstimator = prefs.showPowerEstimator,
+                    )
+                  }
+
+                  composable(AppSectionRoute.PELLETIZING_DRI.name) {
+                    UnitDetailScreen(
+                      content = ChadormaluRepository.pelletizingDriDetail,
+                      breadcrumbs = listOf("خانه", "مجتمع صنعتی", "گندله‌سازی و احیا مستقیم"),
+                      showPowerEstimator = prefs.showPowerEstimator,
+                    )
+                  }
+                }
               }
             }
           }
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun BottomNavBar(
+  currentRoute: AppSectionRoute,
+  onSelectTab: (AppSectionRoute) -> Unit,
+) {
+  NavigationBar(
+    containerColor = MaterialTheme.colorScheme.surface,
+    tonalElevation = 4.dp,
+    modifier = Modifier.testTag("bottom_navigation_bar"),
+  ) {
+    mainTabs.forEach { tab ->
+      val selected = currentRoute == tab.route
+      NavigationBarItem(
+        selected = selected,
+        onClick = { onSelectTab(tab.route) },
+        icon = {
+          Icon(
+            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+            contentDescription = tab.label,
+          )
+        },
+        label = {
+          Text(
+            text = tab.label,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        },
+        modifier = Modifier.testTag(tab.testTag),
+      )
     }
   }
 }

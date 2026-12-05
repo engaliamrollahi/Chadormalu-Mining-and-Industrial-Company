@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,13 +27,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Factory
 import androidx.compose.material.icons.rounded.Landscape
-import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,7 +44,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,17 +54,27 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.CobaltAccent
-import com.example.ui.theme.DeepNavy
 import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
 
 @Composable
 fun HomeScreen(
+  userName: String,
+  visitedCount: Int,
+  totalUnitsCount: Int,
+  hapticsEnabled: Boolean,
   onIndustrialClick: () -> Unit,
   onMiningClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
+  val haptics = LocalHapticFeedback.current
+
+  fun triggerHaptic() {
+    if (hapticsEnabled) {
+      haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    }
+  }
 
   Box(
     modifier = modifier.fillMaxSize(),
@@ -74,46 +85,71 @@ fun HomeScreen(
         Modifier.widthIn(max = 900.dp)
           .fillMaxWidth()
           .verticalScroll(scrollState)
-          .padding(horizontal = 16.dp, vertical = 16.dp)
-          .navigationBarsPadding(),
+          .padding(horizontal = 16.dp, vertical = 16.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      // Hero Welcome Banner
+      // Personalized Welcome & Exploration Progress Banner
       Surface(
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(
           modifier = Modifier.padding(18.dp),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-              imageVector = Icons.Rounded.Verified,
-              contentDescription = null,
-              tint = ChadormaluAmber,
-              modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-              text = "زنجیره یکپارچه معدن تا فولاد و انرژی",
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.primary,
-              fontWeight = FontWeight.SemiBold,
-            )
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Icon(
+                imageVector = Icons.Rounded.Verified,
+                contentDescription = null,
+                tint = ChadormaluAmber,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(
+                text = "خوش آمدید، $userName",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+              )
+            }
+            Surface(
+              shape = RoundedCornerShape(50),
+              color = MaterialTheme.colorScheme.surface,
+            ) {
+              Text(
+                text = "$visitedCount از $totalUnitsCount واحد",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+              )
+            }
           }
+
           Text(
-            text = "بخش‌های اصلی مجموعه چادرملو",
+            text = "بخش‌های اصلی چادرملو",
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
             text =
-              "برای مشاهده واحدهای تولیدی، نیروگاهی و عملیات معدنی یکی از دو مجتمع اصلی زیر را انتخاب کنید.",
+              "تکمیل زنجیره ارزش از استخراج سنگ‌آهن و تولید کنسانتره در مجتمع معدنی تا گندله‌سازی، آهن اسفنجی، فولادسازی و نیروگاه‌ها در مجتمع صنعتی اردکان.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          LinearProgressIndicator(
+            progress = { if (totalUnitsCount > 0) visitedCount.toFloat() / totalUnitsCount else 0f },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+            color = ChadormaluAmber,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
           )
         }
       }
@@ -128,28 +164,36 @@ fun HomeScreen(
           ) {
             DivisionCard(
               title = "مجتمع صنعتی",
-              subtitle = "شامل بخش‌های نیروگاه (خورشیدی و سیکل ترکیبی)، فولادسازی و گندله‌سازی",
-              badgeText = "صنعت و انرژی",
+              subtitle =
+                "کیلومتر ۲۵ جاده اردکان - نائین؛ شامل نیروگاه‌ها (خورشیدی و سیکل ترکیبی)، فولادسازی، گندله‌سازی و احیا مستقیم",
+              badgeText = "صنعت و نیروگاه",
               imageRes = R.drawable.img_steel_plant,
               icon = Icons.Rounded.Factory,
               accentColor = MapnaCyan,
-              chips = listOf("نیروگاه", "فولاد سازی", "احیا مستقیم"),
+              chips = listOf("نیروگاه", "فولاد سازی", "گندله و احیا مستقیم"),
               buttonText = "ورود به مجتمع صنعتی",
               testTag = "industrial_complex_card",
-              onClick = onIndustrialClick,
+              onClick = {
+                triggerHaptic()
+                onIndustrialClick()
+              },
               modifier = Modifier.weight(1f),
             )
             DivisionCard(
               title = "مجتمع معدنی",
-              subtitle = "استخراج روباز سنگ‌آهن، خطوط خردایش و کارخانه‌های کنسانتره در اردکان یزد",
+              subtitle =
+                "۱۸۰ کیلومتری شمال شرقی یزد؛ استخراج روباز سنگ‌آهن، تولید بیش از ۱۰ میلیون تن کنسانتره و ۱.۲ میلیون تن سنگ‌آهن دانه‌بندی",
               badgeText = "معدن و فرآوری",
               imageRes = R.drawable.img_mining_complex,
               icon = Icons.Rounded.Landscape,
               accentColor = ChadormaluAmber,
-              chips = listOf("استخراج روباز", "سنگ‌شکن", "۶ خط کنسانتره"),
+              chips = listOf("ذخیره ۳۲۰ میلیون تن", "کنسانتره ۱۰+ میلیون تن", "آپاتیت"),
               buttonText = "ورود به مجتمع معدنی",
               testTag = "mining_complex_card",
-              onClick = onMiningClick,
+              onClick = {
+                triggerHaptic()
+                onMiningClick()
+              },
               modifier = Modifier.weight(1f),
             )
           }
@@ -160,73 +204,37 @@ fun HomeScreen(
           ) {
             DivisionCard(
               title = "مجتمع صنعتی",
-              subtitle = "شامل بخش‌های نیروگاه (خورشیدی و سیکل ترکیبی)، فولادسازی و گندله‌سازی",
-              badgeText = "صنعت و انرژی",
+              subtitle =
+                "کیلومتر ۲۵ جاده اردکان - نائین؛ شامل نیروگاه‌ها (خورشیدی و سیکل ترکیبی)، فولادسازی، گندله‌سازی و احیا مستقیم",
+              badgeText = "صنعت و نیروگاه",
               imageRes = R.drawable.img_steel_plant,
               icon = Icons.Rounded.Factory,
               accentColor = MapnaCyan,
-              chips = listOf("نیروگاه", "فولاد سازی", "احیا مستقیم"),
+              chips = listOf("نیروگاه", "فولاد سازی", "گندله و احیا مستقیم"),
               buttonText = "ورود به مجتمع صنعتی",
               testTag = "industrial_complex_card",
-              onClick = onIndustrialClick,
+              onClick = {
+                triggerHaptic()
+                onIndustrialClick()
+              },
               modifier = Modifier.fillMaxWidth(),
             )
             DivisionCard(
               title = "مجتمع معدنی",
-              subtitle = "استخراج روباز سنگ‌آهن، خطوط خردایش و کارخانه‌های کنسانتره در اردکان یزد",
+              subtitle =
+                "۱۸۰ کیلومتری شمال شرقی یزد؛ استخراج روباز سنگ‌آهن، تولید بیش از ۱۰ میلیون تن کنسانتره و ۱.۲ میلیون تن سنگ‌آهن دانه‌بندی",
               badgeText = "معدن و فرآوری",
               imageRes = R.drawable.img_mining_complex,
               icon = Icons.Rounded.Landscape,
               accentColor = ChadormaluAmber,
-              chips = listOf("استخراج روباز", "سنگ‌شکن", "۶ خط کنسانتره"),
+              chips = listOf("ذخیره ۳۲۰ میلیون تن", "کنسانتره ۱۰+ میلیون تن", "آپاتیت"),
               buttonText = "ورود به مجتمع معدنی",
               testTag = "mining_complex_card",
-              onClick = onMiningClick,
+              onClick = {
+                triggerHaptic()
+                onMiningClick()
+              },
               modifier = Modifier.fillMaxWidth(),
-            )
-          }
-        }
-      }
-
-      // Partnership & Location Info Footer Card
-      Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
-        tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(14.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Box(
-            modifier =
-              Modifier.size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                  Brush.linearGradient(listOf(DeepNavy, CobaltAccent)),
-                ),
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.LocationOn,
-              contentDescription = null,
-              tint = Color.White,
-              modifier = Modifier.size(22.dp),
-            )
-          }
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              text = "همکاری مهندسی چادرملو و گروه مپنا",
-              style = MaterialTheme.typography.titleSmall,
-              color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-              text = "استان یزد، شهرستان اردکان — توسعه زیرساخت‌های نیروگاهی و تولید فولاد سبز",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
@@ -260,7 +268,7 @@ private fun DivisionCard(
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
       Box(
-        modifier = Modifier.fillMaxWidth().height(175.dp),
+        modifier = Modifier.fillMaxWidth().height(172.dp),
       ) {
         Image(
           painter = painterResource(id = imageRes),
@@ -282,7 +290,6 @@ private fun DivisionCard(
               ),
         )
 
-        // Top badge
         Surface(
           shape = RoundedCornerShape(50),
           color = accentColor.copy(alpha = 0.92f),
@@ -308,7 +315,6 @@ private fun DivisionCard(
           }
         }
 
-        // Title overlaid cleanly at bottom of banner
         Text(
           text = title,
           style = MaterialTheme.typography.headlineMedium,

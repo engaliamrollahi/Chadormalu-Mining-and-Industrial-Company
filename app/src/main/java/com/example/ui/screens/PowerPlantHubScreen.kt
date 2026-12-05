@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ElectricBolt
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
@@ -46,7 +47,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.components.MapnaLogoMark
 import com.example.ui.theme.MapnaCyan
 import com.example.ui.theme.MapnaDeepBlue
 import com.example.ui.theme.SolarSunGold
@@ -74,7 +74,6 @@ fun PowerPlantHubScreen(
     ) {
       BreadcrumbBar(items = listOf("خانه", "مجتمع صنعتی", "نیروگاه"))
 
-      // MAPNA Partnership Highlight Banner
       Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -85,18 +84,31 @@ fun PowerPlantHubScreen(
         Row(
           modifier = Modifier.fillMaxWidth().padding(16.dp),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(14.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          MapnaLogoMark(size = 46.dp)
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MapnaCyan.copy(alpha = 0.14f),
+            modifier = Modifier.size(46.dp),
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Icon(
+                imageVector = Icons.Rounded.Bolt,
+                contentDescription = null,
+                tint = MapnaCyan,
+                modifier = Modifier.size(26.dp),
+              )
+            }
+          }
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = "زیرساخت نیروگاهی چادرملو و گروه مپنا",
+              text = "بخش نیروگاهی مجتمع صنعتی چادرملو",
               style = MaterialTheme.typography.titleMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
               text =
-                "تأمین پایدار انرژی الکتریکی مجتمع از دو منبع انرژی پاک خورشیدی و نیروگاه سیکل ترکیبی با فناوری گروه مپنا",
+                "تأمین برق پایدار واحدهای گندله‌سازی، احیا مستقیم و فولادسازی از طریق نیروگاه سیکل ترکیبی ۴۹۲ مگاواتی سرو و نیروگاه‌های خورشیدی چادرملو",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -114,9 +126,9 @@ fun PowerPlantHubScreen(
             PowerOptionCard(
               title = "نیروگاه خورشیدی",
               subtitle =
-                "تولید برق پاک فتوولتائیک در اقلیم آفتابی اردکان با پنل‌های راندمان بالا و کاهش انتشار کربن",
+                "واحدهای خورشیدی چادرملو در اردکان (۱۰ مگاواتی) و طرح‌های خضرآباد و بهاباد در راستای تولید فولاد سبز و انرژی پاک",
               badge = "انرژی تجدیدپذیر",
-              specs = listOf("۱۰۰+ مگاوات", "۳٬۲۰۰ ساعت آفتابی", "ردیاب خورشید"),
+              specs = listOf("۱۰ مگاواتی اردکان", "خضرآباد و بهاباد", "فولاد سبز"),
               imageRes = R.drawable.img_solar_power_plant,
               icon = Icons.Rounded.WbSunny,
               accentColor = SolarSunGold,
@@ -128,9 +140,9 @@ fun PowerPlantHubScreen(
             PowerOptionCard(
               title = "نیروگاه سیکل ترکیبی",
               subtitle =
-                "بلوک ۵۰۰ مگاواتی ساخت گروه مپنا با ۲ توربین گاز، ۲ بویلر HRSG و ۱ توربین بخار با خنک‌کن خشک",
-              badge = "فناوری گروه مپنا",
-              specs = listOf("۵۰۰ مگاوات", "آرایش ۲+۲+۱", "برج خنک‌کن هلر"),
+                "نیروگاه سیکل ترکیبی سرو چادرملو با ظرفیت نامی ۴۹۲ مگاوات؛ ۲ توربین گاز ۱۶۶ مگاواتی، ۲ بویلر HRSG و ۱ توربین بخار ۱۶۰ مگاواتی با خنک‌کن ACC",
+              badge = "۴۹۲ مگاوات (ISO)",
+              specs = listOf("۴۹۲ مگاوات (ISO)", "۲×۱۶۶ + ۱۶۰ MW", "سیستم خنک‌کن ACC"),
               imageRes = R.drawable.img_combined_cycle_plant,
               icon = Icons.Rounded.ElectricBolt,
               accentColor = MapnaCyan,
@@ -148,9 +160,9 @@ fun PowerPlantHubScreen(
             PowerOptionCard(
               title = "نیروگاه خورشیدی",
               subtitle =
-                "تولید برق پاک فتوولتائیک در اقلیم آفتابی اردکان با پنل‌های راندمان بالا و کاهش انتشار کربن",
+                "واحدهای خورشیدی چادرملو در اردکان (۱۰ مگاواتی) و طرح‌های خضرآباد و بهاباد در راستای تولید فولاد سبز و انرژی پاک",
               badge = "انرژی تجدیدپذیر",
-              specs = listOf("۱۰۰+ مگاوات", "۳٬۲۰۰ ساعت آفتابی", "ردیاب خورشید"),
+              specs = listOf("۱۰ مگاواتی اردکان", "خضرآباد و بهاباد", "فولاد سبز"),
               imageRes = R.drawable.img_solar_power_plant,
               icon = Icons.Rounded.WbSunny,
               accentColor = SolarSunGold,
@@ -162,9 +174,9 @@ fun PowerPlantHubScreen(
             PowerOptionCard(
               title = "نیروگاه سیکل ترکیبی",
               subtitle =
-                "بلوک ۵۰۰ مگاواتی ساخت گروه مپنا با ۲ توربین گاز، ۲ بویلر HRSG و ۱ توربین بخار با خنک‌کن خشک",
-              badge = "فناوری گروه مپنا",
-              specs = listOf("۵۰۰ مگاوات", "آرایش ۲+۲+۱", "برج خنک‌کن هلر"),
+                "نیروگاه سیکل ترکیبی سرو چادرملو با ظرفیت نامی ۴۹۲ مگاوات؛ ۲ توربین گاز ۱۶۶ مگاواتی، ۲ بویلر HRSG و ۱ توربین بخار ۱۶۰ مگاواتی با خنک‌کن ACC",
+              badge = "۴۹۲ مگاوات (ISO)",
+              specs = listOf("۴۹۲ مگاوات (ISO)", "۲×۱۶۶ + ۱۶۰ MW", "سیستم خنک‌کن ACC"),
               imageRes = R.drawable.img_combined_cycle_plant,
               icon = Icons.Rounded.ElectricBolt,
               accentColor = MapnaCyan,

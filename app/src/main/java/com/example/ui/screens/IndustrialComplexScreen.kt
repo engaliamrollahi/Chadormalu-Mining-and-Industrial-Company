@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,25 +67,24 @@ fun IndustrialComplexScreen(
           .navigationBarsPadding(),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      // Breadcrumb & Heading
       BreadcrumbBar(items = listOf("خانه", "مجتمع صنعتی"))
 
       Text(
-        text = "واحدهای مجتمع صنعتی چادرملو",
+        text = "واحدهای مجتمع صنعتی چادرملو (اردکان)",
         style = MaterialTheme.typography.headlineSmall,
         color = MaterialTheme.colorScheme.onBackground,
       )
       Text(
         text =
-          "مجتمع صنعتی در اردکان یزد با تمرکز بر تولید برق، فولادسازی و فرآوری پیشرفته گندله و آهن اسفنجی فعالیت می‌کند.",
+          "مجتمع صنعتی چادرملو در کیلومتر ۲۵ جاده اردکان - نائین (۷۸۰ هکتار) با هدف تکمیل زنجیره تولید فولاد و تأمین پایدار برق صنعتی احداث شده است.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
 
-      // Option 1: نیروگاه (Power Plants: Solar & Combined Cycle)
+      // Option 1: نیروگاه
       IndustrialUnitCard(
         title = "نیروگاه",
-        subtitle = "بخش تولید انرژی شامل نیروگاه خورشیدی و نیروگاه سیکل ترکیبی (با مشارکت گروه مپنا)",
+        subtitle = "نیروگاه سیکل ترکیبی ۴۹۲ مگاواتی سرو چادرملو و نیروگاه‌های خورشیدی در استان یزد",
         badge = "۲ گزینه نیروگاهی",
         imageRes = R.drawable.img_combined_cycle_plant,
         icon = Icons.Rounded.Bolt,
@@ -98,15 +94,15 @@ fun IndustrialComplexScreen(
         onClick = onPowerPlantClick,
       )
 
-      // Option 2: فولاد سازی (Steelmaking)
+      // Option 2: فولاد سازی
       IndustrialUnitCard(
         title = "فولاد سازی",
-        subtitle = "کارخانه ذوب و ریخته‌گری مداوم شمش فولادی با کوره قوس الکتریکی و ظرفیت ۱.۳ میلیون تن",
-        badge = "ذوب و ریخته‌گری",
+        subtitle = "تولید سالانه حدود ۱ میلیون تن شمش فولادی (بیلت و بلوم) از آهن اسفنجی در اردکان",
+        badge = "۱ میلیون تن/سال",
         imageRes = R.drawable.img_steel_plant,
         icon = Icons.Rounded.LocalFireDepartment,
         accentColor = ChadormaluAmber,
-        metaItems = listOf("کوره قوس EAF", "ریخته‌گری مداوم ۵ شاخه"),
+        metaItems = listOf("بیلت و بلوم", "زنجیره نهایی فولاد"),
         testTag = "industrial_steelmaking_option",
         onClick = onSteelmakingClick,
       )
@@ -114,12 +110,12 @@ fun IndustrialComplexScreen(
       // Option 3: گندله‌سازی و احیا مستقیم
       IndustrialUnitCard(
         title = "گندله‌سازی و احیا مستقیم",
-        subtitle = "تبدیل کنسانتره سنگ‌آهن به گندله پخته و تولید آهن اسفنجی با خلوص بالا",
+        subtitle = "کارخانه گندله‌سازی اردکان (۳.۴ میلیون تن) و کارخانه آهن اسفنجی مگامدول (۱.۵۵ میلیون تن)",
         badge = "زنجیره میانی فولاد",
         imageRes = R.drawable.img_mining_complex,
         icon = Icons.Rounded.Grain,
         accentColor = IronTerracotta,
-        metaItems = listOf("گندله ۳.۴ میلیون تن", "احیا مستقیم ۱.۵۵ میلیون تن"),
+        metaItems = listOf("گندله ۳.۴ میلیون تن", "آهن اسفنجی ۱.۵۵ میلیون تن"),
         testTag = "industrial_pelletizing_option",
         onClick = onPelletizingClick,
       )
@@ -188,7 +184,6 @@ private fun IndustrialUnitCard(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      // Thumbnail Image with accent icon overlay
       Box(
         modifier = Modifier.size(width = 104.dp, height = 112.dp).clip(RoundedCornerShape(16.dp)),
       ) {

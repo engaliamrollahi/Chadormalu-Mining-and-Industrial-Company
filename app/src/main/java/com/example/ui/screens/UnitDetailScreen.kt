@@ -70,6 +70,7 @@ fun UnitDetailScreen(
   content: UnitDetailContent,
   breadcrumbs: List<String>,
   estimatorMode: PowerEstimatorMode = PowerEstimatorMode.NONE,
+  showPowerEstimator: Boolean = true,
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -198,7 +199,7 @@ fun UnitDetailScreen(
       }
 
       // Interactive Power Generation Estimator for Solar & Combined Cycle Plants
-      if (estimatorMode != PowerEstimatorMode.NONE) {
+      if (estimatorMode != PowerEstimatorMode.NONE && showPowerEstimator) {
         PowerGenerationEstimatorCard(mode = estimatorMode)
       }
 
@@ -398,16 +399,15 @@ private fun PowerGenerationEstimatorCard(mode: PowerEstimatorMode) {
 
   val dailyMwh =
     if (isSolar) {
-      (100.0 * sliderValue * 0.85).roundToInt()
+      (10.0 * sliderValue * 0.85).roundToInt()
     } else {
-      (500.0 * (sliderValue / 100.0) * 24.0).roundToInt()
+      (492.0 * (sliderValue / 100.0) * 24.0).roundToInt()
     }
 
   val co2SavedTons =
     if (isSolar) {
       (dailyMwh * 0.58).roundToInt()
     } else {
-      // Combined cycle efficiency gain vs simple gas turbine saves substantial fuel/CO2
       (dailyMwh * 0.22).roundToInt()
     }
 
@@ -434,7 +434,9 @@ private fun PowerGenerationEstimatorCard(mode: PowerEstimatorMode) {
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-          text = if (isSolar) "برآوردگر تولید روزانه نیروگاه خورشیدی" else "برآوردگر بار نیروگاه سیکل ترکیبی",
+          text =
+            if (isSolar) "برآوردگر تولید روزانه واحد ۱۰ مگاواتی خورشیدی"
+            else "برآوردگر بار بلوک ۴۹۲ مگاواتی سیکل ترکیبی سرو",
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.onSurface,
         )
@@ -445,7 +447,7 @@ private fun PowerGenerationEstimatorCard(mode: PowerEstimatorMode) {
           if (isSolar) {
             "ساعات تابش مؤثر روزانه: ${String.format("%.1f", sliderValue)} ساعت"
           } else {
-            "ضریب بار بهره‌برداری بلوک ۵۰۰ مگاواتی: ${sliderValue.roundToInt()}٪"
+            "ضریب بار بهره‌برداری نیروگاه ۴۹۲ مگاواتی: ${sliderValue.roundToInt()}٪"
           },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
