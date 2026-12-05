@@ -1,10 +1,14 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,14 +22,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Factory
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,8 +55,14 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AboutScreen(modifier: Modifier = Modifier) {
+fun AboutScreen(
+  onOpenGuide: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val context = LocalContext.current
+
   Box(
     modifier = modifier.fillMaxSize().testTag("about_screen"),
     contentAlignment = Alignment.TopCenter,
@@ -56,7 +75,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
           .padding(horizontal = 16.dp, vertical = 16.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      // App Identity Card
+      // App Identity & Official Chadormalu Emblem
       Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -73,7 +92,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             shape = CircleShape,
             color = Color.White,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
-            modifier = Modifier.size(88.dp),
+            modifier = Modifier.size(92.dp),
           ) {
             Image(
               painter = painterResource(id = R.drawable.ic_chadormalu_emblem),
@@ -93,14 +112,15 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.primaryContainer,
           ) {
             Text(
-              text = "نسخه ${BuildConfig.VERSION_NAME} • نماد بورسی: کچاد",
+              text = "نسخه ${BuildConfig.VERSION_NAME} (کد ساخت ${BuildConfig.VERSION_CODE}) • نماد: کچاد",
               style = MaterialTheme.typography.labelLarge,
               color = MaterialTheme.colorScheme.onPrimaryContainer,
               modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             )
           }
           Text(
-            text = "سامانه جامع معرفی مجتمع‌های معدنی و صنعتی، کتابخانه تجهیزات، اسکنر و بارکدساز فنی و دستیار هوشمند چادرملو.",
+            text =
+              "سامانه جامع معرفی مجتمع‌های معدنی و صنعتی، کتابخانه تجهیزات، بارکدخوان و بارکدساز فنی و دستیار هوشمند چادرملو.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -109,42 +129,164 @@ fun AboutScreen(modifier: Modifier = Modifier) {
 
       // Corporate Overview Card
       AboutSectionCard(
-        title = "معرفی شرکت معدنی و صنعتی چادرملو (سهامی عام)",
+        title = "درباره شرکت معدنی و صنعتی چادرملو (سهامی عام)",
         icon = Icons.Rounded.Business,
       ) {
         Text(
           text =
-            "شرکت معدنی و صنعتی چادرملو در خرداد ۱۳۷۱ به ثبت رسید و بهره‌برداری از معدن سنگ‌آهن چادرملو در ۱۸۰ کیلومتری شمال شرقی یزد (حاشیه کویر ساغند) از سال ۱۳۷۶ آغاز شد. امروز چادرملو یکی از بزرگ‌ترین زنجیره‌های یکپارچه معدن تا فولاد در ایران را شامل مجتمع معدنی، کارخانه‌های گندله‌سازی، احیا مستقیم (مگامدول)، فولادسازی، نیروگاه سیکل ترکیبی ۴۹۲ مگاواتی سرو و نیروگاه‌های خورشیدی در اختیار دارد.",
+            "کانسار سنگ‌آهن چادرملو در سال ۱۳۱۹ کشف شد و شرکت معدنی و صنعتی چادرملو در خرداد ۱۳۷۱ به ثبت رسید. بهره‌برداری از مجتمع معدنی چادرملو در ۱۸۰ کیلومتری شمال شرقی یزد از سال ۱۳۷۶ آغاز گردید و مجتمع صنعتی اردکان در کیلومتر ۲۵ جاده اردکان - نائین زنجیره تولید را با کارخانه‌های گندله‌سازی (۳.۴ میلیون تن)، احیا مستقیم مگامدول (۱.۵۵ میلیون تن)، فولادسازی (۱ میلیون تن)، نیروگاه سیکل ترکیبی ۴۹۲ مگاواتی سرو و نیروگاه‌های خورشیدی تکمیل می‌کند.",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
         AboutFactRow(label = "سال کشف کانسار", value = "۱۳۱۹ خورشیدی")
         AboutFactRow(label = "تاریخ ثبت شرکت", value = "خرداد ۱۳۷۱")
+        AboutFactRow(label = "آغاز بهره‌برداری", value = "۱۳۷۶ خورشیدی")
         AboutFactRow(label = "موقعیت مجتمع صنعتی", value = "کیلومتر ۲۵ جاده اردکان - نائین")
         AboutFactRow(label = "موقعیت مجتمع معدنی", value = "۱۸۰ کیلومتری شمال شرقی یزد")
       }
 
       // App Modules Overview
       AboutSectionCard(
-        title = "امکانات اصلی برنامه",
+        title = "درباره امکانات برنامه",
         icon = Icons.Rounded.Info,
       ) {
         AboutFeatureLine(
           icon = Icons.Rounded.Factory,
           title = "معرفی مجتمع صنعتی و معدنی",
-          detail = "نمای کامل نیروگاه خورشیدی و سیکل ترکیبی، فولادسازی، گندله‌سازی و معدن چادرملو",
+          detail = "مشخصات کامل نیروگاه خورشیدی و سیکل ترکیبی سرو، فولادسازی، گندله‌سازی و معدن چادرملو",
         )
         AboutFeatureLine(
           icon = Icons.Rounded.QrCodeScanner,
-          title = "کتابخانه تجهیزات و بارکد",
-          detail = "جستجو در فهرست تجهیزات صنعتی، اسکن بارکد با دوربین و تولید برچسب QR / Code-128",
+          title = "کتابخانه تجهیزات، بارکدخوان و بارکدساز",
+          detail = "جستجو و فیلتر تجهیزات، اسکن زنده بارکد و QR با دوربین و ساخت برچسب تجهیز",
         )
         AboutFeatureLine(
           icon = Icons.Rounded.AutoAwesome,
           title = "دستیار هوش مصنوعی",
-          detail = "پاسخگویی برخط به پرسش‌های فنی درباره ظرفیت‌ها، فرآیندها و تجهیزات چادرملو",
+          detail = "پاسخگویی تخصصی برخط درباره فرآیندها، ظرفیت‌ها و تجهیزات مجتمع‌ها",
         )
+      }
+
+      // Technology Stack & Privacy
+      AboutSectionCard(
+        title = "فناوری‌ها و حریم خصوصی",
+        icon = Icons.Rounded.Code,
+      ) {
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          listOf(
+            "Kotlin",
+            "Jetpack Compose",
+            "Material Design 3",
+            "CameraX & ML Kit",
+            "ZXing Barcode",
+            "DataStore",
+            "Firebase AI Logic",
+          ).forEach { tech ->
+            Surface(
+              shape = RoundedCornerShape(10.dp),
+              color = MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+              Text(
+                text = tech,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+              )
+            }
+          }
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          verticalAlignment = Alignment.Top,
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.PrivacyTip,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 2.dp).size(20.dp),
+          )
+          Text(
+            text =
+              "دسترسی دوربین تنها هنگام استفاده از بخش بارکدخوان کتابخانه فعال می‌شود و هیچ تصویر یا ویدئویی ذخیره نمی‌گردد. تنظیمات و نشان‌شده‌های شما به صورت امن در دستگاه نگهداری می‌شوند.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+
+      // Quick Actions: Website, Share, Guide
+      AboutSectionCard(
+        title = "ارتباط و دسترسی سریع",
+        icon = Icons.Rounded.Language,
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Button(
+            onClick = {
+              val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.chadormalu.com/"))
+              runCatching { context.startActivity(intent) }
+            },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.weight(1f).testTag("about_website_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Language,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("وب‌سایت چادرملو", style = MaterialTheme.typography.labelLarge)
+          }
+
+          FilledTonalButton(
+            onClick = {
+              val shareText =
+                "اپلیکیشن شرکت معدنی و صنعتی چادرملو (نسخه ${BuildConfig.VERSION_NAME}) — معرفی مجتمع‌های صنعتی و معدنی، کتابخانه تجهیزات، بارکدخوان و دستیار هوش مصنوعی"
+              val sendIntent =
+                Intent(Intent.ACTION_SEND).apply {
+                  type = "text/plain"
+                  putExtra(Intent.EXTRA_TEXT, shareText)
+                }
+              runCatching {
+                context.startActivity(Intent.createChooser(sendIntent, "اشتراک‌گذاری برنامه"))
+              }
+            },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.weight(1f).testTag("about_share_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Share,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("اشتراک‌گذاری", style = MaterialTheme.typography.labelLarge)
+          }
+        }
+
+        OutlinedButton(
+          onClick = onOpenGuide,
+          shape = RoundedCornerShape(14.dp),
+          modifier = Modifier.fillMaxWidth().testTag("about_open_guide_button"),
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(modifier = Modifier.width(6.dp))
+          Text("مشاهده راهنمای کامل برنامه", style = MaterialTheme.typography.labelLarge)
+        }
       }
     }
   }

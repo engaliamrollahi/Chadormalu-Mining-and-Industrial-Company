@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
@@ -18,6 +21,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +46,7 @@ fun AppTopBar(
   subtitle: String?,
   showBackButton: Boolean,
   onBackClick: () -> Unit,
+  onMenuClick: (() -> Unit)?,
   isBookmarked: Boolean?,
   onToggleBookmark: (() -> Unit)?,
   showUtilityActions: Boolean,
@@ -61,7 +66,7 @@ fun AppTopBar(
       modifier =
         Modifier.fillMaxWidth()
           .statusBarsPadding()
-          .padding(horizontal = 12.dp, vertical = 10.dp),
+          .padding(horizontal = 8.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -80,13 +85,25 @@ fun AppTopBar(
               tint = MaterialTheme.colorScheme.onSurface,
             )
           }
-          Spacer(modifier = Modifier.width(2.dp))
+        } else if (onMenuClick != null) {
+          IconButton(
+            onClick = onMenuClick,
+            modifier = Modifier.minimumInteractiveComponentSize().testTag("top_menu_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Menu,
+              contentDescription = "منوی برنامه",
+              tint = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+        } else {
+          Spacer(modifier = Modifier.width(6.dp))
         }
 
-        Column {
+        Column(modifier = Modifier.padding(end = 4.dp)) {
           Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -104,28 +121,49 @@ fun AppTopBar(
         }
       }
 
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
         if (showUtilityActions) {
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+            modifier =
+              Modifier.clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onAboutClick)
+                .testTag("top_about_button"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = stringResource(R.string.about_button_desc),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = "درباره",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+              )
+            }
+          }
+
           IconButton(
             onClick = onGuideClick,
-            modifier = Modifier.size(42.dp).clip(CircleShape).testTag("top_guide_button"),
+            modifier = Modifier.size(40.dp).clip(CircleShape).testTag("top_guide_button"),
           ) {
             Icon(
               imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
               contentDescription = stringResource(R.string.guide_button_desc),
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(21.dp),
-            )
-          }
-          IconButton(
-            onClick = onAboutClick,
-            modifier = Modifier.size(42.dp).clip(CircleShape).testTag("top_about_button"),
-          ) {
-            Icon(
-              imageVector = Icons.Outlined.Info,
-              contentDescription = stringResource(R.string.about_button_desc),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(21.dp),
+              modifier = Modifier.size(20.dp),
             )
           }
         }
@@ -149,7 +187,7 @@ fun AppTopBar(
         IconButton(
           onClick = onToggleTheme,
           modifier =
-            Modifier.size(42.dp)
+            Modifier.size(40.dp)
               .clip(CircleShape)
               .testTag("theme_toggle_button"),
         ) {
@@ -157,7 +195,7 @@ fun AppTopBar(
             imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
             contentDescription = stringResource(R.string.theme_toggle_desc),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(21.dp),
+            modifier = Modifier.size(20.dp),
           )
         }
       }
