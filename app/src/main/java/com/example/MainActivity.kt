@@ -1,9 +1,13 @@
 package com.example
 
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -58,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -165,6 +170,9 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     configureAppCheck(this, intent)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
+    }
     enableEdgeToEdge()
     setContent {
       val appViewModel: AppViewModel = viewModel()
@@ -311,8 +319,10 @@ class MainActivity : ComponentActivity() {
                   navController = navController,
                   startDestination = AppSectionRoute.HOME.name,
                   modifier = Modifier.fillMaxSize().padding(innerPadding),
-                  enterTransition = { fadeIn() },
-                  exitTransition = { fadeOut() },
+                  enterTransition = { fadeIn(tween(130)) },
+                  exitTransition = { fadeOut(tween(100)) },
+                  popEnterTransition = { fadeIn(tween(130)) },
+                  popExitTransition = { fadeOut(tween(100)) },
                 ) {
                   composable(AppSectionRoute.HOME.name) {
                     HomeScreen(
@@ -322,6 +332,18 @@ class MainActivity : ComponentActivity() {
                       },
                       onMiningClick = {
                         navController.navigate(AppSectionRoute.MINING_COMPLEX.name)
+                      },
+                      onSolarClick = {
+                        navController.navigate(AppSectionRoute.SOLAR_POWER_PLANT.name)
+                      },
+                      onCombinedCycleClick = {
+                        navController.navigate(AppSectionRoute.COMBINED_CYCLE_POWER_PLANT.name)
+                      },
+                      onSteelmakingClick = {
+                        navController.navigate(AppSectionRoute.STEELMAKING.name)
+                      },
+                      onPelletizingClick = {
+                        navController.navigate(AppSectionRoute.PELLETIZING_DRI.name)
                       },
                     )
                   }
@@ -365,12 +387,6 @@ class MainActivity : ComponentActivity() {
                       onFontScaleChange = { appViewModel.setFontScaleMode(it) },
                       onHapticsChange = { appViewModel.setHapticsEnabled(it) },
                       onShowEstimatorChange = { appViewModel.setShowPowerEstimator(it) },
-                      onOpenGuide = { navigateToTab(AppSectionRoute.GUIDE) },
-                      onOpenAbout = {
-                        navController.navigate(AppSectionRoute.ABOUT_COMPANY.name) {
-                          launchSingleTop = true
-                        }
-                      },
                       onResetAll = { appViewModel.resetPreferences() },
                     )
                   }
@@ -486,6 +502,14 @@ private fun BottomNavBar(
     ) {
       mainTabs.forEach { tab ->
         val selected = currentRoute == tab.route
+        val tintColor by
+          animateColorAsState(
+            targetValue =
+              if (selected) ChadormaluAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+            animationSpec = tween(120),
+            label = "nav_tint_${tab.route.name}",
+          )
+
         Column(
           modifier =
             Modifier.weight(1f)
@@ -500,15 +524,14 @@ private fun BottomNavBar(
           Box(
             modifier =
               Modifier.clip(RoundedCornerShape(50))
-                .background(if (selected) ChadormaluAmber.copy(alpha = 0.22f) else Color.Transparent)
+                .background(if (selected) ChadormaluAmber.copy(alpha = 0.24f) else Color.Transparent)
                 .padding(horizontal = 10.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center,
           ) {
             Icon(
               imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
               contentDescription = tab.label,
-              tint =
-                if (selected) ChadormaluAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+              tint = tintColor,
               modifier = Modifier.size(21.dp),
             )
           }
@@ -516,8 +539,7 @@ private fun BottomNavBar(
             text = tab.label,
             fontSize = 9.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color =
-              if (selected) ChadormaluAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = tintColor,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,

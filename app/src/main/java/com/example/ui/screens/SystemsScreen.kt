@@ -1,15 +1,28 @@
 package com.example.ui.screens
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Bitmap
+import android.net.http.SslError
 import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,9 +46,12 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -44,8 +60,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -58,20 +76,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.ui.components.PulsingBeacon
+import com.example.ui.components.StaggeredEntrance
+import com.example.ui.components.animatedAuroraGlow
+import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
+import com.example.util.AutofillHelper
 
 private data class ChadormaluSystemPortal(
   val id: String,
   val title: String,
   val domainLabel: String,
   val url: String,
+  val fallbackUrls: List<String>,
   val description: String,
   val icon: ImageVector,
   val accentColor: Color,
@@ -84,7 +109,14 @@ private val chadormaluPortals =
       title = "ورزش چادرملو",
       domainLabel = "vachad.com",
       url = "https://vachad.com",
-      description = "سامانه خدمات و برنامه‌های ورزشی شرکت معدنی و صنعتی چادرملو",
+      fallbackUrls =
+        listOf(
+          "https://www.vachad.com",
+          "http://vachad.com",
+          "https://vachad.ir",
+          "http://vachad.ir",
+        ),
+      description = "سامانه ورزش، ثبت‌نام کلاس‌ها و خدمات رفاهی شرکت معدنی و صنعتی چادرملو",
       icon = Icons.Rounded.FitnessCenter,
       accentColor = EmeraldEco,
     ),
@@ -93,6 +125,7 @@ private val chadormaluPortals =
       title = "تچاد",
       domainLabel = "tachad.app",
       url = "https://tachad.app",
+      fallbackUrls = listOf("https://www.tachad.app", "http://tachad.app"),
       description = "سوپراپلیکیشن خدمات الکترونیک و رفاهی مجموعه چادرملو",
       icon = Icons.Rounded.Apps,
       accentColor = MapnaCyan,
@@ -102,6 +135,7 @@ private val chadormaluPortals =
       title = "آسان خرید",
       domainLabel = "Asan.com",
       url = "https://asan.com",
+      fallbackUrls = listOf("https://www.asan.com", "http://asan.com"),
       description = "درگاه خرید آسان و خدمات فروشگاهی درون‌برنامه‌ای",
       icon = Icons.Rounded.ShoppingBag,
       accentColor = ChadormaluAmber,
@@ -115,17 +149,23 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
     chadormaluPortals.firstOrNull { it.id == selectedPortalId }
   }
 
-  if (activePortal != null) {
-    InAppPortalBrowser(
-      portal = activePortal,
-      onCloseBrowser = { selectedPortalId = null },
-      modifier = modifier,
-    )
-  } else {
-    SystemsPortalList(
-      onSelectPortal = { portal -> selectedPortalId = portal.id },
-      modifier = modifier,
-    )
+  AnimatedContent(
+    targetState = activePortal,
+    transitionSpec = { fadeIn() togetherWith fadeOut() },
+    label = "systems_screen_transition",
+  ) { portal ->
+    if (portal != null) {
+      InAppPortalBrowser(
+        portal = portal,
+        onCloseBrowser = { selectedPortalId = null },
+        modifier = modifier,
+      )
+    } else {
+      SystemsPortalList(
+        onSelectPortal = { selected -> selectedPortalId = selected.id },
+        modifier = modifier,
+      )
+    }
   }
 }
 
@@ -134,6 +174,9 @@ private fun SystemsPortalList(
   onSelectPortal: (ChadormaluSystemPortal) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val context = LocalContext.current
+  val autofillStatus = remember { AutofillHelper.getStatus(context) }
+
   Box(
     modifier = modifier.fillMaxSize().testTag("systems_list_screen"),
     contentAlignment = Alignment.TopCenter,
@@ -146,137 +189,150 @@ private fun SystemsPortalList(
           .padding(horizontal = 16.dp, vertical = 16.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(16.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
+      StaggeredEntrance(index = 0) {
+        Surface(
+          shape = RoundedCornerShape(22.dp),
+          color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+          modifier =
+            Modifier.fillMaxWidth()
+              .animatedAuroraGlow(MapnaCyan, ChadormaluAmber),
         ) {
-          Surface(
-            shape = CircleShape,
-            color = ChadormaluAmber.copy(alpha = 0.2f),
-            modifier = Modifier.size(44.dp),
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(
-                imageVector = Icons.Rounded.Language,
-                contentDescription = null,
-                tint = ChadormaluAmber,
-                modifier = Modifier.size(24.dp),
+            PulsingBeacon {
+              Surface(
+                shape = CircleShape,
+                color = ChadormaluAmber.copy(alpha = 0.22f),
+                modifier = Modifier.size(46.dp),
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(
+                    imageVector = Icons.Rounded.Language,
+                    contentDescription = null,
+                    tint = ChadormaluAmber,
+                    modifier = Modifier.size(24.dp),
+                  )
+                }
+              }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+              Text(
+                text = "سامانه‌های یکپارچه چادرملو",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = "بازشدن درون‌برنامه‌ای همراه با پشتیبانی اتوفیل گذرواژه گوگل و سامسونگ (${autofillStatus.providerLabel})",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
-          }
-          Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-              text = "سامانه‌های یکپارچه چادرملو",
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-              text = "هر سامانه مستقیماً درون همین صفحه باز می‌شود و از برنامه خارج نمی‌شوید.",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
           }
         }
       }
 
-      chadormaluPortals.forEach { portal ->
-        Card(
-          onClick = { onSelectPortal(portal) },
-          shape = RoundedCornerShape(22.dp),
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-          border = BorderStroke(1.2.dp, portal.accentColor.copy(alpha = 0.45f)),
-          elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-          modifier = Modifier.fillMaxWidth().testTag("system_portal_card_${portal.id}"),
-        ) {
-          Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+      chadormaluPortals.forEachIndexed { index, portal ->
+        val interactionSource = remember { MutableInteractionSource() }
+        StaggeredEntrance(index = index + 1) {
+          Card(
+            onClick = { onSelectPortal(portal) },
+            interactionSource = interactionSource,
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.2.dp, portal.accentColor.copy(alpha = 0.45f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+            modifier =
+              Modifier.fillMaxWidth()
+                .springPressScale(interactionSource)
+                .testTag("system_portal_card_${portal.id}"),
           ) {
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-              Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = portal.accentColor.copy(alpha = 0.16f),
-                modifier = Modifier.size(52.dp),
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
               ) {
-                Box(contentAlignment = Alignment.Center) {
-                  Icon(
-                    imageVector = portal.icon,
-                    contentDescription = portal.title,
-                    tint = portal.accentColor,
-                    modifier = Modifier.size(28.dp),
-                  )
-                }
-              }
-
-              Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-              ) {
-                Row(
-                  modifier = Modifier.fillMaxWidth(),
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.SpaceBetween,
+                Surface(
+                  shape = RoundedCornerShape(16.dp),
+                  color = portal.accentColor.copy(alpha = 0.16f),
+                  modifier = Modifier.size(54.dp),
                 ) {
-                  Text(
-                    text = portal.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                  )
-                  Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = portal.accentColor.copy(alpha = 0.16f),
-                  ) {
-                    Text(
-                      text = portal.domainLabel,
-                      style = MaterialTheme.typography.labelSmall,
-                      fontWeight = FontWeight.Bold,
-                      color = portal.accentColor,
-                      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                  Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                      imageVector = portal.icon,
+                      contentDescription = portal.title,
+                      tint = portal.accentColor,
+                      modifier = Modifier.size(28.dp),
                     )
                   }
                 }
+
+                Column(
+                  modifier = Modifier.weight(1f),
+                  verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                  Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                  ) {
+                    Text(
+                      text = portal.title,
+                      style = MaterialTheme.typography.titleMedium,
+                      fontWeight = FontWeight.Bold,
+                      color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Surface(
+                      shape = RoundedCornerShape(8.dp),
+                      color = portal.accentColor.copy(alpha = 0.16f),
+                    ) {
+                      Text(
+                        text = portal.domainLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = portal.accentColor,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                      )
+                    }
+                  }
+                  Text(
+                    text = portal.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+              }
+
+              Button(
+                onClick = { onSelectPortal(portal) },
+                shape = RoundedCornerShape(14.dp),
+                colors =
+                  ButtonDefaults.buttonColors(
+                    containerColor = portal.accentColor,
+                    contentColor = if (portal.accentColor == ChadormaluAmber) Color(0xFF1A1203) else Color.White,
+                  ),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+              ) {
                 Text(
-                  text = portal.description,
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  text = "ورود به ${portal.title}",
+                  style = MaterialTheme.typography.labelLarge,
+                  fontWeight = FontWeight.Bold,
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                  imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                  contentDescription = null,
+                  modifier = Modifier.size(18.dp),
                 )
               }
-            }
-
-            Button(
-              onClick = { onSelectPortal(portal) },
-              shape = RoundedCornerShape(14.dp),
-              colors =
-                ButtonDefaults.buttonColors(
-                  containerColor = portal.accentColor,
-                  contentColor = if (portal.accentColor == ChadormaluAmber) Color(0xFF1A1203) else Color.White,
-                ),
-              modifier = Modifier.fillMaxWidth().height(46.dp),
-            ) {
-              Text(
-                text = "ورود به ${portal.title}",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-              )
-              Spacer(modifier = Modifier.width(6.dp))
-              Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
             }
           }
         }
@@ -292,25 +348,33 @@ private fun InAppPortalBrowser(
   onCloseBrowser: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val context = LocalContext.current
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var currentTitle by remember(portal.id) { mutableStateOf(portal.title) }
   var currentUrl by remember(portal.id) { mutableStateOf(portal.url) }
   var progress by remember { mutableIntStateOf(0) }
   var canGoBack by remember { mutableStateOf(false) }
   var canGoForward by remember { mutableStateOf(false) }
-  var loadErrorMessage by remember { mutableStateOf<String?>(null) }
+  var fallbackAttemptIndex by remember(portal.id) { mutableIntStateOf(0) }
+  var loadErrorMessage by remember(portal.id) { mutableStateOf<String?>(null) }
+  var pendingSslHandler by remember { mutableStateOf<SslErrorHandler?>(null) }
+  var pendingSslUrl by remember { mutableStateOf<String?>(null) }
 
   BackHandler {
     val wv = webViewRef
     if (wv != null && wv.canGoBack()) {
       wv.goBack()
     } else {
+      AutofillHelper.commitAutofill(context)
       onCloseBrowser()
     }
   }
 
   DisposableEffect(portal.id) {
     onDispose {
+      AutofillHelper.commitAutofill(context)
+      pendingSslHandler?.cancel()
+      pendingSslHandler = null
       webViewRef?.stopLoading()
       webViewRef?.destroy()
       webViewRef = null
@@ -331,7 +395,10 @@ private fun InAppPortalBrowser(
           horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
           IconButton(
-            onClick = onCloseBrowser,
+            onClick = {
+              AutofillHelper.commitAutofill(context)
+              onCloseBrowser()
+            },
             modifier = Modifier.size(40.dp).testTag("browser_close_button"),
           ) {
             Icon(
@@ -358,6 +425,19 @@ private fun InAppPortalBrowser(
               color = portal.accentColor,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
+            )
+          }
+
+          IconButton(
+            onClick = {
+              AutofillHelper.requestAutofillOnWebView(context, webViewRef)
+            },
+            modifier = Modifier.size(38.dp).testTag("browser_autofill_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Key,
+              contentDescription = "تکمیل خودکار رمز گوگل و سامسونگ",
+              tint = ChadormaluAmber,
             )
           }
 
@@ -392,6 +472,7 @@ private fun InAppPortalBrowser(
           IconButton(
             onClick = {
               loadErrorMessage = null
+              fallbackAttemptIndex = 0
               webViewRef?.reload()
             },
             modifier = Modifier.size(38.dp).testTag("browser_refresh_button"),
@@ -403,7 +484,11 @@ private fun InAppPortalBrowser(
           }
         }
 
-        if (progress in 1..99) {
+        AnimatedVisibility(
+          visible = progress in 1..99,
+          enter = fadeIn() + expandVertically(),
+          exit = fadeOut() + shrinkVertically(),
+        ) {
           LinearProgressIndicator(
             progress = { progress / 100f },
             color = portal.accentColor,
@@ -414,18 +499,21 @@ private fun InAppPortalBrowser(
       }
     }
 
-    if (loadErrorMessage != null) {
+    AnimatedVisibility(
+      visible = loadErrorMessage != null,
+      enter = fadeIn() + expandVertically(),
+      exit = fadeOut() + shrinkVertically(),
+    ) {
       Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         modifier = Modifier.fillMaxWidth(),
       ) {
-        Row(
+        Column(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Row(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
@@ -438,36 +526,77 @@ private fun InAppPortalBrowser(
               text = loadErrorMessage.orEmpty(),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onErrorContainer,
+              modifier = Modifier.weight(1f),
             )
           }
-          Button(
-            onClick = {
-              loadErrorMessage = null
-              webViewRef?.loadUrl(currentUrl)
-            },
-            shape = RoundedCornerShape(10.dp),
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            Text("تلاش مجدد", style = MaterialTheme.typography.labelMedium)
+            Button(
+              onClick = {
+                loadErrorMessage = null
+                fallbackAttemptIndex = 0
+                webViewRef?.loadUrl(portal.url)
+              },
+              shape = RoundedCornerShape(10.dp),
+              modifier = Modifier.weight(1f),
+            ) {
+              Text("تلاش مجدد", style = MaterialTheme.typography.labelMedium)
+            }
+            if (portal.fallbackUrls.isNotEmpty()) {
+              OutlinedButton(
+                onClick = {
+                  val nextIdx = fallbackAttemptIndex % portal.fallbackUrls.size
+                  val altUrl = portal.fallbackUrls[nextIdx]
+                  fallbackAttemptIndex++
+                  loadErrorMessage = null
+                  currentUrl = altUrl
+                  webViewRef?.loadUrl(altUrl)
+                },
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.weight(1f),
+              ) {
+                Text("نشانی جایگزین", style = MaterialTheme.typography.labelMedium)
+              }
+            }
           }
         }
       }
     }
 
     AndroidView(
-      factory = { context ->
-        WebView(context).apply {
+      factory = { ctx ->
+        WebView(ctx).apply {
           layoutParams =
             ViewGroup.LayoutParams(
               ViewGroup.LayoutParams.MATCH_PARENT,
               ViewGroup.LayoutParams.MATCH_PARENT,
             )
-          settings.javaScriptEnabled = true
-          settings.domStorageEnabled = true
-          settings.useWideViewPort = true
-          settings.loadWithOverviewMode = true
-          settings.setSupportZoom(true)
-          settings.builtInZoomControls = true
-          settings.displayZoomControls = false
+          AutofillHelper.configureViewForAutofill(this)
+
+          val defaultUa = WebSettings.getDefaultUserAgent(ctx)
+          settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            setSupportZoom(true)
+            builtInZoomControls = true
+            displayZoomControls = false
+            allowContentAccess = true
+            loadsImagesAutomatically = true
+            javaScriptCanOpenWindowsAutomatically = true
+            setSupportMultipleWindows(false)
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            cacheMode = WebSettings.LOAD_DEFAULT
+            userAgentString = defaultUa.replace("; wv", "")
+          }
+
+          val cookieManager = CookieManager.getInstance()
+          cookieManager.setAcceptCookie(true)
+          cookieManager.setAcceptThirdPartyCookies(this, true)
 
           webViewClient =
             object : WebViewClient() {
@@ -475,9 +604,18 @@ private fun InAppPortalBrowser(
                 view: WebView?,
                 request: WebResourceRequest?,
               ): Boolean {
-                val scheme = request?.url?.scheme?.lowercase()
-                // Keep all http/https navigation inside this embedded WebView — never exit to Chrome
-                return scheme != "http" && scheme != "https"
+                val uri = request?.url ?: return false
+                val scheme = uri.scheme?.lowercase()
+                if (scheme == "http" || scheme == "https") {
+                  // Keep all web navigation inside this embedded WebView
+                  return false
+                }
+                if (scheme == "tel" || scheme == "mailto") {
+                  runCatching {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                  }
+                }
+                return true
               }
 
               override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
@@ -491,6 +629,25 @@ private fun InAppPortalBrowser(
                 if (!url.isNullOrBlank()) currentUrl = url
                 canGoBack = view?.canGoBack() == true
                 canGoForward = view?.canGoForward() == true
+                CookieManager.getInstance().flush()
+              }
+
+              override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?,
+              ) {
+                val failingUrl = error?.url.orEmpty()
+                val nextAlt = portal.fallbackUrls.getOrNull(fallbackAttemptIndex)
+                if (nextAlt != null && nextAlt.startsWith("http://")) {
+                  handler?.cancel()
+                  fallbackAttemptIndex++
+                  currentUrl = nextAlt
+                  view?.loadUrl(nextAlt)
+                } else {
+                  pendingSslHandler = handler
+                  pendingSslUrl = failingUrl.ifBlank { currentUrl }
+                }
               }
 
               override fun onReceivedError(
@@ -498,8 +655,23 @@ private fun InAppPortalBrowser(
                 request: WebResourceRequest?,
                 error: WebResourceError?,
               ) {
-                if (request?.isForMainFrame == true) {
-                  loadErrorMessage = "امکان بارگذاری صفحه وجود ندارد. اتصال اینترنت را بررسی کنید."
+                if (request?.isForMainFrame != true) return
+                // Ignore transient unknown/aborted errors triggered by redirects
+                if (error?.errorCode == ERROR_UNKNOWN) return
+
+                val nextFallback = portal.fallbackUrls.getOrNull(fallbackAttemptIndex)
+                if (nextFallback != null) {
+                  fallbackAttemptIndex++
+                  currentUrl = nextFallback
+                  view?.post { view.loadUrl(nextFallback) }
+                } else {
+                  val detail = error?.description?.toString().orEmpty()
+                  loadErrorMessage =
+                    if (detail.isNotBlank()) {
+                      "امکان بارگذاری صفحه وجود ندارد ($detail). اتصال اینترنت یا فیلترشکن را بررسی و تلاش مجدد بزنید."
+                    } else {
+                      "امکان بارگذاری صفحه وجود ندارد. اتصال اینترنت را بررسی کنید."
+                    }
                 }
               }
             }
@@ -522,6 +694,53 @@ private fun InAppPortalBrowser(
         }
       },
       modifier = Modifier.weight(1f).fillMaxWidth(),
+    )
+  }
+
+  if (pendingSslHandler != null) {
+    AlertDialog(
+      onDismissRequest = {
+        pendingSslHandler?.cancel()
+        pendingSslHandler = null
+      },
+      icon = {
+        Icon(
+          imageVector = Icons.Rounded.Security,
+          contentDescription = null,
+          tint = ChadormaluAmber,
+        )
+      },
+      title = { Text("تأیید گواهی امنیتی سامانه") },
+      text = {
+        Text(
+          "گواهی امنیتی نشانی ${pendingSslUrl.orEmpty()} توسط سیستم به‌طور خودکار تأیید نشد. می‌توانید با مسئولیت خود ادامه دهید یا نسخه جایگزین را امتحان کنید.",
+        )
+      },
+      confirmButton = {
+        Button(
+          onClick = {
+            pendingSslHandler?.proceed()
+            pendingSslHandler = null
+          },
+        ) {
+          Text("ادامه به سامانه")
+        }
+      },
+      dismissButton = {
+        TextButton(
+          onClick = {
+            pendingSslHandler?.cancel()
+            pendingSslHandler = null
+            val httpAlt = portal.fallbackUrls.firstOrNull { it.startsWith("http://") }
+            if (httpAlt != null) {
+              currentUrl = httpAlt
+              webViewRef?.loadUrl(httpAlt)
+            }
+          },
+        ) {
+          Text("انصراف / نسخه HTTP")
+        }
+      },
     )
   }
 }

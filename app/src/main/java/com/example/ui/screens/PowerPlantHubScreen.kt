@@ -2,8 +2,8 @@ package com.example.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -43,10 +44,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.components.StaggeredEntrance
+import com.example.ui.components.springPressScale
 import com.example.ui.theme.MapnaCyan
 import com.example.ui.theme.MapnaDeepBlue
 import com.example.ui.theme.SolarSunGold
@@ -74,45 +76,19 @@ fun PowerPlantHubScreen(
     ) {
       BreadcrumbBar(items = listOf("خانه", "مجتمع صنعتی", "نیروگاه"))
 
-      Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
-        tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(16.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = MapnaCyan.copy(alpha = 0.14f),
-            modifier = Modifier.size(46.dp),
-          ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(
-                imageVector = Icons.Rounded.Bolt,
-                contentDescription = null,
-                tint = MapnaCyan,
-                modifier = Modifier.size(26.dp),
-              )
-            }
-          }
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              text = "بخش نیروگاهی مجتمع صنعتی چادرملو",
-              style = MaterialTheme.typography.titleMedium,
-              color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-              text =
-                "تأمین برق پایدار واحدهای گندله‌سازی، احیا مستقیم و فولادسازی از طریق نیروگاه سیکل ترکیبی ۴۹۲ مگاواتی سرو و نیروگاه‌های خورشیدی چادرملو",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
+      StaggeredEntrance(index = 0) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(
+            text = "انتخاب نیروگاه",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+          )
+          Text(
+            text = "برای ورود به بخش‌های معرفی، تجهیزات و نکات بهره‌برداری یکی را انتخاب کنید",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
 
@@ -206,18 +182,20 @@ private fun PowerOptionCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val interactionSource = remember { MutableInteractionSource() }
   Card(
     onClick = onClick,
-    modifier = modifier.testTag(testTag),
+    interactionSource = interactionSource,
+    modifier = modifier.springPressScale(interactionSource).testTag(testTag),
     shape = RoundedCornerShape(24.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
       Box(modifier = Modifier.fillMaxWidth().height(165.dp)) {
-        Image(
-          painter = painterResource(id = imageRes),
+        DrawableBannerImage(
+          imageRes = imageRes,
           contentDescription = title,
           contentScale = ContentScale.Crop,
           modifier = Modifier.fillMaxSize(),

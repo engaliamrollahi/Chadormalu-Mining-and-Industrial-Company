@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.QrCode2
@@ -63,8 +64,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.draw.clip
 import com.example.model.EquipmentCatalog
 import com.example.model.EquipmentCategory
+import com.example.model.EquipmentDatasheetRepository
 import com.example.model.EquipmentItem
 import com.example.util.BarcodeBitmapGenerator
 import com.example.util.BarcodeOutputType
@@ -72,6 +76,7 @@ import com.example.viewmodel.AiAssistantViewModel
 
 private enum class LibrarySubTab(val title: String, val testTag: String) {
   SEARCH("جستجو تجهیزات", "library_tab_search"),
+  DATASHEETS("دیتاشیت‌ها", "library_tab_datasheets"),
   GLOSSARY("واژه‌نامه نیروگاه", "library_tab_glossary"),
   SCANNER("بارکدخوان", "library_tab_scanner"),
   GENERATOR("بارکد ساز", "library_tab_generator"),
@@ -117,6 +122,7 @@ fun LibraryScreen(
                 imageVector =
                   when (tab) {
                     LibrarySubTab.SEARCH -> Icons.Rounded.Search
+                    LibrarySubTab.DATASHEETS -> Icons.Rounded.Description
                     LibrarySubTab.GLOSSARY -> Icons.Rounded.MenuBook
                     LibrarySubTab.SCANNER -> Icons.Rounded.QrCodeScanner
                     LibrarySubTab.GENERATOR -> Icons.Rounded.QrCode2
@@ -148,6 +154,9 @@ fun LibraryScreen(
                 selectedTabIndex = LibrarySubTab.AI_CHAT.ordinal
               },
             )
+
+          LibrarySubTab.DATASHEETS ->
+            EquipmentDatasheetPane()
 
           LibrarySubTab.GLOSSARY ->
             PowerPlantGlossaryPane(
@@ -203,6 +212,23 @@ private fun EquipmentSearchPane(
 ) {
   var searchQuery by rememberSaveable { mutableStateOf("") }
   var selectedCategory by rememberSaveable { mutableStateOf(EquipmentCategory.ALL) }
+  var activeDatasheetCode by rememberSaveable { mutableStateOf<String?>(null) }
+
+  val activeDatasheetItem =
+    remember(activeDatasheetCode) {
+      activeDatasheetCode?.let { EquipmentCatalog.findByCode(it) }
+    }
+  val activeDatasheet =
+    remember(activeDatasheetCode) {
+      activeDatasheetCode?.let { EquipmentDatasheetRepository.findByCode(it) }
+    }
+  if (activeDatasheetItem != null && activeDatasheet != null) {
+    EquipmentDatasheetBottomSheet(
+      item = activeDatasheetItem,
+      datasheet = activeDatasheet,
+      onDismiss = { activeDatasheetCode = null },
+    )
+  }
 
   val filteredItems =
     remember(searchQuery, selectedCategory) {
@@ -297,6 +323,7 @@ private fun EquipmentSearchPane(
         items(filteredItems, key = { it.code }) { item ->
           EquipmentCard(
             item = item,
+            onOpenDatasheet = { activeDatasheetCode = item.code },
             onGenerateBarcode = { onGenerateBarcode(item) },
             onAskAi = { onAskAiAboutEquipment(item) },
           )
@@ -309,6 +336,7 @@ private fun EquipmentSearchPane(
 @Composable
 private fun EquipmentCard(
   item: EquipmentItem,
+  onOpenDatasheet: () -> Unit,
   onGenerateBarcode: () -> Unit,
   onAskAi: () -> Unit,
 ) {
@@ -320,33 +348,13 @@ private fun EquipmentCard(
     modifier = Modifier.fillMaxWidth().testTag("equipment_card_${item.code}"),
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Surface(
-          shape = RoundedCornerShape(10.dp),
-          color = MaterialTheme.colorScheme.primaryContainer,
-        ) {
-          Text(
-            text = item.code,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-          )
-        }
-        Text(
-          text = item.category.label,
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.secondary,
-          fontWeight = FontWeight.SemiBold,
-        )
-      }
+      EquipmentPhotoBanner(
+        item = item,
+        modifier = Modifier.fillMaxWidth().height(152.dp).clip(RoundedCornerShape(14.dp)),
+      )
 
       Text(
         text = item.name,
@@ -369,35 +377,52 @@ private fun EquipmentCard(
 
       Row(
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
+        FilledTonalButton(
+          onClick = onOpenDatasheet,
+          shape = RoundedCornerShape(12.dp),
+          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+          modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("datasheet_btn_${item.code}"),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.Description,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+          )
+          Spacer(modifier = Modifier.width(4.dp))
+          Text("دیتاشیت", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+
         FilledTonalButton(
           onClick = onGenerateBarcode,
           shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.weight(1f).testTag("generate_barcode_${item.code}"),
+          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+          modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("generate_barcode_${item.code}"),
         ) {
           Icon(
             imageVector = Icons.Rounded.QrCode2,
             contentDescription = null,
-            modifier = Modifier.size(17.dp),
+            modifier = Modifier.size(16.dp),
           )
-          Spacer(modifier = Modifier.width(6.dp))
-          Text("بارکد تجهیز", style = MaterialTheme.typography.labelMedium)
+          Spacer(modifier = Modifier.width(4.dp))
+          Text("بارکد", style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
 
         Button(
           onClick = onAskAi,
           shape = RoundedCornerShape(12.dp),
+          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
           colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-          modifier = Modifier.weight(1f).testTag("ask_ai_${item.code}"),
+          modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("ask_ai_${item.code}"),
         ) {
           Icon(
             imageVector = Icons.Rounded.AutoAwesome,
             contentDescription = null,
-            modifier = Modifier.size(17.dp),
+            modifier = Modifier.size(16.dp),
           )
-          Spacer(modifier = Modifier.width(6.dp))
-          Text("سؤال از AI", style = MaterialTheme.typography.labelMedium)
+          Spacer(modifier = Modifier.width(4.dp))
+          Text("سؤال AI", style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
       }
     }

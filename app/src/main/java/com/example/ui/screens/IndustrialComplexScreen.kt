@@ -2,8 +2,8 @@ package com.example.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,10 +38,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.components.StaggeredEntrance
+import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
@@ -69,56 +71,66 @@ fun IndustrialComplexScreen(
     ) {
       BreadcrumbBar(items = listOf("خانه", "مجتمع صنعتی"))
 
-      Text(
-        text = "واحدهای مجتمع صنعتی چادرملو (اردکان)",
-        style = MaterialTheme.typography.headlineSmall,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      Text(
-        text =
-          "مجتمع صنعتی چادرملو در کیلومتر ۲۵ جاده اردکان - نائین (۷۸۰ هکتار) با هدف تکمیل زنجیره تولید فولاد و تأمین پایدار برق صنعتی احداث شده است.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      StaggeredEntrance(index = 0) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(
+            text = "واحدهای مجتمع صنعتی اردکان",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+          )
+          Text(
+            text = "کیلومتر ۲۵ جاده اردکان - نائین • بخش مورد نظر را انتخاب کنید",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
 
       // Option 1: نیروگاه
-      IndustrialUnitCard(
-        title = "نیروگاه",
-        subtitle = "نیروگاه سیکل ترکیبی ۴۹۲ مگاواتی سرو چادرملو و نیروگاه‌های خورشیدی در استان یزد",
-        badge = "۲ گزینه نیروگاهی",
-        imageRes = R.drawable.img_combined_cycle_plant,
-        icon = Icons.Rounded.Bolt,
-        accentColor = MapnaCyan,
-        metaItems = listOf("نیروگاه خورشیدی", "نیروگاه سیکل ترکیبی"),
-        testTag = "industrial_power_plant_option",
-        onClick = onPowerPlantClick,
-      )
+      StaggeredEntrance(index = 0) {
+        IndustrialUnitCard(
+          title = "نیروگاه",
+          subtitle = "نیروگاه خورشیدی امید (۱۰ مگاوات) و سیکل ترکیبی سرو (۴۹۲ مگاوات)",
+          badge = "۲ گزینه",
+          imageRes = R.drawable.img_combined_cycle_plant,
+          icon = Icons.Rounded.Bolt,
+          accentColor = MapnaCyan,
+          metaItems = listOf("خورشیدی", "سیکل ترکیبی"),
+          testTag = "industrial_power_plant_option",
+          onClick = onPowerPlantClick,
+        )
+      }
 
       // Option 2: فولاد سازی
-      IndustrialUnitCard(
-        title = "فولاد سازی",
-        subtitle = "تولید سالانه حدود ۱ میلیون تن شمش فولادی (بیلت و بلوم) از آهن اسفنجی در اردکان",
-        badge = "۱ میلیون تن/سال",
-        imageRes = R.drawable.img_steel_plant,
-        icon = Icons.Rounded.LocalFireDepartment,
-        accentColor = ChadormaluAmber,
-        metaItems = listOf("بیلت و بلوم", "زنجیره نهایی فولاد"),
-        testTag = "industrial_steelmaking_option",
-        onClick = onSteelmakingClick,
-      )
+      StaggeredEntrance(index = 1) {
+        IndustrialUnitCard(
+          title = "فولاد سازی",
+          subtitle = "تولید سالانه ۱ میلیون تن شمش فولادی بیلت و بلوم از آهن اسفنجی",
+          badge = "۱ میلیون تن",
+          imageRes = R.drawable.img_steel_plant,
+          icon = Icons.Rounded.LocalFireDepartment,
+          accentColor = ChadormaluAmber,
+          metaItems = listOf("کوره قوس EAF", "ریخته‌گری CCM"),
+          testTag = "industrial_steelmaking_option",
+          onClick = onSteelmakingClick,
+        )
+      }
 
       // Option 3: گندله‌سازی و احیا مستقیم
-      IndustrialUnitCard(
-        title = "گندله‌سازی و احیا مستقیم",
-        subtitle = "کارخانه گندله‌سازی اردکان (۳.۴ میلیون تن) و کارخانه آهن اسفنجی مگامدول (۱.۵۵ میلیون تن)",
-        badge = "زنجیره میانی فولاد",
-        imageRes = R.drawable.img_mining_complex,
-        icon = Icons.Rounded.Grain,
-        accentColor = IronTerracotta,
-        metaItems = listOf("گندله ۳.۴ میلیون تن", "آهن اسفنجی ۱.۵۵ میلیون تن"),
-        testTag = "industrial_pelletizing_option",
-        onClick = onPelletizingClick,
-      )
+      StaggeredEntrance(index = 2) {
+        IndustrialUnitCard(
+          title = "گندله‌سازی و احیا مستقیم",
+          subtitle = "تولید گندله (۳.۴ میلیون تن) و آهن اسفنجی مگامدول (۱.۵۵ میلیون تن)",
+          badge = "زنجیره میانی",
+          imageRes = R.drawable.img_mining_complex,
+          icon = Icons.Rounded.Grain,
+          accentColor = IronTerracotta,
+          metaItems = listOf("گندله ۳.۴ م.ت", "آهن اسفنجی ۱.۵۵ م.ت"),
+          testTag = "industrial_pelletizing_option",
+          onClick = onPelletizingClick,
+        )
+      }
     }
   }
 }
@@ -171,13 +183,15 @@ private fun IndustrialUnitCard(
   testTag: String,
   onClick: () -> Unit,
 ) {
+  val interactionSource = remember { MutableInteractionSource() }
   Card(
     onClick = onClick,
-    modifier = Modifier.fillMaxWidth().testTag(testTag),
-    shape = RoundedCornerShape(22.dp),
+    interactionSource = interactionSource,
+    modifier = Modifier.fillMaxWidth().springPressScale(interactionSource).testTag(testTag),
+    shape = RoundedCornerShape(20.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.3f)),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -185,10 +199,10 @@ private fun IndustrialUnitCard(
       horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       Box(
-        modifier = Modifier.size(width = 104.dp, height = 112.dp).clip(RoundedCornerShape(16.dp)),
+        modifier = Modifier.size(width = 92.dp, height = 98.dp).clip(RoundedCornerShape(14.dp)),
       ) {
-        Image(
-          painter = painterResource(id = imageRes),
+        DrawableBannerImage(
+          imageRes = imageRes,
           contentDescription = title,
           contentScale = ContentScale.Crop,
           modifier = Modifier.fillMaxSize(),
@@ -203,15 +217,15 @@ private fun IndustrialUnitCard(
               ),
         )
         Surface(
-          shape = RoundedCornerShape(10.dp),
+          shape = RoundedCornerShape(9.dp),
           color = accentColor,
-          modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
+          modifier = Modifier.align(Alignment.BottomStart).padding(6.dp),
         ) {
           Icon(
             imageVector = icon,
             contentDescription = null,
             tint = Color.White,
-            modifier = Modifier.padding(6.dp).size(18.dp),
+            modifier = Modifier.padding(5.dp).size(16.dp),
           )
         }
       }

@@ -1,10 +1,15 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +74,10 @@ import com.example.data.UserPreferencesState
 import com.example.model.AppSectionRoute
 import com.example.model.ChadormaluRepository
 import com.example.model.UnitDetailContent
+import com.example.ui.components.PulsingBeacon
+import com.example.ui.components.StaggeredEntrance
+import com.example.ui.components.animatedAuroraGlow
+import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.CobaltAccent
 import com.example.ui.theme.EmeraldEco
@@ -129,40 +138,49 @@ fun ProfileScreen(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       // Main User Profile Card
-      Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-        tonalElevation = 3.dp,
-        modifier = Modifier.fillMaxWidth().testTag("profile_header_card"),
-      ) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(18.dp),
-          verticalArrangement = Arrangement.spacedBy(14.dp),
+      StaggeredEntrance(index = 0) {
+        Surface(
+          shape = RoundedCornerShape(24.dp),
+          color = MaterialTheme.colorScheme.surface,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+          tonalElevation = 3.dp,
+          modifier = Modifier.fillMaxWidth().testTag("profile_header_card"),
         ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+          Column(
+            modifier =
+              Modifier.fillMaxWidth()
+                .animatedAuroraGlow(
+                  primaryColor = currentAvatar.color,
+                  secondaryColor = MapnaCyan,
+                )
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
           ) {
-            Box(
-              modifier =
-                Modifier.size(68.dp)
-                  .clip(CircleShape)
-                  .background(
-                    Brush.linearGradient(
-                      listOf(currentAvatar.color, currentAvatar.color.copy(alpha = 0.72f)),
-                    ),
-                  ),
-              contentAlignment = Alignment.Center,
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-              Icon(
-                imageVector = currentAvatar.icon,
-                contentDescription = prefs.userName,
-                tint = Color.White,
-                modifier = Modifier.size(36.dp),
-              )
-            }
+              PulsingBeacon(minScale = 0.96f, maxScale = 1.04f) {
+                Box(
+                  modifier =
+                    Modifier.size(68.dp)
+                      .clip(CircleShape)
+                      .background(
+                        Brush.linearGradient(
+                          listOf(currentAvatar.color, currentAvatar.color.copy(alpha = 0.72f)),
+                        ),
+                      ),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(
+                    imageVector = currentAvatar.icon,
+                    contentDescription = prefs.userName,
+                    tint = Color.White,
+                    modifier = Modifier.size(36.dp),
+                  )
+                }
+              }
 
             Column(
               modifier = Modifier.weight(1f),
@@ -205,71 +223,92 @@ fun ProfileScreen(
           }
         }
       }
-
-      // Stats Row: Visited Units & Bookmarked Units
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        ProfileStatCard(
-          icon = Icons.Rounded.Explore,
-          iconColor = MapnaCyan,
-          value = "$visitedCount / $totalUnits",
-          label = "واحدهای بررسی‌شده",
-          modifier = Modifier.weight(1f),
-        )
-        ProfileStatCard(
-          icon = Icons.Rounded.Bookmark,
-          iconColor = ChadormaluAmber,
-          value = "${bookmarkedUnits.size}",
-          label = "واحدهای نشان‌شده",
-          modifier = Modifier.weight(1f),
-        )
       }
 
-      // Exploration Progress Card
-      Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.padding(16.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
+      // Stats Row: Visited Units & Bookmarked Units
+      StaggeredEntrance(index = 1) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = "پیشرفت آشنایی با واحدهای چادرملو",
-              style = MaterialTheme.typography.titleSmall,
-              color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-              text = "${((visitedCount.toFloat() / totalUnits) * 100).toInt()}٪",
-              style = MaterialTheme.typography.labelLarge,
-              color = MaterialTheme.colorScheme.primary,
-              fontWeight = FontWeight.Bold,
-            )
-          }
-          LinearProgressIndicator(
-            progress = { if (totalUnits > 0) visitedCount.toFloat() / totalUnits else 0f },
-            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-            color = EmeraldEco,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+          ProfileStatCard(
+            icon = Icons.Rounded.Explore,
+            iconColor = MapnaCyan,
+            value = "$visitedCount / $totalUnits",
+            label = "واحدهای بررسی‌شده",
+            modifier = Modifier.weight(1f),
+          )
+          ProfileStatCard(
+            icon = Icons.Rounded.Bookmark,
+            iconColor = ChadormaluAmber,
+            value = "${bookmarkedUnits.size}",
+            label = "واحدهای نشان‌شده",
+            modifier = Modifier.weight(1f),
           )
         }
       }
 
+      // Exploration Progress Card
+      val targetProgress = if (totalUnits > 0) visitedCount.toFloat() / totalUnits else 0f
+      val animatedProgress by
+        animateFloatAsState(
+          targetValue = targetProgress,
+          animationSpec = spring(stiffness = Spring.StiffnessLow),
+          label = "profile_progress",
+        )
+      val animatedPercent by
+        animateIntAsState(
+          targetValue = ((targetProgress) * 100).toInt(),
+          animationSpec = spring(stiffness = Spring.StiffnessLow),
+          label = "profile_percent",
+        )
+
+      StaggeredEntrance(index = 2) {
+        Surface(
+          shape = RoundedCornerShape(20.dp),
+          color = MaterialTheme.colorScheme.surface,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = "پیشرفت آشنایی با واحدهای چادرملو",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = "${animatedPercent}٪",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+              )
+            }
+            LinearProgressIndicator(
+              progress = { animatedProgress },
+              modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+              color = EmeraldEco,
+              trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            )
+          }
+        }
+      }
+
       // Bookmarked Units Section
-      Text(
-        text = "واحدهای نشان‌شده",
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
+      StaggeredEntrance(index = 3) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          Text(
+            text = "واحدهای نشان‌شده",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+          )
 
       if (bookmarkedUnits.isEmpty()) {
         Surface(
@@ -309,6 +348,8 @@ fun ProfileScreen(
               onClick = { onNavigateToUnit(unit.route) },
             )
           }
+        }
+      }
         }
       }
     }
@@ -374,12 +415,14 @@ private fun BookmarkedUnitItem(
   unit: UnitDetailContent,
   onClick: () -> Unit,
 ) {
+  val interactionSource = remember { MutableInteractionSource() }
   Card(
     onClick = onClick,
+    interactionSource = interactionSource,
     shape = RoundedCornerShape(18.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().springPressScale(interactionSource),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(12.dp),

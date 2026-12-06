@@ -1,5 +1,14 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,9 +32,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -77,23 +88,33 @@ fun AppTopBar(
           Spacer(modifier = Modifier.width(2.dp))
         }
 
-        Column(modifier = Modifier.padding(end = 4.dp)) {
-          Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-          if (!subtitle.isNullOrBlank()) {
+        AnimatedContent(
+          targetState = title to subtitle,
+          transitionSpec = {
+            (fadeIn() + slideInVertically { -it / 4 }) togetherWith
+              (fadeOut() + slideOutVertically { it / 4 })
+          },
+          label = "top_bar_title_anim",
+          modifier = Modifier.padding(end = 4.dp),
+        ) { (animTitle, animSubtitle) ->
+          Column {
             Text(
-              text = subtitle,
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              text = animTitle,
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
+            if (!animSubtitle.isNullOrBlank()) {
+              Text(
+                text = animSubtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
           }
         }
       }
@@ -120,6 +141,16 @@ fun AppTopBar(
         }
 
         if (isBookmarked != null && onToggleBookmark != null) {
+          val bookmarkScale by
+            animateFloatAsState(
+              targetValue = if (isBookmarked) 1.18f else 1f,
+              animationSpec =
+                spring(
+                  dampingRatio = Spring.DampingRatioMediumBouncy,
+                  stiffness = Spring.StiffnessMedium,
+                ),
+              label = "bookmark_scale",
+            )
           IconButton(
             onClick = onToggleBookmark,
             modifier = Modifier.minimumInteractiveComponentSize().testTag("bookmark_button"),
@@ -131,6 +162,11 @@ fun AppTopBar(
                   if (isBookmarked) R.string.bookmark_remove_desc else R.string.bookmark_add_desc,
                 ),
               tint = if (isBookmarked) ChadormaluAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier =
+                Modifier.graphicsLayer {
+                  scaleX = bookmarkScale
+                  scaleY = bookmarkScale
+                },
             )
           }
         }
