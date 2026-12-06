@@ -27,20 +27,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Factory
 import androidx.compose.material.icons.rounded.Landscape
-import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,9 +56,6 @@ import com.example.ui.theme.MapnaCyan
 
 @Composable
 fun HomeScreen(
-  userName: String,
-  visitedCount: Int,
-  totalUnitsCount: Int,
   hapticsEnabled: Boolean,
   onIndustrialClick: () -> Unit,
   onMiningClick: () -> Unit,
@@ -88,72 +82,6 @@ fun HomeScreen(
           .padding(horizontal = 16.dp, vertical = 16.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      // Personalized Welcome & Exploration Progress Banner
-      Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.padding(18.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-              Icon(
-                imageVector = Icons.Rounded.Verified,
-                contentDescription = null,
-                tint = ChadormaluAmber,
-                modifier = Modifier.size(18.dp),
-              )
-              Spacer(modifier = Modifier.width(6.dp))
-              Text(
-                text = "خوش آمدید، $userName",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-              )
-            }
-            Surface(
-              shape = RoundedCornerShape(50),
-              color = MaterialTheme.colorScheme.surface,
-            ) {
-              Text(
-                text = "$visitedCount از $totalUnitsCount واحد",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-              )
-            }
-          }
-
-          Text(
-            text = "بخش‌های اصلی چادرملو",
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          Text(
-            text =
-              "تکمیل زنجیره ارزش از استخراج سنگ‌آهن و تولید کنسانتره در مجتمع معدنی تا گندله‌سازی، آهن اسفنجی، فولادسازی و نیروگاه‌ها در مجتمع صنعتی اردکان.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-
-          LinearProgressIndicator(
-            progress = { if (totalUnitsCount > 0) visitedCount.toFloat() / totalUnitsCount else 0f },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-            color = ChadormaluAmber,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-          )
-        }
-      }
-
       // Two Main Divisions: مجتمع صنعتی & مجتمع معدنی
       BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val isWide = maxWidth >= 600.dp

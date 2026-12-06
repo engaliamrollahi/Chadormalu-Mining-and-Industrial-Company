@@ -31,7 +31,7 @@ data class UserPreferencesState(
   val userDepartment: String = "بخش فنی و مهندسی",
   val userRole: String = "بازدیدکننده سازمانی",
   val avatarIndex: Int = 0,
-  val themeMode: ThemeMode = ThemeMode.SYSTEM,
+  val themeMode: ThemeMode = ThemeMode.DARK,
   val fontScaleMode: FontScaleMode = FontScaleMode.NORMAL,
   val hapticsEnabled: Boolean = true,
   val showPowerEstimator: Boolean = true,
@@ -62,8 +62,8 @@ class UserPreferencesRepository(private val context: Context) {
         userRole = prefs[Keys.USER_ROLE] ?: "بازدیدکننده سازمانی",
         avatarIndex = prefs[Keys.AVATAR_INDEX] ?: 0,
         themeMode =
-          runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.name) }
-            .getOrDefault(ThemeMode.SYSTEM),
+          runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: ThemeMode.DARK.name) }
+            .getOrDefault(ThemeMode.DARK),
         fontScaleMode =
           runCatching { FontScaleMode.valueOf(prefs[Keys.FONT_SCALE] ?: FontScaleMode.NORMAL.name) }
             .getOrDefault(FontScaleMode.NORMAL),

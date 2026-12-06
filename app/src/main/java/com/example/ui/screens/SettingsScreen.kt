@@ -247,7 +247,7 @@ fun SettingsScreen(
               modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("درباره", style = MaterialTheme.typography.labelLarge)
+            Text("درباره شرکت", style = MaterialTheme.typography.labelLarge)
           }
         }
 

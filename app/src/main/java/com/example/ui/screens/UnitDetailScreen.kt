@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Engineering
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.SettingsSuggest
 import androidx.compose.material3.FilterChip
@@ -50,6 +52,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.model.MetricSpec
 import com.example.model.UnitDetailContent
@@ -231,7 +234,7 @@ fun UnitDetailScreen(
             }
 
             Row(
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               content.subsystems.forEachIndexed { index, subsystem ->
@@ -273,20 +276,22 @@ fun UnitDetailScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
                 subsystem.specs.forEach { spec ->
                   Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                   ) {
                     Text(
                       text = spec.label,
                       style = MaterialTheme.typography.bodySmall,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.weight(1f),
                     )
                     Text(
                       text = if (spec.unit.isNotEmpty()) "${spec.value} ${spec.unit}" else spec.value,
                       style = MaterialTheme.typography.labelMedium,
                       fontWeight = FontWeight.Bold,
                       color = MaterialTheme.colorScheme.onSurface,
+                      textAlign = TextAlign.End,
                     )
                   }
                 }
@@ -345,6 +350,65 @@ fun UnitDetailScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                 }
+              }
+            }
+          }
+        }
+      }
+
+      // Operational, Maintenance & Safety Notes
+      if (content.operationalNotes.isNotEmpty()) {
+        Surface(
+          shape = RoundedCornerShape(20.dp),
+          color = MaterialTheme.colorScheme.surface,
+          border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.4f)),
+          modifier = Modifier.fillMaxWidth().testTag("operational_notes_card"),
+        ) {
+          Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Icon(
+                imageVector = Icons.Rounded.Engineering,
+                contentDescription = null,
+                tint = ChadormaluAmber,
+                modifier = Modifier.size(20.dp),
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text(
+                text = "نکات کلیدی بهره‌برداری، نگهداری و ایمنی",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+            content.operationalNotes.forEachIndexed { index, note ->
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+              ) {
+                Surface(
+                  shape = CircleShape,
+                  color = ChadormaluAmber.copy(alpha = 0.18f),
+                  modifier = Modifier.size(24.dp),
+                ) {
+                  Box(contentAlignment = Alignment.Center) {
+                    Text(
+                      text = "${index + 1}",
+                      style = MaterialTheme.typography.labelSmall,
+                      fontWeight = FontWeight.Bold,
+                      color = ChadormaluAmber,
+                    )
+                  }
+                }
+                Text(
+                  text = note,
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  modifier = Modifier.weight(1f),
+                )
               }
             }
           }
@@ -516,6 +580,15 @@ private fun PowerGenerationEstimatorCard(mode: PowerEstimatorMode) {
             )
           }
         }
+      }
+
+      if (isSolar) {
+        Text(
+          text =
+            "نکته مهندسی: برخلاف تصور عموم، افزایش دمای محیط و خودگرمایی سلول راندمان را کاهش می‌دهد؛ بنابراین خنک‌بودن هوا در روزهای آفتابی، شستشوی گردوغبار و سلامت دیودهای بای‌پس تولید واقعی را افزایش می‌دهند.",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
     }
   }

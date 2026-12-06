@@ -124,13 +124,133 @@ object EquipmentCatalog {
       ),
       EquipmentItem(
         code = "CH-SOL-501",
-        name = "آرایه فتوولتائیک و اینورتر خورشیدی",
+        name = "آرایه فتوولتائیک و پنل سیلیکونی",
         category = EquipmentCategory.POWER,
         location = "سایت نیروگاه خورشیدی اردکان",
-        capacityOrRating = "واحد ۱۰ مگاواتی انرژی پاک",
-        manufacturerOrType = "پنل فتوولتائیک راندمان بالا و اینورتر صنعتی",
+        capacityOrRating = "واحد ۱۰ مگاواتی • Voc ≈ ۰.۷V هر سلول",
+        manufacturerOrType = "ماژول سیلیکونی ناخالصی بور/فسفر (بازده زیر ۳۰٪)",
         description =
-          "تبدیل مستقیم تابش خورشید به انرژی الکتریکی در راستای کاهش انتشار کربن و توسعه فولاد سبز چادرملو.",
+          "تبدیل مستقیم فوتون‌های نور خورشید به جریان DC در رشته‌های سری-موازی با ساختار اطمینان بالا و دیود بای‌پس جهت کاهش تلفات سایه‌افتادگی.",
+      ),
+      EquipmentItem(
+        code = "CH-SOL-502",
+        name = "اینورتر مرکزی و استرینگ خورشیدی (DC/AC)",
+        category = EquipmentCategory.POWER,
+        location = "سایت‌های خورشیدی اردکان، خضرآباد و بهاباد",
+        capacityOrRating = "تبدیل باس DC به باس AC هم‌فاز شبکه",
+        manufacturerOrType = "اینورتر صنعتی مجهز به ردیاب نقطه توان بیشینه (MPPT)",
+        description =
+          "تبدیل جریان مستقیم خروجی پنل‌ها به برق متناوب استاندارد شبکه، همراه با مدیریت تزریق متصل به شبکه (On-Grid) و پایش تلفات حرارتی.",
+      ),
+      EquipmentItem(
+        code = "CH-SOL-503",
+        name = "سازه نگهدارنده و ردیاب خورشیدی (Tracker)",
+        category = EquipmentCategory.POWER,
+        location = "مزارع فتوولتائیک چادرملو",
+        capacityOrRating = "ثابت با زاویه بهینه / تک‌محوره / دومحوره",
+        manufacturerOrType = "سازه گالوانیزه مقاوم در برابر باد و طوفان شن",
+        description =
+          "نگهداری مکانیکی پنل‌ها و تنظیم زاویه تابش (ثابت در زاویه جغرافیایی یا ردیاب روزانه/فصلی؛ توان دومحوره بیشترین مقدار اما کمتر از دو برابر تک‌محوره).",
+      ),
+      EquipmentItem(
+        code = "CH-SOL-504",
+        name = "ترانسفورماتور افزاینده و پست ۲۰/۳۳ کیلوولت خورشیدی",
+        category = EquipmentCategory.POWER,
+        location = "پست خروجی نیروگاه‌های خورشیدی چادرملو",
+        capacityOrRating = "ارتقای ولتاژ AC اینورتر به ۲۰/۳۳ کیلوولت",
+        manufacturerOrType = "ترانسفورماتور قدرت روغنی/خشک و بریکر فشار متوسط",
+        description =
+          "افزایش سطح ولتاژ برق تولیدی اینورترها جهت تزریق کم‌تلفات از طریق کنتور و تجهیزات حفاظتی به شبکه سراسری و مجتمع صنعتی.",
+      ),
+      EquipmentItem(
+        code = "CH-SOL-505",
+        name = "تابلو کمباینر DC، دیود بای‌پس و حفاظت SPD",
+        category = EquipmentCategory.POWER,
+        location = "فیلد مزارع پنل خورشیدی",
+        capacityOrRating = "تجمع رشته‌های سری و حفاظت اضافه ولتاژ",
+        manufacturerOrType = "تابلو DC استاندارد با فیوز و برق‌گیر سرج",
+        description =
+          "تجمیع جریان رشته‌های موازی‌شده، ایزوله‌سازی ایمن جهت سرویس شستشو و جلوگیری از افت شدید توان یا نقطه داغ در زمان سایه‌افتادگی.",
+      ),
+      EquipmentItem(
+        code = "CH-CCPP-405",
+        name = "ترانسفورماتور قدرت (GSU) و پست ۲۳۰/۴۰۰ کیلوولت",
+        category = EquipmentCategory.POWER,
+        location = "پست فشار قوی نیروگاه سیکل ترکیبی سرو",
+        capacityOrRating = "انتقال توان مجموع ۴۹۲ مگاوات نیروگاه",
+        manufacturerOrType = "ترانسفورماتور افزاینده ژنراتور و کلیدخانه فشار قوی",
+        description =
+          "انتقال پایدار برق تولیدی واحدهای گازی و بخار به شبکه سراسری و خطوط تغذیه کارخانه‌های گندله‌سازی، احیا مستقیم و فولادسازی اردکان.",
+      ),
+      EquipmentItem(
+        code = "CH-CCPP-406",
+        name = "سیستم هوای ورودی (Air Intake) و پالس جت",
+        category = EquipmentCategory.POWER,
+        location = "واحدهای گازی نیروگاه سیکل ترکیبی سرو",
+        capacityOrRating = "۱۲۰۰ فیلتر کارتریجی + ۳۲ سایلنسر + پالس جت",
+        manufacturerOrType = "فیلتراسیون چندمرحله‌ای با درب انفجاری ۱۸۰۰ Pa",
+        description =
+          "تصفیه هوای ورودی کمپرسور، ضربه هوای ۰.۰۲ ثانیه‌ای هر ۳۵ ثانیه در ΔP=80 mmH₂O و سامانه Anti-Icing جهت پایداری در گردوغبار و سرما.",
+      ),
+      EquipmentItem(
+        code = "CH-CCPP-407",
+        name = "سیستم روغن روانکاری، جکینگ و ترنینگ‌گیر",
+        category = EquipmentCategory.POWER,
+        location = "واحدهای توربین ژنراتور گازی سرو",
+        capacityOrRating = "تانک ۱۳٬۵۰۰ لیتری • جکینگ ۲۶۰/۱۵۰ بار • پمپ DC",
+        manufacturerOrType = "روانکاری یاتاقان، Cool-Down ۲۴ ساعته و مد Interval",
+        description =
+          "تامین فیلم روغن با حداقل دمای ۱۰°C، بالاآوردن روتور در دور پایین (جکینگ) و چرخش آرام شفت پس از شات‌دان برای جلوگیری از خمش حرارتی.",
+      ),
+      EquipmentItem(
+        code = "CH-CCPP-408",
+        name = "سیستم آب خنک‌کننده بسته (CCW) و سرج تانک",
+        category = EquipmentCategory.POWER,
+        location = "مدار کمکی نیروگاه سیکل ترکیبی سرو",
+        capacityOrRating = "فشار ۳–۴ بار • آب دمین و ضدیخ",
+        manufacturerOrType = "رادیاتورهای فن‌دار و مبدل جریان مخالف روغن",
+        description =
+          "خنک‌کاری روغن روانکاری و ژنراتور در مدار بسته با جبران انبساط حرارتی در سرج تانک و راه‌اندازی پله‌ای فن‌ها برای جلوگیری از افت ولتاژ.",
+      ),
+      EquipmentItem(
+        code = "CH-CCPP-409",
+        name = "سامانه پایش و حفاظت توربین (TSI / VM600)",
+        category = EquipmentCategory.POWER,
+        location = "اتاق کنترل و رک‌های CJP03/04 توربین گاز",
+        capacityOrRating = "لرزش ABS (14.7 mm/s) / Rel (90 µm) + Humming",
+        manufacturerOrType = "کارت‌های VM600 با سنسور CA202، TQ402 و KeyPhasor",
+        description =
+          "پایش برخط لرزش مطلق و نسبی یاتاقان‌ها، سنسورهای شعله UV/IR با شاتر الکترونیکی، نوسان احتراق (CP104) و سرعت جهت اعمال First Trip ایمن.",
+      ),
+      EquipmentItem(
+        code = "CH-CCPP-410",
+        name = "اسکید سوخت گاز و گازوئیل با کنترل‌ولو برگشت",
+        category = EquipmentCategory.POWER,
+        location = "اسکید سوخت واحدهای گازی سرو",
+        capacityOrRating = "فشار گاز ۱۴–۲۵ بار • پمپ Injection اسکرو ۲۰۰ kW",
+        manufacturerOrType = "اسکرابر و فیلتر کارتریجی گاز + سیستم پرج و ESV",
+        description =
+          "تامین و کنترل سوخت اصلی گاز و پشتیبان گازوئیل؛ حفظ فشار خط رفت جهت اتمیزاسیون مناسب، پایش Run Back زیر ۱۶.۵ بار و تعویض خودکار سوخت.",
+      ),
+      EquipmentItem(
+        code = "CH-STL-306",
+        name = "ترانسفورماتور کوره قوس (EAF) و سامانه غبارگیر",
+        category = EquipmentCategory.STEEL,
+        location = "کارخانه فولادسازی چادرملو — اردکان",
+        capacityOrRating = "تغذیه جریان بسیار بالا + تپ‌چنجر زیر بار",
+        manufacturerOrType = "ترانس ویژه کوره قوس به همراه بگ‌هاوس تصفیه دود",
+        description =
+          "تأمین جریان قوس الکترودهای گرافیتی در ذوب آهن اسفنجی و جمع‌آوری غبار اکسیدی سالن ذوب از طریق سیستم فیلتر کیسه‌ای و آب گردشی.",
+      ),
+      EquipmentItem(
+        code = "CH-PEL-208",
+        name = "واحد ریفرمر و کمپرسورهای گاز احیای مستقیم",
+        category = EquipmentCategory.PELLET_DRI,
+        location = "واحد مگامدول احیا مستقیم اردکان",
+        capacityOrRating = "پشتیبانی تولید ۱.۵۵ میلیون تن آهن اسفنجی/سال",
+        manufacturerOrType = "ریفرمر کاتالیستی گاز طبیعی و کمپرسور فرآیندی",
+        description =
+          "تبدیل گاز طبیعی به مخلوط داغ H₂ و CO جهت احیای گندله‌های پخته در کوره شفت مگامدول به همراه بازیافت حرارت و کنترل ایمنی گاز.",
       ),
     )
 

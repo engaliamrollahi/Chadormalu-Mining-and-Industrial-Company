@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -41,7 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -67,22 +68,26 @@ import com.example.model.EquipmentCategory
 import com.example.model.EquipmentItem
 import com.example.util.BarcodeBitmapGenerator
 import com.example.util.BarcodeOutputType
+import com.example.viewmodel.AiAssistantViewModel
 
 private enum class LibrarySubTab(val title: String, val testTag: String) {
   SEARCH("جستجو تجهیزات", "library_tab_search"),
+  GLOSSARY("واژه‌نامه نیروگاه", "library_tab_glossary"),
   SCANNER("بارکدخوان", "library_tab_scanner"),
   GENERATOR("بارکد ساز", "library_tab_generator"),
+  AI_CHAT("هوش مصنوعی", "library_tab_ai"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
-  onAskAi: (String) -> Unit,
+  aiViewModel: AiAssistantViewModel,
   modifier: Modifier = Modifier,
 ) {
   var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
   var generatorCode by rememberSaveable { mutableStateOf(EquipmentCatalog.items.first().code) }
   var generatorLabel by rememberSaveable { mutableStateOf(EquipmentCatalog.items.first().name) }
+  var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
 
   Box(
     modifier = modifier.fillMaxSize(),
@@ -91,9 +96,10 @@ fun LibraryScreen(
     Column(
       modifier = Modifier.widthIn(max = 920.dp).fillMaxSize(),
     ) {
-      SecondaryTabRow(
+      SecondaryScrollableTabRow(
         selectedTabIndex = selectedTabIndex,
         containerColor = MaterialTheme.colorScheme.surface,
+        edgePadding = 12.dp,
       ) {
         LibrarySubTab.entries.forEachIndexed { index, tab ->
           Tab(
@@ -111,8 +117,10 @@ fun LibraryScreen(
                 imageVector =
                   when (tab) {
                     LibrarySubTab.SEARCH -> Icons.Rounded.Search
+                    LibrarySubTab.GLOSSARY -> Icons.Rounded.MenuBook
                     LibrarySubTab.SCANNER -> Icons.Rounded.QrCodeScanner
                     LibrarySubTab.GENERATOR -> Icons.Rounded.QrCode2
+                    LibrarySubTab.AI_CHAT -> Icons.Rounded.AutoAwesome
                   },
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
@@ -135,9 +143,18 @@ fun LibraryScreen(
                 selectedTabIndex = LibrarySubTab.GENERATOR.ordinal
               },
               onAskAiAboutEquipment = { item ->
-                onAskAi(
-                  "مشخصات فنی، عملکرد و نکات نگهداری تجهیز ${item.name} با کد ${item.code} در ${item.location} را توضیح بده.",
-                )
+                pendingAiPrompt =
+                  "مشخصات فنی، عملکرد و نکات نگهداری تجهیز ${item.name} با کد ${item.code} در ${item.location} را توضیح بده."
+                selectedTabIndex = LibrarySubTab.AI_CHAT.ordinal
+              },
+            )
+
+          LibrarySubTab.GLOSSARY ->
+            PowerPlantGlossaryPane(
+              onAskAiAboutTerm = { term ->
+                pendingAiPrompt =
+                  "اصطلاح نیروگاهی «${term.persianTerm}» (${term.englishTerm}) به چه معناست و در نیروگاه سیکل ترکیبی چه کاربرد عملی و نکات بهره‌برداری دارد؟"
+                selectedTabIndex = LibrarySubTab.AI_CHAT.ordinal
               },
             )
 
@@ -149,13 +166,13 @@ fun LibraryScreen(
                 selectedTabIndex = LibrarySubTab.GENERATOR.ordinal
               },
               onAskAiAboutCode = { rawCode, matchedItem ->
-                val prompt =
+                pendingAiPrompt =
                   if (matchedItem != null) {
                     "تجهیز ${matchedItem.name} (کد ${matchedItem.code}) اسکن شد. کاربرد و نکات بازرسی فنی آن چیست؟"
                   } else {
                     "کد بارکد $rawCode مربوط به چه نوع تجهیز یا استانداردی در صنایع معدنی و فولادی می‌تواند باشد؟"
                   }
-                onAskAi(prompt)
+                selectedTabIndex = LibrarySubTab.AI_CHAT.ordinal
               },
             )
 
@@ -165,6 +182,13 @@ fun LibraryScreen(
               onCodeInputChange = { generatorCode = it },
               labelInput = generatorLabel,
               onLabelInputChange = { generatorLabel = it },
+            )
+
+          LibrarySubTab.AI_CHAT ->
+            AiAssistantScreen(
+              viewModel = aiViewModel,
+              pendingPrompt = pendingAiPrompt,
+              onConsumePendingPrompt = { pendingAiPrompt = null },
             )
         }
       }
@@ -468,7 +492,6 @@ private fun BarcodeGeneratorPane(
       }
     }
 
-    // Rendered Barcode Tag Card
     Surface(
       shape = RoundedCornerShape(24.dp),
       color = Color.White,
