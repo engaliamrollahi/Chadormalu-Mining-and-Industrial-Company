@@ -108,8 +108,8 @@ fun PowerPlantHubScreen(
         ) {
           Icon(Icons.Rounded.ShowChart, contentDescription = null, tint = SolarSunGold, modifier = Modifier.size(28.dp))
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("معرفی و نمودارهای تولید انرژی (۵۰۲ مگاوات)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text("کارت‌های اطلاعاتی مقایسه‌ای + نمودار ۲۴ ساعته، ماهانه و سهم ظرفیت", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("معرفی و نمودارهای تولید انرژی (۶۲۲ مگاوات)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text("کارت‌های اطلاعاتی ۴ خورشیدی (۱۳۰ MW) + سیکل ترکیبی سرو (۴۹۲ MW) و نمودارها", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
           }
           Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = MapnaCyan)
         }
@@ -123,11 +123,11 @@ fun PowerPlantHubScreen(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
           ) {
             PowerOptionCard(
-              title = "نیروگاه خورشیدی",
+              title = "نیروگاه‌های خورشیدی (۴ سایت)",
               subtitle =
-                "واحدهای خورشیدی چادرملو در اردکان (۱۰ مگاواتی) و طرح‌های خضرآباد و بهاباد در راستای تولید فولاد سبز و انرژی پاک",
-              badge = "انرژی تجدیدپذیر",
-              specs = listOf("۱۰ مگاواتی اردکان", "خضرآباد و بهاباد", "فولاد سبز"),
+                "سبد ۱۳۰ مگاواتی شامل امید ۱۰MW ترکردار، پرتو/امید۲ ۱۰MW ثابت، فروزان بهاباد ۱۰MW و طرح ۱۰۰MW خضرآباد اشکذر",
+              badge = "۴ نیروگاه • ۱۳۰ MW",
+              specs = listOf("امید ۱۰MW ترکر", "پرتو و بهاباد ۱۰MW", "خضرآباد ۱۰۰MW"),
               imageRes = R.drawable.img_solar_power_plant,
               icon = Icons.Rounded.WbSunny,
               accentColor = SolarSunGold,
@@ -157,11 +157,11 @@ fun PowerPlantHubScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
           ) {
             PowerOptionCard(
-              title = "نیروگاه خورشیدی",
+              title = "نیروگاه‌های خورشیدی (۴ سایت)",
               subtitle =
-                "واحدهای خورشیدی چادرملو در اردکان (۱۰ مگاواتی) و طرح‌های خضرآباد و بهاباد در راستای تولید فولاد سبز و انرژی پاک",
-              badge = "انرژی تجدیدپذیر",
-              specs = listOf("۱۰ مگاواتی اردکان", "خضرآباد و بهاباد", "فولاد سبز"),
+                "سبد ۱۳۰ مگاواتی شامل امید ۱۰MW ترکردار، پرتو/امید۲ ۱۰MW ثابت، فروزان بهاباد ۱۰MW و طرح ۱۰۰MW خضرآباد اشکذر",
+              badge = "۴ نیروگاه • ۱۳۰ MW",
+              specs = listOf("امید ۱۰MW ترکر", "پرتو و بهاباد ۱۰MW", "خضرآباد ۱۰۰MW"),
               imageRes = R.drawable.img_solar_power_plant,
               icon = Icons.Rounded.WbSunny,
               accentColor = SolarSunGold,

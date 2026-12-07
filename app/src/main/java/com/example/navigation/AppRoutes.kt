@@ -14,11 +14,14 @@ sealed interface AppRoute {
   @Serializable data object IndustrialComplex : AppRoute
   @Serializable data object MiningComplex : AppRoute
   @Serializable data object PowerPlantHub : AppRoute
+  @Serializable data object SolarPlantsHub : AppRoute
+  @Serializable data class SolarPlantDetail(val plantId: String) : AppRoute
   @Serializable data object SolarPowerPlant : AppRoute
   @Serializable data object CombinedCyclePowerPlant : AppRoute
   @Serializable data object PowerGenerationAnalytics : AppRoute
   @Serializable data object Steelmaking : AppRoute
   @Serializable data object PelletizingDri : AppRoute
+  @Serializable data class IndustrialCompanyDetail(val companyId: String) : AppRoute
   @Serializable data object AiStudio : AppRoute
   @Serializable data object AchievementsHall : AppRoute
   @Serializable data class ChangelogGroup(val groupIndex: Int) : AppRoute

@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun PowerPlantsShowcaseScreen(
   prefs: UserPreferencesState,
-  onOpenSolarUnit: () -> Unit,
+  onOpenSolarUnit: (String) -> Unit,
   onOpenCombinedCycleUnit: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -102,7 +102,7 @@ fun PowerPlantsShowcaseScreen(
   val visibleCards =
     when (selectedFilter) {
       PowerPlantFilter.ALL -> PowerPlantAnalyticsRepository.plantInfoCards
-      PowerPlantFilter.SOLAR -> PowerPlantAnalyticsRepository.plantInfoCards.filter { it.id == "solar_omid" }
+      PowerPlantFilter.SOLAR -> PowerPlantAnalyticsRepository.plantInfoCards.filter { it.id.startsWith("solar_") }
       PowerPlantFilter.COMBINED_CYCLE -> PowerPlantAnalyticsRepository.plantInfoCards.filter { it.id == "ccpp_sarv" }
     }
 
@@ -129,9 +129,9 @@ fun PowerPlantsShowcaseScreen(
           text =
             tr(
               localeCtx,
-              formal = "نیروگاه‌های خورشیدی و سیکل ترکیبی چادرملو",
-              casualNeutral = "آمار و نمودارهای تولید برق خورشیدی و سیکل ترکیبی چادرملو!",
-              en = "Chadormalu Solar & Combined Cycle Power Generation Hub",
+              formal = "نیروگاه‌های خورشیدی (۴ سایت) و سیکل ترکیبی سرو چادرملو",
+              casualNeutral = "آمار و نمودارهای ۴ نیروگاه خورشیدی + سیکل ترکیبی سرو چادرملو!",
+              en = "Chadormalu 4 Solar Plants & Sarv Combined Cycle Hub",
             ),
           style = MaterialTheme.typography.titleLarge,
           fontWeight = FontWeight.Bold,
@@ -140,9 +140,9 @@ fun PowerPlantsShowcaseScreen(
           text =
             tr(
               localeCtx,
-              formal = "مقایسه جامع کارت‌های اطلاعاتی، توان تولیدی ساعتی، روند ماهانه و سهم ظرفیت بلوک ۵۰۲ مگاواتی چادرملو.",
-              casualNeutral = "اینجا کل مشخصات و نمودارهای تولید برق دو نیروگاه رو یک‌جا و تعاملی می‌بینی.",
-              en = "Interactive plant engineering cards, 24-hour curves, monthly output, and 502 MW capacity breakdown.",
+              formal = "مقایسه جامع کارت‌های اطلاعاتی سبد ۶۲۲ مگاواتی (۱۳۰ MW خورشیدی + ۴۹۲ MW سیکل ترکیبی)، تولید ساعتی و ماهانه.",
+              casualNeutral = "اینجا کل مشخصات ۴ نیروگاه خورشیدی و سیکل ترکیبی رو با نقشه و نمودار می‌بینی.",
+              en = "Interactive 622 MW engineering cards (130 MW Solar + 492 MW CCPP), hourly/monthly curves & breakdown.",
             ),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -150,22 +150,22 @@ fun PowerPlantsShowcaseScreen(
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           ShowcaseKpiTile(
-            label = if (isEn) "Total Capacity" else "ظرفیت کل نیروگاهی",
-            value = "۵۰۲ MW",
-            subLabel = "۴۹۲ + ۱۰ MW",
+            label = if (isEn) "Total Portfolio" else "سبد کل نیروگاهی",
+            value = "۶۲۲ MW",
+            subLabel = "۱۳۰ + ۴۹۲ MW",
             color = MapnaCyan,
             modifier = Modifier.weight(1f),
           )
           ShowcaseKpiTile(
-            label = if (isEn) "Annual Energy" else "تولید سالانه برآوردی",
-            value = "۳٬۶۴۰ GWh",
-            subLabel = if (isEn) "Clean + Baseload" else "پایدار + خورشیدی",
+            label = if (isEn) "Solar Portfolio" else "۴ سایت خورشیدی",
+            value = "۱۳۰ MW",
+            subLabel = if (isEn) "3×10 + 100 MW" else "۳×۱۰ + ۱۰۰ MW",
             color = SolarSunGold,
             modifier = Modifier.weight(1f),
           )
           ShowcaseKpiTile(
             label = if (isEn) "CO₂ Avoided" else "کاهش آلایندگی",
-            value = "۸۱۲K t",
+            value = "۹۶۰K t",
             subLabel = if (isEn) "Yearly Savings" else "تن CO₂ / سال",
             color = EmeraldEco,
             modifier = Modifier.weight(1f),
@@ -201,7 +201,7 @@ fun PowerPlantsShowcaseScreen(
       // Section 1: Detailed Information Cards
       SectionCrownHeader(
         title = if (isEn) "Power Plant Information Cards" else "کارت‌های اطلاعاتی نیروگاه‌ها",
-        subtitle = if (isEn) "Engineering specifications & key metrics" else "مشخصات مهندسی، تجهیزات اصلی و ظرفیت بهره‌برداری",
+        subtitle = if (isEn) "Engineering specifications & Google Maps pins" else "مشخصات مهندسی، تجهیزات اصلی و موقعیت گوگل مپ",
         icon = Icons.Rounded.Bolt,
         accentColor = ChadormaluAmber,
       )
@@ -209,14 +209,21 @@ fun PowerPlantsShowcaseScreen(
       BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val isWide = maxWidth >= 720.dp && visibleCards.size > 1
         if (isWide) {
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            visibleCards.forEach { card ->
-              PowerPlantDetailedInfoCard(
-                card = card,
-                isEn = isEn,
-                onExploreUnit = { if (card.id == "solar_omid") onOpenSolarUnit() else onOpenCombinedCycleUnit() },
-                modifier = Modifier.weight(1f),
-              )
+          Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            visibleCards.chunked(2).forEach { rowCards ->
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                rowCards.forEach { card ->
+                  PowerPlantDetailedInfoCard(
+                    card = card,
+                    isEn = isEn,
+                    onExploreUnit = {
+                      if (card.id.startsWith("solar_")) onOpenSolarUnit(card.id) else onOpenCombinedCycleUnit()
+                    },
+                    modifier = Modifier.weight(1f),
+                  )
+                }
+                if (rowCards.size == 1) Spacer(Modifier.weight(1f))
+              }
             }
           }
         } else {
@@ -225,7 +232,9 @@ fun PowerPlantsShowcaseScreen(
               PowerPlantDetailedInfoCard(
                 card = card,
                 isEn = isEn,
-                onExploreUnit = { if (card.id == "solar_omid") onOpenSolarUnit() else onOpenCombinedCycleUnit() },
+                onExploreUnit = {
+                  if (card.id.startsWith("solar_")) onOpenSolarUnit(card.id) else onOpenCombinedCycleUnit()
+                },
                 modifier = Modifier.fillMaxWidth(),
               )
             }
@@ -236,7 +245,7 @@ fun PowerPlantsShowcaseScreen(
       // Section 2: Interactive Energy Generation Charts
       SectionCrownHeader(
         title = if (isEn) "Energy Generation & Capacity Charts" else "نمودارهای تعاملی تولید انرژی",
-        subtitle = if (isEn) "Hourly profile, monthly output & unit mix" else "پروفیل ۲۴ ساعته، مقایسه ۱۲ ماهه و سهم ظرفیت ۵۰۲ مگاواتی",
+        subtitle = if (isEn) "Hourly profile, monthly output & 622 MW mix" else "پروفیل ۲۴ ساعته، مقایسه ۱۲ ماهه و سهم ظرفیت ۶۲۲ مگاواتی",
         icon = Icons.Rounded.ShowChart,
         accentColor = MapnaCyan,
       )
@@ -460,15 +469,29 @@ private fun PowerPlantDetailedInfoCard(
             color = EmeraldEco,
           )
         }
-        Button(
-          onClick = onExploreUnit,
-          shape = RoundedCornerShape(12.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = card.accentColor, contentColor = Color.White),
-          modifier = Modifier.minimumInteractiveComponentSize().testTag("showcase_open_${card.id}"),
-        ) {
-          Text(if (isEn) "Full Specs" else "مشخصات کامل", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-          Spacer(Modifier.width(4.dp))
-          Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+          if (card.mapPin != null) {
+            val mapCtx = LocalContext.current
+            androidx.compose.material3.OutlinedButton(
+              onClick = { com.example.ui.components.openGoogleMapPin(mapCtx, card.mapPin) },
+              shape = RoundedCornerShape(12.dp),
+              border = BorderStroke(1.dp, EmeraldEco.copy(alpha = 0.5f)),
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+              modifier = Modifier.minimumInteractiveComponentSize().testTag("showcase_map_${card.id}"),
+            ) {
+              Icon(Icons.Rounded.LocationOn, contentDescription = "گوگل مپ", tint = EmeraldEco, modifier = Modifier.size(16.dp))
+            }
+          }
+          Button(
+            onClick = onExploreUnit,
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = card.accentColor, contentColor = Color.White),
+            modifier = Modifier.minimumInteractiveComponentSize().testTag("showcase_open_${card.id}"),
+          ) {
+            Text(if (isEn) "Full Specs" else "مشخصات کامل", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(4.dp))
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+          }
         }
       }
     }

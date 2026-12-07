@@ -177,10 +177,10 @@ fun HomeScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
               StaggeredEntrance(index = 0, modifier = Modifier.weight(1f)) {
                 DivisionCard(
-                  title = "مجتمع صنعتی",
-                  locationLabel = "اردکان • کیلومتر ۲۵ جاده نائین",
-                  summary = "نیروگاه‌ها، فولادسازی، گندله‌سازی و احیا مستقیم",
-                  badgeText = "۴ واحد اصلی",
+                  title = "مجتمع صنعتی و شرکت‌ها",
+                  locationLabel = "اردکان • کیلومتر ۲۵ نائین + ابرکوه",
+                  summary = "نیروگاه‌ها + کچاد، غدیر ایرانیان، ارفع، سی‌پی‌جی پارس و سرمد ابرکوه",
+                  badgeText = "۷ مجموعه و شرکت",
                   imageRes = R.drawable.img_steel_plant,
                   icon = Icons.Rounded.Factory,
                   accentColor = MapnaCyan,
@@ -208,10 +208,10 @@ fun HomeScreen(
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
               StaggeredEntrance(index = 0) {
                 DivisionCard(
-                  title = "مجتمع صنعتی",
-                  locationLabel = "اردکان • کیلومتر ۲۵ جاده نائین",
-                  summary = "نیروگاه‌ها، فولادسازی، گندله‌سازی و احیا مستقیم",
-                  badgeText = "۴ واحد اصلی",
+                  title = "مجتمع صنعتی و شرکت‌ها",
+                  locationLabel = "اردکان • کیلومتر ۲۵ نائین + ابرکوه",
+                  summary = "نیروگاه‌ها + کچاد، غدیر ایرانیان، ارفع، سی‌پی‌جی پارس و سرمد ابرکوه",
+                  badgeText = "۷ مجموعه و شرکت",
                   imageRes = R.drawable.img_steel_plant,
                   icon = Icons.Rounded.Factory,
                   accentColor = MapnaCyan,
@@ -246,10 +246,10 @@ fun HomeScreen(
             listOf(
               UnitSubSectionTileModel(
                 key = "solar",
-                title = "نیروگاه خورشیدی",
-                subtitle = "۱۰ مگاوات • ۲۸٬۶۸۴ پنل و سولارواش",
-                summary = "معرفی، اینورترها، کمباینرباکس ACCB، ترکر DEGER و سولارواش",
-                badgeText = "انرژی پاک",
+                title = "نیروگاه‌های خورشیدی (۴ سایت)",
+                subtitle = "امید ۱۰MW، پرتو ۱۰MW، بهاباد ۱۰MW و خضرآباد ۱۰۰MW",
+                summary = "معرفی تفکیک‌شده هر ۴ نیروگاه خورشیدی + موقعیت گوگل مپ، تجهیزات و سولارواش",
+                badgeText = "۴ سایت • ۱۳۰ MW",
                 imageRes = R.drawable.img_solar_power_plant,
                 icon = Icons.Rounded.WbSunny,
                 accentColor = SolarSunGold,
@@ -295,7 +295,7 @@ fun HomeScreen(
           unitTitle = "واحدها",
           tiles = quickTiles,
           headerTitle = "دسترسی سریع واحدها",
-          headerSubtitle = "ورود مستقیم به بخش‌های معرفی، تجهیزات و نکات بهره‌برداری",
+          headerSubtitle = "ورود مستقیم به نیروگاه‌های خورشیدی، سیکل ترکیبی، فولاد و گندله",
           onSelectTile = { tile ->
             triggerHaptic()
             when (tile.key) {
@@ -341,7 +341,7 @@ fun HomeScreen(
                 fontWeight = FontWeight.Bold,
               )
               Text(
-                text = "کارت‌های اطلاعاتی ۱۰ MW خورشیدی + ۴۹۲ MW سیکل ترکیبی و نمودار ساعتی و ماهانه",
+                text = "کارت‌های اطلاعاتی ۱۳۰ MW خورشیدی (۴ سایت) + ۴۹۲ MW سیکل ترکیبی و نمودارها",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )

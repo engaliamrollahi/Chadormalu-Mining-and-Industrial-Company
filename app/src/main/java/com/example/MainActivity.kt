@@ -99,6 +99,8 @@ import com.example.i18n.LocalAppLocale
 import com.example.i18n.UiText
 import com.example.model.AppSectionRoute
 import com.example.model.ChadormaluRepository
+import com.example.model.IndustrialCompaniesRepository
+import com.example.model.SolarPlantsPortfolioRepository
 import com.example.navigation.AppRoute
 import com.example.ui.components.AppTopBar
 import com.example.ui.components.RoyalGeometricBackdrop
@@ -116,6 +118,7 @@ import com.example.ui.screens.PowerPlantHubScreen
 import com.example.ui.screens.PowerPlantsShowcaseScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SolarPlantsHubScreen
 import com.example.ui.screens.SystemsScreen
 import com.example.ui.screens.UnitDetailScreen
 import com.example.ui.theme.ChadormaluTheme
@@ -253,9 +256,13 @@ class MainActivity : ComponentActivity() {
             when {
               dest?.hasRoute<AppRoute.MiningComplex>() == true -> ChadormaluRepository.miningComplexDetail.id
               dest?.hasRoute<AppRoute.SolarPowerPlant>() == true -> ChadormaluRepository.solarPowerPlantDetail.id
+              dest?.hasRoute<AppRoute.SolarPlantDetail>() == true ->
+                backStackEntry?.toRoute<AppRoute.SolarPlantDetail>()?.plantId
               dest?.hasRoute<AppRoute.CombinedCyclePowerPlant>() == true -> ChadormaluRepository.combinedCycleDetail.id
               dest?.hasRoute<AppRoute.Steelmaking>() == true -> ChadormaluRepository.steelmakingDetail.id
               dest?.hasRoute<AppRoute.PelletizingDri>() == true -> ChadormaluRepository.pelletizingDriDetail.id
+              dest?.hasRoute<AppRoute.IndustrialCompanyDetail>() == true ->
+                backStackEntry?.toRoute<AppRoute.IndustrialCompanyDetail>()?.companyId
               else -> null
             }
 
@@ -281,14 +288,25 @@ class MainActivity : ComponentActivity() {
               dest.hasRoute<AppRoute.About>() -> UiText.tabAbout(localeCtx) to "سازنده، تاریخچه نسخه‌ها و بروزرسانی زنده"
               dest.hasRoute<AppRoute.ChangelogGroup>() -> "تاریخچه کامل نسخه‌ها" to "مشاهده با تقویم جلالی و میلادی"
               dest.hasRoute<AppRoute.AboutCompany>() -> "درباره شرکت چادرملو" to "شرکت معدنی و صنعتی چادرملو (سهامی عام)"
-              dest.hasRoute<AppRoute.IndustrialComplex>() -> "مجتمع صنعتی" to "اردکان — کیلومتر ۲۵ جاده نائین"
+              dest.hasRoute<AppRoute.IndustrialComplex>() -> "مجتمع صنعتی و شرکت‌ها" to "اردکان — کیلومتر ۲۵ نائین و ابرکوه"
               dest.hasRoute<AppRoute.MiningComplex>() -> "مجتمع معدنی" to "۱۸۰ کیلومتری شمال شرقی یزد"
-              dest.hasRoute<AppRoute.PowerPlantHub>() -> "بخش نیروگاهی" to "خورشیدی و سیکل ترکیبی"
-              dest.hasRoute<AppRoute.PowerGenerationAnalytics>() -> "نیروگاه‌ها و نمودار تولید انرژی" to "کارت‌های اطلاعاتی خورشیدی و سیکل ترکیبی"
-              dest.hasRoute<AppRoute.SolarPowerPlant>() -> "نیروگاه خورشیدی" to "انرژی پاک و تجدیدپذیر"
+              dest.hasRoute<AppRoute.PowerPlantHub>() -> "بخش نیروگاهی" to "۴ خورشیدی (۱۳۰ MW) و سیکل ترکیبی (۴۹۲ MW)"
+              dest.hasRoute<AppRoute.SolarPlantsHub>() -> "نیروگاه‌های خورشیدی چادرملو" to "۴ نیروگاه تفکیک‌شده (امید، پرتو، بهاباد و خضرآباد)"
+              dest.hasRoute<AppRoute.SolarPlantDetail>() -> {
+                val plantId = backStackEntry?.toRoute<AppRoute.SolarPlantDetail>()?.plantId ?: "solar_omid"
+                val plant = SolarPlantsPortfolioRepository.findById(plantId)
+                plant.title to plant.locationSummary
+              }
+              dest.hasRoute<AppRoute.PowerGenerationAnalytics>() -> "نیروگاه‌ها و نمودار تولید انرژی" to "کارت‌های اطلاعاتی ۱۳۰ MW خورشیدی و ۴۹۲ MW سرو"
+              dest.hasRoute<AppRoute.SolarPowerPlant>() -> "نیروگاه خورشیدی امید" to "انرژی پاک و تجدیدپذیر"
               dest.hasRoute<AppRoute.CombinedCyclePowerPlant>() -> "نیروگاه سیکل ترکیبی" to "بلوک ۴۹۲ مگاواتی سرو"
-              dest.hasRoute<AppRoute.Steelmaking>() -> "فولاد سازی" to "تولید شمش فولادی اردکان"
-              dest.hasRoute<AppRoute.PelletizingDri>() -> "گندله‌سازی و احیا مستقیم" to "تأمین آهن اسفنجی"
+              dest.hasRoute<AppRoute.Steelmaking>() -> "فولاد سازی چادرملو" to "تولید شمش فولادی اردکان"
+              dest.hasRoute<AppRoute.PelletizingDri>() -> "گندله‌سازی و احیا مستقیم" to "تأمین آهن اسفنجی کچاد"
+              dest.hasRoute<AppRoute.IndustrialCompanyDetail>() -> {
+                val cid = backStackEntry?.toRoute<AppRoute.IndustrialCompanyDetail>()?.companyId ?: ""
+                val comp = IndustrialCompaniesRepository.findCompanyById(cid)
+                (comp?.title ?: "شرکت صنعتی") to (comp?.sectorBadge ?: "گروه صنعتی چادرملو")
+              }
               else -> "شرکت چادرملو" to ""
             }
 
@@ -306,7 +324,7 @@ class MainActivity : ComponentActivity() {
               AppSectionRoute.INDUSTRIAL_COMPLEX -> AppRoute.IndustrialComplex
               AppSectionRoute.MINING_COMPLEX -> AppRoute.MiningComplex
               AppSectionRoute.POWER_PLANT_HUB -> AppRoute.PowerPlantHub
-              AppSectionRoute.SOLAR_POWER_PLANT -> AppRoute.SolarPowerPlant
+              AppSectionRoute.SOLAR_POWER_PLANT -> AppRoute.SolarPlantsHub
               AppSectionRoute.COMBINED_CYCLE_POWER_PLANT -> AppRoute.CombinedCyclePowerPlant
               AppSectionRoute.POWER_GENERATION_ANALYTICS -> AppRoute.PowerGenerationAnalytics
               AppSectionRoute.STEELMAKING -> AppRoute.Steelmaking
@@ -396,7 +414,7 @@ class MainActivity : ComponentActivity() {
                         hapticsEnabled = prefs.hapticsEnabled,
                         onIndustrialClick = { navController.navigate(AppRoute.IndustrialComplex) },
                         onMiningClick = { navController.navigate(AppRoute.MiningComplex) },
-                        onSolarClick = { navController.navigate(AppRoute.SolarPowerPlant) },
+                        onSolarClick = { navController.navigate(AppRoute.SolarPlantsHub) },
                         onCombinedCycleClick = { navController.navigate(AppRoute.CombinedCyclePowerPlant) },
                         onPowerShowcaseClick = { navController.navigate(AppRoute.PowerGenerationAnalytics) },
                         onSteelmakingClick = { navController.navigate(AppRoute.Steelmaking) },
@@ -473,8 +491,26 @@ class MainActivity : ComponentActivity() {
                       BackHandler { navController.popBackStack() }
                       IndustrialComplexScreen(
                         onPowerPlantClick = { navController.navigate(AppRoute.PowerPlantHub) },
-                        onSteelmakingClick = { navController.navigate(AppRoute.Steelmaking) },
-                        onPelletizingClick = { navController.navigate(AppRoute.PelletizingDri) },
+                        onCompanyClick = { companyId ->
+                          when (companyId) {
+                            "steelmaking" -> navController.navigate(AppRoute.Steelmaking)
+                            "pelletizing" -> navController.navigate(AppRoute.PelletizingDri)
+                            else -> navController.navigate(AppRoute.IndustrialCompanyDetail(companyId))
+                          }
+                        },
+                      )
+                    }
+
+                    composable<AppRoute.IndustrialCompanyDetail> { backEntry ->
+                      BackHandler { navController.popBackStack() }
+                      val args = backEntry.toRoute<AppRoute.IndustrialCompanyDetail>()
+                      val company = IndustrialCompaniesRepository.findCompanyById(args.companyId)
+                        ?: IndustrialCompaniesRepository.allCompanies.first()
+                      UnitDetailScreen(
+                        content = company.detailContent,
+                        breadcrumbs = listOf("خانه", "مجتمع صنعتی و شرکت‌ها", company.title),
+                        showPowerEstimator = false,
+                        mapPin = company.mapPin,
                       )
                     }
 
@@ -484,15 +520,37 @@ class MainActivity : ComponentActivity() {
                         content = ChadormaluRepository.miningComplexDetail,
                         breadcrumbs = listOf("خانه", "مجتمع معدنی"),
                         showPowerEstimator = prefs.showPowerEstimator,
+                        mapPin = IndustrialCompaniesRepository.miningComplexPin,
                       )
                     }
 
                     composable<AppRoute.PowerPlantHub> {
                       BackHandler { navController.popBackStack() }
                       PowerPlantHubScreen(
-                        onSolarClick = { navController.navigate(AppRoute.SolarPowerPlant) },
+                        onSolarClick = { navController.navigate(AppRoute.SolarPlantsHub) },
                         onCombinedCycleClick = { navController.navigate(AppRoute.CombinedCyclePowerPlant) },
                         onPowerShowcaseClick = { navController.navigate(AppRoute.PowerGenerationAnalytics) },
+                      )
+                    }
+
+                    composable<AppRoute.SolarPlantsHub> {
+                      BackHandler { navController.popBackStack() }
+                      SolarPlantsHubScreen(
+                        onSelectPlant = { plantId -> navController.navigate(AppRoute.SolarPlantDetail(plantId)) },
+                      )
+                    }
+
+                    composable<AppRoute.SolarPlantDetail> { backEntry ->
+                      BackHandler { navController.popBackStack() }
+                      val args = backEntry.toRoute<AppRoute.SolarPlantDetail>()
+                      val plant = SolarPlantsPortfolioRepository.findById(args.plantId)
+                      UnitDetailScreen(
+                        content = plant.detailContent,
+                        breadcrumbs = listOf("خانه", "نیروگاه", "نیروگاه‌های خورشیدی", plant.title),
+                        estimatorMode = if (plant.id == "solar_omid") PowerEstimatorMode.SOLAR else PowerEstimatorMode.SOLAR_FIXED,
+                        showPowerEstimator = prefs.showPowerEstimator,
+                        mapPin = plant.mapPin,
+                        solarCapacityMw = plant.capacityMw,
                       )
                     }
 
@@ -503,7 +561,7 @@ class MainActivity : ComponentActivity() {
                       }
                       PowerPlantsShowcaseScreen(
                         prefs = prefs,
-                        onOpenSolarUnit = { navController.navigate(AppRoute.SolarPowerPlant) },
+                        onOpenSolarUnit = { plantId -> navController.navigate(AppRoute.SolarPlantDetail(plantId)) },
                         onOpenCombinedCycleUnit = { navController.navigate(AppRoute.CombinedCyclePowerPlant) },
                       )
                     }
@@ -512,9 +570,11 @@ class MainActivity : ComponentActivity() {
                       BackHandler { navController.popBackStack() }
                       UnitDetailScreen(
                         content = ChadormaluRepository.solarPowerPlantDetail,
-                        breadcrumbs = listOf("خانه", "مجتمع صنعتی", "نیروگاه", "نیروگاه خورشیدی"),
+                        breadcrumbs = listOf("خانه", "نیروگاه", "نیروگاه‌های خورشیدی", "نیروگاه خورشیدی امید"),
                         estimatorMode = PowerEstimatorMode.SOLAR,
                         showPowerEstimator = prefs.showPowerEstimator,
+                        mapPin = SolarPlantsPortfolioRepository.omidMapPin,
+                        solarCapacityMw = 10,
                       )
                     }
 
@@ -522,9 +582,10 @@ class MainActivity : ComponentActivity() {
                       BackHandler { navController.popBackStack() }
                       UnitDetailScreen(
                         content = ChadormaluRepository.combinedCycleDetail,
-                        breadcrumbs = listOf("خانه", "مجتمع صنعتی", "نیروگاه", "نیروگاه سیکل ترکیبی"),
+                        breadcrumbs = listOf("خانه", "مجتمع صنعتی", "نیروگاه", "نیروگاه سیکل ترکیبی سرو"),
                         estimatorMode = PowerEstimatorMode.COMBINED_CYCLE,
                         showPowerEstimator = prefs.showPowerEstimator,
+                        mapPin = IndustrialCompaniesRepository.sarvCcppPin,
                       )
                     }
 
@@ -532,8 +593,9 @@ class MainActivity : ComponentActivity() {
                       BackHandler { navController.popBackStack() }
                       UnitDetailScreen(
                         content = ChadormaluRepository.steelmakingDetail,
-                        breadcrumbs = listOf("خانه", "مجتمع صنعتی", "فولاد سازی"),
+                        breadcrumbs = listOf("خانه", "مجتمع صنعتی", "فولاد سازی چادرملو"),
                         showPowerEstimator = prefs.showPowerEstimator,
+                        mapPin = IndustrialCompaniesRepository.mapPinForUnitId("steelmaking"),
                       )
                     }
 
@@ -541,8 +603,9 @@ class MainActivity : ComponentActivity() {
                       BackHandler { navController.popBackStack() }
                       UnitDetailScreen(
                         content = ChadormaluRepository.pelletizingDriDetail,
-                        breadcrumbs = listOf("خانه", "مجتمع صنعتی", "گندله‌سازی و احیا مستقیم"),
+                        breadcrumbs = listOf("خانه", "مجتمع صنعتی", "گندله‌سازی و احیا مستقیم کچاد"),
                         showPowerEstimator = prefs.showPowerEstimator,
+                        mapPin = IndustrialCompaniesRepository.mapPinForUnitId("pelletizing"),
                       )
                     }
                   }

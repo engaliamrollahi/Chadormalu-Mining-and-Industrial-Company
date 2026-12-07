@@ -78,9 +78,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.EquipmentCatalog
 import com.example.model.EquipmentDatasheetRepository
+import com.example.model.GoogleMapPin
 import com.example.model.MetricSpec
 import com.example.model.UnitDetailContent
 import com.example.ui.components.CombinedCycleSlidesSection
+import com.example.ui.components.GoogleMapsLocationCard
 import com.example.ui.components.SolarCombinerBoxSection
 import com.example.ui.components.SolarTroubleshootingSection
 import com.example.ui.components.SolarWashSection
@@ -98,6 +100,7 @@ import kotlin.math.roundToInt
 enum class PowerEstimatorMode {
   NONE,
   SOLAR,
+  SOLAR_FIXED,
   COMBINED_CYCLE,
 }
 
@@ -129,6 +132,8 @@ fun UnitDetailScreen(
   breadcrumbs: List<String>,
   estimatorMode: PowerEstimatorMode = PowerEstimatorMode.NONE,
   showPowerEstimator: Boolean = true,
+  mapPin: GoogleMapPin? = null,
+  solarCapacityMw: Int = 10,
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -149,6 +154,7 @@ fun UnitDetailScreen(
             UnitDetailSection.EQUIPMENT,
             UnitDetailSection.OPERATIONS,
           )
+        PowerEstimatorMode.SOLAR_FIXED,
         PowerEstimatorMode.NONE ->
           listOf(
             UnitDetailSection.OVERVIEW,
@@ -201,7 +207,8 @@ fun UnitDetailScreen(
               title = sectionTitle(section, estimatorMode),
               subtitle =
                 when (estimatorMode) {
-                  PowerEstimatorMode.SOLAR -> "ظرفیت ۱۰ مگاواتی، روند فرآیند و برآوردگر تولید"
+                  PowerEstimatorMode.SOLAR, PowerEstimatorMode.SOLAR_FIXED ->
+                    "ظرفیت ${solarCapacityMw} مگاواتی، روند فرآیند و برآوردگر تولید"
                   PowerEstimatorMode.COMBINED_CYCLE -> "بلوک ۴۹۲ مگاواتی، زنجیره فرآیند و برآوردگر بار"
                   PowerEstimatorMode.NONE -> "جایگاه عملیاتی، مشخصات کلیدی و روند فرآیند"
                 },
@@ -211,7 +218,7 @@ fun UnitDetailScreen(
               icon = section.icon,
               accentColor =
                 when (estimatorMode) {
-                  PowerEstimatorMode.SOLAR -> SolarSunGold
+                  PowerEstimatorMode.SOLAR, PowerEstimatorMode.SOLAR_FIXED -> SolarSunGold
                   PowerEstimatorMode.COMBINED_CYCLE -> MapnaCyan
                   PowerEstimatorMode.NONE -> ChadormaluAmber
                 },
@@ -236,11 +243,14 @@ fun UnitDetailScreen(
               subtitle =
                 when (content.id) {
                   "solar" -> "۲۸٬۶۸۴ پنل، ۲۰۲ اینورتر KACO، ۵۰ ACCB و ردیاب DEGER"
+                  "solar_parto" -> "۱۴٬۹۳۰ پنل ۶۷۰W، ۸۰ اینورتر ۱۲۵kW، ۴۰ کمباینر و ۴ پست"
+                  "solar_bahabad" -> "آرایه ۱۵ هکتاری، اینورترها و اتصال شبکه شرق یزد"
+                  "solar_khezrabad" -> "پنل‌های ۶۶۵W+، ۳۷۵ اینورتر ۱۶۵kW و پست فوق‌توزیع ۱۰۰ MW"
                   "combined_cycle" -> "توربین SGT5-2000E، بویلر بازیاب، توربین بخار و پست"
                   "mining" -> "سنگ‌شکن ژیراتوری، آسیاب SAG/Ball و جداکننده مغناطیسی"
                   "pelletizing" -> "دیسک گندله‌ساز، کوره پخت و رآکتور احیا مستقیم MIDREX"
                   "steelmaking" -> "کوره قوس الکتریکی EAF، کوره پاتیلی LF و ریخته‌گری CCM"
-                  else -> "زیرسامانه‌های فنی و گالری دیتاشیت تجهیزات"
+                  else -> content.subsystems.joinToString(" • ") { it.tabTitle }.ifEmpty { "زیرسامانه‌های فنی" }
                 },
               summary =
                 content.subsystems.joinToString(" • ") { it.tabTitle }
@@ -249,6 +259,9 @@ fun UnitDetailScreen(
               imageRes =
                 when (content.id) {
                   "solar" -> R.drawable.img_eq_solar_inverter_1796577611695
+                  "solar_parto" -> R.drawable.img_solar_parto
+                  "solar_bahabad" -> R.drawable.img_solar_bahabad
+                  "solar_khezrabad" -> R.drawable.img_solar_khezrabad
                   "combined_cycle" -> R.drawable.img_eq_gas_turbine_1796577612988
                   "mining" -> R.drawable.img_eq_mining_mill_1796577613351
                   "pelletizing" -> R.drawable.img_eq_pellet_dri_1796577655034
@@ -534,6 +547,18 @@ fun UnitDetailScreen(
                 selectedSectionName = tile.key
               },
             )
+
+            if (mapPin != null) {
+              GoogleMapsLocationCard(
+                pin = mapPin,
+                accentColor =
+                  when (estimatorMode) {
+                    PowerEstimatorMode.SOLAR, PowerEstimatorMode.SOLAR_FIXED -> SolarSunGold
+                    PowerEstimatorMode.COMBINED_CYCLE -> MapnaCyan
+                    PowerEstimatorMode.NONE -> EmeraldEco
+                  },
+              )
+            }
           }
         } else {
           Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -696,9 +721,22 @@ fun UnitDetailScreen(
                 }
               }
 
+              if (mapPin != null) {
+                GoogleMapsLocationCard(
+                  pin = mapPin,
+                  accentColor =
+                    when (estimatorMode) {
+                      PowerEstimatorMode.SOLAR, PowerEstimatorMode.SOLAR_FIXED -> SolarSunGold
+                      PowerEstimatorMode.COMBINED_CYCLE -> MapnaCyan
+                      PowerEstimatorMode.NONE -> EmeraldEco
+                    },
+                  compact = true,
+                )
+              }
+
               // Power Estimator (Cleanly inside Overview when enabled)
               if (estimatorMode != PowerEstimatorMode.NONE && showPowerEstimator) {
-                PowerGenerationEstimatorCard(mode = estimatorMode)
+                PowerGenerationEstimatorCard(mode = estimatorMode, solarCapacityMw = solarCapacityMw)
               }
 
               SectionNextButton(
@@ -1003,10 +1041,16 @@ private fun subsystemImageRes(
 ): Int {
   val lower = tabTitle.lowercase()
   return when {
-    lower.contains("پنل") -> R.drawable.img_solar_power_plant
+    lower.contains("پنل") ->
+      when (unitId) {
+        "solar_parto" -> R.drawable.img_solar_parto
+        "solar_bahabad" -> R.drawable.img_solar_bahabad
+        "solar_khezrabad" -> R.drawable.img_solar_khezrabad
+        else -> R.drawable.img_solar_power_plant
+      }
     lower.contains("اینورتر") || lower.contains("کمباینر") -> R.drawable.img_eq_solar_inverter_1796577611695
     lower.contains("ترکر") || lower.contains("سنسور") || lower.contains("deger") -> R.drawable.img_eq_solar_tracker_1796577653098
-    lower.contains("پست") || lower.contains("ترانس") || lower.contains("حفاظت") -> R.drawable.img_eq_substation_tx_1796577611826
+    lower.contains("پست") || lower.contains("ترانس") || lower.contains("حفاظت") || lower.contains("کلیدخانه") -> R.drawable.img_eq_substation_tx_1796577611826
     lower.contains("سولارواش") || lower.contains("شستشو") -> R.drawable.img_eq_solar_wash_1796577611245
     lower.contains("بهره‌برداری") || lower.contains("حرارتی") -> R.drawable.img_eq_weather_station_1796577653773
     lower.contains("توربین گاز") || lower.contains("سوخت") || lower.contains("کمپرسور") -> R.drawable.img_eq_gas_turbine_1796577612988
@@ -1014,6 +1058,8 @@ private fun subsystemImageRes(
     unitId == "mining" -> R.drawable.img_eq_mining_mill_1796577613351
     unitId == "pelletizing" -> R.drawable.img_eq_pellet_dri_1796577655034
     unitId == "steelmaking" -> R.drawable.img_steel_plant
+    unitId == "company_ghadir" -> R.drawable.img_ghadir_dri
+    unitId == "company_arfa" -> R.drawable.img_arfa_steel
     else -> fallback
   }
 }
@@ -1143,13 +1189,16 @@ private fun MetricTile(
 }
 
 @Composable
-private fun PowerGenerationEstimatorCard(mode: PowerEstimatorMode) {
-  val isSolar = mode == PowerEstimatorMode.SOLAR
+private fun PowerGenerationEstimatorCard(
+  mode: PowerEstimatorMode,
+  solarCapacityMw: Int = 10,
+) {
+  val isSolar = mode == PowerEstimatorMode.SOLAR || mode == PowerEstimatorMode.SOLAR_FIXED
   var sliderValue by remember(mode) { mutableFloatStateOf(if (isSolar) 8.5f else 85f) }
 
   val dailyMwh =
     if (isSolar) {
-      (10.0 * sliderValue * 0.85).roundToInt()
+      (solarCapacityMw.toDouble() * sliderValue * 0.85).roundToInt()
     } else {
       (492.0 * (sliderValue / 100.0) * 24.0).roundToInt()
     }
@@ -1198,7 +1247,7 @@ private fun PowerGenerationEstimatorCard(mode: PowerEstimatorMode) {
         Spacer(modifier = Modifier.width(6.dp))
         Text(
           text =
-            if (isSolar) "برآوردگر تولید روزانه واحد ۱۰ مگاواتی خورشیدی"
+            if (isSolar) "برآوردگر تولید روزانه واحد $solarCapacityMw مگاواتی خورشیدی"
             else "برآوردگر بار بلوک ۴۹۲ مگاواتی سیکل ترکیبی سرو",
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.onSurface,

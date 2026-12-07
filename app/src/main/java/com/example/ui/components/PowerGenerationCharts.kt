@@ -522,8 +522,9 @@ fun CapacityDonutAndEfficiencyCard(
     contentPadding = PaddingValues(14.dp),
     modifier = modifier.testTag("capacity_donut_card"),
   ) {
+    val totalInt = totalMw.roundToInt()
     Text(
-      text = if (isEnglish) "Installed Capacity Mix (502 MW Total) & Efficiency" else "سهم ظرفیت نصب‌شده (مجموع ۵۰۲ مگاوات) و شاخص‌های راندمان",
+      text = if (isEnglish) "Installed Capacity Mix ($totalInt MW Total) & Efficiency" else "سهم ظرفیت نصب‌شده (مجموع $totalInt مگاوات) و شاخص‌های راندمان",
       style = MaterialTheme.typography.titleSmall,
       fontWeight = FontWeight.Bold,
     )
