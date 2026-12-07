@@ -14,6 +14,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -22,7 +23,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,9 +54,6 @@ import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -82,10 +80,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.R
 import com.example.ui.components.PulsingBeacon
 import com.example.ui.components.StaggeredEntrance
+import com.example.ui.components.UnitSubSectionTileModel
+import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.components.animatedAuroraGlow
-import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
@@ -94,10 +94,12 @@ import com.example.util.AutofillHelper
 private data class ChadormaluSystemPortal(
   val id: String,
   val title: String,
+  val subtitle: String,
   val domainLabel: String,
   val url: String,
   val fallbackUrls: List<String>,
   val description: String,
+  @DrawableRes val imageRes: Int,
   val icon: ImageVector,
   val accentColor: Color,
 )
@@ -107,6 +109,7 @@ private val chadormaluPortals =
     ChadormaluSystemPortal(
       id = "vachad",
       title = "ورزش چادرملو",
+      subtitle = "خدمات ورزشی و ثبت‌نام کلاس‌های رفاهی",
       domainLabel = "vachad.com",
       url = "https://vachad.com",
       fallbackUrls =
@@ -117,26 +120,31 @@ private val chadormaluPortals =
           "http://vachad.ir",
         ),
       description = "سامانه ورزش، ثبت‌نام کلاس‌ها و خدمات رفاهی شرکت معدنی و صنعتی چادرملو",
+      imageRes = R.drawable.img_solar_power_plant,
       icon = Icons.Rounded.FitnessCenter,
       accentColor = EmeraldEco,
     ),
     ChadormaluSystemPortal(
       id = "tachad",
       title = "تچاد",
+      subtitle = "سوپراپلیکیشن خدمات الکترونیک و پرسنلی",
       domainLabel = "tachad.app",
       url = "https://tachad.app",
       fallbackUrls = listOf("https://www.tachad.app", "http://tachad.app"),
       description = "سوپراپلیکیشن خدمات الکترونیک و رفاهی مجموعه چادرملو",
+      imageRes = R.drawable.img_combined_cycle_plant,
       icon = Icons.Rounded.Apps,
       accentColor = MapnaCyan,
     ),
     ChadormaluSystemPortal(
       id = "asan",
       title = "آسان خرید",
+      subtitle = "درگاه خرید آسان و خدمات فروشگاهی",
       domainLabel = "Asan.com",
       url = "https://asan.com",
       fallbackUrls = listOf("https://www.asan.com", "http://asan.com"),
       description = "درگاه خرید آسان و خدمات فروشگاهی درون‌برنامه‌ای",
+      imageRes = R.drawable.img_steel_plant,
       icon = Icons.Rounded.ShoppingBag,
       accentColor = ChadormaluAmber,
     ),
@@ -176,6 +184,22 @@ private fun SystemsPortalList(
 ) {
   val context = LocalContext.current
   val autofillStatus = remember { AutofillHelper.getStatus(context) }
+  val portalTiles =
+    remember {
+      chadormaluPortals.map { portal ->
+        UnitSubSectionTileModel(
+          key = portal.id,
+          title = portal.title,
+          subtitle = portal.subtitle,
+          summary = portal.description,
+          badgeText = portal.domainLabel,
+          imageRes = portal.imageRes,
+          icon = portal.icon,
+          accentColor = portal.accentColor,
+          testTag = "system_portal_card_${portal.id}",
+        )
+      }
+    }
 
   Box(
     modifier = modifier.fillMaxSize().testTag("systems_list_screen"),
@@ -183,11 +207,12 @@ private fun SystemsPortalList(
   ) {
     Column(
       modifier =
-        Modifier.widthIn(max = 860.dp)
+        Modifier.widthIn(max = 900.dp)
           .fillMaxWidth()
           .verticalScroll(rememberScrollState())
-          .padding(horizontal = 16.dp, vertical = 16.dp),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
+          .padding(horizontal = 16.dp, vertical = 14.dp)
+          .navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       StaggeredEntrance(index = 0) {
         Surface(
@@ -199,7 +224,7 @@ private fun SystemsPortalList(
               .animatedAuroraGlow(MapnaCyan, ChadormaluAmber),
         ) {
           Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
           ) {
@@ -207,19 +232,19 @@ private fun SystemsPortalList(
               Surface(
                 shape = CircleShape,
                 color = ChadormaluAmber.copy(alpha = 0.22f),
-                modifier = Modifier.size(46.dp),
+                modifier = Modifier.size(44.dp),
               ) {
                 Box(contentAlignment = Alignment.Center) {
                   Icon(
                     imageVector = Icons.Rounded.Language,
                     contentDescription = null,
                     tint = ChadormaluAmber,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                   )
                 }
               }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
               Text(
                 text = "سامانه‌های یکپارچه چادرملو",
                 style = MaterialTheme.typography.titleMedium,
@@ -227,7 +252,7 @@ private fun SystemsPortalList(
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "بازشدن درون‌برنامه‌ای همراه با پشتیبانی اتوفیل گذرواژه گوگل و سامسونگ (${autofillStatus.providerLabel})",
+                text = "بازشدن درون‌برنامه‌ای همراه با اتوفیل گذرواژه (${autofillStatus.providerLabel})",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -236,106 +261,16 @@ private fun SystemsPortalList(
         }
       }
 
-      chadormaluPortals.forEachIndexed { index, portal ->
-        val interactionSource = remember { MutableInteractionSource() }
-        StaggeredEntrance(index = index + 1) {
-          Card(
-            onClick = { onSelectPortal(portal) },
-            interactionSource = interactionSource,
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.2.dp, portal.accentColor.copy(alpha = 0.45f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-            modifier =
-              Modifier.fillMaxWidth()
-                .springPressScale(interactionSource)
-                .testTag("system_portal_card_${portal.id}"),
-          ) {
-            Column(
-              modifier = Modifier.fillMaxWidth().padding(16.dp),
-              verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-              ) {
-                Surface(
-                  shape = RoundedCornerShape(16.dp),
-                  color = portal.accentColor.copy(alpha = 0.16f),
-                  modifier = Modifier.size(54.dp),
-                ) {
-                  Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                      imageVector = portal.icon,
-                      contentDescription = portal.title,
-                      tint = portal.accentColor,
-                      modifier = Modifier.size(28.dp),
-                    )
-                  }
-                }
-
-                Column(
-                  modifier = Modifier.weight(1f),
-                  verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                  Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                  ) {
-                    Text(
-                      text = portal.title,
-                      style = MaterialTheme.typography.titleMedium,
-                      fontWeight = FontWeight.Bold,
-                      color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Surface(
-                      shape = RoundedCornerShape(8.dp),
-                      color = portal.accentColor.copy(alpha = 0.16f),
-                    ) {
-                      Text(
-                        text = portal.domainLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = portal.accentColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                      )
-                    }
-                  }
-                  Text(
-                    text = portal.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-              }
-
-              Button(
-                onClick = { onSelectPortal(portal) },
-                shape = RoundedCornerShape(14.dp),
-                colors =
-                  ButtonDefaults.buttonColors(
-                    containerColor = portal.accentColor,
-                    contentColor = if (portal.accentColor == ChadormaluAmber) Color(0xFF1A1203) else Color.White,
-                  ),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-              ) {
-                Text(
-                  text = "ورود به ${portal.title}",
-                  style = MaterialTheme.typography.labelLarge,
-                  fontWeight = FontWeight.Bold,
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                  imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                  contentDescription = null,
-                  modifier = Modifier.size(18.dp),
-                )
-              }
-            }
-          }
-        }
+      StaggeredEntrance(index = 1) {
+        UnitSubSectionTilesGrid(
+          unitTitle = "سامانه‌ها",
+          tiles = portalTiles,
+          headerTitle = "درگاه‌های فعال چادرملو",
+          headerSubtitle = "برای ورود به مرورگر امن درون‌برنامه‌ای، کاشی سامانه مورد نظر را لمس کنید",
+          onSelectTile = { tile ->
+            chadormaluPortals.firstOrNull { it.id == tile.key }?.let(onSelectPortal)
+          },
+        )
       }
     }
   }

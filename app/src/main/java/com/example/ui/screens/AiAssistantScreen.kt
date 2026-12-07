@@ -19,14 +19,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -46,6 +49,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ai.CloudTtsEngine
+import com.example.data.AiProviderType
+import com.example.data.UserPreferencesState
+import com.example.ui.theme.MapnaCyan
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AiResponseState
 import com.example.viewmodel.ChatMessage
@@ -63,18 +70,21 @@ private val suggestedPrompts =
 @Composable
 fun AiAssistantScreen(
   viewModel: AiAssistantViewModel,
+  prefs: UserPreferencesState = UserPreferencesState(),
   pendingPrompt: String?,
   onConsumePendingPrompt: () -> Unit,
+  onQueryConsumed: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val messages by viewModel.messages.collectAsStateWithLifecycle()
   val responseState by viewModel.responseState.collectAsStateWithLifecycle()
+  val isSpeaking by CloudTtsEngine.isSpeaking.collectAsStateWithLifecycle()
   var inputText by rememberSaveable { mutableStateOf("") }
   val listState = rememberLazyListState()
 
   LaunchedEffect(pendingPrompt) {
     if (!pendingPrompt.isNullOrBlank()) {
-      viewModel.sendMessage(pendingPrompt)
+      viewModel.sendMessage(pendingPrompt, prefs, onQueryConsumed)
       onConsumePendingPrompt()
     }
   }
@@ -97,7 +107,7 @@ fun AiAssistantScreen(
       modifier = Modifier.widthIn(max = 920.dp).fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      // Header status bar
+      // Header status bar with active AI provider/model/persona + Stop Audio control
       Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -110,6 +120,7 @@ fun AiAssistantScreen(
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           Row(
+            modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
@@ -121,32 +132,37 @@ fun AiAssistantScreen(
             )
             Column {
               Text(
-                text = "دستیار هوشمند چادرملو",
+                text = "استودیوی هوش مصنوعی چادرملو",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
+              val activeModel =
+                if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
               Text(
-                text = "پاسخگویی تخصصی درباره واحدها و تجهیزات",
+                text = "$activeModel • لحن: ${prefs.aiPersona.titleFa}",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.primary,
               )
             }
           }
 
-          if (messages.isNotEmpty()) {
-            TextButton(
-              onClick = { viewModel.clearChat() },
-              enabled = !isBusy,
-              modifier = Modifier.testTag("clear_ai_chat_button"),
-            ) {
-              Icon(
-                imageVector = Icons.Rounded.DeleteSweep,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-              Spacer(modifier = Modifier.width(4.dp))
-              Text("گفتگوی جدید", style = MaterialTheme.typography.labelMedium)
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            if (isSpeaking) {
+              IconButton(onClick = { viewModel.stopSpeaking() }) {
+                Icon(Icons.Rounded.Stop, contentDescription = "توقف پخش صوتی", tint = MaterialTheme.colorScheme.error)
+              }
+            }
+            if (messages.isNotEmpty()) {
+              TextButton(
+                onClick = { viewModel.clearChat() },
+                enabled = !isBusy,
+                modifier = Modifier.testTag("clear_ai_chat_button"),
+              ) {
+                Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("گفتگوی جدید", style = MaterialTheme.typography.labelMedium)
+              }
             }
           }
         }
@@ -179,20 +195,15 @@ fun AiAssistantScreen(
                   color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                  text = "می‌توانید درباره مجتمع معدنی، گندله‌سازی، احیا مستقیم، فولادسازی، نیروگاه سرو یا کد تجهیزات کتابخانه سؤال بپرسید.",
+                  text = "می‌توانید درباره مجتمع معدنی، گندله‌سازی، احیا مستقیم، فولادسازی، نیروگاه سرو، خورشیدی یا کد تجهیزات سؤال بپرسید.",
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 suggestedPrompts.forEachIndexed { index, prompt ->
                   AssistChip(
-                    onClick = { viewModel.sendMessage(prompt) },
-                    label = {
-                      Text(
-                        text = prompt,
-                        style = MaterialTheme.typography.bodySmall,
-                      )
-                    },
+                    onClick = { viewModel.sendMessage(prompt, prefs, onQueryConsumed) },
+                    label = { Text(text = prompt, style = MaterialTheme.typography.bodySmall) },
                     modifier = Modifier.fillMaxWidth().testTag("ai_quick_prompt_$index"),
                   )
                 }
@@ -202,7 +213,10 @@ fun AiAssistantScreen(
         }
 
         items(messages, key = { it.id }) { msg ->
-          ChatBubble(message = msg)
+          ChatBubble(
+            message = msg,
+            onReadAloud = { viewModel.readAloud(msg.text, prefs) },
+          )
         }
 
         if (responseState is AiResponseState.Streaming) {
@@ -210,6 +224,7 @@ fun AiAssistantScreen(
             val streamText = (responseState as AiResponseState.Streaming).text
             ChatBubble(
               message = ChatMessage(id = "streaming", isUser = false, text = streamText),
+              onReadAloud = null,
             )
           }
         } else if (responseState is AiResponseState.Loading) {
@@ -224,10 +239,7 @@ fun AiAssistantScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
               ) {
-                CircularProgressIndicator(
-                  modifier = Modifier.size(18.dp),
-                  strokeWidth = 2.dp,
-                )
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 Text(
                   text = "در حال تحلیل و نگارش پاسخ...",
                   style = MaterialTheme.typography.bodySmall,
@@ -247,37 +259,19 @@ fun AiAssistantScreen(
               border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
               modifier = Modifier.fillMaxWidth().testTag("ai_error_banner"),
             ) {
-              Column(
-                modifier = Modifier.fillMaxWidth().padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Row(
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                  Icon(
-                    imageVector = Icons.Rounded.ErrorOutline,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                  )
-                  Text(
-                    text = errorMsg,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                  )
+              Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                  Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                  Text(errorMsg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
                 }
                 val lastUserMsg = messages.lastOrNull { it.isUser }?.text
                 if (!lastUserMsg.isNullOrBlank()) {
                   OutlinedButton(
-                    onClick = { viewModel.sendMessage(lastUserMsg) },
+                    onClick = { viewModel.sendMessage(lastUserMsg, prefs, onQueryConsumed) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.testTag("ai_retry_button"),
                   ) {
-                    Icon(
-                      imageVector = Icons.Rounded.Refresh,
-                      contentDescription = null,
-                      modifier = Modifier.size(16.dp),
-                    )
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("تلاش مجدد", style = MaterialTheme.typography.labelMedium)
                   }
@@ -307,7 +301,7 @@ fun AiAssistantScreen(
             val toSend = inputText.trim()
             if (toSend.isNotEmpty()) {
               inputText = ""
-              viewModel.sendMessage(toSend)
+              viewModel.sendMessage(toSend, prefs, onQueryConsumed)
             }
           },
           enabled = inputText.isNotBlank() && !isBusy,
@@ -318,10 +312,7 @@ fun AiAssistantScreen(
             ),
           modifier = Modifier.size(52.dp).testTag("ai_send_button"),
         ) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Rounded.Send,
-            contentDescription = "ارسال پیام به دستیار هوش مصنوعی",
-          )
+          Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "ارسال پیام به دستیار هوش مصنوعی")
         }
       }
     }
@@ -329,7 +320,10 @@ fun AiAssistantScreen(
 }
 
 @Composable
-private fun ChatBubble(message: ChatMessage) {
+private fun ChatBubble(
+  message: ChatMessage,
+  onReadAloud: (() -> Unit)?,
+) {
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = if (message.isUser) Arrangement.Start else Arrangement.End,
@@ -343,31 +337,51 @@ private fun ChatBubble(message: ChatMessage) {
           bottomEnd = if (message.isUser) 18.dp else 4.dp,
         ),
       color =
-        if (message.isUser) {
-          MaterialTheme.colorScheme.primaryContainer
-        } else {
-          MaterialTheme.colorScheme.surface
-        },
+        if (message.isUser) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surface,
       border =
-        if (message.isUser) {
-          null
-        } else {
-          BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
-        },
+        if (message.isUser) null
+        else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
       tonalElevation = if (message.isUser) 0.dp else 2.dp,
-      modifier = Modifier.widthIn(max = 620.dp),
+      modifier = Modifier.widthIn(max = 640.dp),
     ) {
-      Text(
-        text = message.text,
-        style = MaterialTheme.typography.bodyMedium,
-        color =
-          if (message.isUser) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-          } else {
-            MaterialTheme.colorScheme.onSurface
-          },
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-      )
+      Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+          text = message.text,
+          style = MaterialTheme.typography.bodyMedium,
+          color =
+            if (message.isUser) MaterialTheme.colorScheme.onPrimaryContainer
+            else MaterialTheme.colorScheme.onSurface,
+        )
+        if (!message.isUser && onReadAloud != null) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            if (message.providerLabel.isNotBlank()) {
+              Text(
+                text = message.providerLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            } else {
+              Spacer(Modifier.width(1.dp))
+            }
+            IconButton(
+              onClick = onReadAloud,
+              modifier = Modifier.size(28.dp).testTag("ai_read_aloud_${message.id}"),
+            ) {
+              Icon(
+                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                contentDescription = "خواندن صوتی پاسخ با Cloud AI TTS",
+                tint = MapnaCyan,
+                modifier = Modifier.size(18.dp),
+              )
+            }
+          }
+        }
+      }
     }
   }
 }

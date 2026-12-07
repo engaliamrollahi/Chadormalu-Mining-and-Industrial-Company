@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "Authenticated user profile, personalization stats, coins, energy, and achievements",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name (1..60 chars)" },
+        "department": { "type": "string", "description": "Department or organization" },
+        "role": { "type": "string", "description": "User role title" },
+        "gender": { "type": "string", "enum": ["UNSPECIFIED", "MALE", "FEMALE"] },
+        "jalaliBirthDate": { "type": "string", "description": "Optional Jalali YYYY/MM/DD birthdate" },
+        "computedAge": { "type": "integer", "description": "Optional computed age in years" },
+        "avatarType": { "type": "string", "enum": ["HERO_3D", "MODERN_3D", "CUSTOM_PHOTO"] },
+        "avatarId": { "type": "string", "description": "Selected avatar identifier" },
+        "coins": { "type": "integer", "description": "Reward coins balance" },
+        "energy": { "type": "integer", "description": "Daily energy slots (0..15)" },
+        "visitedCount": { "type": "integer", "description": "Visited units count" },
+        "bookmarkedCount": { "type": "integer", "description": "Bookmarked units count" },
+        "unlockedAchievements": { "type": "array", "description": "Bounded list of up to 100 unlocked achievement IDs" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "gender", "avatarType", "avatarId", "coins", "energy", "visitedCount", "bookmarkedCount", "createdAt"]
+    },
+    "UnitProgressDoc": {
+      "title": "UnitProgressDoc",
+      "description": "Per-unit bookmark, visit, and mastery state scoped to a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "unitId": { "type": "string", "description": "Industrial unit identifier" },
+        "bookmarked": { "type": "boolean", "description": "Whether unit is bookmarked" },
+        "visited": { "type": "boolean", "description": "Whether unit has been explored" },
+        "masteryScore": { "type": "integer", "description": "Mastery score 0..100" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "unitId", "bookmarked", "visited", "masteryScore", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Private user profile and report-card state owned strictly by userId"
+    },
+    "/users/{userId}/unitProgress/{unitId}": {
+      "schema": { "$ref": "#/entities/UnitProgressDoc" },
+      "description": "User exploration progress per unit"
+    }
+  }
+}

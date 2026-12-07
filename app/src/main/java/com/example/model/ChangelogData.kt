@@ -1,0 +1,213 @@
+package com.example.model
+
+data class ChangelogReleaseEntry(
+  val versionNumber: Int,
+  val versionLabel: String,
+  val jalaliDate: String,
+  val gregorianDate: String,
+  val headlineFa: String,
+  val headlineEn: String,
+  val highlightsFa: List<String>,
+)
+
+data class ChangelogGroupSummary(
+  val groupIndex: Int,
+  val rangeTitleFa: String,
+  val rangeTitleEn: String,
+  val shortSummaryFa: String,
+  val entries: List<ChangelogReleaseEntry>,
+)
+
+object ChangelogRepository {
+
+  val allReleases: List<ChangelogReleaseEntry> =
+    listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 27,
+        versionLabel = "27.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۰",
+        gregorianDate = "2026-04-09",
+        headlineFa = "تحول بزرگ استودیوی ۳بعدی، هوش مصنوعی دوگانه (Gemini + ChatGPT)، Cloud TTS، ۹۳ قهرمان و ۱۰۰ دستاورد",
+        headlineEn = "3D Theme Engine, Dual AI + Cloud TTS, 93 Heroes, 100 Achievements & Settings Studio",
+        highlightsFa =
+          listOf(
+            "معماری Navigation Compose Type-Safe + ناوبری تطبیقی Rail/Bar و انیمیشن‌های با مقیاس سرعت پویا (عادی، سریع، توربو)",
+            "سیستم سه‌زبانه زنده (فارسی رسمی، فارسی خودمونی هوشمند متناسب با سن/جنسیت، انگلیسی) با تغییر خودکار RTL/LTR",
+            "۱۰+۱ پالت رنگی سه‌بعدی (کاشی فیروزه‌ای و چوب سلطنتی) + انتخاب‌گر زنده رنگ Hex + ۶ فونت باندل‌شده و ورود فونت دلخواه",
+            "استودیوی هوش مصنوعی دوگانه: Google Gemini (Firebase AI + App Check) و OpenAI ChatGPT همراه با ۷ شخصیت و عمق تفکر",
+            "گوینده صوتی ابری داخلی (Cloud AI TTS) بدون نیاز به بسته TTS فارسی گوشی، با خواندن قطعه‌ای متن‌های طولانی و خوش‌آمدگویی هوشمند",
+            "پایشگر زنده وضعیت VPN (NetworkCallback دوگانه)، موتور موسیقی ۲۰ قطعه‌ای و ۸ پک صدا، تقویم جلالی، احراز هویت گوگل/OTP و اشتراک APK/XAPK/AAB",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 26,
+        versionLabel = "26.0",
+        jalaliDate = "۱۴۰۴/۰۱/۱۰",
+        gregorianDate = "2026-03-30",
+        headlineFa = "تبدیل بخش سامانه‌ها به کاشی‌های عکس‌دار هماهنگ با طراحی کل برنامه",
+        headlineEn = "Systems Hub Upgraded to Photo Tile Cards",
+        highlightsFa = listOf("تبدیل سامانه‌های ورزش چادرملو، تچاد و آسان خرید به کاشی‌های عکس‌دار"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 25,
+        versionLabel = "25.0",
+        jalaliDate = "۱۴۰۴/۰۱/۰۵",
+        gregorianDate = "2026-03-25",
+        headlineFa = "حذف کامل نوارهای تب افقی و تبدیل همه زیرمجموعه‌ها به کاشی‌های عکس‌دار",
+        headlineEn = "Unified Photo-Tile Grid Architecture Across All Divisions",
+        highlightsFa = listOf("یکپارچه‌سازی دسترسی سریع صفحه اصلی، کتابخانه، تجهیزات و ۱۸ بخش سیکل ترکیبی به کاشی‌های عکس‌دار"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 24,
+        versionLabel = "24.0",
+        jalaliDate = "۱۴۰۳/۱۲/۲۵",
+        gregorianDate = "2026-03-15",
+        headlineFa = "کاشی‌سازی زیرمجموعه‌های واحدها (معرفی، تجهیزات، نکات بهره‌بردار و سولارواش/HSE)",
+        headlineEn = "Photo-Tile Navigation Inside Unit Details",
+        highlightsFa = listOf("ناوبری مرحله‌ای با بازگشت مستقیم و نمایش منظم اسلایدها"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 23,
+        versionLabel = "23.0",
+        jalaliDate = "۱۴۰۳/۱۲/۲۰",
+        gregorianDate = "2026-03-10",
+        headlineFa = "بهینه‌سازی سرعت ۸ برابری تصاویر و تفکیک ۱۸ اسلاید مجزا برای سیکل ترکیبی سرو",
+        headlineEn = "8x Asset Optimization & 18 Combined-Cycle Slides",
+        highlightsFa = listOf("بهینه‌سازی حجم تصاویر، بارگذاری Coil و تفکیک بخش‌های ۱ تا ۳ توربین و بویلر"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 22,
+        versionLabel = "22.0",
+        jalaliDate = "۱۴۰۳/۱۲/۱۵",
+        gregorianDate = "2026-03-05",
+        headlineFa = "تصویر اختصاصی برای ۲۶ تجهیز صنعتی و بخش کامل دیتاشیت‌های سازندگان",
+        headlineEn = "Dedicated Photos for 26 Equipment + Manufacturer Datasheets",
+        highlightsFa = listOf("دیتاشیت تجهیزات KACO، DEGER، Trina، Lufft، SGT5-2000E، VM600 و MIDREX"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 21,
+        versionLabel = "21.0",
+        jalaliDate = "۱۴۰۳/۱۲/۱۰",
+        gregorianDate = "2026-02-28",
+        headlineFa = "بازطراحی صفحه اصلی و جداسازی ساختار معدن و مجتمع صنعتی",
+        headlineEn = "Home Screen Restructuring & Clean Complex Hub",
+        highlightsFa = listOf("ایجاد ساختار شفاف معرفی -> تجهیزات -> نکات بهره‌بردار"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 20,
+        versionLabel = "20.0",
+        jalaliDate = "۱۴۰۳/۱۲/۰۵",
+        gregorianDate = "2026-02-23",
+        headlineFa = "افزودن کتابچه‌های نیروگاه خورشیدی امید و ربات شستشوی سولارواش",
+        headlineEn = "Solar Plant O&M Manuals & 6-Jack Solar Wash Integration",
+        highlightsFa = listOf("افزودن ۵۰ ACCB، ۱۲ رویه عیب‌یابی میدانی و سولارواش سی‌پی‌جی پارس"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 19,
+        versionLabel = "19.0",
+        jalaliDate = "۱۴۰۳/۱۱/۲۵",
+        gregorianDate = "2026-02-13",
+        headlineFa = "افزودن سیستم اتوفیل گوگل/سامسونگ، رفع سایت ورزش و انیمیشن‌های روان",
+        headlineEn = "Google/Samsung Autofill, WebView Cookie Fix & Motion Polish",
+        highlightsFa = listOf("پشتیبانی از Autofill گذرواژه و اصلاح تنظیمات بازنشانی"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 18,
+        versionLabel = "18.0",
+        jalaliDate = "۱۴۰۳/۱۱/۱۵",
+        gregorianDate = "2026-02-03",
+        headlineFa = "مستندسازی جامع مخزن و تثبیت پایداری نسخه ۱۸",
+        headlineEn = "Comprehensive Repository Documentation",
+        highlightsFa = listOf("به‌روزرسانی مستندات فنی و ساختار معماری"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 17,
+        versionLabel = "17.0",
+        jalaliDate = "۱۴۰۳/۱۱/۰۵",
+        gregorianDate = "2026-01-24",
+        headlineFa = "واژه‌نامه ۶۳ اصطلاحی نیروگاهی و تشریح تخصصی توربین گاز",
+        headlineEn = "Power Plant Glossary & Gas Turbine Deep Dive",
+        highlightsFa = listOf("تشریح IGV، Premix/Diffusion، ترنینگ‌گیر و پایش TSI/VM600"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 16,
+        versionLabel = "16.0",
+        jalaliDate = "۱۴۰۳/۱۰/۲۵",
+        gregorianDate = "2026-01-14",
+        headlineFa = "توسعه مهندسی نیروگاه خورشیدی و تکمیل مشخصات معدن تا فولاد",
+        headlineEn = "Solar Engineering & Full Mining-to-Steel Coverage",
+        highlightsFa = listOf("پیکربندی On-Grid/Off-Grid و داده‌های گندله‌سازی و احیا"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 13,
+        versionLabel = "13.0–15.0",
+        jalaliDate = "۱۴۰۳/۱۰/۱۰",
+        gregorianDate = "2025-12-30",
+        headlineFa = "افزودن تب سامانه‌ها با مرورگر درون‌برنامه‌ای امن",
+        headlineEn = "In-App Enterprise Systems Web Hub",
+        highlightsFa = listOf("دسترسی یکپارچه به تچاد، ورزش و آسان خرید"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 10,
+        versionLabel = "10.0–12.0",
+        jalaliDate = "۱۴۰۳/۰۹/۲۰",
+        gregorianDate = "2025-12-10",
+        headlineFa = "بازطراحی نوار ناوبری و جداسازی صفحه درباره سازنده و شرکت",
+        headlineEn = "Adaptive Navigation Rail & Separate About Screens",
+        highlightsFa = listOf("انطباق با استانداردهای انتشار گوگل پلی"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 8,
+        versionLabel = "8.0–9.0",
+        jalaliDate = "۱۴۰۳/۰۹/۰۱",
+        gregorianDate = "2025-11-21",
+        headlineFa = "کتابخانه تجهیزات، بارکدخوان ML Kit، بارکدساز ZXing و دستیار AI",
+        headlineEn = "Equipment Library, ML Kit Scanner & Gemini Assistant",
+        highlightsFa = listOf("اسکن رمزینه QR و تولید برچسب تجهیزات چادرملو"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 6,
+        versionLabel = "6.0–7.0",
+        jalaliDate = "۱۴۰۳/۰۸/۱۵",
+        gregorianDate = "2025-11-05",
+        headlineFa = "پروفایل کاربری و ذخیره تنظیمات با DataStore",
+        headlineEn = "User Profile & Jetpack DataStore Persistence",
+        highlightsFa = listOf("نشان‌گذاری واحدها و تغییر اندازه قلم"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 1,
+        versionLabel = "1.0–5.0",
+        jalaliDate = "۱۴۰۳/۰۸/۰۱",
+        gregorianDate = "2025-10-22",
+        headlineFa = "نسخه‌های پایه معرفی مجتمع معدنی و صنعتی چادرملو",
+        headlineEn = "Foundation Releases of Chadormalu Complex Companion",
+        highlightsFa = listOf("معرفی واحدهای اولیه معدن، اردکان و طراحی نشان رسمی"),
+      ),
+    )
+
+  val groupedTenByTen: List<ChangelogGroupSummary> by lazy {
+    listOf(
+      ChangelogGroupSummary(
+        groupIndex = 2,
+        rangeTitleFa = "نسخه‌های ۲۱ تا ۲۷ (دوره هوش مصنوعی و کاشی ۳بعدی)",
+        rangeTitleEn = "Versions 21–27 (AI & 3D Tile Era)",
+        shortSummaryFa = "تحول رابط ۳بعدی سه‌زبانه، AI دوگانه و Cloud TTS، ۹۳ قهرمان، کتابچه کامل خورشیدی، ۱۸ اسلاید سیکل ترکیبی، کاشی‌سازی کل واحدها و سامانه‌ها.",
+        entries = allReleases.filter { it.versionNumber in 21..27 },
+      ),
+      ChangelogGroupSummary(
+        groupIndex = 1,
+        rangeTitleFa = "نسخه‌های ۱۱ تا ۲۰ (دوره مهندسی نیروگاه و اتوفیل)",
+        rangeTitleEn = "Versions 11–20 (Plant Engineering Era)",
+        shortSummaryFa = "افزودن دستورالعمل‌های نیروگاه خورشیدی و سولارواش، واژه‌نامه ۷۵ اصطلاحی، تشریح توربین گاز، تب سامانه‌ها و اتوفیل گوگل/سامسونگ.",
+        entries = allReleases.filter { it.versionNumber in 11..20 },
+      ),
+      ChangelogGroupSummary(
+        groupIndex = 0,
+        rangeTitleFa = "نسخه‌های ۱ تا ۱۰ (دوره هسته و کتابخانه فنی)",
+        rangeTitleEn = "Versions 1–10 (Core & Library Era)",
+        shortSummaryFa = "ساختار پایه معدن و صنعت، کتابخانه تجهیزات، بارکدخوان و بارکدساز، دستیار هوشمند، پروفایل و ذخیره‌سازی DataStore.",
+        entries = allReleases.filter { it.versionNumber in 1..10 },
+      ),
+    )
+  }
+}

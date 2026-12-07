@@ -5,7 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,29 +16,243 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "chadormalu_prefs")
 
-enum class ThemeMode(val label: String) {
-  SYSTEM("هماهنگ با سیستم"),
-  LIGHT("پوسته روشن"),
-  DARK("پوسته تاریک"),
+enum class ThemeMode(val labelFa: String, val labelEn: String) {
+  SYSTEM("مطابق سیستم", "System"),
+  LIGHT("روشن", "Light"),
+  DARK("تاریک", "Dark"),
 }
 
-enum class FontScaleMode(val label: String, val scale: Float) {
-  SMALL("کوچک", 0.92f),
-  NORMAL("استاندارد", 1.0f),
-  LARGE("بزرگ", 1.12f),
+enum class AppLanguage(val labelFa: String, val labelEn: String, val isRtl: Boolean) {
+  PERSIAN_FORMAL("فارسی رسمی", "Persian (Formal)", true),
+  PERSIAN_CASUAL("فارسی خودمونی", "Persian (Casual)", true),
+  ENGLISH("English", "English", false),
+}
+
+enum class AppColorPalette(
+  val titleFa: String,
+  val titleEn: String,
+  val primaryHex: String,
+  val secondaryHex: String,
+  val accentHex: String,
+) {
+  ROYAL_TURQUOISE("فیروزه‌ای سلطنتی", "Royal Turquoise", "#0D9488", "#D97706", "#38BDF8"),
+  SPRING_EMERALD("زمرد بهاری", "Spring Emerald", "#10B981", "#F59E0B", "#34D399"),
+  SAPPHIRE_LAPIS("لاجوردی یاقوت", "Sapphire Lapis", "#2563EB", "#E11D48", "#60A5FA"),
+  ROSE_SAFFRON("رز و زعفران", "Rose & Saffron", "#E11D48", "#F59E0B", "#FB7185"),
+  NIGHT_AMETHYST("آمیتیست شب", "Night Amethyst", "#8B5CF6", "#EC4899", "#A78BFA"),
+  FOREST_OLIVE("زیتونی جنگلی", "Forest Olive", "#65A30D", "#CA8A04", "#84CC16"),
+  CORAL_OCEAN("اقیانوسی مرجانی", "Coral Ocean", "#0284C7", "#F97316", "#38BDF8"),
+  DESERT_AMBER("کهربای کویر", "Desert Amber", "#D97706", "#B45309", "#FBBF24"),
+  MIDNIGHT_CYBER("سایبر نیمه‌شب", "Midnight Cyber", "#06B6D4", "#D946EF", "#22D3EE"),
+  CRIMSON_VELVET("مخمل زرشکی", "Crimson Velvet", "#BE123C", "#FBBF24", "#FB7185"),
+  CUSTOM("رنگ دلخواه", "Custom Hex", "#0F766E", "#E5A93B", "#2EA8E0"),
+}
+
+enum class AppFontChoice(val titleFa: String, val titleEn: String) {
+  VAZIRMATN("وزیرمتن (Vazirmatn)", "Vazirmatn"),
+  LALEZAR("لاله‌زار (Lalezar)", "Lalezar"),
+  READEX_PRO("ریدکس پرو (Readex Pro)", "Readex Pro"),
+  RUBIK("روبیک (Rubik)", "Rubik"),
+  NOTO_NASKH("نوتو نسخ (Noto Naskh)", "Noto Naskh"),
+  AMIRI("امیری (Amiri)", "Amiri"),
+  SYSTEM("فونت پیش‌فرض سیستم", "System Font"),
+  CUSTOM_FILE("فونت دلخواه فایل", "Custom Font File"),
+}
+
+enum class FontScaleMode(val label: String, val labelEn: String, val scale: Float) {
+  SMALL("کوچک", "Small", 0.90f),
+  NORMAL("استاندارد", "Normal", 1.0f),
+  LARGE("بزرگ", "Large", 1.12f),
+  XLARGE("خیلی بزرگ", "Extra Large", 1.22f),
+}
+
+enum class CardCornerStyle(val titleFa: String, val titleEn: String, val cornerDp: Int) {
+  SHARP("تیز", "Sharp", 8),
+  STANDARD("استاندارد", "Standard", 18),
+  EXTRA_ROUNDED("خیلی گرد", "Rounded+", 28),
+}
+
+enum class AppSpeedPreset(val titleFa: String, val titleEn: String, val durationScale: Float) {
+  NORMAL("عادی", "Normal", 1.0f),
+  FAST("سریع", "Fast", 0.58f),
+  TURBO("توربو", "Turbo", 0.25f),
+}
+
+enum class AnimationLevel(val titleFa: String, val titleEn: String) {
+  FULL("کامل", "Full"),
+  REDUCED("کاهش‌یافته", "Reduced"),
+  OFF("خاموش", "Off"),
+}
+
+enum class GraphicsQuality(val titleFa: String, val titleEn: String) {
+  HIGH("بالا", "High"),
+  BALANCED("متعادل", "Balanced"),
+  LOW("کم", "Low"),
+}
+
+enum class AiProviderType(val titleFa: String, val titleEn: String) {
+  GEMINI("Google Gemini (App Check)", "Google Gemini"),
+  OPENAI("OpenAI ChatGPT", "OpenAI ChatGPT"),
+}
+
+enum class AiThinkingDepth(val titleFa: String, val titleEn: String) {
+  FAST("سریع", "Fast"),
+  BALANCED("متعادل", "Balanced"),
+  DEEP("عمیق", "Deep"),
+}
+
+enum class AiResponseStyle(val titleFa: String, val titleEn: String) {
+  BALANCED("متعادل", "Balanced"),
+  CONCISE("کوتاه", "Concise"),
+  DETAILED("دقیق و کامل", "Detailed"),
+}
+
+enum class AiPersona(
+  val titleFa: String,
+  val titleEn: String,
+  val previewFa: String,
+  val promptInstruction: String,
+) {
+  FORMAL(
+    "رسمی",
+    "Formal",
+    "سلام همکار گرامی؛ گزارش فنی تجهیزات با دقت مهندسی آماده ارائه است.",
+    "لحن پاسخ کاملاً رسمی، مهندسی، محترمانه و استاندارد باشد.",
+  ),
+  CREATIVE(
+    "خلاقانه",
+    "Creative",
+    "بیایید پشت صحنه نیروگاه را مثل یک سمفونی دقیق از بخار، نور خورشید و فولاد ببینیم!",
+    "لحن پاسخ خلاقانه، الهام‌بخش، با تشبیهات صنعتی دقیق و جذاب باشد.",
+  ),
+  EDUCATIONAL(
+    "آموزنده",
+    "Educational",
+    "گام اول: ابتدا عملکرد سیستم را ساده بشناسیم، سپس سراغ پارامترهای کلیدی برویم.",
+    "لحن پاسخ آموزشی، ساختاریافته و گام‌به‌گام برای یادگیری سریع باشد.",
+  ),
+  FUNNY(
+    "خنده‌دار",
+    "Funny",
+    "این توربین گاز از صبح که روشن شده حتی از کتری چای هم پرانرژی‌تر می‌چرخد!",
+    "لحن پاسخ با نمک، شوخ‌طبعانه و لبخندآور باشد، بدون کاهش دقت علمی و فنی.",
+  ),
+  LITTLE_GIRL(
+    "دختر کوچولو",
+    "Sweet & Playful",
+    "سلامم! ببین پنل‌های خورشیدی چقدر ناز آفتابو می‌خورن و برق خوشگل می‌سازن!",
+    "لحن پاسخ بسیار شیرین، لطیف، کودکانه-دوستانه، پرانرژی و صمیمی باشد.",
+  ),
+  LATI(
+    "لاتی (مشتی)",
+    "Dash Mashti",
+    "چاکریم داش مهندس! هر چی از معدن و توربین بخوای با مرام برات ردیف می‌کنم.",
+    "لحن پاسخ مشتی، باصفا، خودمونی تهرانی-کلاسیک و رفاقتی باشد همراه با اطلاعات دقیق.",
+  ),
+  GEN_Z(
+    "دهه هشتادی",
+    "Gen-Z",
+    "وایب نیروگاه خورشیدی امشب خیلی خفنه! دیتاشیتش واقعاً گاده، بریم تو کارش.",
+    "لحن پاسخ امروزی و دهه هشتادی با اصطلاحات رایج جوانان و انرژی بالا باشد.",
+  ),
+}
+
+enum class TtsLanguageMode(val titleFa: String, val titleEn: String, val bcp47: String) {
+  AUTO("تشخیص خودکار زبان", "Auto-Detect", "fa-IR"),
+  FA_IR("فارسی (fa-IR)", "Persian (fa-IR)", "fa-IR"),
+  EN_US("انگلیسی آمریکایی (en-US)", "English (US)", "en-US"),
+  EN_GB("انگلیسی بریتانیایی (en-GB)", "English (UK)", "en-GB"),
+  EN_IN("انگلیسی هندی (en-IN)", "English (IN)", "en-IN"),
+}
+
+enum class TtsVoiceGender(val titleFa: String, val titleEn: String) {
+  FEMALE("صدای خانم", "Female Voice"),
+  MALE("صدای آقا", "Male Voice"),
+}
+
+enum class UserGender(val titleFa: String, val titleEn: String) {
+  UNSPECIFIED("نامشخص", "Unspecified"),
+  MALE("آقا", "Male"),
+  FEMALE("خانم", "Female"),
+}
+
+enum class AvatarCategory(val titleFa: String, val titleEn: String) {
+  HERO_3D("قهرمانان سه‌بعدی", "3D Game Heroes"),
+  MODERN_3D("آواتارهای مدرن سه‌بعدی", "Modern 3D"),
+  CUSTOM_PHOTO("تصویر گالری", "Gallery Photo"),
 }
 
 data class UserPreferencesState(
+  // Profile & Identity
   val userName: String = "کاربر مهمان",
   val userDepartment: String = "بخش فنی و مهندسی",
   val userRole: String = "بازدیدکننده سازمانی",
+  val userGender: UserGender = UserGender.UNSPECIFIED,
+  val jalaliBirthDate: String = "",
+  val computedAge: Int = 0,
+  val avatarCategory: AvatarCategory = AvatarCategory.HERO_3D,
+  val avatarId: String = "hero_act_01",
+  val customAvatarPath: String = "",
   val avatarIndex: Int = 0,
-  val themeMode: ThemeMode = ThemeMode.DARK,
-  val fontScaleMode: FontScaleMode = FontScaleMode.NORMAL,
-  val hapticsEnabled: Boolean = true,
-  val showPowerEstimator: Boolean = true,
+  val localAccountUsername: String = "",
+  val localAccountContact: String = "",
+  val isLocalAccountVerified: Boolean = false,
+  val playGamesLinked: Boolean = false,
+
+  // Economy & Progress
+  val coins: Int = 120,
+  val energy: Int = 15,
+  val lastEnergyDayKey: String = "",
+  val aiQueriesCount: Int = 0,
   val bookmarkedUnits: Set<String> = emptySet(),
   val visitedUnits: Set<String> = emptySet(),
+  val unlockedAchievements: Set<String> = setOf("ach_001", "ach_002"),
+
+  // Appearance & Theme Engine
+  val language: AppLanguage = AppLanguage.PERSIAN_FORMAL,
+  val themeMode: ThemeMode = ThemeMode.DARK,
+  val colorPalette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
+  val customPrimaryHex: String = "#0D9488",
+  val customSecondaryHex: String = "#D97706",
+  val fontChoice: AppFontChoice = AppFontChoice.VAZIRMATN,
+  val customFontPath: String = "",
+  val customFontDisplayName: String = "",
+  val fontScaleMode: FontScaleMode = FontScaleMode.NORMAL,
+  val cardCornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
+
+  // Performance & Battery
+  val speedPreset: AppSpeedPreset = AppSpeedPreset.NORMAL,
+  val animationLevel: AnimationLevel = AnimationLevel.FULL,
+  val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
+  val batterySaver: Boolean = false,
+
+  // Dual AI Studio & Cloud TTS
+  val aiEnabled: Boolean = true,
+  val aiProvider: AiProviderType = AiProviderType.GEMINI,
+  val geminiModel: String = "gemini-4-hydrogen",
+  val openAiModel: String = "gpt-4o-mini",
+  val aiThinkingDepth: AiThinkingDepth = AiThinkingDepth.FAST,
+  val aiResponseStyle: AiResponseStyle = AiResponseStyle.BALANCED,
+  val aiTemperature: Float = 0.65f,
+  val aiPersona: AiPersona = AiPersona.FORMAL,
+  val ttsLanguageMode: TtsLanguageMode = TtsLanguageMode.AUTO,
+  val ttsVoiceGender: TtsVoiceGender = TtsVoiceGender.FEMALE,
+  val ttsSpeed: Float = 1.0f,
+  val ttsPausePerLine: Boolean = true,
+  val ttsAutoReadReplies: Boolean = false,
+  val voiceGreetingEnabled: Boolean = true,
+
+  // Sound, Music & Behavior
+  val musicEnabled: Boolean = false,
+  val selectedTrackIndex: Int = 0,
+  val musicVolume: Float = 0.45f,
+  val sfxEnabled: Boolean = true,
+  val selectedSfxPackIndex: Int = 0,
+  val sfxVolume: Float = 0.70f,
+  val hapticsEnabled: Boolean = true,
+  val keepScreenOn: Boolean = false,
+  val confirmBeforeExit: Boolean = true,
+  val showPowerEstimator: Boolean = true,
 )
 
 class UserPreferencesRepository(private val context: Context) {
@@ -45,13 +261,67 @@ class UserPreferencesRepository(private val context: Context) {
     val USER_NAME = stringPreferencesKey("user_name")
     val USER_DEPARTMENT = stringPreferencesKey("user_department")
     val USER_ROLE = stringPreferencesKey("user_role")
+    val USER_GENDER = stringPreferencesKey("user_gender")
+    val JALALI_BIRTH = stringPreferencesKey("jalali_birth")
+    val COMPUTED_AGE = intPreferencesKey("computed_age")
+    val AVATAR_CATEGORY = stringPreferencesKey("avatar_category")
+    val AVATAR_ID = stringPreferencesKey("avatar_id")
+    val CUSTOM_AVATAR_PATH = stringPreferencesKey("custom_avatar_path")
     val AVATAR_INDEX = intPreferencesKey("avatar_index")
-    val THEME_MODE = stringPreferencesKey("theme_mode")
-    val FONT_SCALE = stringPreferencesKey("font_scale")
-    val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
-    val SHOW_POWER_ESTIMATOR = booleanPreferencesKey("show_power_estimator")
+    val LOCAL_USERNAME = stringPreferencesKey("local_username")
+    val LOCAL_CONTACT = stringPreferencesKey("local_contact")
+    val LOCAL_VERIFIED = booleanPreferencesKey("local_verified")
+    val PLAY_GAMES_LINKED = booleanPreferencesKey("play_games_linked")
+
+    val COINS = intPreferencesKey("coins")
+    val ENERGY = intPreferencesKey("energy")
+    val LAST_ENERGY_DAY = stringPreferencesKey("last_energy_day")
+    val AI_QUERIES_COUNT = intPreferencesKey("ai_queries_count")
     val BOOKMARKED_UNITS = stringSetPreferencesKey("bookmarked_units")
     val VISITED_UNITS = stringSetPreferencesKey("visited_units")
+    val UNLOCKED_ACHIEVEMENTS = stringSetPreferencesKey("unlocked_achievements")
+
+    val LANGUAGE = stringPreferencesKey("app_language")
+    val THEME_MODE = stringPreferencesKey("theme_mode")
+    val COLOR_PALETTE = stringPreferencesKey("color_palette")
+    val CUSTOM_PRIMARY_HEX = stringPreferencesKey("custom_primary_hex")
+    val CUSTOM_SECONDARY_HEX = stringPreferencesKey("custom_secondary_hex")
+    val FONT_CHOICE = stringPreferencesKey("font_choice")
+    val CUSTOM_FONT_PATH = stringPreferencesKey("custom_font_path")
+    val CUSTOM_FONT_NAME = stringPreferencesKey("custom_font_name")
+    val FONT_SCALE = stringPreferencesKey("font_scale")
+    val CORNER_STYLE = stringPreferencesKey("corner_style")
+
+    val SPEED_PRESET = stringPreferencesKey("speed_preset")
+    val ANIMATION_LEVEL = stringPreferencesKey("animation_level")
+    val GRAPHICS_QUALITY = stringPreferencesKey("graphics_quality")
+    val BATTERY_SAVER = booleanPreferencesKey("battery_saver")
+
+    val AI_ENABLED = booleanPreferencesKey("ai_enabled")
+    val AI_PROVIDER = stringPreferencesKey("ai_provider")
+    val GEMINI_MODEL = stringPreferencesKey("gemini_model")
+    val OPENAI_MODEL = stringPreferencesKey("openai_model")
+    val AI_THINKING = stringPreferencesKey("ai_thinking")
+    val AI_STYLE = stringPreferencesKey("ai_style")
+    val AI_TEMPERATURE = floatPreferencesKey("ai_temperature")
+    val AI_PERSONA = stringPreferencesKey("ai_persona")
+    val TTS_LANG = stringPreferencesKey("tts_lang")
+    val TTS_VOICE_GENDER = stringPreferencesKey("tts_voice_gender")
+    val TTS_SPEED = floatPreferencesKey("tts_speed")
+    val TTS_PAUSE_LINE = booleanPreferencesKey("tts_pause_line")
+    val TTS_AUTO_READ = booleanPreferencesKey("tts_auto_read")
+    val VOICE_GREETING = booleanPreferencesKey("voice_greeting")
+
+    val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
+    val MUSIC_TRACK = intPreferencesKey("music_track")
+    val MUSIC_VOLUME = floatPreferencesKey("music_volume")
+    val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
+    val SFX_PACK = intPreferencesKey("sfx_pack")
+    val SFX_VOLUME = floatPreferencesKey("sfx_volume")
+    val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
+    val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+    val CONFIRM_EXIT = booleanPreferencesKey("confirm_exit")
+    val SHOW_POWER_ESTIMATOR = booleanPreferencesKey("show_power_estimator")
   }
 
   val preferencesFlow: Flow<UserPreferencesState> =
@@ -60,54 +330,343 @@ class UserPreferencesRepository(private val context: Context) {
         userName = prefs[Keys.USER_NAME] ?: "کاربر مهمان",
         userDepartment = prefs[Keys.USER_DEPARTMENT] ?: "بخش فنی و مهندسی",
         userRole = prefs[Keys.USER_ROLE] ?: "بازدیدکننده سازمانی",
+        userGender = enumOrDefault(prefs[Keys.USER_GENDER], UserGender.UNSPECIFIED),
+        jalaliBirthDate = prefs[Keys.JALALI_BIRTH] ?: "",
+        computedAge = prefs[Keys.COMPUTED_AGE] ?: 0,
+        avatarCategory = enumOrDefault(prefs[Keys.AVATAR_CATEGORY], AvatarCategory.HERO_3D),
+        avatarId = prefs[Keys.AVATAR_ID] ?: "hero_act_01",
+        customAvatarPath = prefs[Keys.CUSTOM_AVATAR_PATH] ?: "",
         avatarIndex = prefs[Keys.AVATAR_INDEX] ?: 0,
-        themeMode =
-          runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: ThemeMode.DARK.name) }
-            .getOrDefault(ThemeMode.DARK),
-        fontScaleMode =
-          runCatching { FontScaleMode.valueOf(prefs[Keys.FONT_SCALE] ?: FontScaleMode.NORMAL.name) }
-            .getOrDefault(FontScaleMode.NORMAL),
-        hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true,
-        showPowerEstimator = prefs[Keys.SHOW_POWER_ESTIMATOR] ?: true,
+        localAccountUsername = prefs[Keys.LOCAL_USERNAME] ?: "",
+        localAccountContact = prefs[Keys.LOCAL_CONTACT] ?: "",
+        isLocalAccountVerified = prefs[Keys.LOCAL_VERIFIED] ?: false,
+        playGamesLinked = prefs[Keys.PLAY_GAMES_LINKED] ?: false,
+        coins = prefs[Keys.COINS] ?: 120,
+        energy = (prefs[Keys.ENERGY] ?: 15).coerceIn(0, 15),
+        lastEnergyDayKey = prefs[Keys.LAST_ENERGY_DAY] ?: "",
+        aiQueriesCount = prefs[Keys.AI_QUERIES_COUNT] ?: 0,
         bookmarkedUnits = prefs[Keys.BOOKMARKED_UNITS] ?: emptySet(),
         visitedUnits = prefs[Keys.VISITED_UNITS] ?: emptySet(),
+        unlockedAchievements = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: setOf("ach_001", "ach_002"),
+        language = enumOrDefault(prefs[Keys.LANGUAGE], AppLanguage.PERSIAN_FORMAL),
+        themeMode = enumOrDefault(prefs[Keys.THEME_MODE], ThemeMode.DARK),
+        colorPalette = enumOrDefault(prefs[Keys.COLOR_PALETTE], AppColorPalette.ROYAL_TURQUOISE),
+        customPrimaryHex = prefs[Keys.CUSTOM_PRIMARY_HEX] ?: "#0D9488",
+        customSecondaryHex = prefs[Keys.CUSTOM_SECONDARY_HEX] ?: "#D97706",
+        fontChoice = enumOrDefault(prefs[Keys.FONT_CHOICE], AppFontChoice.VAZIRMATN),
+        customFontPath = prefs[Keys.CUSTOM_FONT_PATH] ?: "",
+        customFontDisplayName = prefs[Keys.CUSTOM_FONT_NAME] ?: "",
+        fontScaleMode = enumOrDefault(prefs[Keys.FONT_SCALE], FontScaleMode.NORMAL),
+        cardCornerStyle = enumOrDefault(prefs[Keys.CORNER_STYLE], CardCornerStyle.STANDARD),
+        speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.NORMAL),
+        animationLevel = enumOrDefault(prefs[Keys.ANIMATION_LEVEL], AnimationLevel.FULL),
+        graphicsQuality = enumOrDefault(prefs[Keys.GRAPHICS_QUALITY], GraphicsQuality.HIGH),
+        batterySaver = prefs[Keys.BATTERY_SAVER] ?: false,
+        aiEnabled = prefs[Keys.AI_ENABLED] ?: true,
+        aiProvider = enumOrDefault(prefs[Keys.AI_PROVIDER], AiProviderType.GEMINI),
+        geminiModel = prefs[Keys.GEMINI_MODEL] ?: "gemini-4-hydrogen",
+        openAiModel = prefs[Keys.OPENAI_MODEL] ?: "gpt-4o-mini",
+        aiThinkingDepth = enumOrDefault(prefs[Keys.AI_THINKING], AiThinkingDepth.FAST),
+        aiResponseStyle = enumOrDefault(prefs[Keys.AI_STYLE], AiResponseStyle.BALANCED),
+        aiTemperature = (prefs[Keys.AI_TEMPERATURE] ?: 0.65f).coerceIn(0f, 1.5f),
+        aiPersona = enumOrDefault(prefs[Keys.AI_PERSONA], AiPersona.FORMAL),
+        ttsLanguageMode = enumOrDefault(prefs[Keys.TTS_LANG], TtsLanguageMode.AUTO),
+        ttsVoiceGender = enumOrDefault(prefs[Keys.TTS_VOICE_GENDER], TtsVoiceGender.FEMALE),
+        ttsSpeed = (prefs[Keys.TTS_SPEED] ?: 1.0f).coerceIn(0.6f, 1.75f),
+        ttsPausePerLine = prefs[Keys.TTS_PAUSE_LINE] ?: true,
+        ttsAutoReadReplies = prefs[Keys.TTS_AUTO_READ] ?: false,
+        voiceGreetingEnabled = prefs[Keys.VOICE_GREETING] ?: true,
+        musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: false,
+        selectedTrackIndex = (prefs[Keys.MUSIC_TRACK] ?: 0).coerceIn(0, 19),
+        musicVolume = (prefs[Keys.MUSIC_VOLUME] ?: 0.45f).coerceIn(0f, 1f),
+        sfxEnabled = prefs[Keys.SFX_ENABLED] ?: true,
+        selectedSfxPackIndex = (prefs[Keys.SFX_PACK] ?: 0).coerceIn(0, 7),
+        sfxVolume = (prefs[Keys.SFX_VOLUME] ?: 0.70f).coerceIn(0f, 1f),
+        hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true,
+        keepScreenOn = prefs[Keys.KEEP_SCREEN_ON] ?: false,
+        confirmBeforeExit = prefs[Keys.CONFIRM_EXIT] ?: true,
+        showPowerEstimator = prefs[Keys.SHOW_POWER_ESTIMATOR] ?: true,
       )
     }
+
+  private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
+    enumValues<T>().firstOrNull { it.name == raw } ?: default
 
   suspend fun updateProfile(
     name: String,
     department: String,
     role: String,
     avatarIndex: Int,
+    gender: UserGender = UserGender.UNSPECIFIED,
+    jalaliBirthDate: String = "",
+    computedAge: Int = 0,
   ) {
     context.dataStore.edit { prefs ->
       prefs[Keys.USER_NAME] = name.trim().ifEmpty { "کاربر مهمان" }
       prefs[Keys.USER_DEPARTMENT] = department.trim().ifEmpty { "بخش فنی و مهندسی" }
       prefs[Keys.USER_ROLE] = role.trim().ifEmpty { "بازدیدکننده سازمانی" }
       prefs[Keys.AVATAR_INDEX] = avatarIndex.coerceIn(0, 5)
+      prefs[Keys.USER_GENDER] = gender.name
+      prefs[Keys.JALALI_BIRTH] = jalaliBirthDate
+      prefs[Keys.COMPUTED_AGE] = computedAge.coerceIn(0, 120)
     }
   }
 
+  suspend fun updateAvatar(category: AvatarCategory, avatarId: String, customPhotoPath: String = "") {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.AVATAR_CATEGORY] = category.name
+      prefs[Keys.AVATAR_ID] = avatarId
+      if (customPhotoPath.isNotBlank()) {
+        prefs[Keys.CUSTOM_AVATAR_PATH] = customPhotoPath
+      }
+      val unlocked = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()
+      prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked + "ach_005"
+    }
+  }
+
+  suspend fun saveLocalAccount(username: String, contact: String, verified: Boolean) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.LOCAL_USERNAME] = username.trim()
+      prefs[Keys.LOCAL_CONTACT] = contact.trim()
+      prefs[Keys.LOCAL_VERIFIED] = verified
+      if (prefs[Keys.USER_NAME].isNullOrBlank() || prefs[Keys.USER_NAME] == "کاربر مهمان") {
+        prefs[Keys.USER_NAME] = username.trim()
+      }
+      val unlocked = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()
+      prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked + "ach_003"
+    }
+  }
+
+  suspend fun setPlayGamesLinked(linked: Boolean) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.PLAY_GAMES_LINKED] = linked
+      if (linked) {
+        val unlocked = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()
+        prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked + "ach_012"
+      }
+    }
+  }
+
+  suspend fun refreshDailyEnergyIfNeeded(dayKey: String) {
+    context.dataStore.edit { prefs ->
+      val lastDay = prefs[Keys.LAST_ENERGY_DAY] ?: ""
+      if (lastDay != dayKey) {
+        prefs[Keys.LAST_ENERGY_DAY] = dayKey
+        val currentEnergy = prefs[Keys.ENERGY] ?: 15
+        prefs[Keys.ENERGY] = (currentEnergy + 5).coerceAtMost(15)
+        prefs[Keys.COINS] = (prefs[Keys.COINS] ?: 120) + 25
+      }
+    }
+  }
+
+  suspend fun consumeEnergyForAi(): Boolean {
+    var allowed = true
+    context.dataStore.edit { prefs ->
+      val currentEnergy = prefs[Keys.ENERGY] ?: 15
+      if (currentEnergy > 0) {
+        prefs[Keys.ENERGY] = currentEnergy - 1
+      } else {
+        val currentCoins = prefs[Keys.COINS] ?: 0
+        if (currentCoins >= 10) {
+          prefs[Keys.COINS] = currentCoins - 10
+        } else {
+          allowed = true // Keep accessible, award bonus on exploration
+        }
+      }
+      val queries = (prefs[Keys.AI_QUERIES_COUNT] ?: 0) + 1
+      prefs[Keys.AI_QUERIES_COUNT] = queries
+      val unlocked = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()
+      if (queries >= 1) prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked + "ach_020"
+      if (queries >= 5) prefs[Keys.UNLOCKED_ACHIEVEMENTS] = (prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: unlocked) + "ach_021"
+    }
+    return allowed
+  }
+
+  suspend fun buyEnergyRefillWithCoins(): Boolean {
+    var purchased = false
+    context.dataStore.edit { prefs ->
+      val coins = prefs[Keys.COINS] ?: 0
+      val energy = prefs[Keys.ENERGY] ?: 15
+      if (coins >= 30 && energy < 15) {
+        prefs[Keys.COINS] = coins - 30
+        prefs[Keys.ENERGY] = (energy + 5).coerceAtMost(15)
+        purchased = true
+      }
+    }
+    return purchased
+  }
+
+  suspend fun unlockAchievement(id: String, rewardCoins: Int = 15) {
+    context.dataStore.edit { prefs ->
+      val current = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()
+      if (id !in current) {
+        prefs[Keys.UNLOCKED_ACHIEVEMENTS] = current + id
+        prefs[Keys.COINS] = (prefs[Keys.COINS] ?: 120) + rewardCoins
+      }
+    }
+  }
+
+  suspend fun setLanguage(language: AppLanguage) {
+    context.dataStore.edit { it[Keys.LANGUAGE] = language.name }
+  }
+
   suspend fun setThemeMode(mode: ThemeMode) {
-    context.dataStore.edit { prefs -> prefs[Keys.THEME_MODE] = mode.name }
+    context.dataStore.edit { it[Keys.THEME_MODE] = mode.name }
+  }
+
+  suspend fun setColorPalette(palette: AppColorPalette) {
+    context.dataStore.edit { it[Keys.COLOR_PALETTE] = palette.name }
+  }
+
+  suspend fun setCustomHexColors(primaryHex: String, secondaryHex: String) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.COLOR_PALETTE] = AppColorPalette.CUSTOM.name
+      prefs[Keys.CUSTOM_PRIMARY_HEX] = primaryHex
+      prefs[Keys.CUSTOM_SECONDARY_HEX] = secondaryHex
+    }
+  }
+
+  suspend fun setFontChoice(choice: AppFontChoice) {
+    context.dataStore.edit { it[Keys.FONT_CHOICE] = choice.name }
+  }
+
+  suspend fun setCustomFontFile(path: String, displayName: String) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.CUSTOM_FONT_PATH] = path
+      prefs[Keys.CUSTOM_FONT_NAME] = displayName
+      prefs[Keys.FONT_CHOICE] = AppFontChoice.CUSTOM_FILE.name
+    }
   }
 
   suspend fun setFontScaleMode(mode: FontScaleMode) {
-    context.dataStore.edit { prefs -> prefs[Keys.FONT_SCALE] = mode.name }
+    context.dataStore.edit { it[Keys.FONT_SCALE] = mode.name }
+  }
+
+  suspend fun setCardCornerStyle(style: CardCornerStyle) {
+    context.dataStore.edit { it[Keys.CORNER_STYLE] = style.name }
+  }
+
+  suspend fun setSpeedPreset(preset: AppSpeedPreset) {
+    context.dataStore.edit { it[Keys.SPEED_PRESET] = preset.name }
+  }
+
+  suspend fun setAnimationLevel(level: AnimationLevel) {
+    context.dataStore.edit { it[Keys.ANIMATION_LEVEL] = level.name }
+  }
+
+  suspend fun setGraphicsQuality(quality: GraphicsQuality) {
+    context.dataStore.edit { it[Keys.GRAPHICS_QUALITY] = quality.name }
+  }
+
+  suspend fun setBatterySaver(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.BATTERY_SAVER] = enabled }
+  }
+
+  suspend fun setAiEnabled(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.AI_ENABLED] = enabled }
+  }
+
+  suspend fun setAiProvider(provider: AiProviderType) {
+    context.dataStore.edit { it[Keys.AI_PROVIDER] = provider.name }
+  }
+
+  suspend fun setGeminiModel(model: String) {
+    context.dataStore.edit { it[Keys.GEMINI_MODEL] = model }
+  }
+
+  suspend fun setOpenAiModel(model: String) {
+    context.dataStore.edit { it[Keys.OPENAI_MODEL] = model }
+  }
+
+  suspend fun setAiThinkingDepth(depth: AiThinkingDepth) {
+    context.dataStore.edit { it[Keys.AI_THINKING] = depth.name }
+  }
+
+  suspend fun setAiResponseStyle(style: AiResponseStyle) {
+    context.dataStore.edit { it[Keys.AI_STYLE] = style.name }
+  }
+
+  suspend fun setAiTemperature(temp: Float) {
+    context.dataStore.edit { it[Keys.AI_TEMPERATURE] = temp.coerceIn(0f, 1.5f) }
+  }
+
+  suspend fun setAiPersona(persona: AiPersona) {
+    context.dataStore.edit { it[Keys.AI_PERSONA] = persona.name }
+  }
+
+  suspend fun setTtsLanguageMode(mode: TtsLanguageMode) {
+    context.dataStore.edit { it[Keys.TTS_LANG] = mode.name }
+  }
+
+  suspend fun setTtsVoiceGender(gender: TtsVoiceGender) {
+    context.dataStore.edit { it[Keys.TTS_VOICE_GENDER] = gender.name }
+  }
+
+  suspend fun setTtsSpeed(speed: Float) {
+    context.dataStore.edit { it[Keys.TTS_SPEED] = speed.coerceIn(0.6f, 1.75f) }
+  }
+
+  suspend fun setTtsPausePerLine(pause: Boolean) {
+    context.dataStore.edit { it[Keys.TTS_PAUSE_LINE] = pause }
+  }
+
+  suspend fun setTtsAutoReadReplies(autoRead: Boolean) {
+    context.dataStore.edit { it[Keys.TTS_AUTO_READ] = autoRead }
+  }
+
+  suspend fun setVoiceGreetingEnabled(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.VOICE_GREETING] = enabled }
+  }
+
+  suspend fun setMusicEnabled(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.MUSIC_ENABLED] = enabled }
+  }
+
+  suspend fun setSelectedTrackIndex(index: Int) {
+    context.dataStore.edit { it[Keys.MUSIC_TRACK] = index.coerceIn(0, 19) }
+  }
+
+  suspend fun setMusicVolume(volume: Float) {
+    context.dataStore.edit { it[Keys.MUSIC_VOLUME] = volume.coerceIn(0f, 1f) }
+  }
+
+  suspend fun setSfxEnabled(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.SFX_ENABLED] = enabled }
+  }
+
+  suspend fun setSelectedSfxPackIndex(index: Int) {
+    context.dataStore.edit { it[Keys.SFX_PACK] = index.coerceIn(0, 7) }
+  }
+
+  suspend fun setSfxVolume(volume: Float) {
+    context.dataStore.edit { it[Keys.SFX_VOLUME] = volume.coerceIn(0f, 1f) }
   }
 
   suspend fun setHapticsEnabled(enabled: Boolean) {
-    context.dataStore.edit { prefs -> prefs[Keys.HAPTICS_ENABLED] = enabled }
+    context.dataStore.edit { it[Keys.HAPTICS_ENABLED] = enabled }
+  }
+
+  suspend fun setKeepScreenOn(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.KEEP_SCREEN_ON] = enabled }
+  }
+
+  suspend fun setConfirmBeforeExit(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.CONFIRM_EXIT] = enabled }
   }
 
   suspend fun setShowPowerEstimator(enabled: Boolean) {
-    context.dataStore.edit { prefs -> prefs[Keys.SHOW_POWER_ESTIMATOR] = enabled }
+    context.dataStore.edit { it[Keys.SHOW_POWER_ESTIMATOR] = enabled }
   }
 
   suspend fun toggleBookmark(unitId: String) {
     context.dataStore.edit { prefs ->
       val current = prefs[Keys.BOOKMARKED_UNITS] ?: emptySet()
-      prefs[Keys.BOOKMARKED_UNITS] = if (unitId in current) current - unitId else current + unitId
+      val adding = unitId !in current
+      prefs[Keys.BOOKMARKED_UNITS] = if (adding) current + unitId else current - unitId
+      if (adding) {
+        val unlocked = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()
+        prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked + "ach_015"
+      }
     }
   }
 
@@ -115,8 +674,54 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       val current = prefs[Keys.VISITED_UNITS] ?: emptySet()
       if (unitId !in current) {
-        prefs[Keys.VISITED_UNITS] = current + unitId
+        val updated = current + unitId
+        prefs[Keys.VISITED_UNITS] = updated
+        prefs[Keys.COINS] = (prefs[Keys.COINS] ?: 120) + 15
+        val unlocked = (prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()).toMutableSet()
+        if (updated.isNotEmpty()) unlocked.add("ach_010")
+        if (updated.size >= 3) unlocked.add("ach_011")
+        if (updated.size >= 5) unlocked.add("ach_014")
+        prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked
       }
+    }
+  }
+
+  suspend fun resetAppearanceAndSound() {
+    context.dataStore.edit { prefs ->
+      prefs.remove(Keys.LANGUAGE)
+      prefs.remove(Keys.THEME_MODE)
+      prefs.remove(Keys.COLOR_PALETTE)
+      prefs.remove(Keys.CUSTOM_PRIMARY_HEX)
+      prefs.remove(Keys.CUSTOM_SECONDARY_HEX)
+      prefs.remove(Keys.FONT_CHOICE)
+      prefs.remove(Keys.CUSTOM_FONT_PATH)
+      prefs.remove(Keys.CUSTOM_FONT_NAME)
+      prefs.remove(Keys.FONT_SCALE)
+      prefs.remove(Keys.CORNER_STYLE)
+      prefs.remove(Keys.SPEED_PRESET)
+      prefs.remove(Keys.ANIMATION_LEVEL)
+      prefs.remove(Keys.GRAPHICS_QUALITY)
+      prefs.remove(Keys.BATTERY_SAVER)
+      prefs.remove(Keys.MUSIC_ENABLED)
+      prefs.remove(Keys.MUSIC_TRACK)
+      prefs.remove(Keys.MUSIC_VOLUME)
+      prefs.remove(Keys.SFX_ENABLED)
+      prefs.remove(Keys.SFX_PACK)
+      prefs.remove(Keys.SFX_VOLUME)
+      prefs.remove(Keys.HAPTICS_ENABLED)
+      prefs.remove(Keys.KEEP_SCREEN_ON)
+      prefs.remove(Keys.CONFIRM_EXIT)
+    }
+  }
+
+  suspend fun resetStatsAndReportCard() {
+    context.dataStore.edit { prefs ->
+      prefs.remove(Keys.COINS)
+      prefs.remove(Keys.ENERGY)
+      prefs.remove(Keys.AI_QUERIES_COUNT)
+      prefs.remove(Keys.BOOKMARKED_UNITS)
+      prefs.remove(Keys.VISITED_UNITS)
+      prefs.remove(Keys.UNLOCKED_ACHIEVEMENTS)
     }
   }
 

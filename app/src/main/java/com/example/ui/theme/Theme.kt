@@ -1,87 +1,191 @@
 package com.example.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.data.AnimationLevel
+import com.example.data.AppColorPalette
+import com.example.data.AppFontChoice
+import com.example.data.AppSpeedPreset
+import com.example.data.CardCornerStyle
+import com.example.data.GraphicsQuality
 
-private val DarkColorScheme =
-  darkColorScheme(
-    primary = MapnaCyan,
-    onPrimary = Color(0xFF001E30),
-    primaryContainer = SlateSteel,
-    onPrimaryContainer = Color(0xFFD6EEFF),
-    secondary = ChadormaluAmber,
-    onSecondary = Color(0xFF281300),
-    secondaryContainer = Color(0xFF4A280A),
-    onSecondaryContainer = Color(0xFFFFDCC2),
-    tertiary = MoltenGold,
-    background = DarkBackground,
-    onBackground = DarkOnSurface,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = DarkOutline,
-  )
+data class AppVisualConfig(
+  val palette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
+  val primaryAccent: Color = RoyalTurquoise,
+  val secondaryAccent: Color = ChadormaluAmber,
+  val cornerRadius: Dp = 18.dp,
+  val cornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
+  val speedPreset: AppSpeedPreset = AppSpeedPreset.NORMAL,
+  val animationLevel: AnimationLevel = AnimationLevel.FULL,
+  val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
+  val batterySaver: Boolean = false,
+  val hapticsEnabled: Boolean = true,
+) {
+  val effectiveDurationScale: Float
+    get() =
+      when {
+        batterySaver -> 0f
+        animationLevel == AnimationLevel.OFF -> 0f
+        animationLevel == AnimationLevel.REDUCED -> speedPreset.durationScale * 0.45f
+        else -> speedPreset.durationScale
+      }
 
-private val LightColorScheme =
-  lightColorScheme(
-    primary = DeepNavy,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFD9E9FA),
-    onPrimaryContainer = DeepNavy,
-    secondary = ChadormaluAmber,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFE5D0),
-    onSecondaryContainer = Color(0xFF4A2100),
-    tertiary = MapnaCyan,
-    background = LightBackground,
-    onBackground = LightOnSurface,
-    surface = LightSurface,
-    onSurface = LightOnSurface,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline,
-  )
+  fun scaledDuration(baseMs: Int): Int = (baseMs * effectiveDurationScale).toInt().coerceAtLeast(0)
+}
 
-val ChadormaluShapes =
-  Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+val LocalAppVisualConfig = compositionLocalOf { AppVisualConfig() }
+
+fun buildShapes(style: CardCornerStyle): Shapes {
+  val base = style.cornerDp.dp
+  return Shapes(
+    extraSmall = RoundedCornerShape((base - 8.dp).coerceAtLeast(4.dp)),
+    small = RoundedCornerShape((base - 4.dp).coerceAtLeast(6.dp)),
+    medium = RoundedCornerShape(base),
+    large = RoundedCornerShape((base + 4.dp).coerceAtMost(32.dp)),
+    extraLarge = RoundedCornerShape((base + 8.dp).coerceAtMost(36.dp)),
   )
+}
+
+private fun buildDynamicScheme(
+  darkTheme: Boolean,
+  primary: Color,
+  secondary: Color,
+  tertiary: Color,
+): ColorScheme {
+  return if (darkTheme) {
+    val bg = lerp(DarkBackground, primary, 0.08f)
+    val surface = lerp(DarkSurface, primary, 0.07f)
+    val surfaceVariant = lerp(DarkSurfaceVariant, primary, 0.12f)
+    darkColorScheme(
+      primary = lerp(primary, Color.White, 0.18f),
+      onPrimary = Color(0xFF041418),
+      primaryContainer = lerp(surfaceVariant, primary, 0.35f),
+      onPrimaryContainer = Color(0xFFE0F7FA),
+      secondary = lerp(secondary, Color.White, 0.12f),
+      onSecondary = Color(0xFF221203),
+      secondaryContainer = lerp(Color(0xFF2B1C10), secondary, 0.30f),
+      onSecondaryContainer = Color(0xFFFFE7CE),
+      tertiary = tertiary,
+      background = bg,
+      onBackground = DarkOnSurface,
+      surface = surface,
+      onSurface = DarkOnSurface,
+      surfaceVariant = surfaceVariant,
+      onSurfaceVariant = DarkOnSurfaceVariant,
+      outline = lerp(DarkOutline, primary, 0.25f),
+    )
+  } else {
+    val bg = lerp(LightBackground, primary, 0.04f)
+    val surfaceVariant = lerp(LightSurfaceVariant, primary, 0.07f)
+    lightColorScheme(
+      primary = primary,
+      onPrimary = Color.White,
+      primaryContainer = lerp(Color.White, primary, 0.18f),
+      onPrimaryContainer = lerp(Color.Black, primary, 0.65f),
+      secondary = secondary,
+      onSecondary = Color.White,
+      secondaryContainer = lerp(Color.White, secondary, 0.22f),
+      onSecondaryContainer = lerp(Color.Black, secondary, 0.70f),
+      tertiary = tertiary,
+      background = bg,
+      onBackground = LightOnSurface,
+      surface = LightSurface,
+      onSurface = LightOnSurface,
+      surfaceVariant = surfaceVariant,
+      onSurfaceVariant = LightOnSurfaceVariant,
+      outline = lerp(LightOutline, primary, 0.20f),
+    )
+  }
+}
+
+val ChadormaluShapes = buildShapes(CardCornerStyle.STANDARD)
 
 @Composable
 fun ChadormaluTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
-  dynamicColor: Boolean = false,
+  palette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
+  customPrimaryHex: String = "#0D9488",
+  customSecondaryHex: String = "#D97706",
+  fontChoice: AppFontChoice = AppFontChoice.VAZIRMATN,
+  customFontPath: String = "",
+  cornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
+  speedPreset: AppSpeedPreset = AppSpeedPreset.NORMAL,
+  animationLevel: AnimationLevel = AnimationLevel.FULL,
+  graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
+  batterySaver: Boolean = false,
+  hapticsEnabled: Boolean = true,
   content: @Composable () -> Unit,
 ) {
-  val colorScheme =
-    when {
-      dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-        val context = LocalContext.current
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+  val primaryColor =
+    remember(palette, customPrimaryHex) {
+      if (palette == AppColorPalette.CUSTOM) {
+        parseHexColorOrDefault(customPrimaryHex, RoyalTurquoise)
+      } else {
+        parseHexColorOrDefault(palette.primaryHex, RoyalTurquoise)
       }
-      darkTheme -> DarkColorScheme
-      else -> LightColorScheme
     }
 
-  MaterialTheme(
-    colorScheme = colorScheme,
-    typography = ChadormaluTypography,
-    shapes = ChadormaluShapes,
-    content = content,
-  )
+  val secondaryColor =
+    remember(palette, customSecondaryHex) {
+      if (palette == AppColorPalette.CUSTOM) {
+        parseHexColorOrDefault(customSecondaryHex, ChadormaluAmber)
+      } else {
+        parseHexColorOrDefault(palette.secondaryHex, ChadormaluAmber)
+      }
+    }
+
+  val tertiaryColor =
+    remember(palette, primaryColor) {
+      if (palette == AppColorPalette.CUSTOM) primaryColor else parseHexColorOrDefault(palette.accentHex, MapnaCyan)
+    }
+
+  val colorScheme =
+    remember(darkTheme, primaryColor, secondaryColor, tertiaryColor) {
+      buildDynamicScheme(darkTheme, primaryColor, secondaryColor, tertiaryColor)
+    }
+
+  val typography =
+    remember(fontChoice, customFontPath) {
+      buildAppTypography(resolveFontFamily(fontChoice, customFontPath))
+    }
+
+  val shapes = remember(cornerStyle) { buildShapes(cornerStyle) }
+
+  val visualConfig =
+    remember(palette, primaryColor, secondaryColor, cornerStyle, speedPreset, animationLevel, graphicsQuality, batterySaver, hapticsEnabled) {
+      AppVisualConfig(
+        palette = palette,
+        primaryAccent = primaryColor,
+        secondaryAccent = secondaryColor,
+        cornerRadius = cornerStyle.cornerDp.dp,
+        cornerStyle = cornerStyle,
+        speedPreset = speedPreset,
+        animationLevel = animationLevel,
+        graphicsQuality = graphicsQuality,
+        batterySaver = batterySaver,
+        hapticsEnabled = hapticsEnabled,
+      )
+    }
+
+  CompositionLocalProvider(LocalAppVisualConfig provides visualConfig) {
+    MaterialTheme(
+      colorScheme = colorScheme,
+      typography = typography,
+      shapes = shapes,
+      content = content,
+    )
+  }
 }

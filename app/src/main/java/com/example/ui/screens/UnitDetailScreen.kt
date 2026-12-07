@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateIntAsState
@@ -10,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,9 +34,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.BuildCircle
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.ElectricalServices
 import androidx.compose.material.icons.rounded.Engineering
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationOn
@@ -43,8 +46,6 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.SettingsSuggest
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,9 +56,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -74,6 +75,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.EquipmentCatalog
 import com.example.model.EquipmentDatasheetRepository
 import com.example.model.MetricSpec
@@ -83,8 +85,12 @@ import com.example.ui.components.SolarCombinerBoxSection
 import com.example.ui.components.SolarTroubleshootingSection
 import com.example.ui.components.SolarWashSection
 import com.example.ui.components.StaggeredEntrance
+import com.example.ui.components.SubSectionBackBar
+import com.example.ui.components.UnitSubSectionTileModel
+import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
+import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
 import com.example.ui.theme.SolarSunGold
 import kotlin.math.roundToInt
@@ -152,11 +158,24 @@ fun UnitDetailScreen(
       }
     }
 
-  var selectedSectionName by rememberSaveable(content.id) { mutableStateOf(UnitDetailSection.OVERVIEW.name) }
+  var selectedSectionName by rememberSaveable(content.id) { mutableStateOf<String?>(null) }
   val selectedSection =
-    availableSections.firstOrNull { it.name == selectedSectionName } ?: UnitDetailSection.OVERVIEW
-  var selectedSubsystemIndex by rememberSaveable(content.id) { mutableIntStateOf(0) }
+    selectedSectionName?.let { name -> availableSections.firstOrNull { it.name == name } }
+  var selectedEquipmentTopicKey by rememberSaveable(content.id) { mutableStateOf<String?>(null) }
+  var selectedOperationsTopicKey by rememberSaveable(content.id) { mutableStateOf<String?>(null) }
   var activeDatasheetCode by rememberSaveable(content.id) { mutableStateOf<String?>(null) }
+
+  BackHandler(enabled = selectedSection != null) {
+    when {
+      selectedEquipmentTopicKey != null -> selectedEquipmentTopicKey = null
+      selectedOperationsTopicKey != null -> selectedOperationsTopicKey = null
+      else -> selectedSectionName = null
+    }
+  }
+
+  LaunchedEffect(selectedSectionName, selectedEquipmentTopicKey, selectedOperationsTopicKey) {
+    scrollState.scrollTo(0)
+  }
 
   val unitEquipments =
     remember(content.id) {
@@ -170,6 +189,114 @@ fun UnitDetailScreen(
           else -> emptyList()
         }
       EquipmentCatalog.items.filter { item -> prefixes.any { item.code.startsWith(it) } }
+    }
+
+  val subSectionTiles =
+    remember(content.id, estimatorMode, availableSections, unitEquipments.size) {
+      availableSections.map { section ->
+        when (section) {
+          UnitDetailSection.OVERVIEW ->
+            UnitSubSectionTileModel(
+              key = section.name,
+              title = sectionTitle(section, estimatorMode),
+              subtitle =
+                when (estimatorMode) {
+                  PowerEstimatorMode.SOLAR -> "ظرفیت ۱۰ مگاواتی، روند فرآیند و برآوردگر تولید"
+                  PowerEstimatorMode.COMBINED_CYCLE -> "بلوک ۴۹۲ مگاواتی، زنجیره فرآیند و برآوردگر بار"
+                  PowerEstimatorMode.NONE -> "جایگاه عملیاتی، مشخصات کلیدی و روند فرآیند"
+                },
+              summary = content.description,
+              badgeText = "معرفی جامع",
+              imageRes = content.imageRes,
+              icon = section.icon,
+              accentColor =
+                when (estimatorMode) {
+                  PowerEstimatorMode.SOLAR -> SolarSunGold
+                  PowerEstimatorMode.COMBINED_CYCLE -> MapnaCyan
+                  PowerEstimatorMode.NONE -> ChadormaluAmber
+                },
+              testTag = "unit_tile_${section.name.lowercase()}",
+            )
+          UnitDetailSection.CCPP_SLIDES ->
+            UnitSubSectionTileModel(
+              key = section.name,
+              title = sectionTitle(section, estimatorMode),
+              subtitle = "تفکیک کامل قسمت ۱ تا ۳ نیروگاه سیکل ترکیبی",
+              summary = "مرور توربین گاز، HRSG، کندانسور، اجکتور، اکسپندر، BFP، کولینگ ACC/هلر، CCW، روغن و پساب",
+              badgeText = "۱۸ اسلاید مجزا",
+              imageRes = R.drawable.img_eq_steam_acc_1796577654268,
+              icon = section.icon,
+              accentColor = MapnaCyan,
+              testTag = "unit_tile_${section.name.lowercase()}",
+            )
+          UnitDetailSection.EQUIPMENT ->
+            UnitSubSectionTileModel(
+              key = section.name,
+              title = sectionTitle(section, estimatorMode),
+              subtitle =
+                when (content.id) {
+                  "solar" -> "۲۸٬۶۸۴ پنل، ۲۰۲ اینورتر KACO، ۵۰ ACCB و ردیاب DEGER"
+                  "combined_cycle" -> "توربین SGT5-2000E، بویلر بازیاب، توربین بخار و پست"
+                  "mining" -> "سنگ‌شکن ژیراتوری، آسیاب SAG/Ball و جداکننده مغناطیسی"
+                  "pelletizing" -> "دیسک گندله‌ساز، کوره پخت و رآکتور احیا مستقیم MIDREX"
+                  "steelmaking" -> "کوره قوس الکتریکی EAF، کوره پاتیلی LF و ریخته‌گری CCM"
+                  else -> "زیرسامانه‌های فنی و گالری دیتاشیت تجهیزات"
+                },
+              summary =
+                content.subsystems.joinToString(" • ") { it.tabTitle }
+                  .ifEmpty { "مشخصات فنی زیرسامانه‌ها و گالری دیتاشیت تجهیزات" },
+              badgeText = if (unitEquipments.isNotEmpty()) "${unitEquipments.size} تجهیز + دیتاشیت" else "تجهیزات فنی",
+              imageRes =
+                when (content.id) {
+                  "solar" -> R.drawable.img_eq_solar_inverter_1796577611695
+                  "combined_cycle" -> R.drawable.img_eq_gas_turbine_1796577612988
+                  "mining" -> R.drawable.img_eq_mining_mill_1796577613351
+                  "pelletizing" -> R.drawable.img_eq_pellet_dri_1796577655034
+                  "steelmaking" -> R.drawable.img_eq_substation_tx_1796577611826
+                  else -> content.imageRes
+                },
+              icon = section.icon,
+              accentColor = ChadormaluAmber,
+              testTag = "unit_tile_${section.name.lowercase()}",
+            )
+          UnitDetailSection.OPERATIONS ->
+            UnitSubSectionTileModel(
+              key = section.name,
+              title = sectionTitle(section, estimatorMode),
+              subtitle =
+                if (estimatorMode == PowerEstimatorMode.SOLAR) {
+                  "نکات کلیدی بهره‌بردار، ۱۲ عیب‌یابی میدانی و نقشه ۵۰ ACCB"
+                } else {
+                  "اصول بهره‌برداری، نگهداری پیشگیرانه و ایمنی صنعتی"
+                },
+              summary = content.operationalNotes.firstOrNull() ?: "نکات کلیدی بهره‌برداری و پایش تجهیزات",
+              badgeText =
+                if (estimatorMode == PowerEstimatorMode.SOLAR) "بهره‌برداری + ۱۲ عیب‌یابی"
+                else "${content.operationalNotes.size} نکته کلیدی",
+              imageRes =
+                when (content.id) {
+                  "solar" -> R.drawable.img_eq_weather_station_1796577653773
+                  "combined_cycle" -> R.drawable.img_eq_substation_tx_1796577611826
+                  else -> content.imageRes
+                },
+              icon = section.icon,
+              accentColor = IronTerracotta,
+              testTag = "unit_tile_${section.name.lowercase()}",
+            )
+          UnitDetailSection.SOLAR_WASH ->
+            UnitSubSectionTileModel(
+              key = section.name,
+              title = sectionTitle(section, estimatorMode),
+              subtitle = "ربات ۶ جکه سی‌پی‌جی پارس روی تراکتور ۴۷۵",
+              summary = "چک‌لیست PM، استاندارد آب مقطر (ΔT≤10°C)، ایمنی باد بالای ۱۰ m/s و مجوز سامانه پارسه",
+              badgeText = "سولارواش و HSE",
+              imageRes = R.drawable.img_eq_solar_wash_1796577611245,
+              icon = section.icon,
+              accentColor = EmeraldEco,
+              testTag = "unit_tile_${section.name.lowercase()}",
+            )
+        }
+      }
     }
 
   val activeDatasheetItem =
@@ -201,128 +328,122 @@ fun UnitDetailScreen(
           .navigationBarsPadding(),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      BreadcrumbBar(items = breadcrumbs)
-
-      // Compact Hero Card
-      StaggeredEntrance(index = 0) {
-        Surface(
-          shape = RoundedCornerShape(22.dp),
-          tonalElevation = 2.dp,
-          shadowElevation = 2.dp,
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Box(modifier = Modifier.fillMaxWidth().height(172.dp)) {
-            DrawableBannerImage(
-              imageRes = content.imageRes,
-              contentDescription = content.title,
-              contentScale = ContentScale.Crop,
-              modifier = Modifier.fillMaxSize(),
-            )
-            Box(
-              modifier =
-                Modifier.fillMaxSize()
-                  .background(
-                    Brush.verticalGradient(
-                      listOf(Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.82f)),
-                    ),
-                  ),
-            )
-            Surface(
-              shape = RoundedCornerShape(50),
-              color = ChadormaluAmber,
-              modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
-            ) {
-              Text(
-                text = content.badge,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+      val equipmentTiles =
+        remember(content.id, estimatorMode, unitEquipments.size, content.subsystems) {
+          buildList {
+            content.subsystems.forEachIndexed { index, subsystem ->
+              add(
+                UnitSubSectionTileModel(
+                  key = "sub_$index",
+                  title = subsystem.tabTitle,
+                  subtitle = subsystem.heading,
+                  summary = subsystem.summary,
+                  badgeText = "${subsystem.specs.size} پارامتر فنی",
+                  imageRes = subsystemImageRes(content.id, subsystem.tabTitle, content.imageRes),
+                  icon = Icons.Rounded.SettingsSuggest,
+                  accentColor =
+                    when (index % 3) {
+                      0 -> MapnaCyan
+                      1 -> ChadormaluAmber
+                      else -> EmeraldEco
+                    },
+                  testTag = "subsystem_tile_$index",
+                ),
               )
             }
+            if (unitEquipments.isNotEmpty()) {
+              add(
+                UnitSubSectionTileModel(
+                  key = "gallery",
+                  title = "گالری و دیتاشیت تجهیزات",
+                  subtitle = "${unitEquipments.size} تجهیز کدگذاری‌شده با مشخصات سازنده",
+                  summary = "مشاهده تصاویر تجهیزات، ظرفیت نامی و دیتاشیت کامل فنی",
+                  badgeText = "${unitEquipments.size} تجهیز",
+                  imageRes =
+                    when (content.id) {
+                      "solar" -> R.drawable.img_eq_solar_inverter_1796577611695
+                      "combined_cycle" -> R.drawable.img_eq_gas_turbine_1796577612988
+                      "mining" -> R.drawable.img_eq_mining_mill_1796577613351
+                      "pelletizing" -> R.drawable.img_eq_pellet_dri_1796577655034
+                      else -> R.drawable.img_eq_substation_tx_1796577611826
+                    },
+                  icon = Icons.Rounded.PhotoLibrary,
+                  accentColor = ChadormaluAmber,
+                  testTag = "equipment_gallery_tile",
+                ),
+              )
+            }
+            if (estimatorMode == PowerEstimatorMode.SOLAR) {
+              add(
+                UnitSubSectionTileModel(
+                  key = "accb_map",
+                  title = "نقشه ۵۰ کمباینرباکس (ACCB)",
+                  subtitle = "جستجو بر اساس بلوک ۱ تا ۵، روت و لاین",
+                  summary = "آدرس‌یابی ۵۰ ACCB متصل به ۵ پست ۲۵۰۰kVA همراه با وضعیت کلید Spare",
+                  badgeText = "۵۰ باکس ACCB",
+                  imageRes = R.drawable.img_eq_accb_combiner_1796577654071,
+                  icon = Icons.Rounded.ElectricalServices,
+                  accentColor = SolarSunGold,
+                  testTag = "solar_accb_tile",
+                ),
+              )
+            }
+          }
+        }
 
-            Column(
-              modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
-              verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-              Text(
-                text = content.title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-              )
-              Text(
-                text = content.subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.88f),
-              )
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                  imageVector = Icons.Rounded.LocationOn,
-                  contentDescription = null,
-                  tint = MapnaCyan,
-                  modifier = Modifier.size(14.dp),
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                  text = content.location,
-                  style = MaterialTheme.typography.labelSmall,
-                  color = Color.White.copy(alpha = 0.92f),
-                )
+      val solarOperationsTiles =
+        remember(content.id, content.operationalNotes.size) {
+          listOf(
+            UnitSubSectionTileModel(
+              key = "notes",
+              title = "نکات کلیدی بهره‌بردار و ایمنی",
+              subtitle = "دستورالعمل‌های بهره‌برداری روزانه نیروگاه خورشیدی",
+              summary = content.operationalNotes.firstOrNull() ?: "اصول بهره‌برداری و پایش عملکرد نیروگاه",
+              badgeText = "${content.operationalNotes.size} نکته کلیدی",
+              imageRes = R.drawable.img_eq_solar_inverter_1796577611695,
+              icon = Icons.Rounded.Engineering,
+              accentColor = ChadormaluAmber,
+              testTag = "solar_ops_notes_tile",
+            ),
+            UnitSubSectionTileModel(
+              key = "sops",
+              title = "۱۲ رویه عیب‌یابی میدانی",
+              subtitle = "مانور پست ۲۵۰۰kVA، ترکر ۵۵ درجه، IPC و آرک DC",
+              summary = "جستجو و گام‌های اجرایی رفع ۱۲ خطای رایج بهره‌برداری نیروگاه خورشیدی امید",
+              badgeText = "۱۲ رویه SOP",
+              imageRes = R.drawable.img_eq_weather_station_1796577653773,
+              icon = Icons.Rounded.BuildCircle,
+              accentColor = IronTerracotta,
+              testTag = "solar_ops_sops_tile",
+            ),
+          )
+        }
+
+      val activeSubTopicTitle =
+        when (selectedSection) {
+          UnitDetailSection.EQUIPMENT ->
+            equipmentTiles.firstOrNull { it.key == selectedEquipmentTopicKey }?.title
+          UnitDetailSection.OPERATIONS ->
+            if (estimatorMode == PowerEstimatorMode.SOLAR) {
+              solarOperationsTiles.firstOrNull { it.key == selectedOperationsTopicKey }?.title
+            } else null
+          else -> null
+        }
+
+      BreadcrumbBar(
+        items =
+          buildList {
+            addAll(breadcrumbs)
+            if (selectedSection != null) {
+              add(sectionTitle(selectedSection, estimatorMode))
+              if (activeSubTopicTitle != null) {
+                add(activeSubTopicTitle)
               }
             }
-          }
-        }
-      }
+          },
+      )
 
-      // Sectioned Navigation Strip: معرفی -> معرفی تجهیزات -> نکات بهره‌بردار -> ...
-      Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
-        tonalElevation = 1.dp,
-        modifier = Modifier.fillMaxWidth().testTag("unit_section_selector"),
-      ) {
-        Row(
-          modifier =
-            Modifier.fillMaxWidth()
-              .horizontalScroll(rememberScrollState())
-              .padding(horizontal = 10.dp, vertical = 6.dp),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          availableSections.forEach { section ->
-            val selected = selectedSection == section
-            FilterChip(
-              selected = selected,
-              onClick = { selectedSectionName = section.name },
-              leadingIcon = {
-                Icon(
-                  imageVector = section.icon,
-                  contentDescription = null,
-                  modifier = Modifier.size(16.dp),
-                )
-              },
-              label = {
-                Text(
-                  text = sectionTitle(section, estimatorMode),
-                  style = MaterialTheme.typography.labelMedium,
-                  fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                )
-              },
-              colors =
-                FilterChipDefaults.filterChipColors(
-                  selectedContainerColor = MaterialTheme.colorScheme.primary,
-                  selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                  selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-              modifier = Modifier.minimumInteractiveComponentSize().testTag(section.testTag),
-            )
-          }
-        }
-      }
-
-      // Focused Section Content
+      // Hub of photo tiles when no sub-section is active, or focused section view without Chrome tabs
       AnimatedContent(
         targetState = selectedSection,
         transitionSpec = {
@@ -330,8 +451,105 @@ fun UnitDetailScreen(
         },
         label = "unit_detail_section",
       ) { currentSection ->
-        when (currentSection) {
-          UnitDetailSection.OVERVIEW -> {
+        if (currentSection == null) {
+          Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Compact Hero Card
+            StaggeredEntrance(index = 0) {
+              Surface(
+                shape = RoundedCornerShape(22.dp),
+                tonalElevation = 2.dp,
+                shadowElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth(),
+              ) {
+                Box(modifier = Modifier.fillMaxWidth().height(172.dp)) {
+                  DrawableBannerImage(
+                    imageRes = content.imageRes,
+                    contentDescription = content.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                  )
+                  Box(
+                    modifier =
+                      Modifier.fillMaxSize()
+                        .background(
+                          Brush.verticalGradient(
+                            listOf(Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.82f)),
+                          ),
+                        ),
+                  )
+                  Surface(
+                    shape = RoundedCornerShape(50),
+                    color = ChadormaluAmber,
+                    modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+                  ) {
+                    Text(
+                      text = content.badge,
+                      style = MaterialTheme.typography.labelSmall,
+                      color = Color.White,
+                      fontWeight = FontWeight.Bold,
+                      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                  }
+
+                  Column(
+                    modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                  ) {
+                    Text(
+                      text = content.title,
+                      style = MaterialTheme.typography.headlineSmall,
+                      fontWeight = FontWeight.Bold,
+                      color = Color.White,
+                    )
+                    Text(
+                      text = content.subtitle,
+                      style = MaterialTheme.typography.bodySmall,
+                      color = Color.White.copy(alpha = 0.88f),
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                      Icon(
+                        imageVector = Icons.Rounded.LocationOn,
+                        contentDescription = null,
+                        tint = MapnaCyan,
+                        modifier = Modifier.size(14.dp),
+                      )
+                      Spacer(modifier = Modifier.width(4.dp))
+                      Text(
+                        text = content.location,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.92f),
+                      )
+                    }
+                  }
+                }
+              }
+            }
+
+            UnitSubSectionTilesGrid(
+              unitTitle = content.title,
+              tiles = subSectionTiles,
+              onSelectTile = { tile ->
+                selectedEquipmentTopicKey = null
+                selectedOperationsTopicKey = null
+                selectedSectionName = tile.key
+              },
+            )
+          }
+        } else {
+          Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            SubSectionBackBar(
+              title = sectionTitle(currentSection, estimatorMode),
+              backLabel = "بازگشت به بخش‌های ${content.title}",
+              onBackClick = {
+                selectedEquipmentTopicKey = null
+                selectedOperationsTopicKey = null
+                selectedSectionName = null
+              },
+              testTag = "unit_back_to_tiles",
+            )
+
+            when (currentSection) {
+              UnitDetailSection.OVERVIEW -> {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
               // 2x2 Key Technical Highlights
               Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -514,267 +732,252 @@ fun UnitDetailScreen(
           }
 
           UnitDetailSection.EQUIPMENT -> {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-              if (content.subsystems.isNotEmpty()) {
-                Surface(
-                  shape = RoundedCornerShape(20.dp),
-                  color = MaterialTheme.colorScheme.surface,
-                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-                  modifier = Modifier.fillMaxWidth(),
-                ) {
-                  Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                  ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                      Icon(
-                        imageVector = Icons.Rounded.SettingsSuggest,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                      )
-                      Spacer(modifier = Modifier.width(8.dp))
-                      Text(
-                        text = "معرفی تجهیزات و بخش‌های فنی",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                      )
-                    }
+            AnimatedContent(
+              targetState = selectedEquipmentTopicKey,
+              transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(80)) },
+              label = "equipment_topic_content",
+            ) { topicKey ->
+              if (topicKey == null) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                  UnitSubSectionTilesGrid(
+                    unitTitle = "تجهیزات ${content.title}",
+                    tiles = equipmentTiles,
+                    headerTitle = "زیرمجموعه‌ها و تجهیزات فنی",
+                    headerSubtitle = "برای مشاهده مشخصات فنی، دیتاشیت یا نقشه، کاشی مربوطه را لمس کنید",
+                    onSelectTile = { tile -> selectedEquipmentTopicKey = tile.key },
+                  )
 
-                    Row(
-                      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                      horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                      content.subsystems.forEachIndexed { index, subsystem ->
-                        val selected = index == selectedSubsystemIndex
-                        FilterChip(
-                          selected = selected,
-                          onClick = { selectedSubsystemIndex = index },
-                          label = {
-                            Text(
-                              text = subsystem.tabTitle,
-                              style = MaterialTheme.typography.labelMedium,
-                            )
-                          },
-                          colors =
-                            FilterChipDefaults.filterChipColors(
-                              selectedContainerColor = MaterialTheme.colorScheme.primary,
-                              selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                          modifier = Modifier.testTag("subsystem_tab_$index"),
-                        )
-                      }
-                    }
-
-                    AnimatedContent(
-                      targetState = content.subsystems[selectedSubsystemIndex.coerceIn(0, content.subsystems.lastIndex)],
-                      transitionSpec = {
-                        fadeIn(tween(120)) togetherWith fadeOut(tween(80))
-                      },
-                      label = "subsystem_content",
-                    ) { subsystem ->
-                      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                          text = subsystem.heading,
-                          style = MaterialTheme.typography.titleSmall,
-                          fontWeight = FontWeight.Bold,
-                          color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                          text = subsystem.summary,
-                          style = MaterialTheme.typography.bodyMedium,
-                          color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
-                        subsystem.specs.forEach { spec ->
-                          Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                          ) {
-                            Text(
-                              text = spec.label,
-                              style = MaterialTheme.typography.bodySmall,
-                              color = MaterialTheme.colorScheme.onSurfaceVariant,
-                              modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                              text = if (spec.unit.isNotEmpty()) "${spec.value} ${spec.unit}" else spec.value,
-                              style = MaterialTheme.typography.labelMedium,
-                              fontWeight = FontWeight.Bold,
-                              color = MaterialTheme.colorScheme.onSurface,
-                              textAlign = TextAlign.End,
-                            )
-                          }
-                        }
-                      }
-                    }
-                  }
+                  SectionNextButton(
+                    label = "بخش بعدی: نکات بهره‌بردار",
+                    onClick = {
+                      selectedEquipmentTopicKey = null
+                      selectedSectionName = UnitDetailSection.OPERATIONS.name
+                    },
+                  )
                 }
-              }
+              } else {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                  val topicTitle = equipmentTiles.firstOrNull { it.key == topicKey }?.title ?: "جزئیات تجهیز"
+                  SubSectionBackBar(
+                    title = topicTitle,
+                    backLabel = "بازگشت به کاشی‌های تجهیزات",
+                    onBackClick = { selectedEquipmentTopicKey = null },
+                    testTag = "equipment_back_to_tiles",
+                  )
 
-              if (unitEquipments.isNotEmpty()) {
-                Surface(
-                  shape = RoundedCornerShape(20.dp),
-                  color = MaterialTheme.colorScheme.surface,
-                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-                  modifier = Modifier.fillMaxWidth().testTag("unit_equipment_gallery"),
-                ) {
-                  Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                  ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                      Icon(
-                        imageVector = Icons.Rounded.PhotoLibrary,
-                        contentDescription = null,
-                        tint = ChadormaluAmber,
-                        modifier = Modifier.size(20.dp),
-                      )
-                      Spacer(modifier = Modifier.width(8.dp))
-                      Text(
-                        text = "گالری و دیتاشیت تجهیزات این واحد (${unitEquipments.size} تجهیز)",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                      )
-                    }
-
-                    LazyRow(
-                      modifier = Modifier.fillMaxWidth(),
-                      horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                      items(unitEquipments, key = { it.code }) { eq ->
+                  when {
+                    topicKey.startsWith("sub_") -> {
+                      val idx = topicKey.removePrefix("sub_").toIntOrNull()?.coerceIn(0, content.subsystems.lastIndex) ?: 0
+                      val subsystem = content.subsystems.getOrNull(idx)
+                      if (subsystem != null) {
+                        val heroImage = subsystemImageRes(content.id, subsystem.tabTitle, content.imageRes)
                         Surface(
-                          shape = RoundedCornerShape(16.dp),
-                          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
-                          modifier = Modifier.width(236.dp),
+                          shape = RoundedCornerShape(20.dp),
+                          color = MaterialTheme.colorScheme.surface,
+                          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+                          modifier = Modifier.fillMaxWidth(),
                         ) {
                           Column(
-                            modifier = Modifier.fillMaxWidth().padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                           ) {
-                            EquipmentPhotoBanner(
-                              item = eq,
-                              modifier = Modifier.fillMaxWidth().height(124.dp).clip(RoundedCornerShape(12.dp)),
-                            )
-                            Text(
-                              text = eq.name,
-                              style = MaterialTheme.typography.titleSmall,
-                              fontWeight = FontWeight.Bold,
-                              color = MaterialTheme.colorScheme.onSurface,
-                              maxLines = 2,
-                              overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                              text = eq.capacityOrRating,
-                              style = MaterialTheme.typography.labelSmall,
-                              color = MaterialTheme.colorScheme.primary,
-                              maxLines = 2,
-                              overflow = TextOverflow.Ellipsis,
-                            )
-                            FilledTonalButton(
-                              onClick = { activeDatasheetCode = eq.code },
-                              shape = RoundedCornerShape(10.dp),
-                              modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+                            Box(
+                              modifier = Modifier.fillMaxWidth().height(156.dp).clip(RoundedCornerShape(14.dp)),
                             ) {
-                              Icon(
-                                imageVector = Icons.Rounded.Description,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
+                              DrawableBannerImage(
+                                imageRes = heroImage,
+                                contentDescription = subsystem.heading,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
                               )
-                              Spacer(modifier = Modifier.width(6.dp))
-                              Text("دیتاشیت فنی", style = MaterialTheme.typography.labelMedium)
+                              Box(
+                                modifier =
+                                  Modifier.fillMaxSize()
+                                    .background(
+                                      Brush.verticalGradient(
+                                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
+                                      ),
+                                    ),
+                              )
+                              Text(
+                                text = subsystem.heading,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+                              )
+                            }
+                            Text(
+                              text = subsystem.summary,
+                              style = MaterialTheme.typography.bodyMedium,
+                              color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+                            subsystem.specs.forEach { spec ->
+                              Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                              ) {
+                                Text(
+                                  text = spec.label,
+                                  style = MaterialTheme.typography.bodySmall,
+                                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                  modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                  text = if (spec.unit.isNotEmpty()) "${spec.value} ${spec.unit}" else spec.value,
+                                  style = MaterialTheme.typography.labelMedium,
+                                  fontWeight = FontWeight.Bold,
+                                  color = MaterialTheme.colorScheme.onSurface,
+                                  textAlign = TextAlign.End,
+                                )
+                              }
                             }
                           }
                         }
                       }
                     }
+
+                    topicKey == "gallery" && unitEquipments.isNotEmpty() -> {
+                      Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+                        modifier = Modifier.fillMaxWidth().testTag("unit_equipment_gallery"),
+                      ) {
+                        Column(
+                          modifier = Modifier.padding(16.dp),
+                          verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                          Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                              imageVector = Icons.Rounded.PhotoLibrary,
+                              contentDescription = null,
+                              tint = ChadormaluAmber,
+                              modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                              text = "گالری و دیتاشیت تجهیزات این واحد (${unitEquipments.size} تجهیز)",
+                              style = MaterialTheme.typography.titleMedium,
+                              fontWeight = FontWeight.Bold,
+                              color = MaterialTheme.colorScheme.onSurface,
+                            )
+                          }
+
+                          LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                          ) {
+                            items(unitEquipments, key = { it.code }) { eq ->
+                              Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
+                                modifier = Modifier.width(236.dp),
+                              ) {
+                                Column(
+                                  modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                  verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                  EquipmentPhotoBanner(
+                                    item = eq,
+                                    modifier = Modifier.fillMaxWidth().height(124.dp).clip(RoundedCornerShape(12.dp)),
+                                  )
+                                  Text(
+                                    text = eq.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                  )
+                                  Text(
+                                    text = eq.capacityOrRating,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                  )
+                                  FilledTonalButton(
+                                    onClick = { activeDatasheetCode = eq.code },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+                                  ) {
+                                    Icon(
+                                      imageVector = Icons.Rounded.Description,
+                                      contentDescription = null,
+                                      modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("دیتاشیت فنی", style = MaterialTheme.typography.labelMedium)
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+
+                    topicKey == "accb_map" && estimatorMode == PowerEstimatorMode.SOLAR -> {
+                      SolarCombinerBoxSection()
+                    }
                   }
                 }
               }
-
-              if (estimatorMode == PowerEstimatorMode.SOLAR) {
-                SolarCombinerBoxSection()
-              }
-
-              SectionNextButton(
-                label = "بخش بعدی: نکات بهره‌بردار",
-                onClick = { selectedSectionName = UnitDetailSection.OPERATIONS.name },
-              )
             }
           }
 
           UnitDetailSection.OPERATIONS -> {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-              if (content.operationalNotes.isNotEmpty()) {
-                Surface(
-                  shape = RoundedCornerShape(20.dp),
-                  color = MaterialTheme.colorScheme.surface,
-                  border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.4f)),
-                  modifier = Modifier.fillMaxWidth().testTag("operational_notes_card"),
-                ) {
-                  Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                  ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                      Icon(
-                        imageVector = Icons.Rounded.Engineering,
-                        contentDescription = null,
-                        tint = ChadormaluAmber,
-                        modifier = Modifier.size(20.dp),
-                      )
-                      Spacer(modifier = Modifier.width(8.dp))
-                      Text(
-                        text = "نکات کلیدی بهره‌برداری، نگهداری و ایمنی",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                      )
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-                    content.operationalNotes.forEachIndexed { index, note ->
-                      Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                      ) {
-                        Surface(
-                          shape = CircleShape,
-                          color = ChadormaluAmber.copy(alpha = 0.18f),
-                          modifier = Modifier.size(24.dp),
-                        ) {
-                          Box(contentAlignment = Alignment.Center) {
-                            Text(
-                              text = "${index + 1}",
-                              style = MaterialTheme.typography.labelSmall,
-                              fontWeight = FontWeight.Bold,
-                              color = ChadormaluAmber,
-                            )
-                          }
-                        }
-                        Text(
-                          text = note,
-                          style = MaterialTheme.typography.bodySmall,
-                          color = MaterialTheme.colorScheme.onSurfaceVariant,
-                          modifier = Modifier.weight(1f),
-                        )
-                      }
+            if (estimatorMode == PowerEstimatorMode.SOLAR) {
+              AnimatedContent(
+                targetState = selectedOperationsTopicKey,
+                transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(80)) },
+                label = "solar_ops_topic",
+              ) { opsKey ->
+                if (opsKey == null) {
+                  Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    UnitSubSectionTilesGrid(
+                      unitTitle = "بهره‌برداری نیروگاه خورشیدی",
+                      tiles = solarOperationsTiles,
+                      headerTitle = "بخش‌های بهره‌برداری و عیب‌یابی",
+                      headerSubtitle = "برای مشاهده نکات بهره‌بردار یا ۱۲ رویه عیب‌یابی میدانی، کاشی مربوطه را لمس کنید",
+                      onSelectTile = { tile -> selectedOperationsTopicKey = tile.key },
+                    )
+
+                    SectionNextButton(
+                      label = "بخش بعدی: سولارواش و HSE",
+                      onClick = {
+                        selectedOperationsTopicKey = null
+                        selectedSectionName = UnitDetailSection.SOLAR_WASH.name
+                      },
+                    )
+                  }
+                } else {
+                  Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    val opsTitle = solarOperationsTiles.firstOrNull { it.key == opsKey }?.title ?: "بهره‌برداری"
+                    SubSectionBackBar(
+                      title = opsTitle,
+                      backLabel = "بازگشت به کاشی‌های بهره‌برداری",
+                      onBackClick = { selectedOperationsTopicKey = null },
+                      testTag = "solar_ops_back_to_tiles",
+                    )
+
+                    if (opsKey == "notes") {
+                      OperationalNotesCard(notes = content.operationalNotes)
+                    } else {
+                      SolarTroubleshootingSection()
                     }
                   }
                 }
               }
-
-              if (estimatorMode == PowerEstimatorMode.SOLAR) {
-                SolarTroubleshootingSection()
-
-                SectionNextButton(
-                  label = "بخش بعدی: سولارواش و HSE",
-                  onClick = { selectedSectionName = UnitDetailSection.SOLAR_WASH.name },
-                )
+            } else {
+              Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (content.operationalNotes.isNotEmpty()) {
+                  OperationalNotesCard(notes = content.operationalNotes)
+                }
               }
             }
           }
@@ -784,6 +987,92 @@ fun UnitDetailScreen(
               SolarWashSection()
             }
           }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@DrawableRes
+private fun subsystemImageRes(
+  unitId: String,
+  tabTitle: String,
+  @DrawableRes fallback: Int,
+): Int {
+  val lower = tabTitle.lowercase()
+  return when {
+    lower.contains("پنل") -> R.drawable.img_solar_power_plant
+    lower.contains("اینورتر") || lower.contains("کمباینر") -> R.drawable.img_eq_solar_inverter_1796577611695
+    lower.contains("ترکر") || lower.contains("سنسور") || lower.contains("deger") -> R.drawable.img_eq_solar_tracker_1796577653098
+    lower.contains("پست") || lower.contains("ترانس") || lower.contains("حفاظت") -> R.drawable.img_eq_substation_tx_1796577611826
+    lower.contains("سولارواش") || lower.contains("شستشو") -> R.drawable.img_eq_solar_wash_1796577611245
+    lower.contains("بهره‌برداری") || lower.contains("حرارتی") -> R.drawable.img_eq_weather_station_1796577653773
+    lower.contains("توربین گاز") || lower.contains("سوخت") || lower.contains("کمپرسور") -> R.drawable.img_eq_gas_turbine_1796577612988
+    lower.contains("بویلر") || lower.contains("کندانسور") || lower.contains("acc") || lower.contains("hrsg") -> R.drawable.img_eq_steam_acc_1796577654268
+    unitId == "mining" -> R.drawable.img_eq_mining_mill_1796577613351
+    unitId == "pelletizing" -> R.drawable.img_eq_pellet_dri_1796577655034
+    unitId == "steelmaking" -> R.drawable.img_steel_plant
+    else -> fallback
+  }
+}
+
+@Composable
+private fun OperationalNotesCard(notes: List<String>) {
+  if (notes.isEmpty()) return
+  Surface(
+    shape = RoundedCornerShape(20.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.4f)),
+    modifier = Modifier.fillMaxWidth().testTag("operational_notes_card"),
+  ) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+          imageVector = Icons.Rounded.Engineering,
+          contentDescription = null,
+          tint = ChadormaluAmber,
+          modifier = Modifier.size(20.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+          text = "نکات کلیدی بهره‌برداری، نگهداری و ایمنی",
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+      HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+      notes.forEachIndexed { index, note ->
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.Top,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          Surface(
+            shape = CircleShape,
+            color = ChadormaluAmber.copy(alpha = 0.18f),
+            modifier = Modifier.size(24.dp),
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Text(
+                text = "${index + 1}",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = ChadormaluAmber,
+              )
+            }
+          }
+          Text(
+            text = note,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+          )
         }
       }
     }

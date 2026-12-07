@@ -1,6 +1,12 @@
 package com.example.ui.screens
 
 import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +42,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -43,20 +49,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -64,12 +69,19 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.ui.draw.clip
+import com.example.R
 import com.example.model.EquipmentCatalog
 import com.example.model.EquipmentCategory
 import com.example.model.EquipmentDatasheetRepository
 import com.example.model.EquipmentItem
+import com.example.ui.components.SubSectionBackBar
+import com.example.ui.components.UnitSubSectionTileModel
+import com.example.ui.components.UnitSubSectionTilesGrid
+import com.example.ui.theme.ChadormaluAmber
+import com.example.ui.theme.EmeraldEco
+import com.example.ui.theme.IronTerracotta
+import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.SolarSunGold
 import com.example.util.BarcodeBitmapGenerator
 import com.example.util.BarcodeOutputType
 import com.example.viewmodel.AiAssistantViewModel
@@ -83,122 +95,195 @@ private enum class LibrarySubTab(val title: String, val testTag: String) {
   AI_CHAT("هوش مصنوعی", "library_tab_ai"),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
   aiViewModel: AiAssistantViewModel,
   modifier: Modifier = Modifier,
 ) {
-  var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+  var activeTabName by rememberSaveable { mutableStateOf<String?>(null) }
+  val activeTab =
+    activeTabName?.let { name -> LibrarySubTab.entries.firstOrNull { it.name == name } }
   var generatorCode by rememberSaveable { mutableStateOf(EquipmentCatalog.items.first().code) }
   var generatorLabel by rememberSaveable { mutableStateOf(EquipmentCatalog.items.first().name) }
   var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
+
+  BackHandler(enabled = activeTab != null) {
+    activeTabName = null
+  }
+
+  val libraryTiles =
+    remember {
+      listOf(
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.SEARCH.name,
+          title = "جستجوی تجهیزات",
+          subtitle = "فهرست کدگذاری‌شده CH-* و مشخصات فنی",
+          summary = "جستجو بر اساس نام، کد تجهیز، واحد و دسترسی سریع به دیتاشیت و بارکد",
+          badgeText = "${EquipmentCatalog.items.size} تجهیز",
+          imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
+          icon = Icons.Rounded.Search,
+          accentColor = MapnaCyan,
+          testTag = LibrarySubTab.SEARCH.testTag,
+        ),
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.DATASHEETS.name,
+          title = "دیتاشیت‌های فنی",
+          subtitle = "KACO، DEGER، Trina، Lufft، SGT5، VM600 و MIDREX",
+          summary = "مشخصات مهندسی سازندگان، استانداردها، کپی سریع و پیوند مرجع اینترنتی",
+          badgeText = "دیتاشیت سازندگان",
+          imageRes = R.drawable.img_eq_solar_inverter_1796577611695,
+          icon = Icons.Rounded.Description,
+          accentColor = ChadormaluAmber,
+          testTag = LibrarySubTab.DATASHEETS.testTag,
+        ),
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.GLOSSARY.name,
+          title = "واژه‌نامه نیروگاه",
+          subtitle = "۷۵ اصطلاح تخصصی سیکل ترکیبی و نیروگاه خورشیدی",
+          summary = "جستجوی فارسی و انگلیسی با تلفظ IPA، تعریف دقیق و توضیح هوش مصنوعی",
+          badgeText = "۷۵ اصطلاح",
+          imageRes = R.drawable.img_combined_cycle_plant,
+          icon = Icons.Rounded.MenuBook,
+          accentColor = EmeraldEco,
+          testTag = LibrarySubTab.GLOSSARY.testTag,
+        ),
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.SCANNER.name,
+          title = "بارکدخوان زنده",
+          subtitle = "پویش QR Code و بارکد صنعتی تجهیزات با دوربین",
+          summary = "اسکن زنده با دوربین دستگاه یا استعلام دستی کد تجهیز و اتصال به هوش مصنوعی",
+          badgeText = "دوربین و استعلام",
+          imageRes = R.drawable.img_eq_accb_combiner_1796577654071,
+          icon = Icons.Rounded.QrCodeScanner,
+          accentColor = IronTerracotta,
+          testTag = LibrarySubTab.SCANNER.testTag,
+        ),
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.GENERATOR.name,
+          title = "بارکد ساز صنعتی",
+          subtitle = "تولید برچسب QR Code و Code-128 برای دارایی‌ها",
+          summary = "ساخت آنی برچسب کد تجهیز همراه با عنوان و پیش‌نمایش آماده چاپ",
+          badgeText = "QR / Code-128",
+          imageRes = R.drawable.img_eq_substation_tx_1796577611826,
+          icon = Icons.Rounded.QrCode2,
+          accentColor = SolarSunGold,
+          testTag = LibrarySubTab.GENERATOR.testTag,
+        ),
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.AI_CHAT.name,
+          title = "دستیار هوش مصنوعی",
+          subtitle = "پاسخگویی تخصصی و برخط به پرسش‌های فنی چادرملو",
+          summary = "تحلیل مهندسی تجهیزات، فرآیندهای معدن و نیروگاه و نکات بهره‌برداری",
+          badgeText = "دستیار هوشمند",
+          imageRes = R.drawable.img_solar_power_plant,
+          icon = Icons.Rounded.AutoAwesome,
+          accentColor = MapnaCyan,
+          testTag = LibrarySubTab.AI_CHAT.testTag,
+        ),
+      )
+    }
 
   Box(
     modifier = modifier.fillMaxSize(),
     contentAlignment = Alignment.TopCenter,
   ) {
-    Column(
+    AnimatedContent(
+      targetState = activeTab,
+      transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(80)) },
+      label = "library_tile_transition",
       modifier = Modifier.widthIn(max = 920.dp).fillMaxSize(),
-    ) {
-      SecondaryScrollableTabRow(
-        selectedTabIndex = selectedTabIndex,
-        containerColor = MaterialTheme.colorScheme.surface,
-        edgePadding = 12.dp,
-      ) {
-        LibrarySubTab.entries.forEachIndexed { index, tab ->
-          Tab(
-            selected = selectedTabIndex == index,
-            onClick = { selectedTabIndex = index },
-            text = {
-              Text(
-                text = tab.title,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-              )
-            },
-            icon = {
-              Icon(
-                imageVector =
-                  when (tab) {
-                    LibrarySubTab.SEARCH -> Icons.Rounded.Search
-                    LibrarySubTab.DATASHEETS -> Icons.Rounded.Description
-                    LibrarySubTab.GLOSSARY -> Icons.Rounded.MenuBook
-                    LibrarySubTab.SCANNER -> Icons.Rounded.QrCodeScanner
-                    LibrarySubTab.GENERATOR -> Icons.Rounded.QrCode2
-                    LibrarySubTab.AI_CHAT -> Icons.Rounded.AutoAwesome
-                  },
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-            },
-            modifier = Modifier.testTag(tab.testTag),
+    ) { currentTab ->
+      if (currentTab == null) {
+        Column(
+          modifier =
+            Modifier.fillMaxSize()
+              .verticalScroll(rememberScrollState())
+              .padding(horizontal = 16.dp, vertical = 14.dp)
+              .navigationBarsPadding(),
+          verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+          UnitSubSectionTilesGrid(
+            unitTitle = "کتابخانه تجهیزات",
+            tiles = libraryTiles,
+            headerTitle = "بخش‌های کتابخانه و ابزارها",
+            headerSubtitle = "برای ورود به هر بخش، کاشی عکس‌دار مربوطه را لمس کنید",
+            onSelectTile = { tile -> activeTabName = tile.key },
           )
         }
-      }
+      } else {
+        Column(
+          modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          SubSectionBackBar(
+            title = currentTab.title,
+            backLabel = "بازگشت به کاشی‌های کتابخانه",
+            onBackClick = { activeTabName = null },
+            testTag = "library_back_to_tiles",
+          )
 
-      Box(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
-      ) {
-        when (LibrarySubTab.entries[selectedTabIndex]) {
-          LibrarySubTab.SEARCH ->
-            EquipmentSearchPane(
-              onGenerateBarcode = { item ->
-                generatorCode = item.code
-                generatorLabel = item.name
-                selectedTabIndex = LibrarySubTab.GENERATOR.ordinal
-              },
-              onAskAiAboutEquipment = { item ->
-                pendingAiPrompt =
-                  "مشخصات فنی، عملکرد و نکات نگهداری تجهیز ${item.name} با کد ${item.code} در ${item.location} را توضیح بده."
-                selectedTabIndex = LibrarySubTab.AI_CHAT.ordinal
-              },
-            )
+          Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            when (currentTab) {
+              LibrarySubTab.SEARCH ->
+                EquipmentSearchPane(
+                  onGenerateBarcode = { item ->
+                    generatorCode = item.code
+                    generatorLabel = item.name
+                    activeTabName = LibrarySubTab.GENERATOR.name
+                  },
+                  onAskAiAboutEquipment = { item ->
+                    pendingAiPrompt =
+                      "مشخصات فنی، عملکرد و نکات نگهداری تجهیز ${item.name} با کد ${item.code} در ${item.location} را توضیح بده."
+                    activeTabName = LibrarySubTab.AI_CHAT.name
+                  },
+                )
 
-          LibrarySubTab.DATASHEETS ->
-            EquipmentDatasheetPane()
+              LibrarySubTab.DATASHEETS ->
+                EquipmentDatasheetPane()
 
-          LibrarySubTab.GLOSSARY ->
-            PowerPlantGlossaryPane(
-              onAskAiAboutTerm = { term ->
-                pendingAiPrompt =
-                  "اصطلاح نیروگاهی «${term.persianTerm}» (${term.englishTerm}) به چه معناست و در نیروگاه سیکل ترکیبی چه کاربرد عملی و نکات بهره‌برداری دارد؟"
-                selectedTabIndex = LibrarySubTab.AI_CHAT.ordinal
-              },
-            )
+              LibrarySubTab.GLOSSARY ->
+                PowerPlantGlossaryPane(
+                  onAskAiAboutTerm = { term ->
+                    pendingAiPrompt =
+                      "اصطلاح نیروگاهی «${term.persianTerm}» (${term.englishTerm}) به چه معناست و در نیروگاه سیکل ترکیبی چه کاربرد عملی و نکات بهره‌برداری دارد؟"
+                    activeTabName = LibrarySubTab.AI_CHAT.name
+                  },
+                )
 
-          LibrarySubTab.SCANNER ->
-            BarcodeScannerPane(
-              onOpenInGenerator = { code, label ->
-                generatorCode = code
-                generatorLabel = label
-                selectedTabIndex = LibrarySubTab.GENERATOR.ordinal
-              },
-              onAskAiAboutCode = { rawCode, matchedItem ->
-                pendingAiPrompt =
-                  if (matchedItem != null) {
-                    "تجهیز ${matchedItem.name} (کد ${matchedItem.code}) اسکن شد. کاربرد و نکات بازرسی فنی آن چیست؟"
-                  } else {
-                    "کد بارکد $rawCode مربوط به چه نوع تجهیز یا استانداردی در صنایع معدنی و فولادی می‌تواند باشد؟"
-                  }
-                selectedTabIndex = LibrarySubTab.AI_CHAT.ordinal
-              },
-            )
+              LibrarySubTab.SCANNER ->
+                BarcodeScannerPane(
+                  onOpenInGenerator = { code, label ->
+                    generatorCode = code
+                    generatorLabel = label
+                    activeTabName = LibrarySubTab.GENERATOR.name
+                  },
+                  onAskAiAboutCode = { rawCode, matchedItem ->
+                    pendingAiPrompt =
+                      if (matchedItem != null) {
+                        "تجهیز ${matchedItem.name} (کد ${matchedItem.code}) اسکن شد. کاربرد و نکات بازرسی فنی آن چیست؟"
+                      } else {
+                        "کد بارکد $rawCode مربوط به چه نوع تجهیز یا استانداردی در صنایع معدنی و فولادی می‌تواند باشد؟"
+                      }
+                    activeTabName = LibrarySubTab.AI_CHAT.name
+                  },
+                )
 
-          LibrarySubTab.GENERATOR ->
-            BarcodeGeneratorPane(
-              codeInput = generatorCode,
-              onCodeInputChange = { generatorCode = it },
-              labelInput = generatorLabel,
-              onLabelInputChange = { generatorLabel = it },
-            )
+              LibrarySubTab.GENERATOR ->
+                BarcodeGeneratorPane(
+                  codeInput = generatorCode,
+                  onCodeInputChange = { generatorCode = it },
+                  labelInput = generatorLabel,
+                  onLabelInputChange = { generatorLabel = it },
+                )
 
-          LibrarySubTab.AI_CHAT ->
-            AiAssistantScreen(
-              viewModel = aiViewModel,
-              pendingPrompt = pendingAiPrompt,
-              onConsumePendingPrompt = { pendingAiPrompt = null },
-            )
+              LibrarySubTab.AI_CHAT ->
+                AiAssistantScreen(
+                  viewModel = aiViewModel,
+                  pendingPrompt = pendingAiPrompt,
+                  onConsumePendingPrompt = { pendingAiPrompt = null },
+                )
+            }
+          }
         }
       }
     }

@@ -1,0 +1,24 @@
+package com.example.navigation
+
+import kotlinx.serialization.Serializable
+
+sealed interface AppRoute {
+  @Serializable data object Home : AppRoute
+  @Serializable data object Library : AppRoute
+  @Serializable data object Systems : AppRoute
+  @Serializable data object Profile : AppRoute
+  @Serializable data object Guide : AppRoute
+  @Serializable data object Settings : AppRoute
+  @Serializable data object About : AppRoute
+  @Serializable data object AboutCompany : AppRoute
+  @Serializable data object IndustrialComplex : AppRoute
+  @Serializable data object MiningComplex : AppRoute
+  @Serializable data object PowerPlantHub : AppRoute
+  @Serializable data object SolarPowerPlant : AppRoute
+  @Serializable data object CombinedCyclePowerPlant : AppRoute
+  @Serializable data object Steelmaking : AppRoute
+  @Serializable data object PelletizingDri : AppRoute
+  @Serializable data object AiStudio : AppRoute
+  @Serializable data object AchievementsHall : AppRoute
+  @Serializable data class ChangelogGroup(val groupIndex: Int) : AppRoute
+}

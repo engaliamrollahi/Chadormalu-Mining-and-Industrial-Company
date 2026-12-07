@@ -1,16 +1,41 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.audio.SoundMusicEngine
+import com.example.data.AiPersona
+import com.example.data.AiProviderType
+import com.example.data.AiResponseStyle
+import com.example.data.AiThinkingDepth
+import com.example.data.AnimationLevel
+import com.example.data.AppColorPalette
+import com.example.data.AppFontChoice
+import com.example.data.AppLanguage
+import com.example.data.AppSpeedPreset
+import com.example.data.AvatarCategory
+import com.example.data.CardCornerStyle
 import com.example.data.FontScaleMode
+import com.example.data.GraphicsQuality
 import com.example.data.ThemeMode
+import com.example.data.TtsLanguageMode
+import com.example.data.TtsVoiceGender
+import com.example.data.UserGender
 import com.example.data.UserPreferencesRepository
 import com.example.data.UserPreferencesState
+import java.io.File
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
   private val repository = UserPreferencesRepository(application.applicationContext)
@@ -22,25 +47,246 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
       initialValue = UserPreferencesState(),
     )
 
+  init {
+    viewModelScope.launch {
+      val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+      repository.refreshDailyEnergyIfNeeded(dayKey)
+    }
+  }
+
   fun updateProfile(
     name: String,
     department: String,
     role: String,
     avatarIndex: Int,
+    gender: UserGender = UserGender.UNSPECIFIED,
+    jalaliBirthDate: String = "",
+    computedAge: Int = 0,
   ) {
-    viewModelScope.launch { repository.updateProfile(name, department, role, avatarIndex) }
+    viewModelScope.launch {
+      repository.updateProfile(name, department, role, avatarIndex, gender, jalaliBirthDate, computedAge)
+    }
+  }
+
+  fun updateAvatar(category: AvatarCategory, avatarId: String, customPhotoPath: String = "") {
+    viewModelScope.launch { repository.updateAvatar(category, avatarId, customPhotoPath) }
+  }
+
+  fun importGalleryAvatar(uri: Uri, onComplete: (Boolean) -> Unit = {}) {
+    viewModelScope.launch {
+      val savedPath =
+        withContext(Dispatchers.IO) {
+          runCatching {
+            val ctx = getApplication<Application>()
+            val dir = File(ctx.filesDir, "avatars").apply { mkdirs() }
+            val dest = File(dir, "avatar_custom_${System.currentTimeMillis()}.jpg")
+            ctx.contentResolver.openInputStream(uri)?.use { input ->
+              FileOutputStream(dest).use { output -> input.copyTo(output) }
+            }
+            if (dest.exists() && dest.length() > 0) dest.absolutePath else ""
+          }.getOrDefault("")
+        }
+      if (savedPath.isNotEmpty()) {
+        repository.updateAvatar(AvatarCategory.CUSTOM_PHOTO, "custom_gallery", savedPath)
+        onComplete(true)
+      } else {
+        onComplete(false)
+      }
+    }
+  }
+
+  fun importCustomFontUri(uri: Uri, onComplete: (String?) -> Unit = {}) {
+    viewModelScope.launch {
+      val result =
+        withContext(Dispatchers.IO) {
+          runCatching {
+            val ctx = getApplication<Application>()
+            val displayName = resolveUriDisplayName(uri) ?: "CustomFont.ttf"
+            val ext = if (displayName.lowercase().endsWith(".otf")) "otf" else "ttf"
+            val fontsDir = File(ctx.filesDir, "custom_fonts").apply { mkdirs() }
+            val dest = File(fontsDir, "imported_font_${System.currentTimeMillis()}.$ext")
+            ctx.contentResolver.openInputStream(uri)?.use { input ->
+              FileOutputStream(dest).use { output -> input.copyTo(output) }
+            }
+            if (dest.exists() && dest.length() > 100) dest.absolutePath to displayName else null
+          }.getOrNull()
+        }
+      if (result != null) {
+        repository.setCustomFontFile(result.first, result.second)
+        onComplete(result.second)
+      } else {
+        onComplete(null)
+      }
+    }
+  }
+
+  private fun resolveUriDisplayName(uri: Uri): String? {
+    val ctx = getApplication<Application>()
+    return runCatching {
+      ctx.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        if (idx >= 0 && cursor.moveToFirst()) cursor.getString(idx) else null
+      }
+    }.getOrNull()
+  }
+
+  fun saveLocalAccount(username: String, contact: String, verified: Boolean) {
+    viewModelScope.launch { repository.saveLocalAccount(username, contact, verified) }
+  }
+
+  fun setPlayGamesLinked(linked: Boolean) {
+    viewModelScope.launch { repository.setPlayGamesLinked(linked) }
+  }
+
+  fun consumeEnergyForAi() {
+    viewModelScope.launch { repository.consumeEnergyForAi() }
+  }
+
+  fun buyEnergyRefillWithCoins(onResult: (Boolean) -> Unit = {}) {
+    viewModelScope.launch {
+      val ok = repository.buyEnergyRefillWithCoins()
+      onResult(ok)
+    }
+  }
+
+  fun unlockAchievement(id: String, rewardCoins: Int = 15) {
+    viewModelScope.launch { repository.unlockAchievement(id, rewardCoins) }
+  }
+
+  fun setLanguage(language: AppLanguage) {
+    viewModelScope.launch { repository.setLanguage(language) }
   }
 
   fun setThemeMode(mode: ThemeMode) {
     viewModelScope.launch { repository.setThemeMode(mode) }
   }
 
+  fun setColorPalette(palette: AppColorPalette) {
+    viewModelScope.launch { repository.setColorPalette(palette) }
+  }
+
+  fun setCustomHexColors(primaryHex: String, secondaryHex: String) {
+    viewModelScope.launch { repository.setCustomHexColors(primaryHex, secondaryHex) }
+  }
+
+  fun setFontChoice(choice: AppFontChoice) {
+    viewModelScope.launch { repository.setFontChoice(choice) }
+  }
+
   fun setFontScaleMode(mode: FontScaleMode) {
     viewModelScope.launch { repository.setFontScaleMode(mode) }
   }
 
+  fun setCardCornerStyle(style: CardCornerStyle) {
+    viewModelScope.launch { repository.setCardCornerStyle(style) }
+  }
+
+  fun setSpeedPreset(preset: AppSpeedPreset) {
+    viewModelScope.launch { repository.setSpeedPreset(preset) }
+  }
+
+  fun setAnimationLevel(level: AnimationLevel) {
+    viewModelScope.launch { repository.setAnimationLevel(level) }
+  }
+
+  fun setGraphicsQuality(quality: GraphicsQuality) {
+    viewModelScope.launch { repository.setGraphicsQuality(quality) }
+  }
+
+  fun setBatterySaver(enabled: Boolean) {
+    viewModelScope.launch { repository.setBatterySaver(enabled) }
+  }
+
+  fun setAiEnabled(enabled: Boolean) {
+    viewModelScope.launch { repository.setAiEnabled(enabled) }
+  }
+
+  fun setAiProvider(provider: AiProviderType) {
+    viewModelScope.launch { repository.setAiProvider(provider) }
+  }
+
+  fun setGeminiModel(model: String) {
+    viewModelScope.launch { repository.setGeminiModel(model) }
+  }
+
+  fun setOpenAiModel(model: String) {
+    viewModelScope.launch { repository.setOpenAiModel(model) }
+  }
+
+  fun setAiThinkingDepth(depth: AiThinkingDepth) {
+    viewModelScope.launch { repository.setAiThinkingDepth(depth) }
+  }
+
+  fun setAiResponseStyle(style: AiResponseStyle) {
+    viewModelScope.launch { repository.setAiResponseStyle(style) }
+  }
+
+  fun setAiTemperature(temp: Float) {
+    viewModelScope.launch { repository.setAiTemperature(temp) }
+  }
+
+  fun setAiPersona(persona: AiPersona) {
+    viewModelScope.launch { repository.setAiPersona(persona) }
+  }
+
+  fun setTtsLanguageMode(mode: TtsLanguageMode) {
+    viewModelScope.launch { repository.setTtsLanguageMode(mode) }
+  }
+
+  fun setTtsVoiceGender(gender: TtsVoiceGender) {
+    viewModelScope.launch { repository.setTtsVoiceGender(gender) }
+  }
+
+  fun setTtsSpeed(speed: Float) {
+    viewModelScope.launch { repository.setTtsSpeed(speed) }
+  }
+
+  fun setTtsPausePerLine(pause: Boolean) {
+    viewModelScope.launch { repository.setTtsPausePerLine(pause) }
+  }
+
+  fun setTtsAutoReadReplies(autoRead: Boolean) {
+    viewModelScope.launch { repository.setTtsAutoReadReplies(autoRead) }
+  }
+
+  fun setVoiceGreetingEnabled(enabled: Boolean) {
+    viewModelScope.launch { repository.setVoiceGreetingEnabled(enabled) }
+  }
+
+  fun setMusicEnabled(enabled: Boolean) {
+    viewModelScope.launch { repository.setMusicEnabled(enabled) }
+  }
+
+  fun setSelectedTrackIndex(index: Int) {
+    viewModelScope.launch { repository.setSelectedTrackIndex(index) }
+  }
+
+  fun setMusicVolume(volume: Float) {
+    viewModelScope.launch { repository.setMusicVolume(volume) }
+  }
+
+  fun setSfxEnabled(enabled: Boolean) {
+    viewModelScope.launch { repository.setSfxEnabled(enabled) }
+  }
+
+  fun setSelectedSfxPackIndex(index: Int) {
+    viewModelScope.launch { repository.setSelectedSfxPackIndex(index) }
+  }
+
+  fun setSfxVolume(volume: Float) {
+    viewModelScope.launch { repository.setSfxVolume(volume) }
+  }
+
   fun setHapticsEnabled(enabled: Boolean) {
     viewModelScope.launch { repository.setHapticsEnabled(enabled) }
+  }
+
+  fun setKeepScreenOn(enabled: Boolean) {
+    viewModelScope.launch { repository.setKeepScreenOn(enabled) }
+  }
+
+  fun setConfirmBeforeExit(enabled: Boolean) {
+    viewModelScope.launch { repository.setConfirmBeforeExit(enabled) }
   }
 
   fun setShowPowerEstimator(enabled: Boolean) {
@@ -55,7 +301,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     viewModelScope.launch { repository.markUnitVisited(unitId) }
   }
 
+  fun resetAppearanceAndSound() {
+    viewModelScope.launch { repository.resetAppearanceAndSound() }
+  }
+
+  fun resetStatsAndReportCard() {
+    viewModelScope.launch { repository.resetStatsAndReportCard() }
+  }
+
   fun resetPreferences() {
     viewModelScope.launch { repository.resetPreferences() }
+  }
+
+  override fun onCleared() {
+    super.onCleared()
+    SoundMusicEngine.stopMusic()
   }
 }
