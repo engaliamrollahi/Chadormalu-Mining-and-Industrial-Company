@@ -203,7 +203,7 @@ fun AboutScreen(
             Modifier
               .weight(1f)
               .clip(RoundedCornerShape(20.dp))
-              .clickable { openUrl(context, "https://t.me/EngAliAmr") },
+              .clickable { openUrl(context, "https://coffeete.ir/EngAliAmrollahi") },
         ) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Rounded.Coffee, contentDescription = "حمایت کافه‌تی", tint = Color(0xFFFDE6C4), modifier = Modifier.size(28.dp))
