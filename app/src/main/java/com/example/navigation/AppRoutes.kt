@@ -16,6 +16,7 @@ sealed interface AppRoute {
   @Serializable data object PowerPlantHub : AppRoute
   @Serializable data object SolarPowerPlant : AppRoute
   @Serializable data object CombinedCyclePowerPlant : AppRoute
+  @Serializable data object PowerGenerationAnalytics : AppRoute
   @Serializable data object Steelmaking : AppRoute
   @Serializable data object PelletizingDri : AppRoute
   @Serializable data object AiStudio : AppRoute

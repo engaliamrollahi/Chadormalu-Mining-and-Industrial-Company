@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Grain
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MonetizationOn
+import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -77,6 +78,7 @@ fun HomeScreen(
   onMiningClick: () -> Unit,
   onSolarClick: () -> Unit = {},
   onCombinedCycleClick: () -> Unit = {},
+  onPowerShowcaseClick: () -> Unit = {},
   onSteelmakingClick: () -> Unit = {},
   onPelletizingClick: () -> Unit = {},
   onAiStudioClick: () -> Unit = {},
@@ -304,6 +306,49 @@ fun HomeScreen(
             }
           },
         )
+      }
+
+      // Section 3: Dedicated Power Generation Info Cards & Energy Charts Hub
+      StaggeredEntrance(index = 3) {
+        Elevated3DBevelCard(
+          accentColor = SolarSunGold,
+          contentPadding = PaddingValues(14.dp),
+          onClick = {
+            triggerHaptic()
+            onPowerShowcaseClick()
+          },
+          modifier = Modifier.testTag("home_power_showcase_card"),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = SolarSunGold.copy(alpha = 0.2f),
+              border = BorderStroke(1.dp, SolarSunGold.copy(alpha = 0.55f)),
+              modifier = Modifier.size(48.dp),
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.ShowChart, contentDescription = null, tint = SolarSunGold, modifier = Modifier.size(26.dp))
+              }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+              Text(
+                text = "معرفی نیروگاه‌ها و نمودارهای تولید انرژی",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+              )
+              Text(
+                text = "کارت‌های اطلاعاتی ۱۰ MW خورشیدی + ۴۹۲ MW سیکل ترکیبی و نمودار ساعتی و ماهانه",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = SolarSunGold)
+          }
+        }
       }
     }
   }

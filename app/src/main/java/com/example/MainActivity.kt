@@ -113,6 +113,7 @@ import com.example.ui.screens.IndustrialComplexScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.PowerEstimatorMode
 import com.example.ui.screens.PowerPlantHubScreen
+import com.example.ui.screens.PowerPlantsShowcaseScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SystemsScreen
@@ -283,6 +284,7 @@ class MainActivity : ComponentActivity() {
               dest.hasRoute<AppRoute.IndustrialComplex>() -> "مجتمع صنعتی" to "اردکان — کیلومتر ۲۵ جاده نائین"
               dest.hasRoute<AppRoute.MiningComplex>() -> "مجتمع معدنی" to "۱۸۰ کیلومتری شمال شرقی یزد"
               dest.hasRoute<AppRoute.PowerPlantHub>() -> "بخش نیروگاهی" to "خورشیدی و سیکل ترکیبی"
+              dest.hasRoute<AppRoute.PowerGenerationAnalytics>() -> "نیروگاه‌ها و نمودار تولید انرژی" to "کارت‌های اطلاعاتی خورشیدی و سیکل ترکیبی"
               dest.hasRoute<AppRoute.SolarPowerPlant>() -> "نیروگاه خورشیدی" to "انرژی پاک و تجدیدپذیر"
               dest.hasRoute<AppRoute.CombinedCyclePowerPlant>() -> "نیروگاه سیکل ترکیبی" to "بلوک ۴۹۲ مگاواتی سرو"
               dest.hasRoute<AppRoute.Steelmaking>() -> "فولاد سازی" to "تولید شمش فولادی اردکان"
@@ -306,6 +308,7 @@ class MainActivity : ComponentActivity() {
               AppSectionRoute.POWER_PLANT_HUB -> AppRoute.PowerPlantHub
               AppSectionRoute.SOLAR_POWER_PLANT -> AppRoute.SolarPowerPlant
               AppSectionRoute.COMBINED_CYCLE_POWER_PLANT -> AppRoute.CombinedCyclePowerPlant
+              AppSectionRoute.POWER_GENERATION_ANALYTICS -> AppRoute.PowerGenerationAnalytics
               AppSectionRoute.STEELMAKING -> AppRoute.Steelmaking
               AppSectionRoute.PELLETIZING_DRI -> AppRoute.PelletizingDri
             }
@@ -395,6 +398,7 @@ class MainActivity : ComponentActivity() {
                         onMiningClick = { navController.navigate(AppRoute.MiningComplex) },
                         onSolarClick = { navController.navigate(AppRoute.SolarPowerPlant) },
                         onCombinedCycleClick = { navController.navigate(AppRoute.CombinedCyclePowerPlant) },
+                        onPowerShowcaseClick = { navController.navigate(AppRoute.PowerGenerationAnalytics) },
                         onSteelmakingClick = { navController.navigate(AppRoute.Steelmaking) },
                         onPelletizingClick = { navController.navigate(AppRoute.PelletizingDri) },
                         onAiStudioClick = { navController.navigate(AppRoute.AiStudio) },
@@ -441,6 +445,7 @@ class MainActivity : ComponentActivity() {
                     composable<AppRoute.About> {
                       AboutScreen(
                         prefs = prefs,
+                        appViewModel = appViewModel,
                         onOpenCompanyAbout = {
                           navController.navigate(AppRoute.AboutCompany) { launchSingleTop = true }
                         },
@@ -487,6 +492,19 @@ class MainActivity : ComponentActivity() {
                       PowerPlantHubScreen(
                         onSolarClick = { navController.navigate(AppRoute.SolarPowerPlant) },
                         onCombinedCycleClick = { navController.navigate(AppRoute.CombinedCyclePowerPlant) },
+                        onPowerShowcaseClick = { navController.navigate(AppRoute.PowerGenerationAnalytics) },
+                      )
+                    }
+
+                    composable<AppRoute.PowerGenerationAnalytics> {
+                      BackHandler { navController.popBackStack() }
+                      LaunchedEffect(Unit) {
+                        appViewModel.unlockAchievement("ach_018", 25)
+                      }
+                      PowerPlantsShowcaseScreen(
+                        prefs = prefs,
+                        onOpenSolarUnit = { navController.navigate(AppRoute.SolarPowerPlant) },
+                        onOpenCombinedCycleUnit = { navController.navigate(AppRoute.CombinedCyclePowerPlant) },
                       )
                     }
 

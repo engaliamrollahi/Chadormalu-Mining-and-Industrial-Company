@@ -149,6 +149,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
   }
 
+  fun claimDailyCoinPack(tierKey: String, amount: Int, onResult: (Boolean) -> Unit = {}) {
+    viewModelScope.launch {
+      val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+      val ok = repository.claimDailyCoinPack(tierKey, amount, dayKey)
+      onResult(ok)
+    }
+  }
+
   fun unlockAchievement(id: String, rewardCoins: Int = 15) {
     viewModelScope.launch { repository.unlockAchievement(id, rewardCoins) }
   }
@@ -299,6 +307,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
   fun markUnitVisited(unitId: String) {
     viewModelScope.launch { repository.markUnitVisited(unitId) }
+  }
+
+  fun resetAiSettings() {
+    viewModelScope.launch { repository.resetAiSettings() }
   }
 
   fun resetAppearanceAndSound() {

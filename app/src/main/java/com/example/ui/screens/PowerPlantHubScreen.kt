@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ElectricBolt
+import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,6 +48,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.components.Elevated3DBevelCard
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.components.springPressScale
 import com.example.ui.theme.MapnaCyan
@@ -57,6 +59,7 @@ import com.example.ui.theme.SolarSunGold
 fun PowerPlantHubScreen(
   onSolarClick: () -> Unit,
   onCombinedCycleClick: () -> Unit,
+  onPowerShowcaseClick: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -89,6 +92,26 @@ fun PowerPlantHubScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+        }
+      }
+
+      Elevated3DBevelCard(
+        accentColor = MapnaCyan,
+        contentPadding = PaddingValues(14.dp),
+        onClick = onPowerShowcaseClick,
+        modifier = Modifier.testTag("power_hub_showcase_banner"),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Icon(Icons.Rounded.ShowChart, contentDescription = null, tint = SolarSunGold, modifier = Modifier.size(28.dp))
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("معرفی و نمودارهای تولید انرژی (۵۰۲ مگاوات)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text("کارت‌های اطلاعاتی مقایسه‌ای + نمودار ۲۴ ساعته، ماهانه و سهم ظرفیت", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          }
+          Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = MapnaCyan)
         }
       }
 

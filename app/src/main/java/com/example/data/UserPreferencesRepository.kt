@@ -203,6 +203,8 @@ data class UserPreferencesState(
   val coins: Int = 120,
   val energy: Int = 15,
   val lastEnergyDayKey: String = "",
+  val dailyClaimedCoinDay: String = "",
+  val dailyClaimedCoinTiers: Set<String> = emptySet(),
   val aiQueriesCount: Int = 0,
   val bookmarkedUnits: Set<String> = emptySet(),
   val visitedUnits: Set<String> = emptySet(),
@@ -276,6 +278,8 @@ class UserPreferencesRepository(private val context: Context) {
     val COINS = intPreferencesKey("coins")
     val ENERGY = intPreferencesKey("energy")
     val LAST_ENERGY_DAY = stringPreferencesKey("last_energy_day")
+    val DAILY_COIN_DAY = stringPreferencesKey("daily_coin_day")
+    val DAILY_COIN_TIERS = stringSetPreferencesKey("daily_coin_tiers")
     val AI_QUERIES_COUNT = intPreferencesKey("ai_queries_count")
     val BOOKMARKED_UNITS = stringSetPreferencesKey("bookmarked_units")
     val VISITED_UNITS = stringSetPreferencesKey("visited_units")
@@ -344,6 +348,8 @@ class UserPreferencesRepository(private val context: Context) {
         coins = prefs[Keys.COINS] ?: 120,
         energy = (prefs[Keys.ENERGY] ?: 15).coerceIn(0, 15),
         lastEnergyDayKey = prefs[Keys.LAST_ENERGY_DAY] ?: "",
+        dailyClaimedCoinDay = prefs[Keys.DAILY_COIN_DAY] ?: "",
+        dailyClaimedCoinTiers = prefs[Keys.DAILY_COIN_TIERS] ?: emptySet(),
         aiQueriesCount = prefs[Keys.AI_QUERIES_COUNT] ?: 0,
         bookmarkedUnits = prefs[Keys.BOOKMARKED_UNITS] ?: emptySet(),
         visitedUnits = prefs[Keys.VISITED_UNITS] ?: emptySet(),
@@ -494,6 +500,23 @@ class UserPreferencesRepository(private val context: Context) {
       }
     }
     return purchased
+  }
+
+  suspend fun claimDailyCoinPack(tierKey: String, amount: Int, dayKey: String): Boolean {
+    var claimed = false
+    context.dataStore.edit { prefs ->
+      val savedDay = prefs[Keys.DAILY_COIN_DAY] ?: ""
+      val currentTiers =
+        if (savedDay == dayKey) (prefs[Keys.DAILY_COIN_TIERS] ?: emptySet())
+        else emptySet()
+      if (tierKey !in currentTiers) {
+        prefs[Keys.DAILY_COIN_DAY] = dayKey
+        prefs[Keys.DAILY_COIN_TIERS] = currentTiers + tierKey
+        prefs[Keys.COINS] = (prefs[Keys.COINS] ?: 120) + amount
+        claimed = true
+      }
+    }
+    return claimed
   }
 
   suspend fun unlockAchievement(id: String, rewardCoins: Int = 15) {
@@ -683,6 +706,25 @@ class UserPreferencesRepository(private val context: Context) {
         if (updated.size >= 5) unlocked.add("ach_014")
         prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked
       }
+    }
+  }
+
+  suspend fun resetAiSettings() {
+    context.dataStore.edit { prefs ->
+      prefs.remove(Keys.AI_ENABLED)
+      prefs.remove(Keys.AI_PROVIDER)
+      prefs.remove(Keys.GEMINI_MODEL)
+      prefs.remove(Keys.OPENAI_MODEL)
+      prefs.remove(Keys.AI_THINKING)
+      prefs.remove(Keys.AI_STYLE)
+      prefs.remove(Keys.AI_TEMPERATURE)
+      prefs.remove(Keys.AI_PERSONA)
+      prefs.remove(Keys.TTS_LANG)
+      prefs.remove(Keys.TTS_VOICE_GENDER)
+      prefs.remove(Keys.TTS_SPEED)
+      prefs.remove(Keys.TTS_PAUSE_LINE)
+      prefs.remove(Keys.TTS_AUTO_READ)
+      prefs.remove(Keys.VOICE_GREETING)
     }
   }
 
