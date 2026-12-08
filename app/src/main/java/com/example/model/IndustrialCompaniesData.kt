@@ -78,6 +78,15 @@ object IndustrialCompaniesRepository {
       longitude = 53.7130,
     )
 
+  private val arfaSubstationPin =
+    GoogleMapPin(
+      placeTitleFa = "پست برق ۴۰۰ و ۲۳۰ کیلوولت ارفع (جوار نیروگاه سرو)",
+      addressFa = "کیلومتر ۲۵ جاده اردکان - نائین، مجاور نیروگاه سیکل ترکیبی سرو و کارخانه فولاد ارفع",
+      mapsUrl = "https://www.google.com/maps/search/?api=1&query=32.3935,53.7295",
+      latitude = 32.3935,
+      longitude = 53.7295,
+    )
+
   private val cpgParsPin =
     GoogleMapPin(
       placeTitleFa = "شرکت بین‌المللی معدنی و صنعتی سی‌پی‌جی پارس (CPG Pars)",
@@ -331,6 +340,67 @@ object IndustrialCompaniesRepository {
       route = AppSectionRoute.STEELMAKING,
     )
 
+  private val arfaSubstationDetail =
+    UnitDetailContent(
+      id = "company_arfa_substation",
+      title = "پست برق ۴۰۰ و ۲۳۰ کیلوولت ارفع",
+      subtitle = "پست انتقال فشار قوی ۶۳۰ مگاواتی همجوار نیروگاه سرو و رینگ انتقال اردکان",
+      badge = "۴۰۰ / ۲۳۰ kV • ۶۳۰ مگاوات",
+      location = arfaSubstationPin.addressFa,
+      imageRes = R.drawable.img_arfa_substation,
+      description =
+        "پست برق ۴۰۰ و ۲۳۰ کیلوولت ارفع در مجاورت مستقیم نیروگاه سیکل ترکیبی سرو و مجتمع صنعتی چادرملو (کیلومتر ۲۵ جاده اردکان - نائین) احداث شده است. این مجموعه شامل یک پست اصلی انتقال ۴۰۰ کیلوولت با ظرفیت پشتیبانی حدود ۶۳۰ مگاوات و یک پست داخلی ۲۳۰ کیلوولت (۲۳۰ مگاوات) است که ضمن تبادل انرژی با رینگ ۴۰۰ کیلوولت برق منطقه‌ای یزد و نیروگاه سرو، برق پایدار و باکیفیت کوره‌های قوس الکتریکی و خطوط احیای مستقیم ارفع را تأمین می‌کند.",
+      highlights =
+        listOf(
+          MetricSpec("قدرت پست ۴۰۰kV", "۶۳۰", "مگاوات انتقال"),
+          MetricSpec("پست داخلی ۲۳۰kV", "۲۳۰", "مگاوات توزیع"),
+          MetricSpec("سطوح ولتاژ", "۴۰۰ / ۲۳۰ / ۳۳", "کیلوولت"),
+          MetricSpec("هم‌جواری کلیدی", "نیروگاه سرو", "کیلومتر ۲۵ اردکان–نائین"),
+        ),
+      subsystems =
+        listOf(
+          TechnicalSubsystem(
+            id = "arfa_sub_400",
+            tabTitle = "سوییچ‌یارد ۴۰۰/۲۳۰ کیلوولت",
+            heading = "پست فوق‌پیشرفته ۴۰۰ کیلوولت، بریکرهای SF6 و ترانسفورماتورهای قدرت",
+            summary =
+              "اتصال دوخطه به شبکه انتقال ۴۰۰ کیلوولت استان یزد و پست سرو اردکان، کاهش تلفات انتقال و تبدیل ولتاژ ۴۰۰ به ۲۳۰ کیلوولت با ترانسفورماتورهای قدرت کم‌تلفات و تپ‌چنجر اتوماتیک (OLTC).",
+            specs =
+              listOf(
+                MetricSpec("ظرفیت پست اصلی", "۶۳۰ مگاوات", "مجهز به حفاظت دیفرانسیل باس‌بار"),
+                MetricSpec("کلیدهای قدرت", "بریکرهای SF6 و سکسیونرها", "کلیدزنی سریع بارهای صنعتی"),
+                MetricSpec("اتصال شبکه", "برق منطقه‌ای یزد + سرو", "تبادل انرژی با رینگ ۴۰۰kV اردکان"),
+              ),
+          ),
+          TechnicalSubsystem(
+            id = "arfa_sub_230_svc",
+            tabTitle = "پست ۲۳۰kV و جبران‌ساز SVC",
+            heading = "تغذیه ۲۳۰ کیلوولت کوره‌های ذوب EAF، فیلتر هارمونیک و SVC",
+            summary =
+              "پست داخلی ۲۳۰ کیلوولت به قدرت ۲۳۰ مگاوات، ولتاژ را به سطح ۳۳ کیلوولت برای ترانس‌های کوره قوس و واحدهای DRI می‌رساند و با سامانه جبران‌ساز توان راکتیو (SVC)، فلیکر و نوسانات لحظه‌ای قوس ذوب را خنثی می‌سازد.",
+            specs =
+              listOf(
+                MetricSpec("قدرت بخش ۲۳۰kV", "۲۳۰ مگاوات", "تغذیه ذوب EAF و احیای مستقیم"),
+                MetricSpec("کیفیت توان (PQ)", "SVC + فیلتر هارمونیک", "حذف فلیکر شبکه سراسری و نیروگاه سرو"),
+              ),
+          ),
+        ),
+      processStages =
+        listOf(
+          ProcessStage("۱", "دریافت توان از رینگ ۴۰۰kV و نیروگاه سرو", "تزریق پایدار انرژی از شبکه انتقال شمال یزد و بلوک ۴۹۲ مگاواتی"),
+          ProcessStage("۲", "کاهش ولتاژ به ۲۳۰ کیلوولت", "تبدیل در ترانسفورماتورهای قدرت اصلی همراه با پایش گازهای محلول (DGA)"),
+          ProcessStage("۳", "جبران توان راکتیو و حذف هارمونیک", "تثبیت ولتاژ شینه و جلوگیری از ضربه بار کوره‌های EAF به شبکه"),
+          ProcessStage("۴", "تغذیه فیدرهای ۳۳kV ذوب و احیا", "تأمین برق بدون وقفه مجتمع آهن و فولاد ارفع در مجاورت نیروگاه"),
+        ),
+      operationalNotes =
+        listOf(
+          "هماهنگی رله‌های حفاظت دیفرانسیل و سنکرون چک بین باس ۴۰۰ کیلوولت ارفع و پست ۴۰۰ کیلوولت سرو اردکان در زمان پیک بار تابستان حیاتی است.",
+          "پایش آنلاین دمای سیم‌پیچ ترانسفورماتورهای اصلی ۴۰۰/۲۳۰ کیلوولت و سطح فشار گاز SF6 در بریکرها از وظایف روزانه شیفت بهره‌برداری پست است.",
+          "عملکرد صحیح بانک‌های خازنی و SVC هنگام استارت کوره قوس الکتریکی، از افت ولتاژ لحظه‌ای در مجتمع چادرملو و نیروگاه سرو جلوگیری می‌کند.",
+        ),
+      route = AppSectionRoute.INDUSTRIAL_COMPLEX,
+    )
+
   val allCompanies: List<IndustrialCompanyProfile> =
     listOf(
       IndustrialCompanyProfile(
@@ -380,6 +450,18 @@ object IndustrialCompaniesRepository {
         accentColor = SolarSunGold,
         mapPin = arfaSteelPin,
         detailContent = arfaDetail,
+      ),
+      IndustrialCompanyProfile(
+        id = "company_arfa_substation",
+        title = "پست برق ۴۰۰ و ۲۳۰ کیلوولت ارفع",
+        shortTag = "ARFA 400/230 KV SUBSTATION",
+        sectorBadge = "۶۳۰ مگاوات • جوار نیروگاه سرو",
+        headlineSpec = "پست انتقال ۴۰۰/۲۳۰ کیلوولت و پست داخلی ۲۳۰ MW در مجاورت نیروگاه سرو",
+        summary = "اتصال پایدار شبکه انتقال ۴۰۰kV اردکان و نیروگاه سرو به کوره‌های قوس و واحدهای فولادی",
+        imageRes = R.drawable.img_arfa_substation,
+        accentColor = Color(0xFF0EA5E9),
+        mapPin = arfaSubstationPin,
+        detailContent = arfaSubstationDetail,
       ),
       IndustrialCompanyProfile(
         id = "company_cpg",

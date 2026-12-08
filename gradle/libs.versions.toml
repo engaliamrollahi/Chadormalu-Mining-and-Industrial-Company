@@ -43,6 +43,7 @@ googleid = "1.1.1"
 mlkitBarcodeScanning = "17.3.0"
 zxingCore = "3.5.3"
 kotlinxSerializationJson = "1.8.0"
+playAppUpdate = "2.1.0"
 
 
 [libraries]
@@ -100,6 +101,8 @@ googleid = { group = "com.google.android.libraries.identity.googleid", name = "g
 mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkitBarcodeScanning" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
+play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 
 
 [plugins]

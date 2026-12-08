@@ -103,4 +103,12 @@ object UiText {
 
   fun aiStudioSubtitle(c: AppLocaleContext) =
     tr(c, "دستیار دوگانه Gemini و ChatGPT همراه با گوینده صوتی", "هر چی درباره تجهیزات و نیروگاه بپرسی هستم!", "Dual Gemini & ChatGPT Assistant with Cloud TTS")
+
+  fun superAppTitle(c: AppLocaleContext) =
+    tr(
+      c,
+      formal = "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو",
+      casualNeutral = "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو",
+      en = "Chadormalu Mining & Industrial Super App",
+    )
 }

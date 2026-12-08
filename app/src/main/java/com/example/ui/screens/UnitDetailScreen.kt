@@ -188,10 +188,11 @@ fun UnitDetailScreen(
       val prefixes =
         when (content.id) {
           "mining" -> listOf("CH-MIN")
-          "pelletizing" -> listOf("CH-PEL", "CH-DRI")
-          "steelmaking" -> listOf("CH-STL")
-          "combined_cycle" -> listOf("CH-CCPP")
-          "solar" -> listOf("CH-SOL")
+          "pelletizing" -> listOf("CH-IND-PEL", "CH-IND-DRI")
+          "steelmaking" -> listOf("CH-IND-STEEL")
+          "arfa_substation" -> listOf("CH-IND-SUBST")
+          "combined_cycle" -> listOf("CH-IND-CCPP")
+          "solar" -> listOf("CH-IND-SOLAR")
           else -> emptyList()
         }
       EquipmentCatalog.items.filter { item -> prefixes.any { item.code.startsWith(it) } }
@@ -1060,6 +1061,7 @@ private fun subsystemImageRes(
     unitId == "steelmaking" -> R.drawable.img_steel_plant
     unitId == "company_ghadir" -> R.drawable.img_ghadir_dri
     unitId == "company_arfa" -> R.drawable.img_arfa_steel
+    unitId == "company_arfa_substation" -> R.drawable.img_arfa_substation
     else -> fallback
   }
 }

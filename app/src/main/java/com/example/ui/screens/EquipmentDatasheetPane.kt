@@ -212,6 +212,7 @@ fun EquipmentDatasheetPane(
           query.isEmpty() ||
             item.name.contains(query, ignoreCase = true) ||
             item.code.contains(query, ignoreCase = true) ||
+            item.siemensKksCode.contains(query, ignoreCase = true) ||
             datasheet.modelName.contains(query, ignoreCase = true) ||
             datasheet.manufacturer.contains(query, ignoreCase = true) ||
             datasheet.standardOrCode.contains(query, ignoreCase = true) ||
@@ -384,6 +385,14 @@ private fun DatasheetCard(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Text(
+            text = "${item.code}  |  KKS: ${item.siemensKksCode}",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MapnaCyan,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
           )
           Text(

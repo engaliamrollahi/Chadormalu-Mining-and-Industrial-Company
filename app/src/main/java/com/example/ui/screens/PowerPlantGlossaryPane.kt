@@ -77,7 +77,7 @@ fun PowerPlantGlossaryPane(
     OutlinedTextField(
       value = searchQuery,
       onValueChange = { searchQuery = it },
-      placeholder = { Text("جستجو در ۷۵ اصطلاح نیروگاهی (فارسی یا انگلیسی مثل Trip, ACCB, MLD, Solar Wash)...") },
+      placeholder = { Text("جستجو در ۹۸ اصطلاح طبقه‌بندی‌شده (مثل Trip, IGV, Humming, ACCB, MLD, Solar Wash)...") },
       leadingIcon = {
         Icon(imageVector = Icons.Rounded.Search, contentDescription = null)
       },

@@ -108,7 +108,7 @@ private val chadormaluFeatures =
     AboutFeatureSpec(13, "۱۳. ۹۳ قهرمان سه‌بعدی و احراز هویت چندلایه", "ورود گوگل (CredentialManager + Firestore)، حساب با تأیید دو مرحله‌ای ۶ رقمی، تقویم شمسی و Photo Picker.", Icons.Rounded.Face, Color(0xFFFB7185)),
     AboutFeatureSpec(14, "۱۴. موتور موسیقی و افکت صوتی آفلاین", "۲۰ قطعه موسیقی سنتز‌شده بدون کپی‌رایت در ۵ ژانر و ۸ بسته افکت صوتی (SFX) با اسلایدر مجزای صدا و لرزش لمسی.", Icons.Rounded.MusicNote, Color(0xFFC084FC)),
     AboutFeatureSpec(15, "۱۵. ۱۱ پالت ۳بعدی + ۶ فونت + ۳ زبان زنده", "طراحی کاشی فیروزه‌ای و چوب سلطنتی، انتخاب‌گر Hex، وارد کردن فونت دلخواه (.ttf/.otf) و پایشگر زنده وضعیت VPN.", Icons.Rounded.Palette, EmeraldEco),
-    AboutFeatureSpec(16, "۱۶. اشتراک‌گذاری و خروجی APK / XAPK / AAB", "سازگاری سراسری با معماری‌های ARMv7، ARM64، x86 و x86_64 و ذخیره مستقیم در پوشه Downloads با FileProvider.", Icons.Rounded.Share, Color(0xFF34D399)),
+    AboutFeatureSpec(16, "۱۶. آپدیت تفاضلی گوگل‌پلی و خروجی APK / XAPK / AAB", "تفکیک هوشمند ABI و DPI در بسته‌های AAB با فشرده‌سازی R8 و SDK آپدیت درون‌برنامه‌ای گوگل‌پلی (دریافت پچ کم‌حجم تغییرات).", Icons.Rounded.Share, Color(0xFF34D399)),
   )
 
 @Composable
@@ -144,8 +144,8 @@ internal fun AboutHeroDeveloperCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           Icon(Icons.Rounded.AutoStories, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(22.dp))
           Text(
-            text = "شرکت معدنی و صنعتی چادرملو",
-            style = MaterialTheme.typography.titleSmall,
+            text = "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو",
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = Color.White,
           )
@@ -310,7 +310,7 @@ internal fun AboutHeroDeveloperCard(
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
           onClick = {
-            val shareText = "اپلیکیشن شرکت معدنی و صنعتی چادرملو (نسخه ${BuildConfig.VERSION_NAME}) — طراحی توسط علی امراللهی"
+            val shareText = "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو (نسخه ${BuildConfig.VERSION_NAME}) — طراحی توسط علی امراللهی"
             val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, shareText) }
             runCatching { context.startActivity(Intent.createChooser(intent, "اشتراک‌گذاری برنامه")) }
           },

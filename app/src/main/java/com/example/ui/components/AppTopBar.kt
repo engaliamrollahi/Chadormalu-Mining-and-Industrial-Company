@@ -100,10 +100,10 @@ fun AppTopBar(
           Column {
             Text(
               text = animTitle,
-              style = MaterialTheme.typography.titleMedium,
+              style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface,
-              maxLines = 1,
+              maxLines = 2,
               overflow = TextOverflow.Ellipsis,
             )
             if (!animSubtitle.isNullOrBlank()) {

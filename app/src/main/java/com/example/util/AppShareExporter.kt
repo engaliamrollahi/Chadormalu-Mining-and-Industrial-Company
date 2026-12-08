@@ -173,7 +173,7 @@ object AppShareExporter {
             putExtra(Intent.EXTRA_SUBJECT, "Chadormalu App v${BuildConfig.VERSION_NAME}")
             putExtra(
               Intent.EXTRA_TEXT,
-              "اپلیکیشن شرکت معدنی و صنعتی چادرملو (نسخه ${BuildConfig.VERSION_NAME})",
+              "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو (نسخه ${BuildConfig.VERSION_NAME})",
             )
             this.clipData = clipData
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

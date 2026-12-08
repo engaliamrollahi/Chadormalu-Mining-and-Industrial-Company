@@ -79,6 +79,7 @@ import java.util.concurrent.Executors
 fun BarcodeScannerPane(
   onOpenInGenerator: (code: String, label: String) -> Unit,
   onAskAiAboutCode: (rawCode: String, matchedItem: EquipmentItem?) -> Unit,
+  onApplyToSearch: ((String) -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -200,7 +201,7 @@ fun BarcodeScannerPane(
           OutlinedTextField(
             value = manualCodeInput,
             onValueChange = { manualCodeInput = it },
-            placeholder = { Text("مثال: CH-MIN-101") },
+            placeholder = { Text("مثال: CH-IND-CCPP-TRB-LUB-PMPDC یا 10MBV22AP001") },
             singleLine = true,
             modifier = Modifier.weight(1f).testTag("manual_barcode_input"),
           )
@@ -225,7 +226,13 @@ fun BarcodeScannerPane(
           modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          listOf("CH-MIN-101", "CH-PEL-201", "CH-STL-301", "CH-CCPP-401", "CH-SOL-501").forEach { sample ->
+          listOf(
+            "CH-IND-CCPP-TRB-LUB-PMPDC",
+            "10MBV22AP001",
+            "CH-IND-SOLAR-INV-KAC-60TL",
+            "CH-IND-SUBST-ARF-230KV-TRF",
+            "CH-MIN-SAGH-CRU-PRM-GYR",
+          ).forEach { sample ->
             AssistChip(
               onClick = {
                 manualCodeInput = sample
@@ -269,14 +276,26 @@ fun BarcodeScannerPane(
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
+              text = "کد چادرملو: ${matchedEquipment.code}",
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+              text = "کد زیمنس (KKS): ${matchedEquipment.siemensKksCode}",
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.SemiBold,
+              color = EmeraldEco,
+            )
+            Text(
               text = "${matchedEquipment.category.label} • ${matchedEquipment.location}",
               style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.primary,
+              color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
               text = "${matchedEquipment.capacityOrRating} — ${matchedEquipment.manufacturerOrType}",
               style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurface,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
               text = matchedEquipment.description,
@@ -295,10 +314,25 @@ fun BarcodeScannerPane(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
+            if (onApplyToSearch != null && matchedEquipment != null) {
+              FilledTonalButton(
+                onClick = { onApplyToSearch(matchedEquipment.code) },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.weight(1f),
+              ) {
+                Icon(
+                  imageVector = Icons.Rounded.Search,
+                  contentDescription = null,
+                  modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("نمایش تجهیز", style = MaterialTheme.typography.labelMedium)
+              }
+            }
             FilledTonalButton(
               onClick = {
                 onOpenInGenerator(
-                  scannedCode,
+                  matchedEquipment?.code ?: scannedCode,
                   matchedEquipment?.name ?: "تجهیز صنعتی چادرملو",
                 )
               },
@@ -308,10 +342,10 @@ fun BarcodeScannerPane(
               Icon(
                 imageVector = Icons.Rounded.QrCode2,
                 contentDescription = null,
-                modifier = Modifier.size(17.dp),
+                modifier = Modifier.size(16.dp),
               )
-              Spacer(modifier = Modifier.width(6.dp))
-              Text("تولید بارکد", style = MaterialTheme.typography.labelMedium)
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("بارکد ساز", style = MaterialTheme.typography.labelMedium)
             }
             Button(
               onClick = { onAskAiAboutCode(scannedCode, matchedEquipment) },
@@ -322,10 +356,10 @@ fun BarcodeScannerPane(
               Icon(
                 imageVector = Icons.Rounded.AutoAwesome,
                 contentDescription = null,
-                modifier = Modifier.size(17.dp),
+                modifier = Modifier.size(16.dp),
               )
-              Spacer(modifier = Modifier.width(6.dp))
-              Text("پرسش از AI", style = MaterialTheme.typography.labelMedium)
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("سؤال AI", style = MaterialTheme.typography.labelMedium)
             }
           }
         }

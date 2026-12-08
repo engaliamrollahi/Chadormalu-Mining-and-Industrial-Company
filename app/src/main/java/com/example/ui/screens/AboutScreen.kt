@@ -59,6 +59,7 @@ import com.example.model.ChangelogRepository
 import com.example.ui.theme.ChadormaluAmber
 import com.example.util.GitHubReleaseChecker
 import com.example.util.GitHubReleaseStatus
+import com.example.util.PlayInAppUpdateController
 import com.example.viewmodel.AppViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -71,6 +72,7 @@ fun AboutScreen(
   appViewModel: AppViewModel,
   onOpenCompanyAbout: () -> Unit,
   onOpenChangelogGroup: (Int) -> Unit,
+  playUpdateController: PlayInAppUpdateController? = null,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -225,6 +227,7 @@ fun AboutScreen(
         },
         onOpenUrl = { url -> openAboutUrl(context, url) },
         onCopyText = { label, value -> copyAboutText(context, label, value) },
+        playUpdateController = playUpdateController,
       )
     }
   }

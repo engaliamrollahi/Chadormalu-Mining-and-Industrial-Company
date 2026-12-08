@@ -103,6 +103,7 @@ import com.example.model.IndustrialCompaniesRepository
 import com.example.model.SolarPlantsPortfolioRepository
 import com.example.navigation.AppRoute
 import com.example.ui.components.AppTopBar
+import com.example.ui.components.PlayInAppUpdateHost
 import com.example.ui.components.RoyalGeometricBackdrop
 import com.example.ui.screens.AboutCompanyScreen
 import com.example.ui.screens.AboutScreen
@@ -122,6 +123,7 @@ import com.example.ui.screens.SolarPlantsHubScreen
 import com.example.ui.screens.SystemsScreen
 import com.example.ui.screens.UnitDetailScreen
 import com.example.ui.theme.ChadormaluTheme
+import com.example.util.PlayInAppUpdateController
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
@@ -231,6 +233,7 @@ class MainActivity : ComponentActivity() {
           batterySaver = prefs.batterySaver,
           hapticsEnabled = prefs.hapticsEnabled,
         ) {
+          val playUpdateController = remember(context) { PlayInAppUpdateController(context) }
           val navController = rememberNavController()
           val backStackEntry by navController.currentBackStackEntryAsState()
           val dest = backStackEntry?.destination
@@ -277,8 +280,10 @@ class MainActivity : ComponentActivity() {
 
           val (topTitle, topSubtitle) =
             when {
-              dest == null || dest.hasRoute<AppRoute.Home>() -> "شرکت چادرملو" to "مجتمع صنعتی و معدنی"
-              dest.hasRoute<AppRoute.Library>() -> "کتابخانه تجهیزات" to "جستجو، دیتاشیت، بارکدخوان و بارکدساز"
+              dest == null || dest.hasRoute<AppRoute.Home>() ->
+                UiText.superAppTitle(localeCtx) to "مجتمع صنعتی، معدنی و نیروگاهی"
+              dest.hasRoute<AppRoute.Library>() ->
+                "کتابخانه تجهیزات و آموزش" to "آموزش درختی، واژه‌نامه، کدگذاری CH/KKS، بارکدخوان و بارکدساز"
               dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "ورزش چادرملو، تچاد و آسان خرید"
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment
@@ -307,7 +312,7 @@ class MainActivity : ComponentActivity() {
                 val comp = IndustrialCompaniesRepository.findCompanyById(cid)
                 (comp?.title ?: "شرکت صنعتی") to (comp?.sectorBadge ?: "گروه صنعتی چادرملو")
               }
-              else -> "شرکت چادرملو" to ""
+              else -> UiText.superAppTitle(localeCtx) to ""
             }
 
           fun mapSectionRoute(section: AppSectionRoute): AppRoute =
@@ -399,10 +404,11 @@ class MainActivity : ComponentActivity() {
                     }
                   },
                 ) { innerPadding ->
+                  Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                   NavHost(
                     navController = navController,
                     startDestination = AppRoute.Home,
-                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    modifier = Modifier.fillMaxSize(),
                     enterTransition = { fadeIn(tween(animMs)) },
                     exitTransition = { fadeOut(tween(animMs)) },
                     popEnterTransition = { fadeIn(tween(animMs)) },
@@ -470,6 +476,7 @@ class MainActivity : ComponentActivity() {
                         onOpenChangelogGroup = { groupIdx ->
                           navController.navigate(AppRoute.ChangelogGroup(groupIdx))
                         },
+                        playUpdateController = playUpdateController,
                       )
                     }
 
@@ -609,6 +616,11 @@ class MainActivity : ComponentActivity() {
                       )
                     }
                   }
+                  PlayInAppUpdateHost(
+                    controller = playUpdateController,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                  )
+                  }
                 }
               }
             }
@@ -618,7 +630,7 @@ class MainActivity : ComponentActivity() {
             AlertDialog(
               onDismissRequest = { showExitConfirm = false },
               title = { Text("خروج از برنامه") },
-              text = { Text("آیا مایل به بستن اپلیکیشن شرکت معدنی و صنعتی چادرملو هستید؟") },
+              text = { Text("آیا مایل به بستن سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو هستید؟") },
               confirmButton = {
                 Button(onClick = { showExitConfirm = false; finish() }) { Text("خروج") }
               },

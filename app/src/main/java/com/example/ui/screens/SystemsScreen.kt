@@ -87,7 +87,6 @@ import com.example.ui.components.UnitSubSectionTileModel
 import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.components.animatedAuroraGlow
 import com.example.ui.theme.ChadormaluAmber
-import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
 import com.example.util.AutofillHelper
 
@@ -109,7 +108,7 @@ private val chadormaluPortals =
     ChadormaluSystemPortal(
       id = "vachad",
       title = "ورزش چادرملو",
-      subtitle = "خدمات ورزشی و ثبت‌نام کلاس‌های رفاهی",
+      subtitle = "باشگاه فرهنگی ورزشی و خدمات رفاهی اردکان",
       domainLabel = "vachad.com",
       url = "https://vachad.com",
       fallbackUrls =
@@ -119,32 +118,32 @@ private val chadormaluPortals =
           "https://vachad.ir",
           "http://vachad.ir",
         ),
-      description = "سامانه ورزش، ثبت‌نام کلاس‌ها و خدمات رفاهی شرکت معدنی و صنعتی چادرملو",
-      imageRes = R.drawable.img_solar_power_plant,
+      description = "سامانه رسمی ورزش چادرملو برای ثبت‌نام کلاس‌ها، اماکن ورزشی و خدمات رفاهی پرسنل",
+      imageRes = R.drawable.img_system_vachad,
       icon = Icons.Rounded.FitnessCenter,
-      accentColor = EmeraldEco,
+      accentColor = Color(0xFF1D4ED8),
     ),
     ChadormaluSystemPortal(
       id = "tachad",
       title = "تچاد",
-      subtitle = "سوپراپلیکیشن خدمات الکترونیک و پرسنلی",
+      subtitle = "سوپراپلیکیشن تعاونی مصرف و خدمات الکترونیک",
       domainLabel = "tachad.app",
       url = "https://tachad.app",
-      fallbackUrls = listOf("https://www.tachad.app", "http://tachad.app"),
-      description = "سوپراپلیکیشن خدمات الکترونیک و رفاهی مجموعه چادرملو",
-      imageRes = R.drawable.img_combined_cycle_plant,
+      fallbackUrls = listOf("https://www.tachad.app", "https://tachad.ir", "https://tachadkala.ir", "http://tachad.app"),
+      description = "سوپراپلیکیشن تچاد (تعاونی مصرف کارکنان چادرملو) برای خرید اقساطی، سفرکارت و پرونده رفاهی",
+      imageRes = R.drawable.img_system_tachad,
       icon = Icons.Rounded.Apps,
       accentColor = MapnaCyan,
     ),
     ChadormaluSystemPortal(
       id = "asan",
       title = "آسان خرید",
-      subtitle = "درگاه خرید آسان و خدمات فروشگاهی",
+      subtitle = "درگاه خرید آسان، اقساطی و خدمات فروشگاهی",
       domainLabel = "Asan.com",
       url = "https://asan.com",
-      fallbackUrls = listOf("https://www.asan.com", "http://asan.com"),
-      description = "درگاه خرید آسان و خدمات فروشگاهی درون‌برنامه‌ای",
-      imageRes = R.drawable.img_steel_plant,
+      fallbackUrls = listOf("https://www.asan.com", "https://tachadkala.ir", "http://asan.com"),
+      description = "درگاه خرید آسان و خدمات فروشگاهی درون‌برنامه‌ای ویژه کارکنان و خانواده چادرملو",
+      imageRes = R.drawable.img_system_asan,
       icon = Icons.Rounded.ShoppingBag,
       accentColor = ChadormaluAmber,
     ),

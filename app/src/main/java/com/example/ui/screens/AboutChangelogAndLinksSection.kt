@@ -69,9 +69,11 @@ import com.example.BuildConfig
 import com.example.ai.CloudTtsEngine
 import com.example.data.UserPreferencesState
 import com.example.model.ChangelogRepository
+import com.example.ui.components.PlayDeltaUpdateCard
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
+import com.example.util.PlayInAppUpdateController
 
 private data class PrivacyItemSpec(
   val title: String,
@@ -475,6 +477,7 @@ internal fun AboutOfficialLinksSection(
   onCheckGithub: () -> Unit,
   onOpenUrl: (String) -> Unit,
   onCopyText: (String, String) -> Unit,
+  playUpdateController: PlayInAppUpdateController? = null,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -546,6 +549,10 @@ internal fun AboutOfficialLinksSection(
           }
         }
       }
+    }
+
+    if (playUpdateController != null) {
+      PlayDeltaUpdateCard(controller = playUpdateController)
     }
 
     // Live GitHub Update Card (Green border matching Screenshot 1 bottom!)
