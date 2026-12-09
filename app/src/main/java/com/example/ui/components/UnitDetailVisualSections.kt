@@ -30,10 +30,21 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.screens.DrawableBannerImage
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.data.IndGalleryRepository
+
 data class ContextualStoryPhoto(
   @DrawableRes val imageRes: Int,
   val caption: String,
   val badge: String,
+  val remoteUrl: String? = null,
 )
 
 @Composable
@@ -41,6 +52,7 @@ fun InlineStoryPhotoBanner(
   photo: ContextualStoryPhoto,
   accentColor: Color,
   modifier: Modifier = Modifier,
+  liveUrlOverride: String? = null,
 ) {
   Surface(
     shape = RoundedCornerShape(14.dp),
@@ -53,6 +65,7 @@ fun InlineStoryPhotoBanner(
         imageRes = photo.imageRes,
         contentDescription = photo.caption,
         contentScale = ContentScale.Crop,
+        remoteUrl = liveUrlOverride ?: photo.remoteUrl,
         modifier = Modifier.fillMaxSize(),
       )
       Box(
@@ -99,6 +112,74 @@ fun InlineStoryPhotoBanner(
         color = Color.White,
         modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 12.dp, vertical = 8.dp),
       )
+    }
+  }
+}
+
+@Composable
+fun LiveGalleryUnitSectionStrip(
+  unitId: String,
+  accentColor: Color,
+  @DrawableRes fallbackImageRes: Int,
+  modifier: Modifier = Modifier,
+) {
+  val galleryState by IndGalleryRepository.state.collectAsState()
+  val matchedPhotos =
+    remember(unitId, galleryState.photos) {
+      IndGalleryRepository.findPhotosForUnit(unitId, galleryState.photos)
+    }
+  if (matchedPhotos.isEmpty()) return
+
+  Surface(
+    shape = RoundedCornerShape(20.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+    modifier = modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Text(
+        text = "تصاویر همگام‌سازی‌شده از گالری ind.chadormalu.ir (${matchedPhotos.size})",
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+      LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        items(matchedPhotos, key = { it.imageUrl }) { photo ->
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
+            modifier = Modifier.width(210.dp),
+          ) {
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(8.dp),
+              verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              DrawableBannerImage(
+                imageRes = fallbackImageRes,
+                contentDescription = photo.title,
+                contentScale = ContentScale.Crop,
+                remoteUrl = photo.imageUrl,
+                modifier = Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(10.dp)),
+              )
+              Text(
+                text = photo.title,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+          }
+        }
+      }
     }
   }
 }

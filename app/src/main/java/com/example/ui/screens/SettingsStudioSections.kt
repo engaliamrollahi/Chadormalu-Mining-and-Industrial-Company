@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.PhonelinkLock
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SaveAlt
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Tune
@@ -202,6 +203,40 @@ internal fun SettingsLanguageAndBehaviorContent(
     checked = prefs.confirmBeforeExit,
     onCheckedChange = appViewModel::setConfirmBeforeExit,
     testTag = "confirm_exit_switch",
+  )
+
+  StudioSubLabel(
+    icon = Icons.Rounded.Security,
+    text = if (isEn) "Portals Connection Mode (HTTPS / HTTP):" else "نسخه اتصال سامانه‌ها (HTTPS / بدون HTTPS):",
+    tint = Color(0xFF38BDF8),
+  )
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    StudioSelectPill(
+      label = if (isEn) "HTTPS (Continue Default)" else "HTTPS (پیش‌فرض ادامه)",
+      selected = !prefs.preferHttpForPortals,
+      onClick = { appViewModel.setPreferHttpForPortals(false) },
+      modifier = Modifier.weight(1f),
+      testTag = "portal_mode_https_pill",
+    )
+    StudioSelectPill(
+      label = if (isEn) "HTTP (No HTTPS)" else "نسخه بدون HTTPS (HTTP)",
+      selected = prefs.preferHttpForPortals,
+      onClick = { appViewModel.setPreferHttpForPortals(true) },
+      modifier = Modifier.weight(1f),
+      testTag = "portal_mode_http_pill",
+    )
+  }
+
+  StudioToggleRow(
+    icon = Icons.Rounded.Security,
+    title = if (isEn) "Use Non-HTTPS (HTTP) for Portals" else "استفاده از نسخه بدون HTTPS در سامانه‌ها",
+    subtitle =
+      if (isEn) "Open portals via http:// directly when HTTPS certificates fail"
+      else "باز کردن مستقیم سامانه‌ها با نشانی http:// برای دور زدن خطاهای گواهی SSL",
+    checked = prefs.preferHttpForPortals,
+    onCheckedChange = appViewModel::setPreferHttpForPortals,
+    testTag = "prefer_http_portals_switch",
+    iconTint = Color(0xFF38BDF8),
   )
 
   // Autofill Row for web portals

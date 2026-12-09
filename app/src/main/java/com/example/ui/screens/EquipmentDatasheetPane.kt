@@ -94,21 +94,34 @@ fun DrawableBannerImage(
   contentDescription: String?,
   modifier: Modifier = Modifier,
   contentScale: ContentScale = ContentScale.Crop,
+  remoteUrl: String? = null,
 ) {
   val context = LocalContext.current
+  var remoteFailed by remember(remoteUrl) { mutableStateOf(false) }
+  val activeModel: Any =
+    if (!remoteFailed && !remoteUrl.isNullOrBlank()) remoteUrl else imageRes
   val imageModel =
-    remember(imageRes) {
-      ImageRequest.Builder(context)
-        .data(imageRes)
-        .precision(Precision.INEXACT)
-        .crossfade(120)
-        .build()
+    remember(imageRes, activeModel) {
+      val builder =
+        ImageRequest.Builder(context)
+          .data(activeModel)
+          .precision(Precision.INEXACT)
+          .crossfade(120)
+      if (activeModel is String) {
+        builder.addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 14) ChadormaluApp/35.0")
+      }
+      builder.build()
     }
   AsyncImage(
     model = imageModel,
     contentDescription = contentDescription,
     placeholder = BannerPlaceholderPainter,
     error = BannerPlaceholderPainter,
+    onError = {
+      if (!remoteFailed && !remoteUrl.isNullOrBlank()) {
+        remoteFailed = true
+      }
+    },
     contentScale = contentScale,
     modifier = modifier,
   )

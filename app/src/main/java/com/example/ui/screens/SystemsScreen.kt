@@ -1,26 +1,9 @@
 package com.example.ui.screens
 
-import android.annotation.SuppressLint
-import android.content.Intent
-import android.graphics.Bitmap
-import android.net.http.SslError
-import android.view.ViewGroup
-import android.webkit.CookieManager
-import android.webkit.SslErrorHandler
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,161 +23,199 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.FitnessCenter
-import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.ShoppingBag
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
+import com.example.data.IndGalleryRepository
+import com.example.model.ChadormaluSystemPortal
+import com.example.model.ChadormaluSystemsRepository
+import com.example.model.InsuranceCompany
+import com.example.model.SystemPortalCategory
 import com.example.ui.components.PulsingBeacon
 import com.example.ui.components.StaggeredEntrance
+import com.example.ui.components.SubSectionBackBar
 import com.example.ui.components.UnitSubSectionTileModel
 import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.components.animatedAuroraGlow
 import com.example.ui.theme.ChadormaluAmber
+import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
 import com.example.util.AutofillHelper
 
-private data class ChadormaluSystemPortal(
-  val id: String,
-  val title: String,
-  val subtitle: String,
-  val domainLabel: String,
-  val url: String,
-  val fallbackUrls: List<String>,
-  val description: String,
-  @DrawableRes val imageRes: Int,
-  val icon: ImageVector,
-  val accentColor: Color,
-)
+private const val KEY_INSURANCE_ENTRY = "welfare_insurance_entry"
 
-private val chadormaluPortals =
-  listOf(
-    ChadormaluSystemPortal(
-      id = "vachad",
-      title = "ورزش چادرملو",
-      subtitle = "باشگاه فرهنگی ورزشی و خدمات رفاهی اردکان",
-      domainLabel = "vachad.com",
-      url = "https://vachad.com",
-      fallbackUrls =
-        listOf(
-          "https://www.vachad.com",
-          "http://vachad.com",
-          "https://vachad.ir",
-          "http://vachad.ir",
-        ),
-      description = "سامانه رسمی ورزش چادرملو برای ثبت‌نام کلاس‌ها، اماکن ورزشی و خدمات رفاهی پرسنل",
-      imageRes = R.drawable.img_system_vachad,
-      icon = Icons.Rounded.FitnessCenter,
-      accentColor = Color(0xFF1D4ED8),
-    ),
-    ChadormaluSystemPortal(
-      id = "tachad",
-      title = "تچاد",
-      subtitle = "سوپراپلیکیشن تعاونی مصرف و خدمات الکترونیک",
-      domainLabel = "tachad.app",
-      url = "https://tachad.app",
-      fallbackUrls = listOf("https://www.tachad.app", "https://tachad.ir", "https://tachadkala.ir", "http://tachad.app"),
-      description = "سوپراپلیکیشن تچاد (تعاونی مصرف کارکنان چادرملو) برای خرید اقساطی، سفرکارت و پرونده رفاهی",
-      imageRes = R.drawable.img_system_tachad,
-      icon = Icons.Rounded.Apps,
-      accentColor = MapnaCyan,
-    ),
-    ChadormaluSystemPortal(
-      id = "asan",
-      title = "آسان خرید",
-      subtitle = "درگاه خرید آسان، اقساطی و خدمات فروشگاهی",
-      domainLabel = "Asan.com",
-      url = "https://asan.com",
-      fallbackUrls = listOf("https://www.asan.com", "https://tachadkala.ir", "http://asan.com"),
-      description = "درگاه خرید آسان و خدمات فروشگاهی درون‌برنامه‌ای ویژه کارکنان و خانواده چادرملو",
-      imageRes = R.drawable.img_system_asan,
-      icon = Icons.Rounded.ShoppingBag,
-      accentColor = ChadormaluAmber,
-    ),
-  )
+private enum class SystemsSubView {
+  CATEGORIES,
+  PORTALS,
+  INSURANCE_COMPANIES,
+  INSURANCE_PORTALS,
+  LIVE_GALLERY,
+  BROWSER,
+}
 
 @Composable
-fun SystemsScreen(modifier: Modifier = Modifier) {
+fun SystemsScreen(
+  preferHttpForPortals: Boolean = false,
+  onSetPreferHttpForPortals: (Boolean) -> Unit = {},
+  modifier: Modifier = Modifier,
+) {
+  val context = LocalContext.current
+  var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+  var showInsuranceSection by rememberSaveable { mutableStateOf(false) }
+  var selectedInsuranceName by rememberSaveable { mutableStateOf<String?>(null) }
   var selectedPortalId by rememberSaveable { mutableStateOf<String?>(null) }
-  val activePortal = remember(selectedPortalId) {
-    chadormaluPortals.firstOrNull { it.id == selectedPortalId }
+  var showLiveGallery by rememberSaveable { mutableStateOf(false) }
+
+  LaunchedEffect(Unit) {
+    IndGalleryRepository.ensureLoadedFromCache(context)
+  }
+
+  val selectedCategory =
+    remember(selectedCategoryName) {
+      selectedCategoryName?.let { name -> SystemPortalCategory.entries.firstOrNull { it.name == name } }
+    }
+  val selectedInsurance =
+    remember(selectedInsuranceName) {
+      selectedInsuranceName?.let { name -> InsuranceCompany.entries.firstOrNull { it.name == name } }
+    }
+  val activePortal = remember(selectedPortalId) { ChadormaluSystemsRepository.findPortalById(selectedPortalId) }
+
+  val currentView =
+    when {
+      activePortal != null -> SystemsSubView.BROWSER
+      showLiveGallery -> SystemsSubView.LIVE_GALLERY
+      selectedInsurance != null -> SystemsSubView.INSURANCE_PORTALS
+      showInsuranceSection -> SystemsSubView.INSURANCE_COMPANIES
+      selectedCategory != null -> SystemsSubView.PORTALS
+      else -> SystemsSubView.CATEGORIES
+    }
+
+  BackHandler(enabled = currentView != SystemsSubView.CATEGORIES) {
+    when (currentView) {
+      SystemsSubView.BROWSER -> selectedPortalId = null
+      SystemsSubView.LIVE_GALLERY -> showLiveGallery = false
+      SystemsSubView.INSURANCE_PORTALS -> selectedInsuranceName = null
+      SystemsSubView.INSURANCE_COMPANIES -> showInsuranceSection = false
+      SystemsSubView.PORTALS -> selectedCategoryName = null
+      SystemsSubView.CATEGORIES -> Unit
+    }
   }
 
   AnimatedContent(
-    targetState = activePortal,
+    targetState = currentView,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
     label = "systems_screen_transition",
-  ) { portal ->
-    if (portal != null) {
-      InAppPortalBrowser(
-        portal = portal,
-        onCloseBrowser = { selectedPortalId = null },
-        modifier = modifier,
-      )
-    } else {
-      SystemsPortalList(
-        onSelectPortal = { selected -> selectedPortalId = selected.id },
-        modifier = modifier,
-      )
+  ) { view ->
+    when (view) {
+      SystemsSubView.BROWSER -> {
+        val portal = activePortal ?: return@AnimatedContent
+        InAppPortalBrowser(
+          portal = portal,
+          preferHttpForPortals = preferHttpForPortals,
+          onSetPreferHttpForPortals = onSetPreferHttpForPortals,
+          onCloseBrowser = { selectedPortalId = null },
+          modifier = modifier,
+        )
+      }
+
+      SystemsSubView.LIVE_GALLERY -> {
+        LiveIndGalleryPane(
+          onBack = { showLiveGallery = false },
+          onOpenInWebView = {
+            showLiveGallery = false
+            selectedCategoryName = SystemPortalCategory.ORGANIZATIONAL.name
+            selectedPortalId = "ind_gallery"
+          },
+          modifier = modifier,
+        )
+      }
+
+      SystemsSubView.INSURANCE_PORTALS -> {
+        val company = selectedInsurance ?: InsuranceCompany.MOALLEM
+        InsuranceCompanyPortalsList(
+          company = company,
+          onBack = { selectedInsuranceName = null },
+          onSelectPortal = { selectedPortalId = it.id },
+          modifier = modifier,
+        )
+      }
+
+      SystemsSubView.INSURANCE_COMPANIES -> {
+        InsuranceCompaniesList(
+          onBack = { showInsuranceSection = false },
+          onSelectCompany = { selectedInsuranceName = it.name },
+          modifier = modifier,
+        )
+      }
+
+      SystemsSubView.PORTALS -> {
+        val category = selectedCategory ?: SystemPortalCategory.WELFARE
+        SystemsCategoryPortalsList(
+          category = category,
+          onBack = { selectedCategoryName = null },
+          onSelectPortal = { selectedPortalId = it.id },
+          onOpenInsurance = { showInsuranceSection = true },
+          onOpenLiveGallery = { showLiveGallery = true },
+          modifier = modifier,
+        )
+      }
+
+      SystemsSubView.CATEGORIES -> {
+        SystemsCategoryHub(
+          onSelectCategory = { selectedCategoryName = it.name },
+          onOpenLiveGallery = { showLiveGallery = true },
+          modifier = modifier,
+        )
+      }
     }
   }
 }
 
 @Composable
-private fun SystemsPortalList(
-  onSelectPortal: (ChadormaluSystemPortal) -> Unit,
+private fun SystemsCategoryHub(
+  onSelectCategory: (SystemPortalCategory) -> Unit,
+  onOpenLiveGallery: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
   val autofillStatus = remember { AutofillHelper.getStatus(context) }
-  val portalTiles =
+  val galleryState by IndGalleryRepository.state.collectAsState()
+
+  val categoryTiles =
     remember {
-      chadormaluPortals.map { portal ->
+      SystemPortalCategory.entries.map { category ->
         UnitSubSectionTileModel(
-          key = portal.id,
-          title = portal.title,
-          subtitle = portal.subtitle,
-          summary = portal.description,
-          badgeText = portal.domainLabel,
-          imageRes = portal.imageRes,
-          icon = portal.icon,
-          accentColor = portal.accentColor,
-          testTag = "system_portal_card_${portal.id}",
+          key = category.name,
+          title = category.title,
+          subtitle = category.subtitle,
+          summary = category.summary,
+          badgeText = category.badgeText,
+          imageRes = category.imageRes,
+          icon = category.icon,
+          accentColor = category.accentColor,
+          testTag = category.testTag,
         )
       }
     }
@@ -218,9 +238,7 @@ private fun SystemsPortalList(
           shape = RoundedCornerShape(22.dp),
           color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-          modifier =
-            Modifier.fillMaxWidth()
-              .animatedAuroraGlow(MapnaCyan, ChadormaluAmber),
+          modifier = Modifier.fillMaxWidth().animatedAuroraGlow(MapnaCyan, ChadormaluAmber),
         ) {
           Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -251,7 +269,7 @@ private fun SystemsPortalList(
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "بازشدن درون‌برنامه‌ای همراه با اتوفیل گذرواژه (${autofillStatus.providerLabel})",
+                text = "تفکیک بخش رفاهی و سازمانی همراه با اتوفیل گذرواژه (${autofillStatus.providerLabel})",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -263,418 +281,284 @@ private fun SystemsPortalList(
       StaggeredEntrance(index = 1) {
         UnitSubSectionTilesGrid(
           unitTitle = "سامانه‌ها",
-          tiles = portalTiles,
-          headerTitle = "درگاه‌های فعال چادرملو",
-          headerSubtitle = "برای ورود به مرورگر امن درون‌برنامه‌ای، کاشی سامانه مورد نظر را لمس کنید",
+          tiles = categoryTiles,
+          headerTitle = "بخش‌های رفاهی و سازمانی",
+          headerSubtitle = "برای مشاهده پورتال‌های هر بخش، کاشی رفاهی یا سازمانی را انتخاب کنید",
           onSelectTile = { tile ->
-            chadormaluPortals.firstOrNull { it.id == tile.key }?.let(onSelectPortal)
+            SystemPortalCategory.entries.firstOrNull { it.name == tile.key }?.let(onSelectCategory)
           },
+        )
+      }
+
+      StaggeredEntrance(index = 2) {
+        LiveGalleryBannerCard(
+          photoCount = galleryState.photos.size,
+          onClick = onOpenLiveGallery,
         )
       }
     }
   }
 }
 
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun InAppPortalBrowser(
-  portal: ChadormaluSystemPortal,
-  onCloseBrowser: () -> Unit,
+private fun SystemsCategoryPortalsList(
+  category: SystemPortalCategory,
+  onBack: () -> Unit,
+  onSelectPortal: (ChadormaluSystemPortal) -> Unit,
+  onOpenInsurance: () -> Unit,
+  onOpenLiveGallery: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val context = LocalContext.current
-  var webViewRef by remember { mutableStateOf<WebView?>(null) }
-  var currentTitle by remember(portal.id) { mutableStateOf(portal.title) }
-  var currentUrl by remember(portal.id) { mutableStateOf(portal.url) }
-  var progress by remember { mutableIntStateOf(0) }
-  var canGoBack by remember { mutableStateOf(false) }
-  var canGoForward by remember { mutableStateOf(false) }
-  var fallbackAttemptIndex by remember(portal.id) { mutableIntStateOf(0) }
-  var loadErrorMessage by remember(portal.id) { mutableStateOf<String?>(null) }
-  var pendingSslHandler by remember { mutableStateOf<SslErrorHandler?>(null) }
-  var pendingSslUrl by remember { mutableStateOf<String?>(null) }
-
-  BackHandler {
-    val wv = webViewRef
-    if (wv != null && wv.canGoBack()) {
-      wv.goBack()
-    } else {
-      AutofillHelper.commitAutofill(context)
-      onCloseBrowser()
-    }
-  }
-
-  DisposableEffect(portal.id) {
-    onDispose {
-      AutofillHelper.commitAutofill(context)
-      pendingSslHandler?.cancel()
-      pendingSslHandler = null
-      webViewRef?.stopLoading()
-      webViewRef?.destroy()
-      webViewRef = null
-    }
-  }
-
-  Column(modifier = modifier.fillMaxSize().testTag("systems_inapp_browser")) {
-    // Embedded Browser Controls Bar
-    Surface(
-      color = MaterialTheme.colorScheme.surface,
-      tonalElevation = 3.dp,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-          IconButton(
-            onClick = {
-              AutofillHelper.commitAutofill(context)
-              onCloseBrowser()
-            },
-            modifier = Modifier.size(40.dp).testTag("browser_close_button"),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.Close,
-              contentDescription = "بازگشت به فهرست سامانه‌ها",
-              tint = MaterialTheme.colorScheme.onSurface,
-            )
-          }
-
-          Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-          ) {
-            Text(
-              text = currentTitle,
-              style = MaterialTheme.typography.titleSmall,
-              fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurface,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-              text = currentUrl,
-              style = MaterialTheme.typography.labelSmall,
-              color = portal.accentColor,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-
-          IconButton(
-            onClick = {
-              AutofillHelper.requestAutofillOnWebView(context, webViewRef)
-            },
-            modifier = Modifier.size(38.dp).testTag("browser_autofill_button"),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.Key,
-              contentDescription = "تکمیل خودکار رمز گوگل و سامسونگ",
-              tint = ChadormaluAmber,
-            )
-          }
-
-          IconButton(
-            onClick = {
-              val wv = webViewRef
-              if (wv != null && wv.canGoBack()) wv.goBack()
-            },
-            enabled = canGoBack,
-            modifier = Modifier.size(38.dp).testTag("browser_back_button"),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-              contentDescription = "صفحه قبل",
-            )
-          }
-
-          IconButton(
-            onClick = {
-              val wv = webViewRef
-              if (wv != null && wv.canGoForward()) wv.goForward()
-            },
-            enabled = canGoForward,
-            modifier = Modifier.size(38.dp).testTag("browser_forward_button"),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-              contentDescription = "صفحه بعد",
-            )
-          }
-
-          IconButton(
-            onClick = {
-              loadErrorMessage = null
-              fallbackAttemptIndex = 0
-              webViewRef?.reload()
-            },
-            modifier = Modifier.size(38.dp).testTag("browser_refresh_button"),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.Refresh,
-              contentDescription = "بارگذاری مجدد",
-            )
-          }
+  val portals = remember(category) { ChadormaluSystemsRepository.portalsForCategory(category) }
+  val galleryState by IndGalleryRepository.state.collectAsState()
+  val portalTiles =
+    remember(category) {
+      buildList {
+        portals.forEach { portal ->
+          add(
+            UnitSubSectionTileModel(
+              key = portal.id,
+              title = portal.title,
+              subtitle = portal.subtitle,
+              summary = portal.description,
+              badgeText = portal.domainLabel,
+              imageRes = portal.imageRes,
+              icon = portal.icon,
+              accentColor = portal.accentColor,
+              testTag = "system_portal_card_${portal.id}",
+            ),
+          )
         }
-
-        AnimatedVisibility(
-          visible = progress in 1..99,
-          enter = fadeIn() + expandVertically(),
-          exit = fadeOut() + shrinkVertically(),
-        ) {
-          LinearProgressIndicator(
-            progress = { progress / 100f },
-            color = portal.accentColor,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier.fillMaxWidth().height(3.dp),
+        if (category == SystemPortalCategory.WELFARE) {
+          add(
+            UnitSubSectionTileModel(
+              key = KEY_INSURANCE_ENTRY,
+              title = "بیمه",
+              subtitle = "بیمه معلم و بیمه البرز (صفحه اصلی و پورتال)",
+              summary = "دسترسی یکپارچه به سامانه‌های درمانی بیمه معلم و بیمه البرز ویژه همکاران و خانواده چادرملو",
+              badgeText = "معلم و البرز",
+              imageRes = R.drawable.img_system_tachad,
+              icon = Icons.Rounded.HealthAndSafety,
+              accentColor = EmeraldEco,
+              testTag = "system_portal_card_insurance",
+            ),
           )
         }
       }
     }
 
-    AnimatedVisibility(
-      visible = loadErrorMessage != null,
-      enter = fadeIn() + expandVertically(),
-      exit = fadeOut() + shrinkVertically(),
+  Box(
+    modifier = modifier.fillMaxSize().testTag("systems_category_portals_${category.name.lowercase()}"),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    Column(
+      modifier =
+        Modifier.widthIn(max = 900.dp)
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 16.dp, vertical = 14.dp)
+          .navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.ErrorOutline,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            Text(
-              text = loadErrorMessage.orEmpty(),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onErrorContainer,
-              modifier = Modifier.weight(1f),
-            )
+      SubSectionBackBar(
+        title = category.title,
+        backLabel = "بازگشت به دو بخش رفاهی و سازمانی",
+        onBackClick = onBack,
+        testTag = "systems_back_to_categories",
+      )
+
+      UnitSubSectionTilesGrid(
+        unitTitle = category.title,
+        tiles = portalTiles,
+        headerTitle = category.title,
+        headerSubtitle = category.subtitle,
+        onSelectTile = { tile ->
+          if (tile.key == KEY_INSURANCE_ENTRY) {
+            onOpenInsurance()
+          } else {
+            portals.firstOrNull { it.id == tile.key }?.let(onSelectPortal)
           }
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Button(
-              onClick = {
-                loadErrorMessage = null
-                fallbackAttemptIndex = 0
-                webViewRef?.loadUrl(portal.url)
-              },
-              shape = RoundedCornerShape(10.dp),
-              modifier = Modifier.weight(1f),
-            ) {
-              Text("تلاش مجدد", style = MaterialTheme.typography.labelMedium)
-            }
-            if (portal.fallbackUrls.isNotEmpty()) {
-              OutlinedButton(
-                onClick = {
-                  val nextIdx = fallbackAttemptIndex % portal.fallbackUrls.size
-                  val altUrl = portal.fallbackUrls[nextIdx]
-                  fallbackAttemptIndex++
-                  loadErrorMessage = null
-                  currentUrl = altUrl
-                  webViewRef?.loadUrl(altUrl)
-                },
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.weight(1f),
-              ) {
-                Text("نشانی جایگزین", style = MaterialTheme.typography.labelMedium)
-              }
-            }
-          }
-        }
+        },
+      )
+
+      if (category == SystemPortalCategory.ORGANIZATIONAL) {
+        LiveGalleryBannerCard(
+          photoCount = galleryState.photos.size,
+          onClick = onOpenLiveGallery,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun InsuranceCompaniesList(
+  onBack: () -> Unit,
+  onSelectCompany: (InsuranceCompany) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val companyTiles =
+    remember {
+      InsuranceCompany.entries.map { company ->
+        UnitSubSectionTileModel(
+          key = company.name,
+          title = company.title,
+          subtitle = company.subtitle,
+          summary = company.summary,
+          badgeText = company.badgeText,
+          imageRes = company.imageRes,
+          icon = company.icon,
+          accentColor = company.accentColor,
+          testTag = company.testTag,
+        )
       }
     }
 
-    AndroidView(
-      factory = { ctx ->
-        WebView(ctx).apply {
-          layoutParams =
-            ViewGroup.LayoutParams(
-              ViewGroup.LayoutParams.MATCH_PARENT,
-              ViewGroup.LayoutParams.MATCH_PARENT,
-            )
-          AutofillHelper.configureViewForAutofill(this)
+  Box(
+    modifier = modifier.fillMaxSize().testTag("systems_insurance_companies"),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    Column(
+      modifier =
+        Modifier.widthIn(max = 900.dp)
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 16.dp, vertical = 14.dp)
+          .navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+      SubSectionBackBar(
+        title = "بیمه (بخش رفاهی)",
+        backLabel = "بازگشت به سامانه‌های رفاهی",
+        onBackClick = onBack,
+        testTag = "insurance_back_to_welfare",
+      )
 
-          val defaultUa = WebSettings.getDefaultUserAgent(ctx)
-          settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            useWideViewPort = true
-            loadWithOverviewMode = true
-            setSupportZoom(true)
-            builtInZoomControls = true
-            displayZoomControls = false
-            allowContentAccess = true
-            loadsImagesAutomatically = true
-            javaScriptCanOpenWindowsAutomatically = true
-            setSupportMultipleWindows(false)
-            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            cacheMode = WebSettings.LOAD_DEFAULT
-            userAgentString = defaultUa.replace("; wv", "")
-          }
-
-          val cookieManager = CookieManager.getInstance()
-          cookieManager.setAcceptCookie(true)
-          cookieManager.setAcceptThirdPartyCookies(this, true)
-
-          webViewClient =
-            object : WebViewClient() {
-              override fun shouldOverrideUrlLoading(
-                view: WebView?,
-                request: WebResourceRequest?,
-              ): Boolean {
-                val uri = request?.url ?: return false
-                val scheme = uri.scheme?.lowercase()
-                if (scheme == "http" || scheme == "https") {
-                  // Keep all web navigation inside this embedded WebView
-                  return false
-                }
-                if (scheme == "tel" || scheme == "mailto") {
-                  runCatching {
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                  }
-                }
-                return true
-              }
-
-              override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                if (!url.isNullOrBlank()) currentUrl = url
-                loadErrorMessage = null
-                canGoBack = view?.canGoBack() == true
-                canGoForward = view?.canGoForward() == true
-              }
-
-              override fun onPageFinished(view: WebView?, url: String?) {
-                if (!url.isNullOrBlank()) currentUrl = url
-                canGoBack = view?.canGoBack() == true
-                canGoForward = view?.canGoForward() == true
-                CookieManager.getInstance().flush()
-              }
-
-              override fun onReceivedSslError(
-                view: WebView?,
-                handler: SslErrorHandler?,
-                error: SslError?,
-              ) {
-                val failingUrl = error?.url.orEmpty()
-                val nextAlt = portal.fallbackUrls.getOrNull(fallbackAttemptIndex)
-                if (nextAlt != null && nextAlt.startsWith("http://")) {
-                  handler?.cancel()
-                  fallbackAttemptIndex++
-                  currentUrl = nextAlt
-                  view?.loadUrl(nextAlt)
-                } else {
-                  pendingSslHandler = handler
-                  pendingSslUrl = failingUrl.ifBlank { currentUrl }
-                }
-              }
-
-              override fun onReceivedError(
-                view: WebView?,
-                request: WebResourceRequest?,
-                error: WebResourceError?,
-              ) {
-                if (request?.isForMainFrame != true) return
-                // Ignore transient unknown/aborted errors triggered by redirects
-                if (error?.errorCode == ERROR_UNKNOWN) return
-
-                val nextFallback = portal.fallbackUrls.getOrNull(fallbackAttemptIndex)
-                if (nextFallback != null) {
-                  fallbackAttemptIndex++
-                  currentUrl = nextFallback
-                  view?.post { view.loadUrl(nextFallback) }
-                } else {
-                  val detail = error?.description?.toString().orEmpty()
-                  loadErrorMessage =
-                    if (detail.isNotBlank()) {
-                      "امکان بارگذاری صفحه وجود ندارد ($detail). اتصال اینترنت یا فیلترشکن را بررسی و تلاش مجدد بزنید."
-                    } else {
-                      "امکان بارگذاری صفحه وجود ندارد. اتصال اینترنت را بررسی کنید."
-                    }
-                }
-              }
-            }
-
-          webChromeClient =
-            object : WebChromeClient() {
-              override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                progress = newProgress
-              }
-
-              override fun onReceivedTitle(view: WebView?, title: String?) {
-                if (!title.isNullOrBlank()) {
-                  currentTitle = title
-                }
-              }
-            }
-
-          loadUrl(portal.url)
-          webViewRef = this
-        }
-      },
-      modifier = Modifier.weight(1f).fillMaxWidth(),
-    )
+      UnitSubSectionTilesGrid(
+        unitTitle = "بیمه",
+        tiles = companyTiles,
+        headerTitle = "بخش‌های بیمه چادرملو",
+        headerSubtitle = "بیمه معلم یا بیمه البرز را برای مشاهده صفحه اصلی و پورتال انتخاب کنید",
+        onSelectTile = { tile ->
+          InsuranceCompany.entries.firstOrNull { it.name == tile.key }?.let(onSelectCompany)
+        },
+      )
+    }
   }
+}
 
-  if (pendingSslHandler != null) {
-    AlertDialog(
-      onDismissRequest = {
-        pendingSslHandler?.cancel()
-        pendingSslHandler = null
-      },
-      icon = {
+@Composable
+private fun InsuranceCompanyPortalsList(
+  company: InsuranceCompany,
+  onBack: () -> Unit,
+  onSelectPortal: (ChadormaluSystemPortal) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val portals = remember(company) { ChadormaluSystemsRepository.portalsForInsurance(company) }
+  val portalTiles =
+    remember(company) {
+      portals.map { portal ->
+        UnitSubSectionTileModel(
+          key = portal.id,
+          title = portal.title,
+          subtitle = portal.subtitle,
+          summary = portal.description,
+          badgeText = portal.domainLabel,
+          imageRes = portal.imageRes,
+          icon = portal.icon,
+          accentColor = portal.accentColor,
+          testTag = "system_portal_card_${portal.id}",
+        )
+      }
+    }
+
+  Box(
+    modifier = modifier.fillMaxSize().testTag("systems_insurance_portals_${company.name.lowercase()}"),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    Column(
+      modifier =
+        Modifier.widthIn(max = 900.dp)
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 16.dp, vertical = 14.dp)
+          .navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+      SubSectionBackBar(
+        title = company.title,
+        backLabel = "بازگشت به بخش بیمه (معلم و البرز)",
+        onBackClick = onBack,
+        testTag = "insurance_back_to_companies",
+      )
+
+      UnitSubSectionTilesGrid(
+        unitTitle = company.title,
+        tiles = portalTiles,
+        headerTitle = company.title,
+        headerSubtitle = company.subtitle,
+        onSelectTile = { tile ->
+          portals.firstOrNull { it.id == tile.key }?.let(onSelectPortal)
+        },
+      )
+    }
+  }
+}
+
+@Composable
+private fun LiveGalleryBannerCard(
+  photoCount: Int,
+  onClick: () -> Unit,
+) {
+  Surface(
+    shape = RoundedCornerShape(18.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, EmeraldEco.copy(alpha = 0.4f)),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
         Icon(
-          imageVector = Icons.Rounded.Security,
+          imageVector = Icons.Rounded.PhotoLibrary,
           contentDescription = null,
-          tint = ChadormaluAmber,
+          tint = EmeraldEco,
+          modifier = Modifier.size(22.dp),
         )
-      },
-      title = { Text("تأیید گواهی امنیتی سامانه") },
-      text = {
-        Text(
-          "گواهی امنیتی نشانی ${pendingSslUrl.orEmpty()} توسط سیستم به‌طور خودکار تأیید نشد. می‌توانید با مسئولیت خود ادامه دهید یا نسخه جایگزین را امتحان کنید.",
-        )
-      },
-      confirmButton = {
-        Button(
-          onClick = {
-            pendingSslHandler?.proceed()
-            pendingSslHandler = null
-          },
-        ) {
-          Text("ادامه به سامانه")
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = "گالری زنده تصاویر بخش‌های مجتمع صنعتی",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+          Text(
+            text =
+              if (photoCount > 0) {
+                "$photoCount تصویر از ind.chadormalu.ir/gallery همگام‌سازی و در بخش‌های برنامه ذخیره شده است"
+              } else {
+                "دریافت و بروزرسانی مستقیم تصاویر بخش‌ها از نشانی ind.chadormalu.ir/gallery"
+              },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
-      },
-      dismissButton = {
-        TextButton(
-          onClick = {
-            pendingSslHandler?.cancel()
-            pendingSslHandler = null
-            val httpAlt = portal.fallbackUrls.firstOrNull { it.startsWith("http://") }
-            if (httpAlt != null) {
-              currentUrl = httpAlt
-              webViewRef?.loadUrl(httpAlt)
-            }
-          },
-        ) {
-          Text("انصراف / نسخه HTTP")
-        }
-      },
-    )
+      }
+      Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = EmeraldEco),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("systems_open_live_gallery_btn"),
+      ) {
+        Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text("مشاهده و بروزرسانی تصاویر از ind.chadormalu.ir/gallery")
+      }
+    }
   }
 }

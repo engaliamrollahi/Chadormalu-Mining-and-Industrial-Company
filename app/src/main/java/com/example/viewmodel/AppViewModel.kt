@@ -301,6 +301,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     viewModelScope.launch { repository.setShowPowerEstimator(enabled) }
   }
 
+  fun setPreferHttpForPortals(enabled: Boolean) {
+    viewModelScope.launch { repository.setPreferHttpForPortals(enabled) }
+  }
+
   fun toggleBookmark(unitId: String) {
     viewModelScope.launch { repository.toggleBookmark(unitId) }
   }

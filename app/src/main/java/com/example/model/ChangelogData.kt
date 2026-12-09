@@ -1,5 +1,10 @@
 package com.example.model
 
+import com.example.BuildConfig
+import com.example.util.JalaliCalendarHelper
+import java.util.Calendar
+import java.util.Locale
+
 data class ChangelogReleaseEntry(
   val versionNumber: Int,
   val versionLabel: String,
@@ -20,8 +25,64 @@ data class ChangelogGroupSummary(
 
 object ChangelogRepository {
 
-  val allReleases: List<ChangelogReleaseEntry> =
+  private fun toPersianDigits(raw: String): String {
+    val faDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
+    val sb = StringBuilder(raw.length)
+    for (ch in raw) {
+      if (ch in '0'..'9') sb.append(faDigits[ch - '0']) else sb.append(ch)
+    }
+    return sb.toString()
+  }
+
+  private fun buildAutoCurrentRelease(
+    versionCode: Int,
+    versionName: String,
+  ): ChangelogReleaseEntry {
+    val cal = Calendar.getInstance()
+    val gregorian =
+      String.format(
+        Locale.US,
+        "%04d-%02d-%02d",
+        cal.get(Calendar.YEAR),
+        cal.get(Calendar.MONTH) + 1,
+        cal.get(Calendar.DAY_OF_MONTH),
+      )
+    val jalali = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted())
+    val faVer = toPersianDigits(versionName)
+    val courseCount = toPersianDigits(TrainingPdfCoursesRepository.courses.size.toString())
+    val glossaryCount = toPersianDigits(PowerPlantGlossary.terms.size.toString())
+    return ChangelogReleaseEntry(
+      versionNumber = versionCode,
+      versionLabel = versionName,
+      jalaliDate = jalali,
+      gregorianDate = gregorian,
+      headlineFa = "انتشار رسمی نسخه $faVer سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو",
+      headlineEn = "Official Release $versionName of Chadormalu Super App",
+      highlightsFa =
+        listOf(
+          "همگام‌سازی خودکار نسخه جدید ($versionName — کد ${toPersianDigits(versionCode.toString())}) با بهینه‌سازی پایداری و بسته‌بندی تفاضلی گوگل‌پلی (AAB Splits + R8)",
+          "آکادمی کامل آموزش با $courseCount دوره جامع PDF (شامل کتابچه‌های ۲۶۸، ۳۶۹ و ۵۸۹ صفحه‌ای، توربین بخار، بویلر HRSG، ACC و خورشیدی) و درختواره کد دوگانه CH/KKS",
+          "واژه‌نامه تخصصی $glossaryCount اصطلاحی، اسکنر زنده بارکد/QR و استودیوی هوش مصنوعی دوگانه Gemini + ChatGPT با گوینده ابری",
+        ),
+    )
+  }
+
+  private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 35,
+        versionLabel = "35.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۹",
+        gregorianDate = "2026-04-18",
+        headlineFa = "همگام‌سازی خودکار نسخه فعلی و آتی در تغییرات اخیر، تکمیل ۱۹ دوره PDF و عکس‌های میان‌متنی زیربخش‌ها",
+        headlineEn = "Auto-Synced Version Changelog (v35+), Full 19-Course Training Academy & Inline Story Photos",
+        highlightsFa =
+          listOf(
+            "اضافه‌شدن همگام‌سازی هوشمند BuildConfig به بخش «تغییرات اخیر» تا نسخه فعلی (۳۵) و تمامی نسخه‌های آینده بلافاصله پس از انتشار در تاریخچه و دسته‌بندی ۱۰ تایی نمایش داده شوند",
+            "تثبیت و دسترسی کامل به ۱۹ دوره آموزشی PDF (از جمله جزوه ۲۶۸ صفحه‌ای، کتاب ۵۸۹ صفحه‌ای توربین بخار E-Type و کتاب ۳۶۹ صفحه‌ای مپنا O&M) به همراه واژه‌نامه ۱۳۵ اصطلاحی و ۲۲ منبع در بخش درباره",
+            "بهبود نمایش متون، کاهش فاصله اضافی جملات و افزودن بنرهای تصویری مرتبط در بخش معرفی، روند فرآیند و نکات بهره‌برداری نیروگاه سیکل ترکیبی سرو و سایر واحدها",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 34,
         versionLabel = "34.0",
@@ -281,36 +342,73 @@ object ChangelogRepository {
       ),
     )
 
+  val allReleases: List<ChangelogReleaseEntry> by lazy {
+    val activeCode = BuildConfig.VERSION_CODE
+    val activeName = BuildConfig.VERSION_NAME.ifBlank { "$activeCode.0" }
+    val hasActive = staticReleases.any { it.versionNumber == activeCode }
+    if (hasActive || activeCode <= 0) {
+      staticReleases
+    } else {
+      (listOf(buildAutoCurrentRelease(activeCode, activeName)) + staticReleases)
+        .sortedByDescending { it.versionNumber }
+    }
+  }
+
   val groupedTenByTen: List<ChangelogGroupSummary> by lazy {
-    listOf(
-      ChangelogGroupSummary(
-        groupIndex = 3,
-        rangeTitleFa = "نسخه‌های ۳۱ تا ۳۴ (دوره سوپر اپلیکیشن، آموزش کامل ۱۹ PDF و آپدیت تفاضلی)",
-        rangeTitleEn = "Versions 31–34 (Super App, Full 19-PDF Training & Delta Updates)",
-        shortSummaryFa = "تبدیل به سوپر اپلیکیشن چادرملو، ادغام کامل ۲۲ فایل PDF آموزشی (۱۹ دوره جامع + کتاب‌های ۲۶۸، ۳۶۹ و ۵۸۹ صفحه‌ای + واژه‌نامه ۱۳۵ اصطلاحی)، بهبود تصاویر زیربخش‌ها و آپدیت کم‌حجم گوگل‌پلی.",
-        entries = allReleases.filter { it.versionNumber in 31..40 },
-      ),
-      ChangelogGroupSummary(
-        groupIndex = 2,
-        rangeTitleFa = "نسخه‌های ۲۱ تا ۳۰ (دوره خورشیدی، ۳بعدی و هوش مصنوعی دوگانه)",
-        rangeTitleEn = "Versions 21–30 (Solar, AI & 3D Tile Era)",
-        shortSummaryFa = "تفکیک ۴ نیروگاه خورشیدی و شرکت‌های صنعتی + پست ارفع، تحول رابط ۳بعدی سه‌زبانه، AI دوگانه و Cloud TTS، ۹۳ قهرمان و کاشی‌سازی کل واحدها.",
-        entries = allReleases.filter { it.versionNumber in 21..30 },
-      ),
-      ChangelogGroupSummary(
-        groupIndex = 1,
-        rangeTitleFa = "نسخه‌های ۱۱ تا ۲۰ (دوره مهندسی نیروگاه و اتوفیل)",
-        rangeTitleEn = "Versions 11–20 (Plant Engineering Era)",
-        shortSummaryFa = "افزودن دستورالعمل‌های نیروگاه خورشیدی و سولارواش، واژه‌نامه ۷۵ اصطلاحی، تشریح توربین گاز، تب سامانه‌ها و اتوفیل گوگل/سامسونگ.",
-        entries = allReleases.filter { it.versionNumber in 11..20 },
-      ),
-      ChangelogGroupSummary(
-        groupIndex = 0,
-        rangeTitleFa = "نسخه‌های ۱ تا ۱۰ (دوره هسته و کتابخانه فنی)",
-        rangeTitleEn = "Versions 1–10 (Core & Library Era)",
-        shortSummaryFa = "ساختار پایه معدن و صنعت، کتابخانه تجهیزات، بارکدخوان و بارکدساز، دستیار هوشمند، پروفایل و ذخیره‌سازی DataStore.",
-        entries = allReleases.filter { it.versionNumber in 1..10 },
-      ),
-    )
+    val maxVersion = allReleases.maxOfOrNull { it.versionNumber } ?: 35
+    val maxGroupIdx = ((maxVersion - 1).coerceAtLeast(0)) / 10
+    val dynamicFutureGroups =
+      (maxGroupIdx downTo 4).mapNotNull { gIdx ->
+        val start = gIdx * 10 + 1
+        val end = (gIdx + 1) * 10
+        val groupEntries = allReleases.filter { it.versionNumber in start..end }
+        if (groupEntries.isEmpty()) {
+          null
+        } else {
+          val actualMax = groupEntries.maxOf { it.versionNumber }
+          ChangelogGroupSummary(
+            groupIndex = gIdx,
+            rangeTitleFa = "نسخه‌های ${toPersianDigits(start.toString())} تا ${toPersianDigits(actualMax.toString())} (انتشارهای تازه سوپر اپلیکیشن)",
+            rangeTitleEn = "Versions $start–$actualMax (Latest Releases)",
+            shortSummaryFa = groupEntries.first().headlineFa,
+            entries = groupEntries,
+          )
+        }
+      }
+
+    val group3Entries = allReleases.filter { it.versionNumber in 31..40 }
+    val topInGroup3 = group3Entries.maxOfOrNull { it.versionNumber } ?: 35
+
+    dynamicFutureGroups +
+      listOf(
+        ChangelogGroupSummary(
+          groupIndex = 3,
+          rangeTitleFa = "نسخه‌های ۳۱ تا ${toPersianDigits(topInGroup3.toString())} (دوره سوپر اپلیکیشن، آموزش کامل ۱۹ PDF و آپدیت تفاضلی)",
+          rangeTitleEn = "Versions 31–$topInGroup3 (Super App, Full 19-PDF Training & Delta Updates)",
+          shortSummaryFa = "تبدیل به سوپر اپلیکیشن چادرملو، ادغام کامل ۲۲ فایل PDF آموزشی (۱۹ دوره جامع + کتاب‌های ۲۶۸، ۳۶۹ و ۵۸۹ صفحه‌ای + واژه‌نامه ۱۳۵ اصطلاحی)، بهبود تصاویر زیربخش‌ها و همگام‌سازی خودکار تغییرات.",
+          entries = group3Entries,
+        ),
+        ChangelogGroupSummary(
+          groupIndex = 2,
+          rangeTitleFa = "نسخه‌های ۲۱ تا ۳۰ (دوره خورشیدی، ۳بعدی و هوش مصنوعی دوگانه)",
+          rangeTitleEn = "Versions 21–30 (Solar, AI & 3D Tile Era)",
+          shortSummaryFa = "تفکیک ۴ نیروگاه خورشیدی و شرکت‌های صنعتی + پست ارفع، تحول رابط ۳بعدی سه‌زبانه، AI دوگانه و Cloud TTS، ۹۳ قهرمان و کاشی‌سازی کل واحدها.",
+          entries = allReleases.filter { it.versionNumber in 21..30 },
+        ),
+        ChangelogGroupSummary(
+          groupIndex = 1,
+          rangeTitleFa = "نسخه‌های ۱۱ تا ۲۰ (دوره مهندسی نیروگاه و اتوفیل)",
+          rangeTitleEn = "Versions 11–20 (Plant Engineering Era)",
+          shortSummaryFa = "افزودن دستورالعمل‌های نیروگاه خورشیدی و سولارواش، واژه‌نامه ۷۵ اصطلاحی، تشریح توربین گاز، تب سامانه‌ها و اتوفیل گوگل/سامسونگ.",
+          entries = allReleases.filter { it.versionNumber in 11..20 },
+        ),
+        ChangelogGroupSummary(
+          groupIndex = 0,
+          rangeTitleFa = "نسخه‌های ۱ تا ۱۰ (دوره هسته و کتابخانه فنی)",
+          rangeTitleEn = "Versions 1–10 (Core & Library Era)",
+          shortSummaryFa = "ساختار پایه معدن و صنعت، کتابخانه تجهیزات، بارکدخوان و بارکدساز، دستیار هوشمند، پروفایل و ذخیره‌سازی DataStore.",
+          entries = allReleases.filter { it.versionNumber in 1..10 },
+        ),
+      )
   }
 }

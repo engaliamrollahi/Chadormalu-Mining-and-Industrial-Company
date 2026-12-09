@@ -284,7 +284,7 @@ class MainActivity : ComponentActivity() {
                 UiText.superAppTitle(localeCtx) to "مجتمع صنعتی، معدنی و نیروگاهی"
               dest.hasRoute<AppRoute.Library>() ->
                 "کتابخانه تجهیزات و آموزش" to "آموزش درختی، واژه‌نامه، کدگذاری CH/KKS، بارکدخوان و بارکدساز"
-              dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "ورزش چادرملو، تچاد و آسان خرید"
+              dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "رفاهی (تچاد، ورزش، بیمه) و سازمانی (ind.chadormalu.ir)"
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment
               dest.hasRoute<AppRoute.AchievementsHall>() -> "تالار افتخارات" to "۱۰۰ دستاورد و نشان مهندسی"
@@ -431,7 +431,12 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable<AppRoute.Library> { LibraryScreen(aiViewModel = aiViewModel) }
-                    composable<AppRoute.Systems> { SystemsScreen() }
+                    composable<AppRoute.Systems> {
+                      SystemsScreen(
+                        preferHttpForPortals = prefs.preferHttpForPortals,
+                        onSetPreferHttpForPortals = appViewModel::setPreferHttpForPortals,
+                      )
+                    }
 
                     composable<AppRoute.AiStudio> {
                       BackHandler { navController.popBackStack() }

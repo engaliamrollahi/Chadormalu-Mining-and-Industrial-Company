@@ -57,7 +57,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.example.data.IndGalleryRepository
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +87,7 @@ import com.example.model.UnitDetailContent
 import com.example.ui.components.CombinedCycleSlidesSection
 import com.example.ui.components.GoogleMapsLocationCard
 import com.example.ui.components.InlineStoryPhotoBanner
+import com.example.ui.components.LiveGalleryUnitSectionStrip
 import com.example.ui.components.SolarCombinerBoxSection
 import com.example.ui.components.SolarTroubleshootingSection
 import com.example.ui.components.SolarWashSection
@@ -480,11 +483,17 @@ fun UnitDetailScreen(
                 shadowElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth(),
               ) {
+                val liveGalleryState by IndGalleryRepository.state.collectAsState()
+                val liveUnitPhotos =
+                  remember(content.id, liveGalleryState.photos) {
+                    IndGalleryRepository.findPhotosForUnit(content.id, liveGalleryState.photos)
+                  }
                 Box(modifier = Modifier.fillMaxWidth().height(172.dp)) {
                   DrawableBannerImage(
                     imageRes = content.imageRes,
                     contentDescription = content.title,
                     contentScale = ContentScale.Crop,
+                    remoteUrl = liveUnitPhotos.firstOrNull()?.imageUrl,
                     modifier = Modifier.fillMaxSize(),
                   )
                   Box(
@@ -677,13 +686,25 @@ fun UnitDetailScreen(
                     style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
+                  val liveGalleryState by IndGalleryRepository.state.collectAsState()
+                  val liveOverviewUrl =
+                    remember(content.id, liveGalleryState.photos) {
+                      IndGalleryRepository.findPhotosForUnit(content.id, liveGalleryState.photos).firstOrNull()?.imageUrl
+                    }
                   InlineStoryPhotoBanner(
                     photo = overviewStoryPhoto,
                     accentColor = unitAccentColor,
+                    liveUrlOverride = liveOverviewUrl,
                     modifier = Modifier.padding(top = 2.dp),
                   )
                 }
               }
+
+              LiveGalleryUnitSectionStrip(
+                unitId = content.id,
+                accentColor = unitAccentColor,
+                fallbackImageRes = content.imageRes,
+              )
 
               // Process Flow Timeline with Inline Contextual Photos
               if (content.processStages.isNotEmpty()) {
@@ -988,6 +1009,11 @@ fun UnitDetailScreen(
                           }
                         }
                       }
+                      LiveGalleryUnitSectionStrip(
+                        unitId = content.id,
+                        accentColor = ChadormaluAmber,
+                        fallbackImageRes = content.imageRes,
+                      )
                     }
 
                     topicKey == "accb_map" && estimatorMode == PowerEstimatorMode.SOLAR -> {

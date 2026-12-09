@@ -9,7 +9,7 @@
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=flat-square&logo=jetpackcompose)
 ![AI](https://img.shields.io/badge/AI-Firebase%20Gemini%20%2B%20OpenAI%20ChatGPT-0E7490?style=flat-square)
 ![ABI](https://img.shields.io/badge/ABI-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-0284C7?style=flat-square)
-![Version](https://img.shields.io/badge/Version-34.0-D97706?style=flat-square)
+![Version](https://img.shields.io/badge/Version-35.0-D97706?style=flat-square)
 
 ---
 

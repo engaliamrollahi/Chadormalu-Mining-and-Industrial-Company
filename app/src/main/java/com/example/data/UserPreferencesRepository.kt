@@ -255,6 +255,7 @@ data class UserPreferencesState(
   val keepScreenOn: Boolean = false,
   val confirmBeforeExit: Boolean = true,
   val showPowerEstimator: Boolean = true,
+  val preferHttpForPortals: Boolean = false,
 )
 
 class UserPreferencesRepository(private val context: Context) {
@@ -326,6 +327,7 @@ class UserPreferencesRepository(private val context: Context) {
     val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
     val CONFIRM_EXIT = booleanPreferencesKey("confirm_exit")
     val SHOW_POWER_ESTIMATOR = booleanPreferencesKey("show_power_estimator")
+    val PREFER_HTTP_PORTALS = booleanPreferencesKey("prefer_http_portals")
   }
 
   val preferencesFlow: Flow<UserPreferencesState> =
@@ -392,6 +394,7 @@ class UserPreferencesRepository(private val context: Context) {
         keepScreenOn = prefs[Keys.KEEP_SCREEN_ON] ?: false,
         confirmBeforeExit = prefs[Keys.CONFIRM_EXIT] ?: true,
         showPowerEstimator = prefs[Keys.SHOW_POWER_ESTIMATOR] ?: true,
+        preferHttpForPortals = prefs[Keys.PREFER_HTTP_PORTALS] ?: false,
       )
     }
 
@@ -681,6 +684,10 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { it[Keys.SHOW_POWER_ESTIMATOR] = enabled }
   }
 
+  suspend fun setPreferHttpForPortals(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.PREFER_HTTP_PORTALS] = enabled }
+  }
+
   suspend fun toggleBookmark(unitId: String) {
     context.dataStore.edit { prefs ->
       val current = prefs[Keys.BOOKMARKED_UNITS] ?: emptySet()
@@ -753,6 +760,7 @@ class UserPreferencesRepository(private val context: Context) {
       prefs.remove(Keys.HAPTICS_ENABLED)
       prefs.remove(Keys.KEEP_SCREEN_ON)
       prefs.remove(Keys.CONFIRM_EXIT)
+      prefs.remove(Keys.PREFER_HTTP_PORTALS)
     }
   }
 
