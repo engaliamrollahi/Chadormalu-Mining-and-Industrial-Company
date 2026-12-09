@@ -321,5 +321,35 @@ object TrainingPdfCoursesRepository {
             ),
           ),
       ),
-    )
+    ) +
+      buildElectricalAndPidPdfCourses() +
+      buildSteamAuxPdfCourses() +
+      buildHrsgAndFwpPdfCourses() +
+      buildTurbineSgcPdfCourses()
 }
+
+enum class PdfCourseCategory(val label: String) {
+  ALL("همه (۱۶ دوره)"),
+  STEAM_CONTROL("توربین بخار، TSE و STC"),
+  HRSG_FWP("بویلر HRSG و BFWP"),
+  ACC_BYPASS_AUX("ACC، بای‌پس، MAW و MAL"),
+  ELC_PID("نقشه SLD و P&ID"),
+  GT_SOLAR("توربین گاز و خورشیدی"),
+}
+
+fun PdfTrainingCourse.courseCategory(): PdfCourseCategory =
+  when (id) {
+    "pdf_st_startup_prot",
+    "pdf_st_tse_stress",
+    "pdf_st_stc_controller" -> PdfCourseCategory.STEAM_CONTROL
+    "pdf_hrsg_startup",
+    "pdf_bfwp_pump" -> PdfCourseCategory.HRSG_FWP
+    "pdf_acc_condenser",
+    "pdf_hp_lp_bypass",
+    "pdf_maw_seal_steam",
+    "pdf_mal_drains" -> PdfCourseCategory.ACC_BYPASS_AUX
+    "pdf_sld_common_gt_st",
+    "pdf_pid_isa_symbols" -> PdfCourseCategory.ELC_PID
+    else -> PdfCourseCategory.GT_SOLAR
+  }
+

@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -11,13 +10,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -49,14 +45,11 @@ import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -95,11 +88,11 @@ private val chadormaluFeatures =
   listOf(
     AboutFeatureSpec(1, "۱. پوشش کامل زنجیره ارزش چادرملو", "از معدن روباز ساغند، سنگ‌شکن ژیراتوری و کنسانتره ۱۰+ میلیون تنی تا گندله ۳.۴ م.ت، احیا مستقیم ۱.۵۵ م.ت و فولادسازی ۱ م.ت.", Icons.Rounded.Factory, MapnaCyan),
     AboutFeatureSpec(2, "۲. نیروگاه خورشیدی امید و سولارواش", "۲۸٬۶۸۴ پنل Half-Cell، ۲۰۲ اینورتر KACO، ۵۰ کمباینرباکس ACCB با نقشه، ترکر DEGER، ۱۲ رویه عیب‌یابی و ربات سولارواش ۶ جکه.", Icons.Rounded.WbSunny, SolarSunGold),
-    AboutFeatureSpec(3, "۳. نیروگاه سیکل ترکیبی سرو (۱۸ اسلاید)", "بررسی کامل ۴۹۲ مگاوات ISO، IGV، Premix/Diffusion، بویلر HRSG، کندانسور هوایی ACC، سیستم روغن و پایش لرزش TSI/VM600.", Icons.Rounded.ViewCarousel, Color(0xFF38BDF8)),
-    AboutFeatureSpec(4, "۴. معرفی و نمودارهای تولید انرژی", "کارت‌های اطلاعاتی مقایسه‌ای نیروگاه‌ها به همراه نمودار ۲۴ ساعته شبانه‌روز، روند ۱۲ ماهه و سهم ظرفیت ۵۰۲ مگاواتی.", Icons.Rounded.BarChart, EmeraldEco),
-    AboutFeatureSpec(5, "۵. گالری ۲۶ تجهیز و دیتاشیت سازندگان", "تصویر اختصاصی برای ۲۶ تجهیز کدگذاری‌شده CH-* همراه با پارامترهای دیتاشیت KACO، DEGER، Trina، Lufft و SGT5.", Icons.Rounded.PhotoLibrary, ChadormaluAmber),
-    AboutFeatureSpec(6, "۶. واژه‌نامه ۷۵ اصطلاحی نیروگاهی", "مرجع دوزبانه با تلفظ استاندارد IPA، جستجوی آنی فارسی/انگلیسی و دریافت توضیح تکمیلی از هوش مصنوعی.", Icons.Rounded.AutoStories, Color(0xFFA78BFA)),
-    AboutFeatureSpec(7, "۷. اسکنر زنده و بارکدساز صنعتی", "اسکن هم‌زمان بارکد خطی و QR با دوربین (CameraX + ML Kit) و تولید برچسب QR / Code-128 توسط ZXing.", Icons.Rounded.QrCodeScanner, Color(0xFFF472B6)),
+    AboutFeatureSpec(3, "۳. نیروگاه سیکل ترکیبی سرو، بخار و Key SLD", "پوشش کامل V94.2، بویلر HRSG و ۱۹ تریپ، BFWP، توربین بخار (SGC 01–35، TSE، کنترلر FM458)، بای‌پس ASA/USP، آب‌بند MAW، درین MAL و ACC.", Icons.Rounded.ViewCarousel, Color(0xFF38BDF8)),
+    AboutFeatureSpec(4, "۴. معرفی و نمودارهای تولید انرژی", "کارت‌های اطلاعاتی مقایسه‌ای نیروگاه‌ها به همراه نمودار ۲۴ ساعته شبانه‌روز، روند ۱۲ ماهه و سهم ظرفیت ۵۰۲ مگاواتی و پست ۲۳۰kV ارفع.", Icons.Rounded.BarChart, EmeraldEco),
+    AboutFeatureSpec(5, "۵. آکادمی ۱۶ دوره PDF و درختواره کاشی تجهیزات", "تمام ۱۹ فایل آموزشی PDF (P&ID ISA S5.1، Key SLD، TSE/STC، HRSG، ACC و سولار) با کدگذاری دوگانه CH-* و زیمنس KKS و نقشه‌های مهندسی.", Icons.Rounded.PhotoLibrary, ChadormaluAmber),
+    AboutFeatureSpec(6, "۶. واژه‌نامه ۱۲۵ اصطلاحی طبقه‌بندی‌شده", "مرجع ۶ گانه با تلفظ استاندارد IPA، جستجوی آنی فارسی/انگلیسی و دریافت توضیح تکمیلی از هوش مصنوعی.", Icons.Rounded.AutoStories, Color(0xFFA78BFA)),
+    AboutFeatureSpec(7, "۷. اسکنر زنده و بارکدساز صنعتی", "اسکن هم‌زمان بارکد خطی و QR با دوربین (CameraX + ML Kit) و تولید برچسب QR / Code-128 توسط ZXing در تب جستجوی تجهیزات.", Icons.Rounded.QrCodeScanner, Color(0xFFF472B6)),
     AboutFeatureSpec(8, "۸. استودیوی هوش مصنوعی دوگانه (Gemini + ChatGPT)", "جابه‌جایی زنده بین Google Gemini (App Check) و OpenAI ChatGPT با ۷ لحن اختصاصی، عمق تفکر و دمای خلاقیت.", Icons.Rounded.SmartToy, MapnaCyan),
     AboutFeatureSpec(9, "۹. گوینده ابری داخلی و خوش‌آمد هوشمند", "پخش صوتی تمام خط‌های پاسخ به فارسی (fa-IR) و ۳ لهجه انگلیسی با پیش‌بارگذاری همزمان و تبدیل نام‌های فینگلیش.", Icons.Rounded.RecordVoiceOver, Color(0xFF2DD4BF)),
     AboutFeatureSpec(10, "۱۰. سامانه‌های سازمانی با اتوفیل گوگل و سامسونگ", "کاشی‌های عکس‌دار ورزش چادرملو، تچاد و آسان خرید در مرورگر درون‌برنامه‌ای WebView با پشتیبانی کامل از Autofill.", Icons.Rounded.Language, Color(0xFF60A5FA)),
@@ -113,8 +106,6 @@ private val chadormaluFeatures =
 
 @Composable
 internal fun AboutHeroDeveloperCard(
-  context: Context,
-  onOpenCompanyAbout: () -> Unit,
   onOpenCoinShowcase: () -> Unit,
   onOpenUrl: (String) -> Unit,
   onCopyText: (String, String) -> Unit,
@@ -303,32 +294,6 @@ internal fun AboutHeroDeveloperCard(
               Text("روزانه تا +۱۰۰ سکه", style = MaterialTheme.typography.labelSmall, color = Color(0xFF93C5FD), maxLines = 1)
             }
           }
-        }
-      }
-
-      // Slim Action Row for Share & About Company
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-          onClick = {
-            val shareText = "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو (نسخه ${BuildConfig.VERSION_NAME}) — طراحی توسط علی امراللهی"
-            val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, shareText) }
-            runCatching { context.startActivity(Intent.createChooser(intent, "اشتراک‌گذاری برنامه")) }
-          },
-          colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE08A00), contentColor = Color.White),
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("about_share_button"),
-        ) {
-          Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(Modifier.width(5.dp))
-          Text("اشتراک برنامه", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-        }
-        OutlinedButton(
-          onClick = onOpenCompanyAbout,
-          shape = RoundedCornerShape(12.dp),
-          border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.55f)),
-          modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("about_company_shortcut_button"),
-        ) {
-          Text("درباره شرکت چادرملو", style = MaterialTheme.typography.labelMedium, color = Color(0xFF93C5FD))
         }
       }
     }

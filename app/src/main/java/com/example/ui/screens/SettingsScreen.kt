@@ -61,6 +61,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
 import com.example.audio.BUILT_IN_MUSIC_TRACKS
 import com.example.audio.BUILT_IN_SFX_PACKS
 import com.example.data.AiProviderType
@@ -342,7 +343,7 @@ fun SettingsScreen(
                 val res = AppShareExporter.exportToDownloads(context, fmt)
                 if (res.message == "NEEDS_SAF") {
                   pendingSafFormat = fmt
-                  safCreateLauncher.launch("Chadormalu_v27.${fmt.ext}")
+                  safCreateLauncher.launch("Chadormalu_v${BuildConfig.VERSION_CODE}.${fmt.ext}")
                 } else {
                   Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
                 }
@@ -446,9 +447,10 @@ private fun SettingsStudioHeaderCard(
       // Horizontally scrollable live status pills (exact match to Screenshot 1!)
       LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
+          val providerBadge = if (prefs.aiProvider == AiProviderType.GEMINI) "جمنای:" else "ChatGPT:"
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Key,
-            text = "${if (prefs.aiEnabled) "جمنای:" else "AI خاموش:"} $activeModel • ${prefs.aiPersona.titleFa}",
+            text = "${if (prefs.aiEnabled) providerBadge else "AI خاموش:"} $activeModel • ${prefs.aiPersona.titleFa}",
             bgColor = Color(0xFF0E2D2C),
             borderColor = Color(0xFF14B8A6).copy(alpha = 0.55f),
             tint = Color(0xFF5EEAD4),

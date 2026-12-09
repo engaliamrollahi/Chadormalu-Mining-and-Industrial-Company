@@ -1,7 +1,7 @@
 package com.example.model
 
 enum class GlossaryCategory(val label: String) {
-  ALL("همه (۹۸ اصطلاح)"),
+  ALL("همه (۱۲۵ اصطلاح)"),
   COMBINED_CYCLE("سیکل ترکیبی و توربین گاز V94.2"),
   SOLAR("نیروگاه خورشیدی و سولارواش"),
   STEAM_BOILER_COOLING("بویلر HRSG، بخار و خنک‌کاری"),
@@ -125,5 +125,34 @@ object PowerPlantGlossary {
       GlossaryTerm(96, "درب انفجاری ورودی هوا", "Implosion Door (1800 Pa)", "ɪmˈploʊʒən dɔːr", "دریچه حفاظتی روی مکش کمپرسور که در خلأ غیرمجاز (گرفتگی کامل فیلتر) با ۱۸۰۰ پاسکال باز شده تا بدنه متلاشی نشود.", GlossaryCategory.MECHANICAL_FUEL),
       GlossaryTerm(97, "پرج توربین و بویلر", "Pre-Ignition Purge", "pɜːrdʒ", "دمش هوای خالص توسط توربین پیش از جرقه برای تخلیه کامل بخار یا گاز اشتعال‌پذیر باقی‌مانده از محفظه و بویلر.", GlossaryCategory.COMBINED_CYCLE),
       GlossaryTerm(98, "تجهیزات ایمنی و خطای معدن/ذوب", "Gyratory / EAF / Baghouse HSE", "maɪnɪŋ ənd stiːl seɪfti", "اصول ایمنی کوره قوس، بارهای معلق، LOTO، گردوغبار بگ‌هاوس و کار در ارتفاع سایت‌های معدن و اردکان.", GlossaryCategory.MINING_STEEL_HSE),
+
+      // ==================== 14 New PDFs Terms (Steam Turbine, TSE/STC, HRSG, BFWP, ACC, MAW/MAL, P&ID, SLD) ====================
+      GlossaryTerm(99, "تنش حرارتی و مارجین توربین بخار", "TSE / TSC (WIN_TS / ddT)", "tiː ɛs iː", "سامانه محاسبه تنش حرارتی ESV، CV و شفت HP با حاشیه dT مجاز (ddT = dT_perm - dT_act) برای تنظیم گرادیان دور و بار.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(100, "معیارهای دمایی X توربین بخار", "X-Criteria (X1, X2, X4, X5, X7, X8, X10)", "ɛks kraɪˈtɪriə", "شروط تطبیق دمای بخار زنده با پوسته CV، ESV و شفت پیش از بازشدن ESV، بازشدن CV، ۳۰۰۰ دور و سنکرون.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(101, "معیارهای سوپرهیت Z", "Z-Criteria (Z1, Z3, Z5)", "ziː kraɪˈtɪriə", "حداقل درجه سوپرهیت ایمن بالای نقطه اشباع پیش از ایزولاتور HP (Z1/Z3 > +30°C) و LP (Z5 > +15°C).", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(102, "کنترلر دیجیتال افزونه STC", "STC (FM458 RED1 / RED2)", "ɛs tiː siː", "مغز کنترلی دوکاناله توربین بخار با تعویض بدون پرش به Hot Stand-by و درایو اکچویتورهای EHA.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(103, "دستگاه راه‌انداز هیدرولیکی", "Start-Up Device (MYA01DG020)", "ˈstɑːrtʌp dɪˈvaɪs", "اهرم کنترلی پله‌ای ۱۲.۵٪ (ریست تریپ) تا ۴۲.۵٪ (بازشدن ESV) و ناحیه خطی ۶۲–۱۰۰٪ در استارت و توقف توربین بخار.", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(104, "باندهای سرعت بحرانی", "Critical Speed Ranges (GSP1 / GSP2)", "ˈkrɪtɪkəl spiːd", "باندهای غیرمجاز توقف ۷۱۰–۱۶۹۸ rpm و ۱۷۵۷–۲۸۵۰ rpm؛ گرم‌کاری ایمن روی سکو ۲۸.۶۳Hz (۱۷۲۰ rpm) بین دو باند است.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(105, "مد فشار محدودکننده و اولیه", "Limit (-3 bar) & Initial / Sliding Pressure", "ˈlɪmɪt / ɪˈnɪʃəl ˈprɛʃər", "حالت Limit حین کار بای‌پس با بایاس ۳- بار، و تغییر در گام ۳۴ به Initial (+7 bar حاشیه بای‌پس) تا ۷۰٪ بار و فشار لغزنده.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(106, "اسپری کاور اگزوز و ویندیج", "LP Hood Spray & Windage", "hʊd spreɪ / ˈwɪndɪdʒ", "۹ نازل خنک‌کن اگزوز LP (۳+۶ نازل از CEP) جهت دفع حرارت اصطکاک پره‌ها در بار زیر ۳۲MW با قطع در ۲۴۰–۲۸۵۰rpm.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(107, "مدهای بای‌پس ASA و USP", "ASA & USP Bypass Control", "eɪ ɛs eɪ / juː ɛs piː", "راه‌اندازی خودکار پله‌ای ۵→۷۲ bar (ASA) و تثبیت واحد روی ۷۲/۷۷ bar در HP و ۷.۵/۸.۵ bar در LP؛ واکنش رد بار ۶۰٪.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(108, "محاسبه اسپری دی‌سوپرهیت بای‌پس", "Bypass Spray Formula (2.25×P)", "ˈbaɪpæs spreɪ", "محاسبه دبی بخار بای‌پس از ۲.۲۵×فشار مطلق، ست‌پوینت حفاظتی ۰.۳۲ برابر (حداقل ۲.۹) و کنترلی حداقل ۵.۵ kg/s.", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(109, "مخزن هات‌ول و تانک تخلیه خلأ", "Hotwell & Vacuum Drain Tank (VDT)", "ˈhɑːtwɛl / viː diː tiː", "مخزن تجمیع کندانس زیر ACC با استارت پمپ‌ها در ۱۹۰۰mm، خاموشی ۶۰۰/۳۰۰mm و تریپ واحد در سطح ۲۳۴۰mm.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(110, "پمپ کندانس ۵ طبقه و مخزن CRT", "CEP (860 m³/h) & CRT (AMAG60)", "siː iː piː / siː ɑːr tiː", "پمپ ۶۱۱.۲kW با هد ۲۰۸ متر و مخزن ذخیره با سطح نرمال ۴۶٪ (۲۵۶۵–۲۶۴۰mm)، تخلیه در ۲۸۰۰mm و تریپ <۴۰۰ / >۳۰۰۰mm.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(111, "اجکتورهای تخلیه و نگهدارنده خلأ", "Hogging (~120mbar) & Holding Ejectors", "ˈhɑːɡɪŋ ɪˈdʒɛktər", "اجکتور راه‌انداز سریع خلأ و ۲ اجکتور نگهدارنده (>۱۲.۵bar بخار، >۳۰kg/s CEP) با سوئیچ خودکار >۳۰۰/<۲۳۰ mbar.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(112, "عملکرد ضدیخ کندانسور هوایی", "ACC Anti-Frost (CF / PF Streets)", "ˈænti frɔːst", "۴ استریت همسو CF و ناهمسو PF با تغییر مد زمستانی در ≤۲°C و ۳ مکانیزم خودکار ضدیخ زیر ۲۵°C.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(113, "بخار آب‌بند و گلند استیم", "Seal Steam / Gland Steam (MAW)", "siːl stiːm", "آب‌بندی هزارتوی روتور در +۳۵ mbar و مکش فن‌ها در -۵/-۱۰ mbar با کنترل دمای ۱۸۰/۲۶۰°C و توقف <۱۱.۸۳ rpm.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(114, "سیستم درین و مخزن فلاش", "Turbine Drain System & Flash Box (MAL)", "flæʃ bɑːks", "۱۱ خط درین E-Type برای تخلیه ایمن کندانس استارت به مخزن فلاش خنک‌شونده و پیشگیری از واترهمر و خمش شفت.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(115, "تله بخار و اریفیس درین", "Steam Trap & Orifice Drain", "stiːm træp", "شیر مکانیکی تخلیه هوشمند میعانات بدون عبور بخار زنده به همراه اریفیس تخلیه پیوسته روی پوسته LP و بای‌پس.", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(116, "پمپ تغذیه بویلر دوفشاره", "BFWP Split HP/LP (Hyosung)", "biː ɛf ˈdʌbəljuː piː", "پمپ چندطبقه >۱۱۵bar HP و >۱۳bar LP با انشعاب میانی، خط مین‌فلو، استارت پمپ دوم در <۱۰۳bar/>۳۸۰m³/h و ۱۲ تریپ.", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(117, "پرج سرد و پرج گرم HRSG", "Cold Purge vs Hot Purge", "koʊld / hɑːt pɜːrdʒ", "پرج سرد (۸–۱۰ دقیقه زیر ۱۵۰°C در <۱۰bar/≤۲۵۰°C/گازوئیل) در برابر پرج گرم (۵ دقیقه زیر ۴۴۰°C با IGV).", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(118, "شرایط موازی‌سازی بویلر پیشرو/پیرو", "HRSG Lead & Lag Synchronization", "liːd ænd læɡ", "الزامات ورود بویلر دوم به هدر بخار: در HP اختلاف فشار <۳ bar و دما <۵۰°C؛ در LP اختلاف <۱.۵ bar و دما <۲۰–۳۰°C.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(119, "دمپر انحراف دود و گیوتین", "Diverter Damper & Guillotine Isolation", "daɪˈvɜːrtər ˈdæmpər", "تجهیزات هدایت و ایزولاسیون گاز داغ اگزوز ورودی به HRSG؛ حرکت غیرمجاز گیوتین تریپ بویلر را فعال می‌کند.", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(120, "منحنی لغزنده حفاظت خلأ", "Sliding Back-Pressure Protection Curve", "ˈslaɪdɪŋ bæk ˈprɛʃər", "محدودیت فشار اگزوز توربین بخار تابع بار بین ۰.۲۵ تا ۰.۵۰ bar abs با تایمر ۵ دقیقه‌ای در حفاظت MAG10EZ110.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(121, "استاندارد نام‌گذاری حلقه‌های ISA S5.1", "ISA S5.1 Loop Tagging (A–Z)", "aɪ ɛs eɪ", "استاندارد ۲۶ حرفی نقشه‌های P&ID برای تشخیص متغیر فرآیندی (P/T/F/L) و عملکرد ابزار (C/T/S/V/I).", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(122, "نقشه‌های BFD / PFD / P&ID / HAZOP", "Process Engineering Diagrams & HAZOP", "piː ɛf diː / ˈhæzɑːp", "سیر تکامل مدارک از نمای بلوکی و جریان فرآیند تا نقشه پایپینگ/ابزاردقیق و ممیزی ایمنی خطرات عملیاتی.", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(123, "کلید استاتیک و UPS مصرف حساس", "Static Switch / UPS (00BRA / 10BRA)", "ˈstætɪk swɪʧ", "سوئیچ نیمه‌هادی بدون وقفه برای تغذیه بدون پرش سرورهای DCS، حفاظت‌های رله و ابزاردقیق نیروگاه.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(124, "کوپلینگ باس‌بار در نقشه‌های SLD", "Switchgear Bus-Tie & Coupling", "bʌs taɪ", "بریکر ارتباطی بین دو نیم‌شینه ۶.۶kV یا ۴۰۰V (مانند 00BCC/00BCD و 10BBE01/02) با انتقال خودکار ATS.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(125, "کنترل سه‌عنصری سطح درام بویلر", "Three-Element Drum Level Control", "θriː ˈɛlɪmənt", "حلقه کنترلی ترکیبی سطح درام، دبی آب ورودی و دبی بخار خروجی بالای ۳۰٪ دبی برای مهار Shrink و Swell.", GlossaryCategory.STEAM_BOILER_COOLING),
     )
 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.ai.CloudTtsEngine
 import com.example.ai.DualAiRepository
 import com.example.data.AppLanguage
@@ -76,12 +77,13 @@ private val guideSteps =
     ),
     GuideStep(
       stepNumber = "۲",
-      title = "کتابخانه: آموزش جامع و درختواره تجهیزات",
-      summary = "در بخش آموزشِ کتابخانه، درختواره کاشی تجهیزات با کدگذاری دوگانه (CH-* و KKS)، تمام ۵ کتابچه PDF، واژه‌نامه طبقه‌بندی‌شده (۹۸ اصطلاح) و دیتاشیت سازندگان در دسترس است.",
+      title = "کتابخانه: ۱۶ دوره جامع PDF، درختواره کاشی و ۱۲۵ اصطلاح",
+      summary = "در بخش آموزش، ۱۶ کتابچه تخصصی PDF (V94.2، توربین بخار SGC/TSE/STC، بویلر HRSG/BFWP، کندانسور ACC، بای‌پس ASA/USP، آب‌بند MAW، درین MAL، نقشه‌های برق Key SLD، نقشه‌خوانی P&ID ISA S5.1، خورشیدی و سولارواش)، درختواره دوکده (CH-* و KKS) و واژه‌نامه ۱۲۵ اصطلاحی در دسترس است.",
       tips =
         listOf(
-          "درختواره را گام‌به‌گام باز کنید (مثلاً صنعت ← سیکل ترکیبی ← توربین ← لوب اویل ← پمپ DC) تا معرفی، دیتاشیت، بهره‌برداری و نقشه‌های P&ID، الکتریک و ابزاردقیق را ببینید.",
-          "واژه‌نامه تخصصی بر اساس نیروگاه سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک، برق و معدن/HSE تقسیم‌بندی شده است.",
+          "با فیلتر موضوعی و جستجو در دوره‌های PDF به سرفصل‌های TSE/STC، ۱۹ تریپ HRSG یا ۱۲ تریپ BFWP دسترسی مستقیم دارید و با یک لمس به تجهیز مربوطه در درختواره می‌روید.",
+          "درختواره را گام‌به‌گام باز کنید (صنعت ← سیکل ترکیبی ← بخار/بویلر/توربین ← تجهیز) تا معرفی، دیتاشیت، بهره‌برداری، تریپ‌ها و نقشه‌های P&ID، الکتریک و ابزاردقیق را ببینید.",
+          "واژه‌نامه ۱۲۵ اصطلاحی در ۶ شاخه تخصصی (سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک/سوخت، برق/ابزاردقیق و معدن/HSE) دسته‌بندی شده است.",
         ),
       icon = Icons.Rounded.MenuBook,
     ),
@@ -163,16 +165,16 @@ fun GuideScreen(
         OutlinedTextField(
           value = quickQuestion,
           onValueChange = { quickQuestion = it },
-          placeholder = { Text(if (isEn) "e.g., How to export APK or switch to OpenAI?" else "مثلاً: چطور فونت دلخواه اضافه کنم یا برنامه را اشتراک بگذارم؟") },
+          placeholder = { Text(if (isEn) "e.g., How to browse 16 PDF courses or TSE/STC tree?" else "مثلاً: چطور ۱۶ دوره PDF، معیارهای TSE یا نقشه SLD را پیدا کنم؟") },
           singleLine = true,
           modifier = Modifier.fillMaxWidth().testTag("guide_ai_input"),
         )
         Button(
           onClick = {
-            val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از استودیوی AI و بارکدخوان کتابخانه چیست؟" }
+            val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از ۱۶ دوره PDF آموزش، درختواره کاشی و بارکدخوان کتابخانه چیست؟" }
             quickLoading = true
             scope.launch {
-              val res = DualAiRepository.generateOneShot("به عنوان راهنمای اپلیکیشن چادرملو نسخه ۲۷، پاسخ دقیق و کوتاه بده:\n$q", prefs)
+              val res = DualAiRepository.generateOneShot("به عنوان راهنمای اپلیکیشن چادرملو نسخه ${BuildConfig.VERSION_NAME}، پاسخ دقیق و کوتاه بده:\n$q", prefs)
               quickAnswer = res.getOrElse { it.localizedMessage ?: "پاسخ دریافت نشد" }
               quickLoading = false
             }

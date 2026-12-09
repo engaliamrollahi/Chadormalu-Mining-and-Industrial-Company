@@ -46,8 +46,8 @@ object GitHubReleaseChecker {
           val json = JSONObject(resp.body?.string().orEmpty())
           val tag = json.optString("tag_name", "v$currentVersionName")
           val url = json.optString("html_url", "https://github.com/EngAliAmrollahi")
-          val remoteNum = tag.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 27.0
-          val localNum = currentVersionName.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 27.0
+          val remoteNum = tag.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 32.0
+          val localNum = currentVersionName.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 32.0
           val hasUpdate = remoteNum > localNum
           GitHubReleaseStatus(
             checked = true,

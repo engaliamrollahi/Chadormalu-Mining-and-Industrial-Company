@@ -1,41 +1,28 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,7 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.GlossaryTerm
-import com.example.model.PdfTrainingCourse
 import com.example.model.TrainingPdfCoursesRepository
 import com.example.model.TrainingTreeNode
 import com.example.model.TrainingTreeRepository
@@ -128,10 +114,10 @@ fun TrainingScreen(
         ),
         UnitSubSectionTileModel(
           key = TrainingSubSection.PDF_COURSES.name,
-          title = "دوره‌های ۵ کتابچه PDF",
-          subtitle = "جزوه ۱۷۱ص V94.2 • ۴۵ص خورشیدی امید • ۲۰ص سولارواش • ۸ص تئوری • مپنا",
-          summary = "تقسیم‌بندی کامل و فصلی تمام فایل‌های آموزشی ارسالی همراه با نکات کلیدی، حدود تریپ و پیوند مستقیم به تجهیز",
-          badgeText = "۵ کتابچه کامل",
+          title = "دوره‌های ۱۶ کتابچه تخصصی PDF",
+          subtitle = "توربین بخار/TSE/STC • بویلر HRSG/FWP • ACC/بای‌پس/MAW/MAL • SLD و P&ID • V94.2 • سولار",
+          summary = "پوشش خط‌به‌خط تمام ۱۹ فایل PDF فنی (توربین گاز و بخار، منطق‌های SGC/TSE/STC، بویلر، کندانسور ACC، SLD و P&ID) با پیوند مستقیم به تجهیز",
+          badgeText = "${TrainingPdfCoursesRepository.courses.size} دوره کامل",
           imageRes = R.drawable.img_solar_power_plant,
           icon = Icons.Rounded.PictureAsPdf,
           accentColor = ChadormaluAmber,
@@ -139,10 +125,10 @@ fun TrainingScreen(
         ),
         UnitSubSectionTileModel(
           key = TrainingSubSection.GLOSSARY.name,
-          title = "واژه‌نامه طبقه‌بندی‌شده (۹۸ اصطلاح)",
+          title = "واژه‌نامه طبقه‌بندی‌شده (۱۲۵ اصطلاح)",
           subtitle = "تفکیک سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک/سوخت، برق و HSE",
-          summary = "۶۳ اصطلاح غیرفنی مپنا به همراه واژگان تخصصی V94.2، سولار و معدن با تلفظ IPA و توضیح هوش مصنوعی",
-          badgeText = "۹۸ اصطلاح",
+          summary = "۱۲۵ اصطلاح تخصصی مپنا، توربین بخار TSE/STC، بویلر HRSG، کندانسور ACC، نقشه‌های P&ID/SLD و نیروگاه خورشیدی با تلفظ IPA و توضیح AI",
+          badgeText = "۱۲۵ اصطلاح",
           imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
           icon = Icons.Rounded.MenuBook,
           accentColor = EmeraldEco,
@@ -195,7 +181,7 @@ fun TrainingScreen(
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-              text = "آموزش جامع بر اساس ۵ فایل PDF (V94.2، سولار امید، سولارواش، تئوری PV و واژه‌نامه) + کد دوگانه و نقشه‌های P&ID",
+              text = "مرجع کامل ۱۶ دوره PDF (توربین گاز و بخار، TSE/STC، SGC، HRSG، ACC، MAW/MAL، برق SLD و P&ID، خورشیدی) + کد دوگانه",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -410,157 +396,3 @@ private fun TrainingTreeBrowserPane(
   }
 }
 
-@Composable
-private fun PdfCoursesPane(
-  onOpenEquipmentInTree: (String) -> Unit,
-  onAskAiCourseLesson: (PdfTrainingCourse, com.example.model.PdfLessonSection) -> Unit,
-) {
-  var expandedCourseId by rememberSaveable { mutableStateOf<String?>(TrainingPdfCoursesRepository.courses.first().id) }
-
-  Column(
-    modifier =
-      Modifier.fillMaxSize()
-        .verticalScroll(rememberScrollState())
-        .navigationBarsPadding(),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    TrainingPdfCoursesRepository.courses.forEach { course ->
-      val expanded = expandedCourseId == course.id
-      Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border =
-          BorderStroke(
-            1.2.dp,
-            if (expanded) course.accentColor.copy(alpha = 0.6f)
-            else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
-          ),
-        tonalElevation = if (expanded) 3.dp else 1.dp,
-        modifier = Modifier.fillMaxWidth().testTag("pdf_course_${course.id}"),
-      ) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(14.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth().clickable {
-              expandedCourseId = if (expanded) null else course.id
-            },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            Surface(
-              shape = RoundedCornerShape(10.dp),
-              color = course.accentColor.copy(alpha = 0.16f),
-              modifier = Modifier.size(40.dp),
-            ) {
-              Box(contentAlignment = Alignment.Center) {
-                Icon(
-                  imageVector = Icons.Rounded.PictureAsPdf,
-                  contentDescription = null,
-                  tint = course.accentColor,
-                  modifier = Modifier.size(22.dp),
-                )
-              }
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(
-                text = course.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-              Text(
-                text = "${course.pageCountBadge}  •  ${course.authorsOrOrigin}",
-                style = MaterialTheme.typography.labelSmall,
-                color = course.accentColor,
-              )
-            }
-            IconButton(
-              onClick = { expandedCourseId = if (expanded) null else course.id },
-              modifier = Modifier.minimumInteractiveComponentSize(),
-            ) {
-              Icon(
-                imageVector =
-                  if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                contentDescription = if (expanded) "بستن سرفصل‌ها" else "بازکردن سرفصل‌ها",
-              )
-            }
-          }
-
-          Text(
-            text = course.overview,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-
-          AnimatedVisibility(visible = expanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-              HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-              course.lessons.forEach { lesson ->
-                Surface(
-                  shape = RoundedCornerShape(16.dp),
-                  color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                  modifier = Modifier.fillMaxWidth(),
-                ) {
-                  Column(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                  ) {
-                    Text(
-                      text = lesson.title,
-                      style = MaterialTheme.typography.titleSmall,
-                      fontWeight = FontWeight.Bold,
-                      color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                      text = lesson.summary,
-                      style = MaterialTheme.typography.labelMedium,
-                      color = course.accentColor,
-                    )
-                    lesson.keyPoints.forEach { pt ->
-                      Text(
-                        text = "• $pt",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                      )
-                    }
-                    Row(
-                      modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                      horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                      if (lesson.relatedEquipmentCode != null) {
-                        FilledTonalButton(
-                          onClick = { onOpenEquipmentInTree(lesson.relatedEquipmentCode) },
-                          shape = RoundedCornerShape(10.dp),
-                          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                          modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
-                        ) {
-                          Icon(Icons.Rounded.AccountTree, contentDescription = null, modifier = Modifier.size(15.dp))
-                          Spacer(Modifier.width(4.dp))
-                          Text("تجهیز در درختواره", style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                        }
-                      }
-                      Button(
-                        onClick = { onAskAiCourseLesson(course, lesson) },
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
-                      ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("توضیح با AI", style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}

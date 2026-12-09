@@ -109,7 +109,7 @@ internal fun AboutChangelogAccordion(
   prefs: UserPreferencesState,
 ) {
   var sortNewestFirst by rememberSaveable { mutableStateOf(true) }
-  var expandedGroupId by rememberSaveable { mutableStateOf<Int?>(2) } // Latest group expanded inline matching Screenshot 2!
+  var expandedGroupId by rememberSaveable { mutableStateOf<Int?>(null) }
 
   val groups =
     if (sortNewestFirst) ChangelogRepository.groupedTenByTen
@@ -136,7 +136,7 @@ internal fun AboutChangelogAccordion(
           }
           Column {
             Text("تغییرات اخیر (نسخه ۱ تا ${BuildConfig.VERSION_NAME})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("تاریخچه کامل به‌روزرسانی‌ها با تاریخ • برای بستن لمس کنید", style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
+            Text(if (expanded) "تاریخچه کامل به‌روزرسانی‌ها با تاریخ • برای بستن لمس کنید" else "تاریخچه کامل به‌روزرسانی‌ها با تاریخ • برای باز کردن لمس کنید", style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
           }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -217,7 +217,7 @@ internal fun AboutChangelogAccordion(
               Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Rounded.SwapVert, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(14.dp))
                 Text(
-                  text = if (sortNewestFirst) "از ۲۷ به ۱" else "از ۱ به ۲۷",
+                  text = if (sortNewestFirst) "از ${BuildConfig.VERSION_CODE} به ۱" else "از ۱ به ${BuildConfig.VERSION_CODE}",
                   style = MaterialTheme.typography.labelSmall,
                   color = Color.White,
                 )
@@ -312,7 +312,7 @@ internal fun AboutChangelogAccordion(
                 AnimatedVisibility(visible = isGroupExpanded) {
                   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     group.entries.forEach { release ->
-                      val isLatest = release.versionNumber == 27
+                      val isLatest = release.versionNumber == BuildConfig.VERSION_CODE
                       Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = Color(0xFF132C4A),

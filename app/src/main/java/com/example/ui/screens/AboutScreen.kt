@@ -79,8 +79,10 @@ fun AboutScreen(
   val scope = rememberCoroutineScope()
   val isEn = prefs.language == AppLanguage.ENGLISH
 
+  var companyExpanded by rememberSaveable { mutableStateOf(false) }
+  var sourcesExpanded by rememberSaveable { mutableStateOf(false) }
   var featuresExpanded by rememberSaveable { mutableStateOf(false) }
-  var changelogExpanded by rememberSaveable { mutableStateOf(true) }
+  var changelogExpanded by rememberSaveable { mutableStateOf(false) }
   var permissionsExpanded by rememberSaveable { mutableStateOf(false) }
   var showCoinShowcaseDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -109,11 +111,23 @@ fun AboutScreen(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       AboutHeroDeveloperCard(
-        context = context,
-        onOpenCompanyAbout = onOpenCompanyAbout,
         onOpenCoinShowcase = { showCoinShowcaseDialog = true },
         onOpenUrl = { url -> openAboutUrl(context, url) },
         onCopyText = { label, value -> copyAboutText(context, label, value) },
+      )
+
+      AboutSpecialThanksCard()
+
+      AboutCompanyAccordion(
+        expanded = companyExpanded,
+        onToggleExpand = { companyExpanded = !companyExpanded },
+        onOpenCompanyAbout = onOpenCompanyAbout,
+        onOpenUrl = { url -> openAboutUrl(context, url) },
+      )
+
+      AboutSourcesAccordion(
+        expanded = sourcesExpanded,
+        onToggleExpand = { sourcesExpanded = !sourcesExpanded },
       )
 
       AboutFeaturesAccordion(
@@ -127,7 +141,7 @@ fun AboutScreen(
           scope.launch {
             val res =
               DualAiRepository.generateOneShot(
-                "۱۶ قابلیت کلیدی اپلیکیشن صنعتی و نیروگاهی شرکت معدنی و صنعتی چادرملو (از معدن ساغند تا نیروگاه خورشیدی و سیکل ترکیبی سرو، گالری ۲۶ تجهیز، اسکنر QR و استودیوی AI دوگانه) را در ۳ جمله جذاب و مهندسی خلاصه کن.",
+                "۱۶ قابلیت کلیدی سوپر اپلیکیشن صنعتی و نیروگاهی شرکت معدنی و صنعتی چادرملو (از معدن ساغند تا نیروگاه خورشیدی و سیکل ترکیبی سرو، آکادمی ۱۶ دوره PDF، درختواره کاشی تجهیزات با کد CH/KKS، واژه‌نامه ۱۲۵ اصطلاحی، اسکنر QR و استودیوی AI دوگانه) را در ۳ جمله جذاب و مهندسی خلاصه کن.",
                 prefs,
               )
             featuresAiOutput = res.getOrElse { it.localizedMessage ?: "خلاصه هوشمند آماده نشد." }

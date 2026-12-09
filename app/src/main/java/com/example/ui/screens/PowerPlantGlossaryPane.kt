@@ -77,7 +77,7 @@ fun PowerPlantGlossaryPane(
     OutlinedTextField(
       value = searchQuery,
       onValueChange = { searchQuery = it },
-      placeholder = { Text("جستجو در ۹۸ اصطلاح طبقه‌بندی‌شده (مثل Trip, IGV, Humming, ACCB, MLD, Solar Wash)...") },
+      placeholder = { Text("جستجو در ۱۲۵ اصطلاح طبقه‌بندی‌شده (مثل TSE, STC, MAW, MAL, ASA, ACC, ISA)...") },
       leadingIcon = {
         Icon(imageVector = Icons.Rounded.Search, contentDescription = null)
       },

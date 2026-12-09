@@ -79,118 +79,99 @@ fun HomeScreen(
     }
   }
 
-  Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+  BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    val isWide = maxWidth >= 600.dp
+    val portraitBannerHeight =
+      when {
+        maxHeight < 520.dp -> 88.dp
+        maxHeight < 620.dp -> 102.dp
+        else -> 112.dp
+      }
+
     Column(
       modifier =
         Modifier
           .widthIn(max = 900.dp)
           .fillMaxWidth()
           .verticalScroll(scrollState)
-          .padding(horizontal = 16.dp, vertical = 14.dp),
-      verticalArrangement = Arrangement.spacedBy(18.dp),
+          .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 34.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      // Super App Top Header Banner
-      Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-        modifier = Modifier.fillMaxWidth().testTag("home_super_app_banner"),
-      ) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Text(
-            text = UiText.superAppTitle(localeCtx),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.primary,
-          )
-          Text(
-            text = "پورتال جامع مجتمع معدنی، زنجیره فولاد، نیروگاه‌های خورشیدی و سیکل ترکیبی و آموزش مهندسی",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
-
       // Section 1: Main Company Complexes
-      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCrownHeader(
-          title = UiText.homeSectionsTitle(localeCtx),
-          subtitle = UiText.homeSectionsSubtitle(localeCtx),
-          icon = Icons.Rounded.Factory,
-          accentColor = MaterialTheme.colorScheme.primary,
-        )
+      SectionCrownHeader(
+        title = UiText.homeSectionsTitle(localeCtx),
+        subtitle = UiText.homeSectionsSubtitle(localeCtx),
+        icon = Icons.Rounded.Factory,
+        accentColor = MaterialTheme.colorScheme.primary,
+      )
 
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-          val isWide = maxWidth >= 600.dp
-          if (isWide) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-              StaggeredEntrance(index = 0, modifier = Modifier.weight(1f)) {
-                DivisionCard(
-                  title = "مجتمع صنعتی و شرکت‌ها",
-                  locationLabel = "اردکان • کیلومتر ۲۵ نائین + ابرکوه",
-                  summary = "نیروگاه‌ها + کچاد، غدیر ایرانیان، ارفع، پست ارفع، سی‌پی‌جی پارس و سرمد ابرکوه",
-                  badgeText = "۸ مجموعه و شرکت",
-                  imageRes = R.drawable.img_steel_plant,
-                  icon = Icons.Rounded.Factory,
-                  accentColor = MapnaCyan,
-                  testTag = "industrial_complex_card",
-                  onClick = { triggerHaptic(); onIndustrialClick() },
-                  modifier = Modifier.fillMaxWidth(),
-                )
-              }
-              StaggeredEntrance(index = 1, modifier = Modifier.weight(1f)) {
-                DivisionCard(
-                  title = "مجتمع معدنی",
-                  locationLabel = "یزد • ۱۸۰ کیلومتری شمال شرقی",
-                  summary = "استخراج سنگ‌آهن، کنسانتره ۱۰+ میلیون تن و آپاتیت",
-                  badgeText = "استخراج و فرآوری",
-                  imageRes = R.drawable.img_mining_complex,
-                  icon = Icons.Rounded.Landscape,
-                  accentColor = ChadormaluAmber,
-                  testTag = "mining_complex_card",
-                  onClick = { triggerHaptic(); onMiningClick() },
-                  modifier = Modifier.fillMaxWidth(),
-                )
-              }
-            }
-          } else {
-            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-              StaggeredEntrance(index = 0) {
-                DivisionCard(
-                  title = "مجتمع صنعتی و شرکت‌ها",
-                  locationLabel = "اردکان • کیلومتر ۲۵ نائین + ابرکوه",
-                  summary = "نیروگاه‌ها + کچاد، غدیر ایرانیان، ارفع، پست ارفع، سی‌پی‌جی پارس و سرمد ابرکوه",
-                  badgeText = "۸ مجموعه و شرکت",
-                  imageRes = R.drawable.img_steel_plant,
-                  icon = Icons.Rounded.Factory,
-                  accentColor = MapnaCyan,
-                  testTag = "industrial_complex_card",
-                  onClick = { triggerHaptic(); onIndustrialClick() },
-                  modifier = Modifier.fillMaxWidth(),
-                )
-              }
-              StaggeredEntrance(index = 1) {
-                DivisionCard(
-                  title = "مجتمع معدنی",
-                  locationLabel = "یزد • ۱۸۰ کیلومتری شمال شرقی",
-                  summary = "استخراج سنگ‌آهن، کنسانتره ۱۰+ میلیون تن و آپاتیت",
-                  badgeText = "استخراج و فرآوری",
-                  imageRes = R.drawable.img_mining_complex,
-                  icon = Icons.Rounded.Landscape,
-                  accentColor = ChadormaluAmber,
-                  testTag = "mining_complex_card",
-                  onClick = { triggerHaptic(); onMiningClick() },
-                  modifier = Modifier.fillMaxWidth(),
-                )
-              }
-            }
+      if (isWide) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+          StaggeredEntrance(index = 0, modifier = Modifier.weight(1f)) {
+            DivisionCard(
+              title = "مجتمع صنعتی و شرکت‌ها",
+              locationLabel = "اردکان • کیلومتر ۲۵ نائین + ابرکوه",
+              summary = "نیروگاه‌ها + کچاد، غدیر ایرانیان، ارفع، پست ارفع، سی‌پی‌جی پارس و سرمد ابرکوه",
+              badgeText = "۸ مجموعه و شرکت",
+              imageRes = R.drawable.img_steel_plant,
+              icon = Icons.Rounded.Factory,
+              accentColor = MapnaCyan,
+              bannerHeight = 124.dp,
+              testTag = "industrial_complex_card",
+              onClick = { triggerHaptic(); onIndustrialClick() },
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+          StaggeredEntrance(index = 1, modifier = Modifier.weight(1f)) {
+            DivisionCard(
+              title = "مجتمع معدنی",
+              locationLabel = "یزد • ۱۸۰ کیلومتری شمال شرقی",
+              summary = "استخراج سنگ‌آهن، کنسانتره ۱۰+ میلیون تن و آپاتیت",
+              badgeText = "استخراج و فرآوری",
+              imageRes = R.drawable.img_mining_complex,
+              icon = Icons.Rounded.Landscape,
+              accentColor = ChadormaluAmber,
+              bannerHeight = 124.dp,
+              testTag = "mining_complex_card",
+              onClick = { triggerHaptic(); onMiningClick() },
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+        }
+      } else {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          StaggeredEntrance(index = 0) {
+            DivisionCard(
+              title = "مجتمع صنعتی و شرکت‌ها",
+              locationLabel = "اردکان • کیلومتر ۲۵ نائین + ابرکوه",
+              summary = "نیروگاه‌ها + کچاد، غدیر ایرانیان، ارفع، پست ارفع، سی‌پی‌جی پارس و سرمد ابرکوه",
+              badgeText = "۸ مجموعه و شرکت",
+              imageRes = R.drawable.img_steel_plant,
+              icon = Icons.Rounded.Factory,
+              accentColor = MapnaCyan,
+              bannerHeight = portraitBannerHeight,
+              testTag = "industrial_complex_card",
+              onClick = { triggerHaptic(); onIndustrialClick() },
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+          StaggeredEntrance(index = 1) {
+            DivisionCard(
+              title = "مجتمع معدنی",
+              locationLabel = "یزد • ۱۸۰ کیلومتری شمال شرقی",
+              summary = "استخراج سنگ‌آهن، کنسانتره ۱۰+ میلیون تن و آپاتیت",
+              badgeText = "استخراج و فرآوری",
+              imageRes = R.drawable.img_mining_complex,
+              icon = Icons.Rounded.Landscape,
+              accentColor = ChadormaluAmber,
+              bannerHeight = portraitBannerHeight,
+              testTag = "mining_complex_card",
+              onClick = { triggerHaptic(); onMiningClick() },
+              modifier = Modifier.fillMaxWidth(),
+            )
           }
         }
       }
-
     }
   }
 }
@@ -204,6 +185,7 @@ private fun DivisionCard(
   @DrawableRes imageRes: Int,
   icon: ImageVector,
   accentColor: Color,
+  bannerHeight: androidx.compose.ui.unit.Dp,
   testTag: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -213,13 +195,13 @@ private fun DivisionCard(
     onClick = onClick,
     interactionSource = interactionSource,
     modifier = modifier.springPressScale(interactionSource).testTag(testTag),
-    shape = RoundedCornerShape(22.dp),
+    shape = RoundedCornerShape(20.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
     border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-      Box(modifier = Modifier.fillMaxWidth().height(132.dp)) {
+      Box(modifier = Modifier.fillMaxWidth().height(bannerHeight)) {
         DrawableBannerImage(
           imageRes = imageRes,
           contentDescription = title,
@@ -232,24 +214,24 @@ private fun DivisionCard(
               Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.78f))),
             ),
         )
-        Surface(shape = RoundedCornerShape(50), color = accentColor.copy(alpha = 0.92f), modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
-          Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+        Surface(shape = RoundedCornerShape(50), color = accentColor.copy(alpha = 0.92f), modifier = Modifier.align(Alignment.TopStart).padding(10.dp)) {
+          Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
             Spacer(modifier = Modifier.width(5.dp))
             Text(text = badgeText, style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
           }
         }
-        Column(modifier = Modifier.align(Alignment.BottomStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(text = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+        Column(modifier = Modifier.align(Alignment.BottomStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
           Text(text = locationLabel, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.88f))
         }
       }
-      Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text = summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text(text = summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
           Text(text = "ورود به بخش $title", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accentColor)
-          Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = accentColor, modifier = Modifier.size(18.dp))
+          Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = accentColor, modifier = Modifier.size(17.dp))
         }
       }
     }

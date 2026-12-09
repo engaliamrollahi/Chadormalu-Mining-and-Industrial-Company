@@ -23,6 +23,87 @@ object ChangelogRepository {
   val allReleases: List<ChangelogReleaseEntry> =
     listOf(
       ChangelogReleaseEntry(
+        versionNumber = 33,
+        versionLabel = "33.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۶",
+        gregorianDate = "2026-04-15",
+        headlineFa = "انتقال کامل ۱۴ کتابچه جدید به آموزش (۱۶ دوره PDF)، واژه‌نامه ۱۲۵ اصطلاحی و درختواره کامل بخار، بویلر، ACC و Key SLD",
+        headlineEn = "Full Integration of All 14 New Engineering PDFs (16 Courses), 125-Term Glossary & Steam/HRSG/ACC/SLD Tree",
+        highlightsFa =
+          listOf(
+            "افزودن ۱۱ دوره جامع جدید به کتابخانه آموزش (مجموع ۱۶ دوره PDF) با جستجو و فیلتر تخصصی: نقشه‌های Key SLD، نقشه‌خوانی P&ID ISA S5.1، کندانسور ACC (۷۹ص)، بای‌پس HP/LP (۳۴ص)، آب‌بند MAW (۲۶ص)، درین MAL (۲۵ص)، بویلر HRSG (۷۵ص)، BFWP (۲۰ص)، SGC استارت و Hood Spray (۹۱ص)، کنترل تنش TSE (۳۰ص) و کنترلر STC FM458 (۳۹ص)",
+            "گسترش درختواره کاشی تجهیزات با گره‌های کامل SGC 01–35، چهار حفاظت اصلی توربین بخار، معیارهای X1–X10 و Z1–Z5، پمپ ۵ طبقه CEP، مخزن VDT/CRT، اجکتورهای Hogging/Holding، ۱۱ خط درین MAL، ۱۹ تریپ HRSG، ۱۲ تریپ BFWP و تابلوهای برق 00BCC تا 12BBE",
+            "ارتقای واژه‌نامه طبقه‌بندی‌شده از ۹۸ به ۱۲۵ اصطلاح تخصصی با تلفظ IPA و توضیح هوش مصنوعی",
+            "به‌روزرسانی کامل بخش‌های راهنما، درباره، تنظیمات و مستندات Readme.MD مطابق نسخه ۳۳",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 32,
+        versionLabel = "32.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۵",
+        gregorianDate = "2026-04-14",
+        headlineFa = "ارتقا به سوپر اپلیکیشن چادرملو، بخش جامع آموزش با درختواره کاشی، کدگذاری دوگانه CH/زیمنس KKS و ادغام بارکد در جستجو",
+        headlineEn = "Chadormalu Super App Rebrand, Hierarchical Training Hub, Dual CH/Siemens KKS Coding & Unified Search",
+        highlightsFa =
+          listOf(
+            "به‌روزرسانی عنوان درون‌برنامه‌ای به «سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو» با حفظ نام اصلی برنامه در صفحه اپ‌های اندروید",
+            "افزودن بخش جامع «آموزش» در کتابخانه شامل درختواره کاشی تعاملی (صنعت/معدن -> واحد -> سامانه -> تجهیز) به همراه معرفی، دیتاشیت، نکات بهره‌برداری و نقشه‌های P&ID، الکتریک SLD و ابزاردقیق",
+            "انتقال و طبقه‌بندی کامل دوره‌های آموزشی ۵ کتابچه PDF فنی (توربین گاز SGT5، روغن، ترنینگ‌گیر، خورشیدی امید و سولارواش) داخل بخش آموزش",
+            "پیاده‌سازی سیستم کدگذاری دوگانه تجهیزات (کد چادرملو CH-IND/MIN-* و کد استاندارد زیمنس KKS) با پشتیبانی جستجو بر اساس هر دو کد و کدهای قبلی",
+            "دسته‌بندی تخصصی واژه‌نامه ۹۸ اصطلاحی در ۶ گروه (نیروگاه سیکل ترکیبی، خورشیدی، معدن، گندله‌سازی، احیا و فولادسازی، برق و ابزاردقیق)",
+            "ادغام کامل بارکدخوان دوربین و بارکدساز صنعتی داخل بخش جستجوی تجهیزات و ساده‌سازی باکس‌های صفحه اصلی و وضعیت بسته پیش‌فرض جزئیات تاریخچه",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 31,
+        versionLabel = "31.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۴",
+        gregorianDate = "2026-04-13",
+        headlineFa = "آپدیت کم‌حجم و تفاضلی گوگل‌پلی (AAB ABI/DPI Splits + R8 + Play In-App Updates)",
+        headlineEn = "Google Play Differential Delta Updates (AAB Splits, R8 & Play In-App Updates)",
+        highlightsFa =
+          listOf(
+            "فعال‌سازی تفکیک هوشمند معماری CPU (ABI) و تراکم نمایشگر (DPI) در بسته‌های Android App Bundle همراه با فشرده‌سازی R8",
+            "ادغام Google Play App Update SDK و کارت وضعیت آپدیت تفاضلی در بخش درباره تا هنگام انتشار نسخه جدید فقط حجم تغییرات دانلود شود",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 30,
+        versionLabel = "30.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۳",
+        gregorianDate = "2026-04-12",
+        headlineFa = "افزودن پست ۲۳۰ کیلوولت ارفع، اصلاح لوگوی سامانه‌ها و ساده‌سازی صفحه اصلی",
+        headlineEn = "230kV Arfa Substation Integration, Real Systems Logos & Home Screen Cleanup",
+        highlightsFa =
+          listOf(
+            "افزودن اطلاعات کامل فنی و موقعیت گوگل‌مپ پست ۲۳۰ کیلوولت ارفع کنار نیروگاه سرو در زیرمجموعه مجتمع صنعتی",
+            "اصلاح تصویر و لوگوی اختصاصی سامانه‌های سه‌گانه (تچاد، ورزش چادرملو و آسان خرید) مطابق وب‌سایت رسمی",
+            "حذف کادرهای اضافه خوش‌آمدگویی، دسترسی سریع واحدها و باکس محاسبات صفحه اصلی برای تمرکز بر مجتمع‌ها",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 29,
+        versionLabel = "29.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۲",
+        gregorianDate = "2026-04-11",
+        headlineFa = "همگام‌سازی نسخه انتشار گوگل‌پلی و بهبود پایداری پیکربندی",
+        headlineEn = "Google Play Release Versioning & Build Stability Update",
+        highlightsFa = listOf("تنظیم versionCode جدید برای انتشار در کنسول گوگل‌پلی و تثبیت ساختار صفحه اصلی"),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 28,
+        versionLabel = "28.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۱",
+        gregorianDate = "2026-04-10",
+        headlineFa = "تفکیک ۴ نیروگاه خورشیدی چادرملو و جداسازی کامل شرکت‌های صنعتی و فولادی با گوگل‌مپ",
+        headlineEn = "Separation of 4 Solar Power Plants & Industrial/Steel Companies with Google Maps",
+        highlightsFa =
+          listOf(
+            "تفکیک ۴ نیروگاه خورشیدی چادرملو (۱۰MW امید ترکردار، خورشیدی ثابت پرتو/امید ۲، نیروگاه خورشیدی بهاباد و ۱۰۰MW خضرآباد) هر یک در بخش مجزا همراه با لینک گوگل‌مپ و تصاویر",
+            "جداسازی کامل شرکت‌های مجتمع صنعتی و زنجیره فولاد (کچاد، ارفع، غدیر ایرانیان، سی‌پی‌جی پارس و سرمد ابرکوه) با موقعیت مکانی و جزئیات",
+          ),
+      ),
+      ChangelogReleaseEntry(
         versionNumber = 27,
         versionLabel = "27.0",
         jalaliDate = "۱۴۰۴/۰۱/۲۰",
@@ -188,11 +269,18 @@ object ChangelogRepository {
   val groupedTenByTen: List<ChangelogGroupSummary> by lazy {
     listOf(
       ChangelogGroupSummary(
+        groupIndex = 3,
+        rangeTitleFa = "نسخه‌های ۳۱ تا ۳۳ (دوره سوپر اپلیکیشن، آموزش کامل ۱۶ PDF و آپدیت تفاضلی)",
+        rangeTitleEn = "Versions 31–33 (Super App, Full 16-PDF Training & Delta Updates)",
+        shortSummaryFa = "تبدیل به سوپر اپلیکیشن چادرملو، ادغام کامل ۱۹ فایل PDF آموزشی (۱۶ دوره جامع + واژه‌نامه ۱۲۵ اصطلاحی + درختواره کاشی بخار/HRSG/ACC/SLD/P&ID)، کدگذاری دوگانه CH/زیمنس و آپدیت کم‌حجم گوگل‌پلی.",
+        entries = allReleases.filter { it.versionNumber in 31..40 },
+      ),
+      ChangelogGroupSummary(
         groupIndex = 2,
-        rangeTitleFa = "نسخه‌های ۲۱ تا ۲۷ (دوره هوش مصنوعی و کاشی ۳بعدی)",
-        rangeTitleEn = "Versions 21–27 (AI & 3D Tile Era)",
-        shortSummaryFa = "تحول رابط ۳بعدی سه‌زبانه، AI دوگانه و Cloud TTS، ۹۳ قهرمان، کتابچه کامل خورشیدی، ۱۸ اسلاید سیکل ترکیبی، کاشی‌سازی کل واحدها و سامانه‌ها.",
-        entries = allReleases.filter { it.versionNumber in 21..27 },
+        rangeTitleFa = "نسخه‌های ۲۱ تا ۳۰ (دوره خورشیدی، ۳بعدی و هوش مصنوعی دوگانه)",
+        rangeTitleEn = "Versions 21–30 (Solar, AI & 3D Tile Era)",
+        shortSummaryFa = "تفکیک ۴ نیروگاه خورشیدی و شرکت‌های صنعتی + پست ارفع، تحول رابط ۳بعدی سه‌زبانه، AI دوگانه و Cloud TTS، ۹۳ قهرمان و کاشی‌سازی کل واحدها.",
+        entries = allReleases.filter { it.versionNumber in 21..30 },
       ),
       ChangelogGroupSummary(
         groupIndex = 1,

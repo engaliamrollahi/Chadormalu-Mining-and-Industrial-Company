@@ -118,13 +118,13 @@ internal fun SettingsAdvisorCard(
         }
         Column {
           Text(
-            text = if (isEn) "AI Settings Advisor" else "مشاور هوشمند تنظیمات جمنای",
+            text = if (isEn) "AI Settings Advisor" else "مشاور هوشمند استودیو تنظیمات",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = Color.White,
           )
           Text(
-            text = if (isEn) "Recommends best model, voice, speed & battery profile" else "پیشنهاد بهترین مدل، سرعت، صدا و ظاهر بر اساس گوشی و نیاز شما",
+            text = if (isEn) "Recommends best model, voice, reading font & battery profile" else "پیشنهاد بهترین مدل AI، فونت مطالعه دوره‌های PDF، سرعت و صدا",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )
@@ -133,9 +133,9 @@ internal fun SettingsAdvisorCard(
 
       val quickPrompts =
         if (isEn) {
-          listOf("Best settings for me?", "Recommend fast model & battery", "Field inspection setup")
+          listOf("Best settings for me?", "Recommend fast model & battery", "Best font & speed for PDF study")
         } else {
-          listOf("بهترین تنظیمات برای من چیست؟", "پیشنهاد مدل و سرعت مناسب", "تنظیمات عالی برای بازدید نیروگاهی")
+          listOf("بهترین تنظیمات برای من چیست؟", "پیشنهاد مدل و سرعت مناسب", "بهترین چیدمان برای مطالعه ۱۶ دوره PDF و بازدید سایت")
         }
 
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
