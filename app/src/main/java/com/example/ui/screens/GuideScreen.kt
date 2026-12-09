@@ -77,13 +77,13 @@ private val guideSteps =
     ),
     GuideStep(
       stepNumber = "۲",
-      title = "کتابخانه: ۱۶ دوره جامع PDF، درختواره کاشی و ۱۲۵ اصطلاح",
-      summary = "در بخش آموزش، ۱۶ کتابچه تخصصی PDF (V94.2، توربین بخار SGC/TSE/STC، بویلر HRSG/BFWP، کندانسور ACC، بای‌پس ASA/USP، آب‌بند MAW، درین MAL، نقشه‌های برق Key SLD، نقشه‌خوانی P&ID ISA S5.1، خورشیدی و سولارواش)، درختواره دوکده (CH-* و KKS) و واژه‌نامه ۱۲۵ اصطلاحی در دسترس است.",
+      title = "کتابخانه: ۱۹ دوره جامع PDF، درختواره کاشی و ۱۳۵ اصطلاح",
+      summary = "در بخش آموزش، ۱۹ دوره تخصصی مبتنی بر ۲۲ فایل PDF (شامل ۳ کتاب جامع ۲۶۸، ۳۶۹ و ۵۸۹ صفحه‌ای، V94.2، توربین بخار SGC/TSE/STC/ATT، بویلر HRSG/پکمن، ACC، بای‌پس، MAW/MAL، Key SLD، P&ID ISA S5.1 و خورشیدی)، درختواره دوکده (CH-* و KKS) و واژه‌نامه ۱۳۵ اصطلاحی در دسترس است.",
       tips =
         listOf(
-          "با فیلتر موضوعی و جستجو در دوره‌های PDF به سرفصل‌های TSE/STC، ۱۹ تریپ HRSG یا ۱۲ تریپ BFWP دسترسی مستقیم دارید و با یک لمس به تجهیز مربوطه در درختواره می‌روید.",
+          "با فیلتر موضوعی و جستجو در دوره‌های PDF به سرفصل‌های کتاب ۳۶۹ صفحه‌ای مپنا، ۱۹ فصل توربین بخار ۵۸۹ صفحه‌ای، جزوه ۲۶۸ صفحه‌ای و TSE/STC دسترسی مستقیم دارید.",
           "درختواره را گام‌به‌گام باز کنید (صنعت ← سیکل ترکیبی ← بخار/بویلر/توربین ← تجهیز) تا معرفی، دیتاشیت، بهره‌برداری، تریپ‌ها و نقشه‌های P&ID، الکتریک و ابزاردقیق را ببینید.",
-          "واژه‌نامه ۱۲۵ اصطلاحی در ۶ شاخه تخصصی (سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک/سوخت، برق/ابزاردقیق و معدن/HSE) دسته‌بندی شده است.",
+          "واژه‌نامه ۱۳۵ اصطلاحی در ۶ شاخه تخصصی (سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک/سوخت، برق/ابزاردقیق و معدن/HSE) دسته‌بندی شده است.",
         ),
       icon = Icons.Rounded.MenuBook,
     ),
@@ -165,13 +165,13 @@ fun GuideScreen(
         OutlinedTextField(
           value = quickQuestion,
           onValueChange = { quickQuestion = it },
-          placeholder = { Text(if (isEn) "e.g., How to browse 16 PDF courses or TSE/STC tree?" else "مثلاً: چطور ۱۶ دوره PDF، معیارهای TSE یا نقشه SLD را پیدا کنم؟") },
+          placeholder = { Text(if (isEn) "e.g., How to browse 19 PDF courses or TSE/ATT tree?" else "مثلاً: چطور ۱۹ دوره PDF، معیارهای ATT یا دایورتر دمپر را پیدا کنم؟") },
           singleLine = true,
           modifier = Modifier.fillMaxWidth().testTag("guide_ai_input"),
         )
         Button(
           onClick = {
-            val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از ۱۶ دوره PDF آموزش، درختواره کاشی و بارکدخوان کتابخانه چیست؟" }
+            val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از ۱۹ دوره PDF آموزش، درختواره کاشی و بارکدخوان کتابخانه چیست؟" }
             quickLoading = true
             scope.launch {
               val res = DualAiRepository.generateOneShot("به عنوان راهنمای اپلیکیشن چادرملو نسخه ${BuildConfig.VERSION_NAME}، پاسخ دقیق و کوتاه بده:\n$q", prefs)

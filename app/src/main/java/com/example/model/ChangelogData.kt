@@ -23,6 +23,21 @@ object ChangelogRepository {
   val allReleases: List<ChangelogReleaseEntry> =
     listOf(
       ChangelogReleaseEntry(
+        versionNumber = 34,
+        versionLabel = "34.0",
+        jalaliDate = "۱۴۰۴/۰۱/۲۸",
+        gregorianDate = "2026-04-17",
+        headlineFa = "انتقال کامل ۳ کتاب مرجع جدید به آموزش (۱۹ دوره PDF / ۱٬۲۲۶ صفحه جدید)، واژه‌نامه ۱۳۵ اصطلاحی و عکس‌های میان‌متنی زیربخش‌ها",
+        headlineEn = "3 New Complete Engineering PDF Books (19 Courses), 135-Term Glossary & Inline Story Photos in Unit Details",
+        highlightsFa =
+          listOf(
+            "افزودن ۳ دوره جامع جدید بر اساس سه فایل مرجع ارسالی (مجموع ۱۹ دوره PDF و ۲۲ مستند): جزوه ۲۶۸ صفحه‌ای بهره‌برداری نیروگاه سیکل ترکیبی (KKS، لوب‌اویل، SFC، FUM، AVR/PSS و CBM)، کتاب ۵۸۹ صفحه‌ای بهره‌برداری توربین بخار زیمنس E-Type (۱۹ فصل کامل شامل دایورتر دمپر، ACS/MCS، ATT و بویلر کمکی پکمن) و کتاب ۳۶۹ صفحه‌ای توربین گاز مپنا O&M (۱۶ فصل + پیوست اختصارات)",
+            "افزودن ۱۰ اصطلاح تخصصی جدید از کتابچه‌های مرجع به واژه‌نامه طبقه‌بندی‌شده (ارتقا از ۱۲۵ به ۱۳۵ اصطلاح)",
+            "بهبود خوانایی، فشرده‌سازی اصولی فاصله جملات و افزودن بنرهای عکس مرتبط میان مراحل فرآیند و نکات بهره‌برداری در زیربخش‌های صفحه اصلی به‌ویژه نیروگاه سیکل ترکیبی سرو",
+            "به‌روزرسانی فهرست منابع در بخش درباره، راهنما و مستندات برنامه مطابق نسخه ۳۴",
+          ),
+      ),
+      ChangelogReleaseEntry(
         versionNumber = 33,
         versionLabel = "33.0",
         jalaliDate = "۱۴۰۴/۰۱/۲۶",
@@ -270,9 +285,9 @@ object ChangelogRepository {
     listOf(
       ChangelogGroupSummary(
         groupIndex = 3,
-        rangeTitleFa = "نسخه‌های ۳۱ تا ۳۳ (دوره سوپر اپلیکیشن، آموزش کامل ۱۶ PDF و آپدیت تفاضلی)",
-        rangeTitleEn = "Versions 31–33 (Super App, Full 16-PDF Training & Delta Updates)",
-        shortSummaryFa = "تبدیل به سوپر اپلیکیشن چادرملو، ادغام کامل ۱۹ فایل PDF آموزشی (۱۶ دوره جامع + واژه‌نامه ۱۲۵ اصطلاحی + درختواره کاشی بخار/HRSG/ACC/SLD/P&ID)، کدگذاری دوگانه CH/زیمنس و آپدیت کم‌حجم گوگل‌پلی.",
+        rangeTitleFa = "نسخه‌های ۳۱ تا ۳۴ (دوره سوپر اپلیکیشن، آموزش کامل ۱۹ PDF و آپدیت تفاضلی)",
+        rangeTitleEn = "Versions 31–34 (Super App, Full 19-PDF Training & Delta Updates)",
+        shortSummaryFa = "تبدیل به سوپر اپلیکیشن چادرملو، ادغام کامل ۲۲ فایل PDF آموزشی (۱۹ دوره جامع + کتاب‌های ۲۶۸، ۳۶۹ و ۵۸۹ صفحه‌ای + واژه‌نامه ۱۳۵ اصطلاحی)، بهبود تصاویر زیربخش‌ها و آپدیت کم‌حجم گوگل‌پلی.",
         entries = allReleases.filter { it.versionNumber in 31..40 },
       ),
       ChangelogGroupSummary(

@@ -114,9 +114,9 @@ fun TrainingScreen(
         ),
         UnitSubSectionTileModel(
           key = TrainingSubSection.PDF_COURSES.name,
-          title = "دوره‌های ۱۶ کتابچه تخصصی PDF",
-          subtitle = "توربین بخار/TSE/STC • بویلر HRSG/FWP • ACC/بای‌پس/MAW/MAL • SLD و P&ID • V94.2 • سولار",
-          summary = "پوشش خط‌به‌خط تمام ۱۹ فایل PDF فنی (توربین گاز و بخار، منطق‌های SGC/TSE/STC، بویلر، کندانسور ACC، SLD و P&ID) با پیوند مستقیم به تجهیز",
+          title = "دوره‌های ۱۹ کتابچه تخصصی PDF",
+          subtitle = "جزوه ۲۶۸ص • توربین بخار ۵۸۹ص • توربین گاز ۳۶۹ص • TSE/STC • HRSG • ACC • SLD/P&ID • سولار",
+          summary = "پوشش کامل تمام ۲۲ فایل PDF و کتابچه فنی (مبانی و لوب‌اویل ۲۶۸ص، توربین بخار ۵۸۹ص/۱۹ فصل، توربین گاز مپنا ۳۶۹ص/۱۶ فصل، SGC/TSE/STC، بویلر، ACC، SLD و P&ID) با پیوند مستقیم به تجهیز",
           badgeText = "${TrainingPdfCoursesRepository.courses.size} دوره کامل",
           imageRes = R.drawable.img_solar_power_plant,
           icon = Icons.Rounded.PictureAsPdf,
@@ -125,10 +125,10 @@ fun TrainingScreen(
         ),
         UnitSubSectionTileModel(
           key = TrainingSubSection.GLOSSARY.name,
-          title = "واژه‌نامه طبقه‌بندی‌شده (۱۲۵ اصطلاح)",
+          title = "واژه‌نامه طبقه‌بندی‌شده (۱۳۵ اصطلاح)",
           subtitle = "تفکیک سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک/سوخت، برق و HSE",
-          summary = "۱۲۵ اصطلاح تخصصی مپنا، توربین بخار TSE/STC، بویلر HRSG، کندانسور ACC، نقشه‌های P&ID/SLD و نیروگاه خورشیدی با تلفظ IPA و توضیح AI",
-          badgeText = "۱۲۵ اصطلاح",
+          summary = "۱۳۵ اصطلاح تخصصی مپنا، توربین بخار ۱۹ فصلی، توربین گاز V94.2، TSE/STC، HRSG، دایورتر، ATT، بویلر پکمن و نیروگاه خورشیدی با تلفظ IPA و توضیح AI",
+          badgeText = "۱۳۵ اصطلاح",
           imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
           icon = Icons.Rounded.MenuBook,
           accentColor = EmeraldEco,
@@ -181,7 +181,7 @@ fun TrainingScreen(
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-              text = "مرجع کامل ۱۶ دوره PDF (توربین گاز و بخار، TSE/STC، SGC، HRSG، ACC، MAW/MAL، برق SLD و P&ID، خورشیدی) + کد دوگانه",
+              text = "مرجع کامل ۱۹ دوره PDF (شامل ۳ کتاب جدید ۲۶۸، ۳۶۹ و ۵۸۹ صفحه‌ای، TSE/STC، SGC، HRSG، ACC، SLD/P&ID و خورشیدی) + کد دوگانه",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

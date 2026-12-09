@@ -1,7 +1,7 @@
 package com.example.model
 
 enum class GlossaryCategory(val label: String) {
-  ALL("همه (۱۲۵ اصطلاح)"),
+  ALL("همه (۱۳۵ اصطلاح)"),
   COMBINED_CYCLE("سیکل ترکیبی و توربین گاز V94.2"),
   SOLAR("نیروگاه خورشیدی و سولارواش"),
   STEAM_BOILER_COOLING("بویلر HRSG، بخار و خنک‌کاری"),
@@ -154,5 +154,15 @@ object PowerPlantGlossary {
       GlossaryTerm(123, "کلید استاتیک و UPS مصرف حساس", "Static Switch / UPS (00BRA / 10BRA)", "ˈstætɪk swɪʧ", "سوئیچ نیمه‌هادی بدون وقفه برای تغذیه بدون پرش سرورهای DCS، حفاظت‌های رله و ابزاردقیق نیروگاه.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
       GlossaryTerm(124, "کوپلینگ باس‌بار در نقشه‌های SLD", "Switchgear Bus-Tie & Coupling", "bʌs taɪ", "بریکر ارتباطی بین دو نیم‌شینه ۶.۶kV یا ۴۰۰V (مانند 00BCC/00BCD و 10BBE01/02) با انتقال خودکار ATS.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
       GlossaryTerm(125, "کنترل سه‌عنصری سطح درام بویلر", "Three-Element Drum Level Control", "θriː ˈɛlɪmənt", "حلقه کنترلی ترکیبی سطح درام، دبی آب ورودی و دبی بخار خروجی بالای ۳۰٪ دبی برای مهار Shrink و Swell.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(126, "دایورتر دمپر و فن‌های آب‌بند", "Diverter Damper & Seal Air Fans (MBR)", "daɪˈvɜːrtər / siːl ɛər", "والو سه‌راهه اگزوز توربین گاز بین دودکش و بویلر HRSG با حرکت ۱۰ ثانیه و تایید فشار Seal Air >45 mbar (2oo3).", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(127, "تست اتوماتیک توربین بخار", "Automatic Turbine Tester (ATT)", "ɔːtəˈmætɪk ˈtɜːrbaɪn ˈtɛstər", "آزمون خودکار سلامت و زمان بسته شدن شیرهای ESV/CV توربین بخار در حال سرویس بدون اختلال در توان خروجی ژنراتور.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(128, "بویلر کمکی پکمن نیروگاه", "Auxiliary Boiler (Packman 18 ton/hr)", "ɔːɡˈzɪliəri ˈbɔɪlər", "بویلر کمکی با ظرفیت ۱۸٬۰۰۰ kg/h در فشار ۱۶ bar-g برای تامین بخار ۲۵۰°C گلند استیم و اجکتور در استارت سرد.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(129, "سیستم خنک‌کاری اصلی و بند اسکرین", "MCS, Common Basin & Band Screen (2mm)", "kɒmən ˈbeɪsən / bænd skriːn", "مدار آب خنک‌کاری اصلی ۴۹۴ rpm با حوضچه Common Basin مجهز به آشغال‌گیر درشت ۴۰mm و توری چرخان ۲mm.", GlossaryCategory.STEAM_BOILER_COOLING),
+      GlossaryTerm(130, "پمپ پیستونی محوری صفحه کج", "Axial Piston Swash Plate Pump (160 bar)", "swɒʃ pleɪt pʌmp", "پمپ هیدرولیک با دبی متغیر کنترل‌شده با زاویه صفحه کج در مدار ۱۶۰ bar توربین گاز (MBX) و توربین بخار (MAX01).", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(131, "چرخ پلتون و نازل راه‌اندازی", "Pelton Wheel & 6 Jet Nozzles", "ˈpɛltən wiːl", "مکانیزم هیدرولیکی ترنینگ‌گیر در سیستم MBV که با ۶ نازل فشار روغن، روتور توربین را تا حدود ۶ تا ۱۵ rpm می‌چرخاند.", GlossaryCategory.MECHANICAL_FUEL),
+      GlossaryTerm(132, "تحریک استاتیک و پایدارکننده شبکه", "Static Excitation (AVR) & PSS", "ɛksaɪˈteɪʃən / piː ɛs ɛs", "سیستم تنظیم ولتاژ با دقت ۹۹.۳٪ (مدهای Q/cosφ) و پایدارکننده نوسانات فرکانس پایین شبکه (فعال بالای ۲۰ MW).", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(133, "آزمون ولتاژ شکست و آنالیز گاز ترانس", "BDV & Dissolved Gas Analysis (DGA)", "biː diː viː / diː dʒiː eɪ", "روش‌های نگهداری پیش‌گویانه (CBM) برای ارزیابی قدرت عایقی روغن ترانسفورماتور و تشخیص قوس یا داغ‌شدگی داخلی.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(134, "منحنی قابلیت بارگیری ژنراتور", "Generator Capability Curve (δ=90°)", "ˈkeɪpəˈbɪlɪti kɜːrv", "محدوده مجاز تولید توان اکتیو و راکتیو ژنراتور میان مرز حرارتی Over-Excited و مرز پایداری استاتیک δ=90°.", GlossaryCategory.ELECTRICAL_INSTRUMENTATION),
+      GlossaryTerm(135, "درب انفجاری مکش هوای ورودی", "Air Intake Explosion / Implosion Door", "ɪmˈploʊʒən dɔːr", "دریچه مکانیکی اطمینان روی داکت مکش MBL10 که در خلأ بیش از ۱۸ mbar باز می‌شود تا از تخریب بدنه فیلترها جلوگیری کند.", GlossaryCategory.COMBINED_CYCLE),
     )
 }

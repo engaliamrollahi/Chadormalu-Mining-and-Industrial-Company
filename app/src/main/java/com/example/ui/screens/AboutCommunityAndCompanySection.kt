@@ -79,7 +79,10 @@ private val appSourceReferences =
     AboutSourceReference(17, "برنامه استارت توربین بخار، حفاظت‌ها و LP Hood Spray", "فایل SGC Turbine 1.pdf — مهندس رضا علیمردانی (پاییز ۱۴۰۴)، SGC 01–35", "۸۱ صفحه"),
     AboutSourceReference(18, "سامانه کنترل تنش حرارتی توربین بخار (TSE / WIN_TS)", "فایل Turbine Stress.pdf — مهندس رضا علیمردانی (تابستان ۱۴۰۲)، X1–X10 و Z1–Z5", "۳۰ صفحه"),
     AboutSourceReference(19, "کنترلر دیجیتال توربین بخار STC و Start-Up Device", "فایل SGC Turbine Controller.pdf — مهندس رضا علیمردانی (پاییز ۱۴۰۴)، FM458", "۳۹ صفحه"),
-    AboutSourceReference(20, "پورتال و منابع رسمی شرکت معدنی و صنعتی چادرملو", "اطلاعات رسمی مجتمع‌های معدن ساغند، صنعتی اردکان، پست ارفع و سایت chadormalu.com", "مرجع رسمی"),
+    AboutSourceReference(20, "جزوه جامع دست‌نویس بهره‌برداری نیروگاه سیکل ترکیبی", "یادداشت‌های مهندسی میدانی (فروردین تا اسفند ۱۳۹۵): واحدها، KKS، لوب‌اویل، SFC، AVR/PSS، FUM و CBM", "۲۶۸ صفحه"),
+    AboutSourceReference(21, "کتاب جامع بهره‌برداری از توربین بخار سری زیمنس E-Type", "تهیه و تنظیم سید خلیل سبحانی (۱۹ فصل کامل): از E30-16 و دایورتر دمپر تا ACS/MCS، ATT و بویلر کمکی پکمن", "۵۸۹ صفحه"),
+    AboutSourceReference(22, "کتاب آموزش بهره‌برداری از توربین گاز (مپنا O&M)", "ترجمه و تألیف مهرداد اسدی‌زاده (۱۶ فصل + پیوست اختصارات): MBL10، IGV/Blow-Off، MBV/MBX، MBN/MBP و OverSpeed", "۳۶۹ صفحه"),
+    AboutSourceReference(23, "پورتال و منابع رسمی شرکت معدنی و صنعتی چادرملو", "اطلاعات رسمی مجتمع‌های معدن ساغند، صنعتی اردکان، پست ارفع و سایت chadormalu.com", "مرجع رسمی"),
   )
 
 @Composable
@@ -302,7 +305,7 @@ internal fun AboutSourcesAccordion(
           Column {
             Text("منابع", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
             Text(
-              text = if (expanded) "فهرست کامل جزوه‌ها، نقشه‌ها و کتابچه‌های مرجع • برای بستن لمس کنید" else "فهرست کامل ۱۹ فایل PDF و منابع مرجع • برای باز کردن لمس کنید",
+              text = if (expanded) "فهرست کامل جزوه‌ها، نقشه‌ها و کتابچه‌های مرجع • برای بستن لمس کنید" else "فهرست کامل ۲۲ فایل PDF و منابع مرجع • برای باز کردن لمس کنید",
               style = MaterialTheme.typography.labelSmall,
               color = Color(0xFF94A3B8),
             )

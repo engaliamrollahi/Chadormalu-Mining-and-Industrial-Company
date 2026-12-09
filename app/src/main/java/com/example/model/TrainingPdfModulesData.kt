@@ -325,11 +325,16 @@ object TrainingPdfCoursesRepository {
       buildElectricalAndPidPdfCourses() +
       buildSteamAuxPdfCourses() +
       buildHrsgAndFwpPdfCourses() +
-      buildTurbineSgcPdfCourses()
+      buildTurbineSgcPdfCourses() +
+      listOf(
+        buildDriveCcppNotebookCourse(),
+        buildDriveGasTurbineBookCourse(),
+        buildDriveSteamTurbineBookCourse(),
+      )
 }
 
 enum class PdfCourseCategory(val label: String) {
-  ALL("همه (۱۶ دوره)"),
+  ALL("همه (۱۹ دوره)"),
   STEAM_CONTROL("توربین بخار، TSE و STC"),
   HRSG_FWP("بویلر HRSG و BFWP"),
   ACC_BYPASS_AUX("ACC، بای‌پس، MAW و MAL"),
@@ -341,7 +346,8 @@ fun PdfTrainingCourse.courseCategory(): PdfCourseCategory =
   when (id) {
     "pdf_st_startup_prot",
     "pdf_st_tse_stress",
-    "pdf_st_stc_controller" -> PdfCourseCategory.STEAM_CONTROL
+    "pdf_st_stc_controller",
+    "pdf_drive_steam_book" -> PdfCourseCategory.STEAM_CONTROL
     "pdf_hrsg_startup",
     "pdf_bfwp_pump" -> PdfCourseCategory.HRSG_FWP
     "pdf_acc_condenser",

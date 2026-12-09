@@ -95,7 +95,7 @@ internal fun PdfCoursesPane(
     OutlinedTextField(
       value = searchQuery,
       onValueChange = { searchQuery = it },
-      placeholder = { Text("جستجو در ۱۶ دوره (مثل TSE, STC, MAW, MAL, HRSG, ASA, KKS, SLD)...") },
+      placeholder = { Text("جستجو در ۱۹ دوره (مثل ATT، دایورتر، پکمن، PSS، TSE، STC، HRSG، KKS)...") },
       leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
       trailingIcon = {
         if (searchQuery.isNotEmpty()) {

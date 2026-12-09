@@ -75,6 +75,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.EquipmentCatalog
 import com.example.model.EquipmentDatasheetRepository
@@ -83,6 +84,7 @@ import com.example.model.MetricSpec
 import com.example.model.UnitDetailContent
 import com.example.ui.components.CombinedCycleSlidesSection
 import com.example.ui.components.GoogleMapsLocationCard
+import com.example.ui.components.InlineStoryPhotoBanner
 import com.example.ui.components.SolarCombinerBoxSection
 import com.example.ui.components.SolarTroubleshootingSection
 import com.example.ui.components.SolarWashSection
@@ -90,6 +92,9 @@ import com.example.ui.components.StaggeredEntrance
 import com.example.ui.components.SubSectionBackBar
 import com.example.ui.components.UnitSubSectionTileModel
 import com.example.ui.components.UnitSubSectionTilesGrid
+import com.example.ui.components.unitOperationalNotePhoto
+import com.example.ui.components.unitOverviewStoryPhoto
+import com.example.ui.components.unitProcessStageDividerPhoto
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
@@ -642,6 +647,15 @@ fun UnitDetailScreen(
               }
 
               // Overview Description
+              val unitAccentColor =
+                when (estimatorMode) {
+                  PowerEstimatorMode.SOLAR, PowerEstimatorMode.SOLAR_FIXED -> SolarSunGold
+                  PowerEstimatorMode.COMBINED_CYCLE -> MapnaCyan
+                  PowerEstimatorMode.NONE -> EmeraldEco
+                }
+              val overviewStoryPhoto = remember(content.id, content.imageRes) {
+                unitOverviewStoryPhoto(content.id, content.imageRes)
+              }
               Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -649,7 +663,7 @@ fun UnitDetailScreen(
                 modifier = Modifier.fillMaxWidth(),
               ) {
                 Column(
-                  modifier = Modifier.padding(16.dp),
+                  modifier = Modifier.padding(14.dp),
                   verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                   Text(
@@ -660,13 +674,18 @@ fun UnitDetailScreen(
                   )
                   Text(
                     text = content.description,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                  InlineStoryPhotoBanner(
+                    photo = overviewStoryPhoto,
+                    accentColor = unitAccentColor,
+                    modifier = Modifier.padding(top = 2.dp),
                   )
                 }
               }
 
-              // Process Flow Timeline
+              // Process Flow Timeline with Inline Contextual Photos
               if (content.processStages.isNotEmpty()) {
                 Surface(
                   shape = RoundedCornerShape(20.dp),
@@ -675,8 +694,8 @@ fun UnitDetailScreen(
                   modifier = Modifier.fillMaxWidth(),
                 ) {
                   Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                   ) {
                     Text(
                       text = "روند عملیات و زنجیره فرآیند",
@@ -684,15 +703,15 @@ fun UnitDetailScreen(
                       fontWeight = FontWeight.Bold,
                       color = MaterialTheme.colorScheme.onSurface,
                     )
-                    content.processStages.forEach { stage ->
+                    content.processStages.forEachIndexed { stageIdx, stage ->
                       Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                       ) {
                         Box(
                           modifier =
-                            Modifier.size(28.dp)
+                            Modifier.size(26.dp)
                               .clip(CircleShape)
                               .background(MaterialTheme.colorScheme.primary),
                           contentAlignment = Alignment.Center,
@@ -704,7 +723,10 @@ fun UnitDetailScreen(
                             fontWeight = FontWeight.Bold,
                           )
                         }
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                          modifier = Modifier.weight(1f),
+                          verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
                           Text(
                             text = stage.title,
                             style = MaterialTheme.typography.titleSmall,
@@ -712,10 +734,18 @@ fun UnitDetailScreen(
                           )
                           Text(
                             text = stage.description,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.5.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                           )
                         }
+                      }
+                      val dividerPhoto = unitProcessStageDividerPhoto(content.id, stageIdx, content.imageRes)
+                      if (dividerPhoto != null && stageIdx < content.processStages.lastIndex) {
+                        InlineStoryPhotoBanner(
+                          photo = dividerPhoto,
+                          accentColor = unitAccentColor,
+                          modifier = Modifier.padding(vertical = 2.dp),
+                        )
                       }
                     }
                   }
@@ -848,7 +878,7 @@ fun UnitDetailScreen(
                             }
                             Text(
                               text = subsystem.summary,
-                              style = MaterialTheme.typography.bodyMedium,
+                              style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp),
                               color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
@@ -1005,7 +1035,11 @@ fun UnitDetailScreen(
                     )
 
                     if (opsKey == "notes") {
-                      OperationalNotesCard(notes = content.operationalNotes)
+                      OperationalNotesCard(
+                        unitId = content.id,
+                        fallbackImageRes = content.imageRes,
+                        notes = content.operationalNotes,
+                      )
                     } else {
                       SolarTroubleshootingSection()
                     }
@@ -1015,7 +1049,11 @@ fun UnitDetailScreen(
             } else {
               Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (content.operationalNotes.isNotEmpty()) {
-                  OperationalNotesCard(notes = content.operationalNotes)
+                  OperationalNotesCard(
+                    unitId = content.id,
+                    fallbackImageRes = content.imageRes,
+                    notes = content.operationalNotes,
+                  )
                 }
               }
             }
@@ -1067,7 +1105,11 @@ private fun subsystemImageRes(
 }
 
 @Composable
-private fun OperationalNotesCard(notes: List<String>) {
+private fun OperationalNotesCard(
+  unitId: String,
+  @DrawableRes fallbackImageRes: Int,
+  notes: List<String>,
+) {
   if (notes.isEmpty()) return
   Surface(
     shape = RoundedCornerShape(20.dp),
@@ -1076,8 +1118,8 @@ private fun OperationalNotesCard(notes: List<String>) {
     modifier = Modifier.fillMaxWidth().testTag("operational_notes_card"),
   ) {
     Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+      modifier = Modifier.padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
@@ -1117,9 +1159,17 @@ private fun OperationalNotesCard(notes: List<String>) {
           }
           Text(
             text = note,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.5.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
+          )
+        }
+        val inlinePhoto = unitOperationalNotePhoto(unitId, index, fallbackImageRes)
+        if (inlinePhoto != null && index < notes.lastIndex) {
+          InlineStoryPhotoBanner(
+            photo = inlinePhoto,
+            accentColor = ChadormaluAmber,
+            modifier = Modifier.padding(vertical = 2.dp),
           )
         }
       }
