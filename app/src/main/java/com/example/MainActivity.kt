@@ -8,10 +8,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -128,24 +132,37 @@ import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
 
+import androidx.compose.runtime.mutableIntStateOf
+import com.example.data.UiCelebrationEvent
+import com.example.ui.components.CelebrationConfettiOverlay
+import com.example.ui.components.CoffeeAndEnergyModal
+import com.example.ui.components.DailyCoinPacksModal
+import com.example.ui.components.HeartsStoreModal
+import com.example.ui.components.TopEconomyHudBar
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+
 private data class MainTabSpec(
   val route: AppRoute,
   val key: String,
   val labelProvider: (AppLocaleContext) -> String,
   val selectedIcon: ImageVector,
   val unselectedIcon: ImageVector,
+  val accentColor: Color,
   val testTag: String,
 )
 
+private enum class ActiveEconomyModal { NONE, COINS, HEARTS, COFFEE }
+
 private val mainTabs =
   listOf(
-    MainTabSpec(AppRoute.Home, "home", UiText::tabHome, Icons.Rounded.Home, Icons.Outlined.Home, "nav_tab_home"),
-    MainTabSpec(AppRoute.Library, "library", UiText::tabLibrary, Icons.Rounded.AutoStories, Icons.Outlined.AutoStories, "nav_tab_library"),
-    MainTabSpec(AppRoute.Systems, "systems", UiText::tabSystems, Icons.Rounded.Language, Icons.Outlined.Language, "nav_tab_systems"),
-    MainTabSpec(AppRoute.Profile, "profile", UiText::tabProfile, Icons.Rounded.Person, Icons.Outlined.Person, "nav_tab_profile"),
-    MainTabSpec(AppRoute.Guide, "guide", UiText::tabGuide, Icons.Rounded.MenuBook, Icons.Outlined.MenuBook, "nav_tab_guide"),
-    MainTabSpec(AppRoute.Settings, "settings", UiText::tabSettings, Icons.Rounded.Settings, Icons.Outlined.Settings, "nav_tab_settings"),
-    MainTabSpec(AppRoute.About, "about", UiText::tabAbout, Icons.Rounded.Info, Icons.Outlined.Info, "nav_tab_about"),
+    MainTabSpec(AppRoute.Home, "home", UiText::tabHome, Icons.Rounded.Home, Icons.Outlined.Home, Color(0xFF38BDF8), "nav_tab_home"),
+    MainTabSpec(AppRoute.Library, "library", UiText::tabLibrary, Icons.Rounded.AutoStories, Icons.Outlined.AutoStories, Color(0xFFF59E0B), "nav_tab_library"),
+    MainTabSpec(AppRoute.Systems, "systems", UiText::tabSystems, Icons.Rounded.Language, Icons.Outlined.Language, Color(0xFF10B981), "nav_tab_systems"),
+    MainTabSpec(AppRoute.Profile, "profile", UiText::tabProfile, Icons.Rounded.Person, Icons.Outlined.Person, Color(0xFFA78BFA), "nav_tab_profile"),
+    MainTabSpec(AppRoute.Guide, "guide", UiText::tabGuide, Icons.Rounded.MenuBook, Icons.Outlined.MenuBook, Color(0xFF22D3EE), "nav_tab_guide"),
+    MainTabSpec(AppRoute.Settings, "settings", UiText::tabSettings, Icons.Rounded.Settings, Icons.Outlined.Settings, Color(0xFFF472B6), "nav_tab_settings"),
+    MainTabSpec(AppRoute.About, "about", UiText::tabAbout, Icons.Rounded.Info, Icons.Outlined.Info, Color(0xFFFBBF24), "nav_tab_about"),
   )
 
 class MainActivity : ComponentActivity() {
@@ -213,6 +230,16 @@ class MainActivity : ComponentActivity() {
 
       var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
       var showExitConfirm by remember { mutableStateOf(false) }
+      var economyModal by remember { mutableStateOf(ActiveEconomyModal.NONE) }
+      var activeCelebration by remember { mutableStateOf<UiCelebrationEvent?>(null) }
+
+      LaunchedEffect(appViewModel) {
+        appViewModel.celebrations.collect { ev ->
+          activeCelebration = ev
+          val latest = appViewModel.uiState.value
+          SoundMusicEngine.playSfx(SfxEventType.WIN, latest.selectedSfxPackIndex, latest.sfxEnabled, latest.sfxVolume)
+        }
+      }
 
       CompositionLocalProvider(
         LocalLayoutDirection provides layoutDir,
@@ -227,6 +254,9 @@ class MainActivity : ComponentActivity() {
           fontChoice = prefs.fontChoice,
           customFontPath = prefs.customFontPath,
           cornerStyle = prefs.cardCornerStyle,
+          frameStyle = prefs.cardFrameStyle,
+          weatherMode = prefs.weatherMode,
+          tiles3dEnabled = prefs.tiles3dEnabled,
           speedPreset = prefs.speedPreset,
           animationLevel = prefs.animationLevel,
           graphicsQuality = prefs.graphicsQuality,
@@ -237,6 +267,8 @@ class MainActivity : ComponentActivity() {
           val navController = rememberNavController()
           val backStackEntry by navController.currentBackStackEntryAsState()
           val dest = backStackEntry?.destination
+          var lastTabIndex by rememberSaveable { mutableIntStateOf(0) }
+          var slideForward by remember { mutableStateOf(true) }
 
           val activeTabKey =
             when {
@@ -337,6 +369,9 @@ class MainActivity : ComponentActivity() {
             }
 
           fun navigateToTab(route: AppRoute) {
+            val targetIdx = mainTabs.indexOfFirst { it.route == route }.coerceAtLeast(0)
+            slideForward = targetIdx >= lastTabIndex
+            lastTabIndex = targetIdx
             SoundMusicEngine.playSfx(SfxEventType.TICK, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
             navController.navigate(route) {
               popUpTo(navController.graph.findStartDestination().id) {
@@ -350,8 +385,8 @@ class MainActivity : ComponentActivity() {
           val animMs =
             when {
               prefs.batterySaver || prefs.animationLevel == AnimationLevel.OFF -> 0
-              prefs.animationLevel == AnimationLevel.REDUCED -> (90 * prefs.speedPreset.durationScale).toInt()
-              else -> (160 * prefs.speedPreset.durationScale).toInt()
+              prefs.animationLevel == AnimationLevel.REDUCED -> (110 * prefs.speedPreset.durationScale).toInt()
+              else -> (220 * prefs.speedPreset.durationScale).toInt()
             }
 
           RoyalGeometricBackdrop {
@@ -371,7 +406,13 @@ class MainActivity : ComponentActivity() {
                       NavigationRailItem(
                         selected = selected,
                         onClick = { navigateToTab(tab.route) },
-                        icon = { Icon(if (selected) tab.selectedIcon else tab.unselectedIcon, contentDescription = label) },
+                        icon = {
+                          Icon(
+                            if (selected) tab.selectedIcon else tab.unselectedIcon,
+                            contentDescription = label,
+                            tint = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.7f),
+                          )
+                        },
                         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.testTag(tab.testTag),
                       )
@@ -392,6 +433,18 @@ class MainActivity : ComponentActivity() {
                       isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
                       onToggleBookmark = activeUnitId?.let { unitId -> { appViewModel.toggleBookmark(unitId) } },
                       showAboutAccentBadge = dest?.hasRoute<AppRoute.About>() == true,
+                      hudContent =
+                        if (isRootTab) {
+                          {
+                            TopEconomyHudBar(
+                              prefs = prefs,
+                              onOpenCoinsModal = { economyModal = ActiveEconomyModal.COINS },
+                              onOpenHeartsModal = { economyModal = ActiveEconomyModal.HEARTS },
+                              onOpenCoffeeModal = { economyModal = ActiveEconomyModal.COFFEE },
+                              onOpenLevelProfile = { navigateToTab(AppRoute.Profile) },
+                            )
+                          }
+                        } else null,
                     )
                   },
                   bottomBar = {
@@ -409,10 +462,28 @@ class MainActivity : ComponentActivity() {
                     navController = navController,
                     startDestination = AppRoute.Home,
                     modifier = Modifier.fillMaxSize(),
-                    enterTransition = { fadeIn(tween(animMs)) },
-                    exitTransition = { fadeOut(tween(animMs)) },
-                    popEnterTransition = { fadeIn(tween(animMs)) },
-                    popExitTransition = { fadeOut(tween(animMs)) },
+                    enterTransition = {
+                      if (animMs <= 0) fadeIn(tween(0))
+                      else {
+                        val sign = if (slideForward) 1 else -1
+                        fadeIn(tween(animMs)) + slideInHorizontally(tween(animMs)) { (it / 5) * sign }
+                      }
+                    },
+                    exitTransition = {
+                      if (animMs <= 0) fadeOut(tween(0))
+                      else {
+                        val sign = if (slideForward) -1 else 1
+                        fadeOut(tween(animMs)) + slideOutHorizontally(tween(animMs)) { (it / 6) * sign }
+                      }
+                    },
+                    popEnterTransition = {
+                      if (animMs <= 0) fadeIn(tween(0))
+                      else fadeIn(tween(animMs)) + slideInHorizontally(tween(animMs)) { -it / 5 }
+                    },
+                    popExitTransition = {
+                      if (animMs <= 0) fadeOut(tween(0))
+                      else fadeOut(tween(animMs)) + slideOutHorizontally(tween(animMs)) { it / 5 }
+                    },
                   ) {
                     composable<AppRoute.Home> {
                       HomeScreen(
@@ -430,7 +501,7 @@ class MainActivity : ComponentActivity() {
                       )
                     }
 
-                    composable<AppRoute.Library> { LibraryScreen(aiViewModel = aiViewModel) }
+                    composable<AppRoute.Library> { LibraryScreen(aiViewModel = aiViewModel, appViewModel = appViewModel) }
                     composable<AppRoute.Systems> {
                       SystemsScreen(
                         preferHttpForPortals = prefs.preferHttpForPortals,
@@ -629,6 +700,69 @@ class MainActivity : ComponentActivity() {
                 }
               }
             }
+            CelebrationConfettiOverlay(
+              event = activeCelebration,
+              onDismiss = { activeCelebration = null },
+            )
+          }
+
+          when (economyModal) {
+            ActiveEconomyModal.COINS ->
+              DailyCoinPacksModal(
+                prefs = prefs,
+                onClaimTier = { tierKey, amount ->
+                  appViewModel.claimDailyCoinPack(tierKey, amount) { ok ->
+                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
+                    Toast.makeText(
+                      context,
+                      if (ok) "تبریک! +$amount سکه دریافت شد" else "این بسته امروز قبلاً دریافت شده است",
+                      Toast.LENGTH_SHORT,
+                    ).show()
+                  }
+                },
+                onDismiss = { economyModal = ActiveEconomyModal.NONE },
+              )
+            ActiveEconomyModal.HEARTS ->
+              HeartsStoreModal(
+                prefs = prefs,
+                onBuyHearts = { count, cost ->
+                  appViewModel.buyHearts(count, cost) { ok ->
+                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
+                    Toast.makeText(
+                      context,
+                      if (ok) "+$count قلب اضافه شد" else "سکه کافی نیست",
+                      Toast.LENGTH_SHORT,
+                    ).show()
+                  }
+                },
+                onDismiss = { economyModal = ActiveEconomyModal.NONE },
+              )
+            ActiveEconomyModal.COFFEE ->
+              CoffeeAndEnergyModal(
+                prefs = prefs,
+                onBuyCoffee = {
+                  appViewModel.buyCoffeeBar { ok ->
+                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
+                    Toast.makeText(
+                      context,
+                      if (ok) "+۱ فنجان قهوه شارژ شد" else "فنجان قهوه پر است یا سکه کمتر از ۱۰ است",
+                      Toast.LENGTH_SHORT,
+                    ).show()
+                  }
+                },
+                onBuyEnergyDrink = {
+                  appViewModel.buyEnergyDrink { ok ->
+                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
+                    Toast.makeText(
+                      context,
+                      if (ok) "نوشابه انرژی‌زا +۱۵ خط نارنجی فعال شد!" else "نوشابه پر است یا سکه کمتر از ۱۰۰ است",
+                      Toast.LENGTH_SHORT,
+                    ).show()
+                  }
+                },
+                onDismiss = { economyModal = ActiveEconomyModal.NONE },
+              )
+            ActiveEconomyModal.NONE -> Unit
           }
 
           if (showExitConfirm) {
@@ -658,8 +792,8 @@ private fun BottomNavBar(
 ) {
   Surface(
     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-    tonalElevation = 4.dp,
-    shadowElevation = 6.dp,
+    tonalElevation = 5.dp,
+    shadowElevation = 10.dp,
     modifier = Modifier.fillMaxWidth().testTag("bottom_navigation_bar"),
   ) {
     Row(
@@ -676,10 +810,8 @@ private fun BottomNavBar(
         val label = tab.labelProvider(localeCtx)
         val tintColor by
           animateColorAsState(
-            targetValue =
-              if (selected) MaterialTheme.colorScheme.secondary
-              else MaterialTheme.colorScheme.onSurfaceVariant,
-            animationSpec = tween(120),
+            targetValue = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.72f),
+            animationSpec = tween(140),
             label = "nav_tint_${tab.key}",
           )
 
@@ -690,34 +822,47 @@ private fun BottomNavBar(
               .minimumInteractiveComponentSize()
               .clip(RoundedCornerShape(14.dp))
               .clickable { onSelectTab(tab.route) }
-              .padding(vertical = 4.dp)
+              .padding(vertical = 3.dp)
               .testTag(tab.testTag),
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-          Box(
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = if (selected) tab.accentColor.copy(alpha = 0.24f) else tab.accentColor.copy(alpha = 0.08f),
+            border = if (selected) BorderStroke(1.dp, tab.accentColor.copy(alpha = 0.7f)) else null,
+            shadowElevation = if (selected) 4.dp else 0.dp,
             modifier =
-              Modifier
-                .clip(RoundedCornerShape(50))
-                .background(
-                  if (selected) MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f)
-                  else Color.Transparent,
-                )
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center,
+              Modifier.then(
+                if (!selected) Modifier
+                else
+                  Modifier.drawBehind {
+                    drawLine(
+                      color = tab.accentColor.copy(alpha = 0.75f),
+                      start = Offset(6.dp.toPx(), size.height - 1.5.dp.toPx()),
+                      end = Offset(size.width - 6.dp.toPx(), size.height - 1.5.dp.toPx()),
+                      strokeWidth = 2.5.dp.toPx(),
+                    )
+                  },
+              ),
           ) {
-            Icon(
-              imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-              contentDescription = label,
-              tint = tintColor,
-              modifier = Modifier.size(21.dp),
-            )
+            Box(
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                contentDescription = label,
+                tint = tintColor,
+                modifier = Modifier.size(21.dp),
+              )
+            }
           }
           Text(
             text = label,
             fontSize = 9.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = tintColor,
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,

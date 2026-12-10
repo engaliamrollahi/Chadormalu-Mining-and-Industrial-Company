@@ -17,23 +17,32 @@ import com.example.data.AppLanguage
 import com.example.data.AppSpeedPreset
 import com.example.data.AvatarCategory
 import com.example.data.CardCornerStyle
+import com.example.data.CardFrameStyle
 import com.example.data.FontScaleMode
+import com.example.data.GiftCodeReward
 import com.example.data.GraphicsQuality
 import com.example.data.ThemeMode
 import com.example.data.TtsLanguageMode
 import com.example.data.TtsVoiceGender
+import com.example.data.UiCelebrationEvent
 import com.example.data.UserGender
 import com.example.data.UserPreferencesRepository
 import com.example.data.UserPreferencesState
+import com.example.data.WeatherEnvironmentMode
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -47,10 +56,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
       initialValue = UserPreferencesState(),
     )
 
+  private val _celebrations = MutableSharedFlow<UiCelebrationEvent>(extraBufferCapacity = 4)
+  val celebrations: SharedFlow<UiCelebrationEvent> = _celebrations.asSharedFlow()
+
   init {
     viewModelScope.launch {
       val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
       repository.refreshDailyEnergyIfNeeded(dayKey)
+      repository.tickCoffeeRecovery(System.currentTimeMillis(), dayKey)
+    }
+    viewModelScope.launch {
+      while (isActive) {
+        delay(15_000L)
+        val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        repository.tickCoffeeRecovery(System.currentTimeMillis(), dayKey)
+      }
     }
   }
 
@@ -187,6 +207,63 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
   fun setCardCornerStyle(style: CardCornerStyle) {
     viewModelScope.launch { repository.setCardCornerStyle(style) }
+  }
+
+  fun setCardFrameStyle(style: CardFrameStyle) {
+    viewModelScope.launch { repository.setCardFrameStyle(style) }
+  }
+
+  fun setWeatherMode(mode: WeatherEnvironmentMode) {
+    viewModelScope.launch { repository.setWeatherMode(mode) }
+  }
+
+  fun setTiles3dEnabled(enabled: Boolean) {
+    viewModelScope.launch { repository.setTiles3dEnabled(enabled) }
+  }
+
+  fun buyCoffeeBar(onResult: (Boolean) -> Unit = {}) {
+    viewModelScope.launch {
+      val ok = repository.buyCoffeeBarWithCoins(System.currentTimeMillis())
+      onResult(ok)
+    }
+  }
+
+  fun buyEnergyDrink(onResult: (Boolean) -> Unit = {}) {
+    viewModelScope.launch {
+      val ok = repository.buyEnergyDrinkWithCoins()
+      onResult(ok)
+    }
+  }
+
+  fun buyHearts(count: Int, coinCost: Int, onResult: (Boolean) -> Unit = {}) {
+    viewModelScope.launch {
+      val ok = repository.buyHeartsWithCoins(count, coinCost)
+      onResult(ok)
+    }
+  }
+
+  fun recordExamAnswer(correct: Boolean) {
+    viewModelScope.launch {
+      val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+      val newLevel = repository.recordExamAnswer(correct, dayKey)
+      if (newLevel != null) {
+        _celebrations.tryEmit(UiCelebrationEvent.LevelUp(newLevel))
+      }
+    }
+  }
+
+  fun triggerExamCelebration(title: String) {
+    _celebrations.tryEmit(UiCelebrationEvent.ExamMilestone(title))
+  }
+
+  fun redeemGiftCode(rawCode: String, onResult: (GiftCodeReward?, String) -> Unit) {
+    viewModelScope.launch {
+      val (reward, msg) = repository.redeemGiftCode(rawCode)
+      if (reward != null) {
+        _celebrations.tryEmit(UiCelebrationEvent.GiftClaimed(reward.titleFa, reward.coins, reward.xp))
+      }
+      onResult(reward, msg)
+    }
   }
 
   fun setSpeedPreset(preset: AppSpeedPreset) {

@@ -20,7 +20,9 @@ import com.example.data.AppColorPalette
 import com.example.data.AppFontChoice
 import com.example.data.AppSpeedPreset
 import com.example.data.CardCornerStyle
+import com.example.data.CardFrameStyle
 import com.example.data.GraphicsQuality
+import com.example.data.WeatherEnvironmentMode
 
 data class AppVisualConfig(
   val palette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
@@ -28,11 +30,15 @@ data class AppVisualConfig(
   val secondaryAccent: Color = ChadormaluAmber,
   val cornerRadius: Dp = 18.dp,
   val cornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
+  val frameStyle: CardFrameStyle = CardFrameStyle.QUIZ_BLUE,
+  val weatherMode: WeatherEnvironmentMode = WeatherEnvironmentMode.LEAF_FALL,
+  val tiles3dEnabled: Boolean = true,
   val speedPreset: AppSpeedPreset = AppSpeedPreset.NORMAL,
   val animationLevel: AnimationLevel = AnimationLevel.FULL,
   val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
   val batterySaver: Boolean = false,
   val hapticsEnabled: Boolean = true,
+  val isDarkTheme: Boolean = true,
 ) {
   val effectiveDurationScale: Float
     get() =
@@ -44,6 +50,52 @@ data class AppVisualConfig(
       }
 
   fun scaledDuration(baseMs: Int): Int = (baseMs * effectiveDurationScale).toInt().coerceAtLeast(0)
+
+  fun resolvedCardContainer(defaultSurface: Color): Color =
+    when (frameStyle) {
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFF103774) else Color(0xFF164A96)
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF0E4466) else Color(0xFFDBEFFE)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFF0A1931) else Color(0xFF14274E)
+      CardFrameStyle.LIGHT_GLASS ->
+        if (isDarkTheme) Color(0xFF1D3554).copy(alpha = 0.78f) else Color.White.copy(alpha = 0.84f)
+      CardFrameStyle.THEME_MATCH -> defaultSurface
+    }
+
+  fun resolvedCardBorder(accentColor: Color): Color =
+    when (frameStyle) {
+      CardFrameStyle.QUIZ_BLUE -> Color(0xFF3B82F6).copy(alpha = 0.72f)
+      CardFrameStyle.SKY_BLUE -> Color(0xFF38BDF8).copy(alpha = 0.72f)
+      CardFrameStyle.NAVY_GOLD -> Color(0xFFFBBF24).copy(alpha = 0.78f)
+      CardFrameStyle.LIGHT_GLASS -> Color.White.copy(alpha = if (isDarkTheme) 0.34f else 0.75f)
+      CardFrameStyle.THEME_MATCH -> accentColor.copy(alpha = 0.42f)
+    }
+
+  fun resolvedCardContentColor(defaultOnSurface: Color): Color =
+    when (frameStyle) {
+      CardFrameStyle.QUIZ_BLUE -> Color.White
+      CardFrameStyle.NAVY_GOLD -> Color.White
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color.White else Color(0xFF0B2545)
+      CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color.White else Color(0xFF0F172A)
+      CardFrameStyle.THEME_MATCH -> defaultOnSurface
+    }
+
+  fun resolvedCardSubtextColor(defaultVariant: Color): Color =
+    when (frameStyle) {
+      CardFrameStyle.QUIZ_BLUE -> Color(0xFFE0ECFF)
+      CardFrameStyle.NAVY_GOLD -> Color(0xFFFDE68A)
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFFE0F2FE) else Color(0xFF1E3A5F)
+      CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF334155)
+      CardFrameStyle.THEME_MATCH -> defaultVariant
+    }
+
+  fun resolvedBottomLipColor(): Color =
+    when (frameStyle) {
+      CardFrameStyle.QUIZ_BLUE -> Color(0xFF071F48)
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF06263B) else Color(0xFF7DD3FC)
+      CardFrameStyle.NAVY_GOLD -> Color(0xFFB45309)
+      CardFrameStyle.LIGHT_GLASS -> Color(0xFF0F172A).copy(alpha = 0.35f)
+      CardFrameStyle.THEME_MATCH -> RoyalWood.copy(alpha = 0.48f)
+    }
 }
 
 val LocalAppVisualConfig = compositionLocalOf { AppVisualConfig() }
@@ -122,6 +174,9 @@ fun ChadormaluTheme(
   fontChoice: AppFontChoice = AppFontChoice.VAZIRMATN,
   customFontPath: String = "",
   cornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
+  frameStyle: CardFrameStyle = CardFrameStyle.QUIZ_BLUE,
+  weatherMode: WeatherEnvironmentMode = WeatherEnvironmentMode.LEAF_FALL,
+  tiles3dEnabled: Boolean = true,
   speedPreset: AppSpeedPreset = AppSpeedPreset.NORMAL,
   animationLevel: AnimationLevel = AnimationLevel.FULL,
   graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
@@ -165,18 +220,36 @@ fun ChadormaluTheme(
   val shapes = remember(cornerStyle) { buildShapes(cornerStyle) }
 
   val visualConfig =
-    remember(palette, primaryColor, secondaryColor, cornerStyle, speedPreset, animationLevel, graphicsQuality, batterySaver, hapticsEnabled) {
+    remember(
+      darkTheme,
+      palette,
+      primaryColor,
+      secondaryColor,
+      cornerStyle,
+      frameStyle,
+      weatherMode,
+      tiles3dEnabled,
+      speedPreset,
+      animationLevel,
+      graphicsQuality,
+      batterySaver,
+      hapticsEnabled,
+    ) {
       AppVisualConfig(
         palette = palette,
         primaryAccent = primaryColor,
         secondaryAccent = secondaryColor,
         cornerRadius = cornerStyle.cornerDp.dp,
         cornerStyle = cornerStyle,
+        frameStyle = frameStyle,
+        weatherMode = weatherMode,
+        tiles3dEnabled = tiles3dEnabled,
         speedPreset = speedPreset,
         animationLevel = animationLevel,
         graphicsQuality = graphicsQuality,
         batterySaver = batterySaver,
         hapticsEnabled = hapticsEnabled,
+        isDarkTheme = darkTheme,
       )
     }
 

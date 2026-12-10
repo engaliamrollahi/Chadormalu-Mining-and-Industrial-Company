@@ -31,6 +31,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -50,13 +52,15 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.data.AnimationLevel
+import com.example.data.CardFrameStyle
 import com.example.data.GraphicsQuality
 import com.example.ui.theme.LocalAppVisualConfig
 import com.example.ui.theme.RoyalWood
 
 /**
- * Geometric turquoise-tile & warm royal-wood subtle backdrop.
- * Automatically skipped in Battery Saver or Low Graphics mode.
+ * Geometric turquoise-tile, warm royal-wood, and live weather scenery backdrop.
+ * Automatically simplified in Battery Saver or Low Graphics mode.
  */
 @Composable
 fun RoyalGeometricBackdrop(
@@ -128,18 +132,20 @@ fun RoyalGeometricBackdrop(
             },
         ),
   ) {
+    LiveWeatherSceneryOverlay(weatherMode = visual.weatherMode)
     content()
   }
 }
 
 /**
- * Elevated 3D Bevel Card inspired by Persian glazed turquoise tiles & inlaid royal wood.
+ * Elevated 3D Bevel Card supporting all 5 Frame Styles (Quiz Blue default, Sky Blue, Navy Gold, Light Glass, Theme Match),
+ * bright top highlight, deep 3D shadow lip, press sink, and optional glass shimmer.
  */
 @Composable
 fun Elevated3DBevelCard(
   modifier: Modifier = Modifier,
   accentColor: Color = MaterialTheme.colorScheme.primary,
-  containerColor: Color = MaterialTheme.colorScheme.surface,
+  containerColor: Color? = null,
   onClick: (() -> Unit)? = null,
   enableHaptics: Boolean = true,
   contentPadding: PaddingValues = PaddingValues(16.dp),
@@ -149,36 +155,46 @@ fun Elevated3DBevelCard(
   val haptics = LocalHapticFeedback.current
   val interactionSource = remember { MutableInteractionSource() }
   val isPressed by interactionSource.collectIsPressedAsState()
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
+
   val scale by
     animateFloatAsState(
-      targetValue =
-        if (isPressed && visual.effectiveDurationScale > 0f) 0.975f else 1f,
-      animationSpec =
-        spring(
-          dampingRatio = Spring.DampingRatioMediumBouncy,
-          stiffness = Spring.StiffnessMediumLow,
-        ),
+      targetValue = if (isPressed && visual.effectiveDurationScale > 0f) 0.978f else 1f,
+      animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
       label = "bevel_card_scale",
     )
 
   val cornerShape = RoundedCornerShape(visual.cornerRadius)
-  val topRim = Color.White.copy(alpha = 0.16f)
-  val bottomBevel = RoyalWood.copy(alpha = 0.42f)
+  val resolvedBg = containerColor ?: visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val resolvedBorder = visual.resolvedCardBorder(accentColor)
+  val resolvedContent =
+    if (containerColor != null && visual.frameStyle != CardFrameStyle.QUIZ_BLUE) {
+      MaterialTheme.colorScheme.onSurface
+    } else {
+      visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+    }
+
+  val topRim = Color.White.copy(alpha = if (is3d) 0.28f else 0.10f)
+  val bottomBevel = visual.resolvedBottomLipColor()
+  val pressOffsetY = if (isPressed && is3d && visual.effectiveDurationScale > 0f) 2.5f else 0f
 
   Surface(
     shape = cornerShape,
-    color = containerColor,
-    tonalElevation = if (visual.batterySaver) 1.dp else 4.dp,
-    shadowElevation = if (visual.batterySaver) 2.dp else 8.dp,
-    border = BorderStroke(1.1.dp, accentColor.copy(alpha = 0.36f)),
+    color = resolvedBg,
+    contentColor = resolvedContent,
+    tonalElevation = if (visual.batterySaver || !is3d) 1.dp else 4.dp,
+    shadowElevation = if (visual.batterySaver || !is3d) 2.dp else 10.dp,
+    border = BorderStroke(if (is3d) 1.3.dp else 1.dp, resolvedBorder),
     modifier =
       modifier
         .fillMaxWidth()
         .graphicsLayer {
           scaleX = scale
           scaleY = scale
+          translationY = pressOffsetY.dp.toPx()
         }
         .clip(cornerShape)
+        .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
         .then(
           if (onClick != null) {
             Modifier.clickable(
@@ -193,29 +209,35 @@ fun Elevated3DBevelCard(
           } else Modifier,
         ),
   ) {
-    Column(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .drawBehind {
-            // Subtle 3D top bevel highlight & bottom royal-wood shadow lip
-            drawLine(
-              color = topRim,
-              start = Offset(16.dp.toPx(), 1.dp.toPx()),
-              end = Offset(size.width - 16.dp.toPx(), 1.dp.toPx()),
-              strokeWidth = 1.5.dp.toPx(),
+    CompositionLocalProvider(LocalContentColor provides resolvedContent) {
+      Column(
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .then(
+              if (!is3d) Modifier
+              else
+                Modifier.drawBehind {
+                  // Bright upper 3D rim + deep bottom 3D bevel lip
+                  drawLine(
+                    color = topRim,
+                    start = Offset(14.dp.toPx(), 1.5.dp.toPx()),
+                    end = Offset(size.width - 14.dp.toPx(), 1.5.dp.toPx()),
+                    strokeWidth = 2.dp.toPx(),
+                  )
+                  drawLine(
+                    color = bottomBevel,
+                    start = Offset(10.dp.toPx(), size.height - 2.dp.toPx()),
+                    end = Offset(size.width - 10.dp.toPx(), size.height - 2.dp.toPx()),
+                    strokeWidth = 4.5.dp.toPx(),
+                  )
+                },
             )
-            drawLine(
-              color = bottomBevel,
-              start = Offset(14.dp.toPx(), size.height - 1.dp.toPx()),
-              end = Offset(size.width - 14.dp.toPx(), size.height - 1.dp.toPx()),
-              strokeWidth = 2.5.dp.toPx(),
-            )
-          }
-          .padding(contentPadding),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-      content = content,
-    )
+            .padding(contentPadding),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        content = content,
+      )
+    }
   }
 }
 

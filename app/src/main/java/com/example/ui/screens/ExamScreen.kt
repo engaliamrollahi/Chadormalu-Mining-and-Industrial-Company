@@ -62,10 +62,12 @@ import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
+import com.example.viewmodel.AppViewModel
 
 @Composable
 fun ExamScreen(
   onAskAi: (String) -> Unit,
+  appViewModel: AppViewModel? = null,
   modifier: Modifier = Modifier,
 ) {
   var selectedModeName by rememberSaveable { mutableStateOf(ExamQuestionMode.MULTIPLE_CHOICE.name) }
@@ -114,8 +116,11 @@ fun ExamScreen(
     }
 
   val mcqSelections = remember { mutableStateMapOf<String, Int>() }
+  val rewardedMcqIds = remember { mutableStateMapOf<String, Boolean>() }
   val descAnswers = remember { mutableStateMapOf<String, String>() }
   val descEvaluations = remember { mutableStateMapOf<String, DescriptiveEvaluationResult>() }
+  val rewardedDescIds = remember { mutableStateMapOf<String, Boolean>() }
+  var mcqMilestoneCelebrated by rememberSaveable { mutableStateOf(false) }
 
   val mcqAnsweredCount = mcqQuestions.count { mcqSelections.containsKey(it.id) }
   val mcqCorrectCount = mcqQuestions.count { q -> mcqSelections[q.id] == q.correctIndex }
@@ -282,7 +287,20 @@ fun ExamScreen(
             indexNumber = index + 1,
             question = question,
             selectedOptionIndex = mcqSelections[question.id],
-            onSelectOption = { optIdx -> mcqSelections[question.id] = optIdx },
+            onSelectOption = { optIdx ->
+              mcqSelections[question.id] = optIdx
+              if (rewardedMcqIds[question.id] != true) {
+                rewardedMcqIds[question.id] = true
+                val isCorrect = optIdx == question.correctIndex
+                appViewModel?.recordExamAnswer(isCorrect)
+                val newAnswered = mcqQuestions.count { mcqSelections.containsKey(it.id) }
+                val newCorrect = mcqQuestions.count { q -> mcqSelections[q.id] == q.correctIndex }
+                if (!mcqMilestoneCelebrated && newAnswered >= 5 && newCorrect * 100 >= newAnswered * 80) {
+                  mcqMilestoneCelebrated = true
+                  appViewModel?.triggerExamCelebration("آفرین! ثبت دقت بالای ۸۰٪ در آزمون تستی")
+                }
+              }
+            },
             onAskAi = onAskAi,
           )
         }
@@ -305,7 +323,16 @@ fun ExamScreen(
             onAnswerChange = { updated -> descAnswers[question.id] = updated },
             onEvaluateAnswer = {
               val ans = descAnswers[question.id].orEmpty()
-              descEvaluations[question.id] = ExamBankRepository.evaluateDescriptiveAnswer(ans, question)
+              val eval = ExamBankRepository.evaluateDescriptiveAnswer(ans, question)
+              descEvaluations[question.id] = eval
+              if (rewardedDescIds[question.id] != true) {
+                rewardedDescIds[question.id] = true
+                val passed = eval.scorePercent >= 50
+                appViewModel?.recordExamAnswer(passed)
+                if (eval.scorePercent >= 85) {
+                  appViewModel?.triggerExamCelebration("پاسخ تشریحی تحسین‌برانگیز (${eval.scorePercent}٪ انطباق)")
+                }
+              }
             },
             onAskAi = onAskAi,
           )

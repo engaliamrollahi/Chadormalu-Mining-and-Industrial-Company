@@ -85,6 +85,9 @@ fun AboutScreen(
   var changelogExpanded by rememberSaveable { mutableStateOf(false) }
   var permissionsExpanded by rememberSaveable { mutableStateOf(false) }
   var showCoinShowcaseDialog by rememberSaveable { mutableStateOf(false) }
+  var showRulesDialog by rememberSaveable { mutableStateOf(false) }
+  var showGiftCodeDialog by rememberSaveable { mutableStateOf(false) }
+  var showFaqDialog by rememberSaveable { mutableStateOf(false) }
 
   var featuresAiLoading by rememberSaveable { mutableStateOf(false) }
   var featuresAiOutput by rememberSaveable { mutableStateOf("") }
@@ -114,6 +117,12 @@ fun AboutScreen(
         onOpenCoinShowcase = { showCoinShowcaseDialog = true },
         onOpenUrl = { url -> openAboutUrl(context, url) },
         onCopyText = { label, value -> copyAboutText(context, label, value) },
+      )
+
+      AboutQuickActionRow(
+        onOpenRules = { showRulesDialog = true },
+        onOpenGiftCode = { showGiftCodeDialog = true },
+        onOpenFaq = { showFaqDialog = true },
       )
 
       AboutSpecialThanksCard()
@@ -259,6 +268,22 @@ fun AboutScreen(
       },
       onDismiss = { showCoinShowcaseDialog = false },
     )
+  }
+
+  if (showRulesDialog) {
+    AboutRulesDialog(onDismiss = { showRulesDialog = false })
+  }
+
+  if (showGiftCodeDialog) {
+    AboutGiftCodeDialog(
+      prefs = prefs,
+      onRedeem = { code, cb -> appViewModel.redeemGiftCode(code, cb) },
+      onDismiss = { showGiftCodeDialog = false },
+    )
+  }
+
+  if (showFaqDialog) {
+    AboutFaqDialog(onDismiss = { showFaqDialog = false })
   }
 }
 

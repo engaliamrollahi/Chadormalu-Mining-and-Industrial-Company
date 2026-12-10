@@ -32,6 +32,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,7 +42,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.AnimationLevel
+import com.example.data.CardFrameStyle
+import com.example.data.GraphicsQuality
 import com.example.ui.screens.DrawableBannerImage
+import com.example.ui.theme.LocalAppVisualConfig
 
 data class UnitSubSectionTileModel(
   val key: String,
@@ -180,23 +186,56 @@ fun UnitSubSectionTilesGrid(
   }
 }
 
+
 @Composable
 fun UnitSubSectionPhotoCard(
   tile: UnitSubSectionTileModel,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val visual = LocalAppVisualConfig.current
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
   val interactionSource = remember { MutableInteractionSource() }
+  val container = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val borderColor = visual.resolvedCardBorder(tile.accentColor)
+  val subtextColor = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+  val actionColor =
+    if (visual.frameStyle == CardFrameStyle.QUIZ_BLUE || visual.frameStyle == CardFrameStyle.NAVY_GOLD) {
+      Color(0xFFFBBF24)
+    } else {
+      tile.accentColor
+    }
+
   Card(
     onClick = onClick,
     interactionSource = interactionSource,
-    modifier = modifier.springPressScale(interactionSource).testTag(tile.testTag),
-    shape = RoundedCornerShape(22.dp),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-    border = BorderStroke(1.dp, tile.accentColor.copy(alpha = 0.35f)),
+    modifier =
+      modifier
+        .springPressScale(interactionSource)
+        .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
+        .testTag(tile.testTag),
+    shape = RoundedCornerShape(visual.cornerRadius),
+    colors = CardDefaults.cardColors(containerColor = container),
+    elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) 7.dp else 2.dp),
+    border = BorderStroke(if (is3d) 1.3.dp else 1.dp, borderColor),
   ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .then(
+            if (!is3d) Modifier
+            else
+              Modifier.drawBehind {
+                drawLine(
+                  color = visual.resolvedBottomLipColor(),
+                  start = Offset(10.dp.toPx(), size.height - 2.dp.toPx()),
+                  end = Offset(size.width - 10.dp.toPx(), size.height - 2.dp.toPx()),
+                  strokeWidth = 4.dp.toPx(),
+                )
+              },
+          ),
+    ) {
       Box(
         modifier = Modifier.fillMaxWidth().height(132.dp),
       ) {
@@ -272,11 +311,11 @@ fun UnitSubSectionPhotoCard(
         Text(
           text = tile.summary,
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = subtextColor,
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
+        HorizontalDivider(color = borderColor.copy(alpha = 0.35f))
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -286,12 +325,12 @@ fun UnitSubSectionPhotoCard(
             text = "ورود به بخش ${tile.title}",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = tile.accentColor,
+            color = actionColor,
           )
           Icon(
             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
             contentDescription = null,
-            tint = tile.accentColor,
+            tint = actionColor,
             modifier = Modifier.size(18.dp),
           )
         }

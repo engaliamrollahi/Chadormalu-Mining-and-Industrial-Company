@@ -36,10 +36,14 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.MonetizationOn
+import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -78,6 +82,7 @@ import com.example.ai.DualAiRepository
 import com.example.ai.SmartGreetingHelper
 import com.example.data.AppLanguage
 import com.example.data.FirebaseSyncRepository
+import com.example.data.LevelEconomyHelper
 import com.example.data.UserGender
 import com.example.data.UserPreferencesState
 import com.example.model.AppSectionRoute
@@ -189,54 +194,91 @@ fun ProfileScreen(
         }
       }
 
-      // Coins & Daily 15-Slot Orange Energy Soda Bar
+      // Coins, Level XP, Hearts & Coffee/Energy Bar
+      val currentLevel = LevelEconomyHelper.levelForXp(prefs.totalXp)
+      val xpInLevel = LevelEconomyHelper.xpProgressInLevel(prefs.totalXp)
+      val xpRatio = (xpInLevel.toFloat() / LevelEconomyHelper.XP_PER_LEVEL.toFloat()).coerceIn(0f, 1f)
+
       Elevated3DBevelCard(accentColor = Color(0xFFF97316), contentPadding = PaddingValues(14.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(Icons.Rounded.MonetizationOn, contentDescription = null, tint = ChadormaluAmber)
             Text(text = "${prefs.coins} سکه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ChadormaluAmber)
           }
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Color(0xFFF97316))
-            Text(text = "انرژی نوشابه: ${prefs.energy} / ۱۵", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFF97316))
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+              Icon(Icons.Rounded.Favorite, contentDescription = null, tint = Color(0xFFFB7185), modifier = Modifier.size(17.dp))
+              Text(text = "${prefs.hearts}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFFB7185))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+              Icon(Icons.Rounded.LocalCafe, contentDescription = null, tint = Color(0xFF60A5FA), modifier = Modifier.size(17.dp))
+              Text(text = "${prefs.coffeeEnergy}/10", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF93C5FD))
+            }
+            if (prefs.energyDrinkExtra > 0) {
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Color(0xFFF97316), modifier = Modifier.size(17.dp))
+                Text(text = "+${prefs.energyDrinkExtra}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFF97316))
+              }
+            }
           }
         }
 
-        // 15-slot orange bar
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(16.dp))
+            Text(text = "سطح $currentLevel (Lv.$currentLevel)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+          }
+          Text(text = "$xpInLevel / ${LevelEconomyHelper.XP_PER_LEVEL} XP", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFDE68A))
+        }
+        LinearProgressIndicator(
+          progress = { xpRatio },
+          color = Color(0xFFFBBF24),
+          trackColor = Color.Black.copy(alpha = 0.25f),
+          modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
+        )
+
+        // 10-slot Coffee + 15-slot Orange Energy Drink bar
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-          repeat(15) { idx ->
-            val filled = idx < prefs.energy
+          repeat(10) { idx ->
+            val hasDrinkOverlay = idx < prefs.energyDrinkExtra
+            val filledCoffee = idx < prefs.coffeeEnergy
+            val slotColor =
+              when {
+                hasDrinkOverlay -> Color(0xFFF97316)
+                filledCoffee -> Color(0xFF38BDF8)
+                else -> MaterialTheme.colorScheme.surfaceVariant
+              }
             Box(
               modifier =
                 Modifier
                   .weight(1f)
-                  .height(10.dp)
+                  .height(9.dp)
                   .clip(RoundedCornerShape(4.dp))
-                  .background(if (filled) Color(0xFFF97316) else MaterialTheme.colorScheme.surfaceVariant),
+                  .background(slotColor),
             )
           }
         }
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
           Text(
-            text = "شارژ روزانه خودکار + جایزه بازدید واحدها و دستاوردها",
+            text = "شارژ افزایشی قهوه + پرشدن خودکار به ۱۰ در زمان لول‌آپ",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
           )
           OutlinedButton(
             onClick = {
-              appViewModel.buyEnergyRefillWithCoins { ok ->
+              appViewModel.buyCoffeeBar { ok ->
                 Toast.makeText(
                   context,
-                  if (ok) "+۵ انرژی با ۳۰ سکه شارژ شد" else "انرژی پر است یا سکه کمتر از ۳۰ است",
+                  if (ok) "+۱ قهوه با ۱۰ سکه اضافه شد" else "قهوه پر است یا سکه کمتر از ۱۰ است",
                   Toast.LENGTH_SHORT,
                 ).show()
               }
             },
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
           ) {
-            Text("+۵ انرژی (۳۰ 🪙)", style = MaterialTheme.typography.labelSmall)
+            Text("+۱ قهوه (۱۰ 🪙)", style = MaterialTheme.typography.labelSmall)
           }
         }
       }
@@ -376,10 +418,19 @@ fun ProfileScreen(
         badgeText = "${prefs.unlockedAchievements.size}/100",
       )
 
+      val examAccuracy =
+        if (prefs.examsAnswered > 0) ((prefs.examsCorrect.toFloat() / prefs.examsAnswered.toFloat()) * 100f).toInt()
+        else 0
+
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ProfileStatCard(Icons.Rounded.Explore, MapnaCyan, "$visitedCount / $totalUnits", "واحدهای بررسی‌شده", Modifier.weight(1f))
         ProfileStatCard(Icons.Rounded.Bookmark, ChadormaluAmber, "${bookmarkedUnits.size}", "واحدهای نشان‌شده", Modifier.weight(1f))
         ProfileStatCard(Icons.Rounded.AutoAwesome, EmeraldEco, "${prefs.aiQueriesCount}", "پرسش‌های AI", Modifier.weight(1f))
+      }
+
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ProfileStatCard(Icons.Rounded.Quiz, Color(0xFF38BDF8), "${prefs.examsAnswered}", "سوالات آزمون پاسخ‌داده", Modifier.weight(1f))
+        ProfileStatCard(Icons.Rounded.Star, Color(0xFFFBBF24), "$examAccuracy٪ (${prefs.examsCorrect})", "دقت پاسخ‌های آزمون", Modifier.weight(1f))
       }
 
       Elevated3DBevelCard(accentColor = EmeraldEco, contentPadding = PaddingValues(14.dp)) {
@@ -395,7 +446,7 @@ fun ProfileScreen(
             onClick = {
               aiCoachLoading = true
               scope.launch {
-                val prompt = "یک تحلیل کارنامه مربیگری برای کاربر ${prefs.userName} بنویس: واحدهای بازدیدشده=$visitedCount از $totalUnits، سکه=${prefs.coins}، پرسش AI=${prefs.aiQueriesCount}، دستاوردها=${prefs.unlockedAchievements.size}/100. دو پیشنهاد گام بعدی بده."
+                val prompt = "یک تحلیل کارنامه مربیگری برای کاربر ${prefs.userName} بنویس: سطح=$currentLevel، XP کل=${prefs.totalXp}، واحدهای بازدیدشده=$visitedCount از $totalUnits، سوالات آزمون=${prefs.examsAnswered} (دقت $examAccuracy٪)، سکه=${prefs.coins}، پرسش AI=${prefs.aiQueriesCount}، دستاوردها=${prefs.unlockedAchievements.size}/100. دو پیشنهاد گام بعدی بده."
                 val res = DualAiRepository.generateOneShot(prompt, prefs)
                 aiCoachText = res.getOrElse { it.localizedMessage ?: "تحلیل در دسترس نیست" }
                 aiCoachLoading = false

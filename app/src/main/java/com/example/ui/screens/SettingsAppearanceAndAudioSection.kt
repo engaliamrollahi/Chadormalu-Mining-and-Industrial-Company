@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FolderOpen
@@ -191,6 +192,18 @@ internal fun SettingsThemePaletteContent(
       )
     }
   }
+
+  SettingsFrameStylePicker(
+    selectedStyle = prefs.cardFrameStyle,
+    isEn = isEn,
+    onSelect = appViewModel::setCardFrameStyle,
+  )
+
+  SettingsWeatherEnvironmentPicker(
+    selectedWeather = prefs.weatherMode,
+    isEn = isEn,
+    onSelect = appViewModel::setWeatherMode,
+  )
 }
 
 @Composable
@@ -459,9 +472,54 @@ internal fun SettingsAudioAndHapticsContent(
     testTag = "music_switch",
   )
 
-  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
     Text("بلندی صدای موزیک:", style = MaterialTheme.typography.labelMedium, color = SettingsStudioColors.BodyText)
-    Text("${(prefs.musicVolume * 100).roundToInt()}٪", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = SettingsStudioColors.CyanAccent)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      val musicMuted = !prefs.musicEnabled || prefs.musicVolume <= 0.01f
+      Surface(
+        onClick = {
+          if (musicMuted) {
+            appViewModel.setMusicEnabled(true)
+            if (prefs.musicVolume <= 0.01f) appViewModel.setMusicVolume(0.45f)
+          } else {
+            appViewModel.setMusicEnabled(false)
+          }
+        },
+        shape = RoundedCornerShape(50),
+        color = if (musicMuted) Color(0xFF281620) else Color(0xFF0E2D2C),
+        border = BorderStroke(1.dp, if (musicMuted) Color(0xFFF87171) else Color(0xFF34D399)),
+        modifier = Modifier.minimumInteractiveComponentSize().testTag("music_mute_pill"),
+      ) {
+        Row(
+          modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          Icon(
+            imageVector = if (musicMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+            contentDescription = if (musicMuted) "باصدا" else "بی‌صدا",
+            tint = if (musicMuted) Color(0xFFFCA5A5) else Color(0xFF6EE7B7),
+            modifier = Modifier.size(14.dp),
+          )
+          Text(
+            text = if (musicMuted) "بی‌صدا" else "باصدا",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (musicMuted) Color(0xFFFCA5A5) else Color(0xFF6EE7B7),
+          )
+        }
+      }
+      Text(
+        text = "${(prefs.musicVolume * 100).roundToInt()}٪",
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
+        color = SettingsStudioColors.CyanAccent,
+      )
+    }
   }
   Slider(
     value = prefs.musicVolume,
@@ -557,9 +615,54 @@ internal fun SettingsAudioAndHapticsContent(
     testTag = "sfx_switch",
   )
 
-  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
     Text("بلندی افکت‌های صوتی:", style = MaterialTheme.typography.labelMedium, color = SettingsStudioColors.BodyText)
-    Text("${(prefs.sfxVolume * 100).roundToInt()}٪", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = SettingsStudioColors.CyanAccent)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      val sfxMuted = !prefs.sfxEnabled || prefs.sfxVolume <= 0.01f
+      Surface(
+        onClick = {
+          if (sfxMuted) {
+            appViewModel.setSfxEnabled(true)
+            if (prefs.sfxVolume <= 0.01f) appViewModel.setSfxVolume(0.70f)
+          } else {
+            appViewModel.setSfxEnabled(false)
+          }
+        },
+        shape = RoundedCornerShape(50),
+        color = if (sfxMuted) Color(0xFF281620) else Color(0xFF0E2D2C),
+        border = BorderStroke(1.dp, if (sfxMuted) Color(0xFFF87171) else Color(0xFF34D399)),
+        modifier = Modifier.minimumInteractiveComponentSize().testTag("sfx_mute_pill"),
+      ) {
+        Row(
+          modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          Icon(
+            imageVector = if (sfxMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+            contentDescription = if (sfxMuted) "باصدا" else "بی‌صدا",
+            tint = if (sfxMuted) Color(0xFFFCA5A5) else Color(0xFF6EE7B7),
+            modifier = Modifier.size(14.dp),
+          )
+          Text(
+            text = if (sfxMuted) "بی‌صدا" else "باصدا",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (sfxMuted) Color(0xFFFCA5A5) else Color(0xFF6EE7B7),
+          )
+        }
+      }
+      Text(
+        text = "${(prefs.sfxVolume * 100).roundToInt()}٪",
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
+        color = SettingsStudioColors.CyanAccent,
+      )
+    }
   }
   Slider(
     value = prefs.sfxVolume,

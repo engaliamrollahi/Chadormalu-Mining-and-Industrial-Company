@@ -40,6 +40,7 @@ import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
 import com.example.viewmodel.AiAssistantViewModel
+import com.example.viewmodel.AppViewModel
 
 private enum class LibrarySubTab(val title: String, val testTag: String) {
   TRAINING("آموزش جامع و درختی", "library_tab_training"),
@@ -51,6 +52,7 @@ private enum class LibrarySubTab(val title: String, val testTag: String) {
 @Composable
 fun LibraryScreen(
   aiViewModel: AiAssistantViewModel,
+  appViewModel: AppViewModel? = null,
   modifier: Modifier = Modifier,
 ) {
   var activeTabName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -76,9 +78,9 @@ fun LibraryScreen(
         UnitSubSectionTileModel(
           key = LibrarySubTab.TRAINING.name,
           title = "آموزش و درختواره تجهیزات",
-          subtitle = "درخت کاشی (CH & KKS)، ۵ کتابچه PDF، ۹۸ واژه‌نامه طبقه‌بندی‌شده و دیتاشیت",
+          subtitle = "درخت کاشی (CH & KKS)، ۱۹ دوره PDF تمام‌متن، ۱۳۵ واژه‌نامه و دیتاشیت",
           summary = "از صنعت/معدن ← سیکل ترکیبی/خورشیدی ← لوب اویل ← پمپ DC با معرفی، بهره‌برداری و نقشه‌های P&ID، الکتریک و ابزاردقیق",
-          badgeText = "آموزش + ۵ PDF",
+          badgeText = "آموزش + ۱۹ PDF",
           imageRes = R.drawable.img_combined_cycle_plant,
           icon = Icons.Rounded.School,
           accentColor = EmeraldEco,
@@ -179,6 +181,7 @@ fun LibraryScreen(
 
               LibrarySubTab.EXAM ->
                 ExamScreen(
+                  appViewModel = appViewModel,
                   onAskAi = { prompt ->
                     pendingAiPrompt = prompt
                     activeTabName = LibrarySubTab.AI_CHAT.name

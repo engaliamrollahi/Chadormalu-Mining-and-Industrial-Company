@@ -202,9 +202,20 @@ data class UserPreferencesState(
   // Economy & Progress
   val coins: Int = 120,
   val energy: Int = 15,
+  val hearts: Int = 5,
+  val coffeeEnergy: Int = 10,
+  val energyDrinkExtra: Int = 0,
+  val lastCoffeeRecoveryMs: Long = 0L,
+  val dailyCoffeeRecoveryDay: String = "",
+  val dailyCoffeeRecoveryCount: Int = 0,
+  val totalXp: Int = 1650,
   val lastEnergyDayKey: String = "",
   val dailyClaimedCoinDay: String = "",
   val dailyClaimedCoinTiers: Set<String> = emptySet(),
+  val claimedGiftCodes: Set<String> = emptySet(),
+  val examsAnswered: Int = 0,
+  val examsCorrect: Int = 0,
+  val dailyChallengeDay: String = "",
   val aiQueriesCount: Int = 0,
   val bookmarkedUnits: Set<String> = emptySet(),
   val visitedUnits: Set<String> = emptySet(),
@@ -221,6 +232,9 @@ data class UserPreferencesState(
   val customFontDisplayName: String = "",
   val fontScaleMode: FontScaleMode = FontScaleMode.NORMAL,
   val cardCornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
+  val cardFrameStyle: CardFrameStyle = CardFrameStyle.QUIZ_BLUE,
+  val weatherMode: WeatherEnvironmentMode = WeatherEnvironmentMode.LEAF_FALL,
+  val tiles3dEnabled: Boolean = true,
 
   // Performance & Battery
   val speedPreset: AppSpeedPreset = AppSpeedPreset.NORMAL,
@@ -278,9 +292,20 @@ class UserPreferencesRepository(private val context: Context) {
 
     val COINS = intPreferencesKey("coins")
     val ENERGY = intPreferencesKey("energy")
+    val HEARTS = intPreferencesKey("hearts")
+    val COFFEE_ENERGY = intPreferencesKey("coffee_energy")
+    val ENERGY_DRINK_EXTRA = intPreferencesKey("energy_drink_extra")
+    val LAST_COFFEE_RECOVERY_MS = longPreferencesKey("last_coffee_recovery_ms")
+    val DAILY_COFFEE_DAY = stringPreferencesKey("daily_coffee_day")
+    val DAILY_COFFEE_COUNT = intPreferencesKey("daily_coffee_count")
+    val TOTAL_XP = intPreferencesKey("total_xp")
     val LAST_ENERGY_DAY = stringPreferencesKey("last_energy_day")
     val DAILY_COIN_DAY = stringPreferencesKey("daily_coin_day")
     val DAILY_COIN_TIERS = stringSetPreferencesKey("daily_coin_tiers")
+    val CLAIMED_GIFT_CODES = stringSetPreferencesKey("claimed_gift_codes")
+    val EXAMS_ANSWERED = intPreferencesKey("exams_answered")
+    val EXAMS_CORRECT = intPreferencesKey("exams_correct")
+    val DAILY_CHALLENGE_DAY = stringPreferencesKey("daily_challenge_day")
     val AI_QUERIES_COUNT = intPreferencesKey("ai_queries_count")
     val BOOKMARKED_UNITS = stringSetPreferencesKey("bookmarked_units")
     val VISITED_UNITS = stringSetPreferencesKey("visited_units")
@@ -296,6 +321,9 @@ class UserPreferencesRepository(private val context: Context) {
     val CUSTOM_FONT_NAME = stringPreferencesKey("custom_font_name")
     val FONT_SCALE = stringPreferencesKey("font_scale")
     val CORNER_STYLE = stringPreferencesKey("corner_style")
+    val CARD_FRAME_STYLE = stringPreferencesKey("card_frame_style")
+    val WEATHER_MODE = stringPreferencesKey("weather_mode")
+    val TILES_3D_ENABLED = booleanPreferencesKey("tiles_3d_enabled")
 
     val SPEED_PRESET = stringPreferencesKey("speed_preset")
     val ANIMATION_LEVEL = stringPreferencesKey("animation_level")
@@ -349,9 +377,20 @@ class UserPreferencesRepository(private val context: Context) {
         playGamesLinked = prefs[Keys.PLAY_GAMES_LINKED] ?: false,
         coins = prefs[Keys.COINS] ?: 120,
         energy = (prefs[Keys.ENERGY] ?: 15).coerceIn(0, 15),
+        hearts = (prefs[Keys.HEARTS] ?: 5).coerceIn(0, 99),
+        coffeeEnergy = (prefs[Keys.COFFEE_ENERGY] ?: 10).coerceIn(0, LevelEconomyHelper.MAX_COFFEE),
+        energyDrinkExtra = (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0).coerceIn(0, LevelEconomyHelper.MAX_ENERGY_DRINK_EXTRA),
+        lastCoffeeRecoveryMs = prefs[Keys.LAST_COFFEE_RECOVERY_MS] ?: 0L,
+        dailyCoffeeRecoveryDay = prefs[Keys.DAILY_COFFEE_DAY] ?: "",
+        dailyCoffeeRecoveryCount = prefs[Keys.DAILY_COFFEE_COUNT] ?: 0,
+        totalXp = (prefs[Keys.TOTAL_XP] ?: 1650).coerceAtLeast(0),
         lastEnergyDayKey = prefs[Keys.LAST_ENERGY_DAY] ?: "",
         dailyClaimedCoinDay = prefs[Keys.DAILY_COIN_DAY] ?: "",
         dailyClaimedCoinTiers = prefs[Keys.DAILY_COIN_TIERS] ?: emptySet(),
+        claimedGiftCodes = prefs[Keys.CLAIMED_GIFT_CODES] ?: emptySet(),
+        examsAnswered = prefs[Keys.EXAMS_ANSWERED] ?: 0,
+        examsCorrect = prefs[Keys.EXAMS_CORRECT] ?: 0,
+        dailyChallengeDay = prefs[Keys.DAILY_CHALLENGE_DAY] ?: "",
         aiQueriesCount = prefs[Keys.AI_QUERIES_COUNT] ?: 0,
         bookmarkedUnits = prefs[Keys.BOOKMARKED_UNITS] ?: emptySet(),
         visitedUnits = prefs[Keys.VISITED_UNITS] ?: emptySet(),
@@ -366,6 +405,9 @@ class UserPreferencesRepository(private val context: Context) {
         customFontDisplayName = prefs[Keys.CUSTOM_FONT_NAME] ?: "",
         fontScaleMode = enumOrDefault(prefs[Keys.FONT_SCALE], FontScaleMode.NORMAL),
         cardCornerStyle = enumOrDefault(prefs[Keys.CORNER_STYLE], CardCornerStyle.STANDARD),
+        cardFrameStyle = enumOrDefault(prefs[Keys.CARD_FRAME_STYLE], CardFrameStyle.QUIZ_BLUE),
+        weatherMode = enumOrDefault(prefs[Keys.WEATHER_MODE], WeatherEnvironmentMode.LEAF_FALL),
+        tiles3dEnabled = prefs[Keys.TILES_3D_ENABLED] ?: true,
         speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.NORMAL),
         animationLevel = enumOrDefault(prefs[Keys.ANIMATION_LEVEL], AnimationLevel.FULL),
         graphicsQuality = enumOrDefault(prefs[Keys.GRAPHICS_QUALITY], GraphicsQuality.HIGH),
@@ -568,8 +610,191 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { it[Keys.FONT_SCALE] = mode.name }
   }
 
+  suspend fun tickCoffeeRecovery(nowMs: Long, dayKey: String) {
+    context.dataStore.edit { prefs ->
+      val savedDay = prefs[Keys.DAILY_COFFEE_DAY] ?: ""
+      var recCount = if (savedDay == dayKey) (prefs[Keys.DAILY_COFFEE_COUNT] ?: 0) else 0
+      if (savedDay != dayKey) {
+        prefs[Keys.DAILY_COFFEE_DAY] = dayKey
+        prefs[Keys.DAILY_COFFEE_COUNT] = 0
+      }
+
+      var coffee = (prefs[Keys.COFFEE_ENERGY] ?: LevelEconomyHelper.MAX_COFFEE).coerceIn(0, LevelEconomyHelper.MAX_COFFEE)
+      if (coffee >= LevelEconomyHelper.MAX_COFFEE) {
+        prefs[Keys.LAST_COFFEE_RECOVERY_MS] = 0L
+        return@edit
+      }
+
+      var lastMs = prefs[Keys.LAST_COFFEE_RECOVERY_MS] ?: 0L
+      if (lastMs <= 0L) {
+        prefs[Keys.LAST_COFFEE_RECOVERY_MS] = nowMs
+        return@edit
+      }
+
+      while (coffee < LevelEconomyHelper.MAX_COFFEE) {
+        val waitMs = LevelEconomyHelper.nextRecoveryMinutes(recCount) * 60_000L
+        if (nowMs - lastMs >= waitMs) {
+          lastMs += waitMs
+          coffee++
+          recCount++
+        } else {
+          break
+        }
+      }
+      prefs[Keys.COFFEE_ENERGY] = coffee
+      prefs[Keys.DAILY_COFFEE_COUNT] = recCount
+      prefs[Keys.LAST_COFFEE_RECOVERY_MS] = if (coffee >= LevelEconomyHelper.MAX_COFFEE) 0L else lastMs
+      prefs[Keys.ENERGY] = (coffee + (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0)).coerceIn(0, 15)
+    }
+  }
+
+  suspend fun buyCoffeeBarWithCoins(nowMs: Long): Boolean {
+    var ok = false
+    context.dataStore.edit { prefs ->
+      val coins = prefs[Keys.COINS] ?: 120
+      val coffee = (prefs[Keys.COFFEE_ENERGY] ?: LevelEconomyHelper.MAX_COFFEE).coerceIn(0, LevelEconomyHelper.MAX_COFFEE)
+      if (coins >= 10 && coffee < LevelEconomyHelper.MAX_COFFEE) {
+        prefs[Keys.COINS] = coins - 10
+        val nextCoffee = coffee + 1
+        prefs[Keys.COFFEE_ENERGY] = nextCoffee
+        prefs[Keys.LAST_COFFEE_RECOVERY_MS] = if (nextCoffee >= LevelEconomyHelper.MAX_COFFEE) 0L else nowMs
+        prefs[Keys.ENERGY] = (nextCoffee + (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0)).coerceIn(0, 15)
+        ok = true
+      }
+    }
+    return ok
+  }
+
+  suspend fun buyEnergyDrinkWithCoins(): Boolean {
+    var ok = false
+    context.dataStore.edit { prefs ->
+      val coins = prefs[Keys.COINS] ?: 120
+      val extra = (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0).coerceIn(0, LevelEconomyHelper.MAX_ENERGY_DRINK_EXTRA)
+      if (coins >= 100 && extra < LevelEconomyHelper.MAX_ENERGY_DRINK_EXTRA) {
+        prefs[Keys.COINS] = coins - 100
+        val nextExtra = (extra + 15).coerceAtMost(LevelEconomyHelper.MAX_ENERGY_DRINK_EXTRA)
+        prefs[Keys.ENERGY_DRINK_EXTRA] = nextExtra
+        val coffee = (prefs[Keys.COFFEE_ENERGY] ?: LevelEconomyHelper.MAX_COFFEE).coerceIn(0, LevelEconomyHelper.MAX_COFFEE)
+        prefs[Keys.ENERGY] = (coffee + nextExtra).coerceIn(0, 15)
+        ok = true
+      }
+    }
+    return ok
+  }
+
+  suspend fun buyHeartsWithCoins(heartsCount: Int, coinCost: Int): Boolean {
+    var ok = false
+    context.dataStore.edit { prefs ->
+      val coins = prefs[Keys.COINS] ?: 120
+      if (coins >= coinCost) {
+        prefs[Keys.COINS] = coins - coinCost
+        prefs[Keys.HEARTS] = ((prefs[Keys.HEARTS] ?: 5) + heartsCount).coerceAtMost(99)
+        ok = true
+      }
+    }
+    return ok
+  }
+
+  /** Awards XP (and optional coins), returning the new level if the user leveled up (and auto-refilling Coffee to 10). */
+  suspend fun awardXpAndCoins(xpDelta: Int, coinsDelta: Int): Int? {
+    var leveledUpTo: Int? = null
+    context.dataStore.edit { prefs ->
+      val oldXp = (prefs[Keys.TOTAL_XP] ?: 1650).coerceAtLeast(0)
+      val newXp = oldXp + xpDelta.coerceAtLeast(0)
+      val oldLevel = LevelEconomyHelper.levelForXp(oldXp)
+      val newLevel = LevelEconomyHelper.levelForXp(newXp)
+      prefs[Keys.TOTAL_XP] = newXp
+      if (coinsDelta != 0) {
+        prefs[Keys.COINS] = ((prefs[Keys.COINS] ?: 120) + coinsDelta).coerceAtLeast(0)
+      }
+      if (newLevel > oldLevel) {
+        prefs[Keys.COFFEE_ENERGY] = LevelEconomyHelper.MAX_COFFEE
+        prefs[Keys.LAST_COFFEE_RECOVERY_MS] = 0L
+        prefs[Keys.ENERGY] = (LevelEconomyHelper.MAX_COFFEE + (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0)).coerceIn(0, 15)
+        leveledUpTo = newLevel
+      }
+    }
+    return leveledUpTo
+  }
+
+  suspend fun recordExamAnswer(correct: Boolean, dayKey: String): Int? {
+    var leveledUpTo: Int? = null
+    context.dataStore.edit { prefs ->
+      val answered = (prefs[Keys.EXAMS_ANSWERED] ?: 0) + 1
+      val correctCount = (prefs[Keys.EXAMS_CORRECT] ?: 0) + if (correct) 1 else 0
+      prefs[Keys.EXAMS_ANSWERED] = answered
+      prefs[Keys.EXAMS_CORRECT] = correctCount
+      if (correct && (prefs[Keys.DAILY_CHALLENGE_DAY] ?: "") != dayKey) {
+        prefs[Keys.DAILY_CHALLENGE_DAY] = dayKey
+      }
+      val xpGain = if (correct) 45 else 15
+      val coinGain = if (correct) 10 else 2
+      val oldXp = (prefs[Keys.TOTAL_XP] ?: 1650).coerceAtLeast(0)
+      val newXp = oldXp + xpGain
+      val oldLevel = LevelEconomyHelper.levelForXp(oldXp)
+      val newLevel = LevelEconomyHelper.levelForXp(newXp)
+      prefs[Keys.TOTAL_XP] = newXp
+      prefs[Keys.COINS] = (prefs[Keys.COINS] ?: 120) + coinGain
+      if (newLevel > oldLevel) {
+        prefs[Keys.COFFEE_ENERGY] = LevelEconomyHelper.MAX_COFFEE
+        prefs[Keys.LAST_COFFEE_RECOVERY_MS] = 0L
+        prefs[Keys.ENERGY] = (LevelEconomyHelper.MAX_COFFEE + (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0)).coerceIn(0, 15)
+        leveledUpTo = newLevel
+      }
+    }
+    return leveledUpTo
+  }
+
+  suspend fun consumeHeart(): Boolean {
+    var ok = false
+    context.dataStore.edit { prefs ->
+      val current = prefs[Keys.HEARTS] ?: 5
+      if (current > 0) {
+        prefs[Keys.HEARTS] = current - 1
+        ok = true
+      }
+    }
+    return ok
+  }
+
+  suspend fun redeemGiftCode(rawCode: String): Pair<GiftCodeReward?, String> {
+    val reward = GiftCodeCatalog.findReward(rawCode)
+      ?: return null to "کد جایزه نامعتبر است. کد نمونه: new یا SARV38"
+    var statusMsg = ""
+    var claimedReward: GiftCodeReward? = null
+    context.dataStore.edit { prefs ->
+      val used = prefs[Keys.CLAIMED_GIFT_CODES] ?: emptySet()
+      if (reward.code in used) {
+        statusMsg = "این کد جایزه قبلاً روی این دستگاه فعال شده است."
+      } else {
+        prefs[Keys.CLAIMED_GIFT_CODES] = used + reward.code
+        prefs[Keys.COINS] = (prefs[Keys.COINS] ?: 120) + reward.coins
+        prefs[Keys.HEARTS] = ((prefs[Keys.HEARTS] ?: 5) + reward.hearts).coerceAtMost(99)
+        val nextCoffee = ((prefs[Keys.COFFEE_ENERGY] ?: 10) + reward.coffee).coerceAtMost(LevelEconomyHelper.MAX_COFFEE)
+        prefs[Keys.COFFEE_ENERGY] = nextCoffee
+        val oldXp = (prefs[Keys.TOTAL_XP] ?: 1650).coerceAtLeast(0)
+        prefs[Keys.TOTAL_XP] = oldXp + reward.xp
+        claimedReward = reward
+        statusMsg = "${reward.titleFa} با موفقیت فعال شد!"
+      }
+    }
+    return claimedReward to statusMsg
+  }
+
   suspend fun setCardCornerStyle(style: CardCornerStyle) {
     context.dataStore.edit { it[Keys.CORNER_STYLE] = style.name }
+  }
+
+  suspend fun setCardFrameStyle(style: CardFrameStyle) {
+    context.dataStore.edit { it[Keys.CARD_FRAME_STYLE] = style.name }
+  }
+
+  suspend fun setWeatherMode(mode: WeatherEnvironmentMode) {
+    context.dataStore.edit { it[Keys.WEATHER_MODE] = mode.name }
+  }
+
+  suspend fun setTiles3dEnabled(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.TILES_3D_ENABLED] = enabled }
   }
 
   suspend fun setSpeedPreset(preset: AppSpeedPreset) {
@@ -747,6 +972,9 @@ class UserPreferencesRepository(private val context: Context) {
       prefs.remove(Keys.CUSTOM_FONT_NAME)
       prefs.remove(Keys.FONT_SCALE)
       prefs.remove(Keys.CORNER_STYLE)
+      prefs.remove(Keys.CARD_FRAME_STYLE)
+      prefs.remove(Keys.WEATHER_MODE)
+      prefs.remove(Keys.TILES_3D_ENABLED)
       prefs.remove(Keys.SPEED_PRESET)
       prefs.remove(Keys.ANIMATION_LEVEL)
       prefs.remove(Keys.GRAPHICS_QUALITY)
@@ -768,6 +996,13 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       prefs.remove(Keys.COINS)
       prefs.remove(Keys.ENERGY)
+      prefs.remove(Keys.HEARTS)
+      prefs.remove(Keys.COFFEE_ENERGY)
+      prefs.remove(Keys.ENERGY_DRINK_EXTRA)
+      prefs.remove(Keys.TOTAL_XP)
+      prefs.remove(Keys.EXAMS_ANSWERED)
+      prefs.remove(Keys.EXAMS_CORRECT)
+      prefs.remove(Keys.CLAIMED_GIFT_CODES)
       prefs.remove(Keys.AI_QUERIES_COUNT)
       prefs.remove(Keys.BOOKMARKED_UNITS)
       prefs.remove(Keys.VISITED_UNITS)

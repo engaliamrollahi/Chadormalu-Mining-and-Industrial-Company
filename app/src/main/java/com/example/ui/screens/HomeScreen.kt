@@ -54,6 +54,18 @@ import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.MapnaCyan
 
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import com.example.data.AnimationLevel
+import com.example.data.CardFrameStyle
+import com.example.data.GraphicsQuality
+import com.example.data.LevelEconomyHelper
+import com.example.ui.components.Elevated3DBevelCard
+import com.example.ui.components.shimmerSheen
+import com.example.ui.theme.LocalAppVisualConfig
+
 @Composable
 fun HomeScreen(
   prefs: UserPreferencesState = UserPreferencesState(),
@@ -72,6 +84,9 @@ fun HomeScreen(
   val scrollState = rememberScrollState()
   val haptics = LocalHapticFeedback.current
   val localeCtx = LocalAppLocale.current
+  val level = LevelEconomyHelper.levelForXp(prefs.totalXp)
+  val accuracy =
+    if (prefs.examsAnswered == 0) 0 else ((prefs.examsCorrect * 100f) / prefs.examsAnswered).toInt()
 
   fun triggerHaptic() {
     if (hapticsEnabled) {
@@ -97,6 +112,60 @@ fun HomeScreen(
           .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 34.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+      // Compact 3D Beveled Hero Summary Strip
+      Elevated3DBevelCard(
+        accentColor = MapnaCyan,
+        onClick = { triggerHaptic(); onAiStudioClick() },
+        modifier = Modifier.testTag("home_quick_ai_card"),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            Surface(shape = RoundedCornerShape(12.dp), color = ChadormaluAmber.copy(alpha = 0.2f), modifier = Modifier.size(40.dp)) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(22.dp))
+              }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+              Text(
+                text = "خوش آمدید ${prefs.userName} • سطح $level",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+              )
+              Text(
+                text =
+                  if (prefs.examsAnswered > 0) "دقت آزمون: $accuracy٪ • ${prefs.visitedUnits.size} واحد بررسی‌شده"
+                  else "دستیار دوگانه جمنای آماده پاسخگویی فنی و راهنمایی میدانی است",
+                style = MaterialTheme.typography.labelSmall,
+                color = LocalAppVisualConfig.current.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant),
+              )
+            }
+          }
+          Surface(
+            onClick = { triggerHaptic(); onPowerShowcaseClick() },
+            shape = RoundedCornerShape(12.dp),
+            color = MapnaCyan.copy(alpha = 0.22f),
+            border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.6f)),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              Icon(Icons.Rounded.Bolt, contentDescription = "نمودار تولید برق", tint = Color(0xFFFBBF24), modifier = Modifier.size(16.dp))
+              Text("۶۲۲ MW", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+          }
+        }
+      }
+
       // Section 1: Main Company Complexes
       SectionCrownHeader(
         title = UiText.homeSectionsTitle(localeCtx),
@@ -190,17 +259,49 @@ private fun DivisionCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val visual = LocalAppVisualConfig.current
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
   val interactionSource = remember { MutableInteractionSource() }
+  val container = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val borderColor = visual.resolvedCardBorder(accentColor)
+  val subtextColor = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+  val actionColor =
+    if (visual.frameStyle == CardFrameStyle.QUIZ_BLUE || visual.frameStyle == CardFrameStyle.NAVY_GOLD) {
+      Color(0xFFFBBF24)
+    } else {
+      accentColor
+    }
+
   Card(
     onClick = onClick,
     interactionSource = interactionSource,
-    modifier = modifier.springPressScale(interactionSource).testTag(testTag),
-    shape = RoundedCornerShape(20.dp),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+    modifier =
+      modifier
+        .springPressScale(interactionSource)
+        .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
+        .testTag(testTag),
+    shape = RoundedCornerShape(visual.cornerRadius),
+    colors = CardDefaults.cardColors(containerColor = container),
+    elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) 7.dp else 2.dp),
+    border = BorderStroke(if (is3d) 1.3.dp else 1.dp, borderColor),
   ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .then(
+            if (!is3d) Modifier
+            else
+              Modifier.drawBehind {
+                drawLine(
+                  color = visual.resolvedBottomLipColor(),
+                  start = Offset(10.dp.toPx(), size.height - 2.dp.toPx()),
+                  end = Offset(size.width - 10.dp.toPx(), size.height - 2.dp.toPx()),
+                  strokeWidth = 4.5.dp.toPx(),
+                )
+              },
+          ),
+    ) {
       Box(modifier = Modifier.fillMaxWidth().height(bannerHeight)) {
         DrawableBannerImage(
           imageRes = imageRes,
@@ -227,11 +328,11 @@ private fun DivisionCard(
         }
       }
       Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text(text = summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
+        Text(text = summary, style = MaterialTheme.typography.bodySmall, color = subtextColor, maxLines = 2)
+        HorizontalDivider(color = borderColor.copy(alpha = 0.35f))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-          Text(text = "ورود به بخش $title", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accentColor)
-          Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = accentColor, modifier = Modifier.size(17.dp))
+          Text(text = "ورود به بخش $title", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = actionColor)
+          Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = actionColor, modifier = Modifier.size(17.dp))
         }
       }
     }

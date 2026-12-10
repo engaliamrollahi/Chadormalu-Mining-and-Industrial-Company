@@ -119,12 +119,12 @@ internal fun SettingsSpeedAndBatteryContent(
 
   StudioToggleRow(
     icon = Icons.Rounded.ViewInAr,
-    title = "کادرها و کاشی‌های سه‌بعدی",
-    subtitle = "افزودن عمق سه‌بعدی، لبه پایینی و درخشش سطح به کارت‌ها و کاشی‌های برنامه",
-    checked = prefs.graphicsQuality != GraphicsQuality.LOW,
-    onCheckedChange = { enabled ->
-      appViewModel.setGraphicsQuality(if (enabled) GraphicsQuality.HIGH else GraphicsQuality.LOW)
-    },
+    title = if (isEn) "3D Beveled Cards & Tiles" else "کادرها و کاشی‌های سه‌بعدی",
+    subtitle =
+      if (isEn) "Top bright rim, bottom shadow lip, press sink & shimmer sheen"
+      else "افزودن عمق سه‌بعدی، لبه پایینی و درخشش سطح به کارت‌ها و کاشی‌های برنامه",
+    checked = prefs.tiles3dEnabled,
+    onCheckedChange = appViewModel::setTiles3dEnabled,
     testTag = "tiles_3d_switch",
   )
 

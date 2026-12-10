@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -84,6 +85,7 @@ enum class SettingsCategory(
   ALL("همه بخش‌ها", "All", Icons.Rounded.Apps),
   AI("هوش مصنوعی", "AI Studio", Icons.Rounded.AutoAwesome),
   APPEARANCE("ظاهر و فونت", "Theme & Font", Icons.Rounded.Palette),
+  SPEED_BATTERY("سرعت و باتری", "Speed & Battery", Icons.Rounded.Speed),
   SOUND("صدا و لرزش", "Audio & Haptics", Icons.Rounded.LibraryMusic),
   LANGUAGE("زبان و رفتار", "Language & Behavior", Icons.Rounded.Translate),
   SHARE_RESET("اشتراک و بازنشانی", "Share & Reset", Icons.Rounded.Share),
@@ -157,7 +159,7 @@ fun SettingsScreen(
     expandAppearance = cat == SettingsCategory.APPEARANCE
     expandFonts = cat == SettingsCategory.APPEARANCE
     expandSound = cat == SettingsCategory.SOUND
-    expandSpeedBattery = false
+    expandSpeedBattery = cat == SettingsCategory.SPEED_BATTERY
     expandLanguage = cat == SettingsCategory.LANGUAGE
     expandShareExport = cat == SettingsCategory.SHARE_RESET
   }
@@ -235,8 +237,8 @@ fun SettingsScreen(
       // 2. Theme, Brightness & 11 Color Palettes Accordion
       if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.APPEARANCE) {
         StudioAccordionCard(
-          title = if (isEn) "Theme, Brightness & 11 Palettes" else "ظاهر، تم و پالت رنگی (۱۱ پالت)",
-          subtitle = "${prefs.themeMode.labelFa} • ${prefs.colorPalette.titleFa} • ${prefs.cardCornerStyle.titleFa}",
+          title = if (isEn) "Theme, Frame Styles & Weather (11 Palettes)" else "ظاهر، قاب‌های ۳بعدی و آب‌وهوای زنده",
+          subtitle = "${prefs.colorPalette.titleFa} • ${prefs.cardFrameStyle.titleFa} • ${prefs.weatherMode.titleFa}",
           icon = Icons.Rounded.Palette,
           iconTint = Color(0xFFF472B6),
           expanded = expandAppearance,
@@ -278,14 +280,14 @@ fun SettingsScreen(
       }
 
       // 5. Speed, Animations, 3D Tiles & Battery Accordion
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.APPEARANCE) {
+      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.APPEARANCE || activeFilter == SettingsCategory.SPEED_BATTERY) {
         val animDesc =
           when (prefs.animationLevel) {
             AnimationLevel.FULL -> "کامل و جذاب"
             AnimationLevel.REDUCED -> "کاهش‌یافته"
             AnimationLevel.OFF -> "خاموش"
           }
-        val tileDesc = if (prefs.graphicsQuality != GraphicsQuality.LOW) "کاشی سه‌بعدی" else "نمای سبک"
+        val tileDesc = if (prefs.tiles3dEnabled && prefs.graphicsQuality != GraphicsQuality.LOW) "کاشی سه‌بعدی" else "نمای سبک"
         StudioAccordionCard(
           title = if (isEn) "Speed, Motion, 3D & Battery" else "سرعت، انیمیشن، سه‌بعدی و باتری",
           subtitle = "${prefs.speedPreset.titleFa} ⚡ • $animDesc • $tileDesc",
