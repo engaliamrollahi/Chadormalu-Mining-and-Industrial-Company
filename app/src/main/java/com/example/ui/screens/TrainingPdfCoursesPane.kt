@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
@@ -63,8 +64,33 @@ internal fun PdfCoursesPane(
   onAskAiCourseLesson: (PdfTrainingCourse, PdfLessonSection) -> Unit,
 ) {
   var expandedCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+  var activeReaderCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+  var activeReaderLessonId by rememberSaveable { mutableStateOf<String?>(null) }
   var selectedCategory by rememberSaveable { mutableStateOf(PdfCourseCategory.ALL) }
   var searchQuery by rememberSaveable { mutableStateOf("") }
+
+  val activeReaderCourse =
+    remember(activeReaderCourseId) {
+      activeReaderCourseId?.let { cId ->
+        TrainingPdfCoursesRepository.courses.firstOrNull { it.id == cId }
+      }
+    }
+  val activeReaderLesson =
+    remember(activeReaderCourse, activeReaderLessonId) {
+      activeReaderCourse?.lessons?.firstOrNull { it.id == activeReaderLessonId }
+    }
+
+  if (activeReaderCourse != null && activeReaderLesson != null) {
+    PdfLessonFullReaderView(
+      course = activeReaderCourse,
+      lesson = activeReaderLesson,
+      onClose = { activeReaderLessonId = null },
+      onSelectLesson = { nextOrPrev -> activeReaderLessonId = nextOrPrev.id },
+      onOpenEquipmentInTree = onOpenEquipmentInTree,
+      onAskAiCourseLesson = onAskAiCourseLesson,
+    )
+    return
+  }
 
   val filteredCourses =
     remember(selectedCategory, searchQuery) {
@@ -220,11 +246,16 @@ internal fun PdfCoursesPane(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
               HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
               course.lessons.forEach { lesson ->
+                val openLessonReader = {
+                  activeReaderCourseId = course.id
+                  activeReaderLessonId = lesson.id
+                }
                 Surface(
+                  onClick = openLessonReader,
                   shape = RoundedCornerShape(16.dp),
                   color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                  modifier = Modifier.fillMaxWidth(),
+                  border = BorderStroke(1.dp, course.accentColor.copy(alpha = 0.28f)),
+                  modifier = Modifier.fillMaxWidth().testTag("pdf_lesson_card_${lesson.id}"),
                 ) {
                   Column(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -241,15 +272,34 @@ internal fun PdfCoursesPane(
                       style = MaterialTheme.typography.labelMedium,
                       color = course.accentColor,
                     )
-                    lesson.keyPoints.forEach { pt ->
+                    lesson.keyPoints.take(2).forEach { pt ->
                       Text(
                         text = "• $pt",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                       )
                     }
+                    Button(
+                      onClick = openLessonReader,
+                      shape = RoundedCornerShape(11.dp),
+                      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                      colors = ButtonDefaults.buttonColors(containerColor = course.accentColor),
+                      modifier =
+                        Modifier.fillMaxWidth()
+                          .padding(top = 4.dp)
+                          .minimumInteractiveComponentSize()
+                          .testTag("pdf_lesson_open_${lesson.id}"),
+                    ) {
+                      Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                      Spacer(Modifier.width(6.dp))
+                      Text(
+                        text = "مطالعه متن کامل و جدول‌بندی فصل",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                      )
+                    }
                     Row(
-                      modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                      modifier = Modifier.fillMaxWidth(),
                       horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                       if (lesson.relatedEquipmentCode != null) {

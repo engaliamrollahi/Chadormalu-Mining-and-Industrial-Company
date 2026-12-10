@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,11 +37,13 @@ import com.example.ui.components.UnitSubSectionTileModel
 import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
+import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
 import com.example.viewmodel.AiAssistantViewModel
 
 private enum class LibrarySubTab(val title: String, val testTag: String) {
   TRAINING("آموزش جامع و درختی", "library_tab_training"),
+  EXAM("آزمون و ارزشیابی تخصصی (تستی و تشریحی)", "library_tab_exam"),
   SEARCH("جستجوی تجهیزات، بارکدخوان و بارکدساز", "library_tab_search"),
   AI_CHAT("دستیار هوش مصنوعی", "library_tab_ai"),
 }
@@ -80,6 +83,17 @@ fun LibraryScreen(
           icon = Icons.Rounded.School,
           accentColor = EmeraldEco,
           testTag = LibrarySubTab.TRAINING.testTag,
+        ),
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.EXAM.name,
+          title = "آزمون و ارزشیابی تخصصی",
+          subtitle = "دو بخش مجزای تستی چهارگزینه‌ای و تشریحی با فیلترهای ۵ سطحی",
+          summary = "فیلتر دقیق از صنعتی/معدنی تا نیروگاه ← سیکل ترکیبی ← گازی ← لوب اویل و تصحیح هوشمند یا با AI",
+          badgeText = "تستی + تشریحی",
+          imageRes = R.drawable.img_arfa_substation,
+          icon = Icons.Rounded.Quiz,
+          accentColor = IronTerracotta,
+          testTag = LibrarySubTab.EXAM.testTag,
         ),
         UnitSubSectionTileModel(
           key = LibrarySubTab.SEARCH.name,
@@ -128,8 +142,8 @@ fun LibraryScreen(
           UnitSubSectionTilesGrid(
             unitTitle = "کتابخانه و آموزش چادرملو",
             tiles = libraryTiles,
-            headerTitle = "بخش‌های کتابخانه، آموزش و ابزارها",
-            headerSubtitle = "آموزش جامع، جستجوی دوگانه با بارکد ابزاردقیق و دستیار هوش مصنوعی را انتخاب کنید",
+            headerTitle = "بخش‌های کتابخانه، آموزش و آزمون",
+            headerSubtitle = "آموزش جامع، آزمون تستی و تشریحی فیلتردار، جستجوی دوگانه با بارکد و دستیار هوشمند را انتخاب کنید",
             onSelectTile = { tile -> activeTabName = tile.key },
           )
         }
@@ -157,6 +171,14 @@ fun LibraryScreen(
                     searchSubModeName = SearchSubMode.GENERATOR.name
                     activeTabName = LibrarySubTab.SEARCH.name
                   },
+                  onAskAi = { prompt ->
+                    pendingAiPrompt = prompt
+                    activeTabName = LibrarySubTab.AI_CHAT.name
+                  },
+                )
+
+              LibrarySubTab.EXAM ->
+                ExamScreen(
                   onAskAi = { prompt ->
                     pendingAiPrompt = prompt
                     activeTabName = LibrarySubTab.AI_CHAT.name

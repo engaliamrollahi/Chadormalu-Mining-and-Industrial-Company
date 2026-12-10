@@ -1,0 +1,423 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.model.DescriptiveEvaluationResult
+import com.example.model.ExamBankRepository
+import com.example.model.ExamDivision
+import com.example.model.ExamFilterSelection
+import com.example.model.ExamPlantUnit
+import com.example.model.ExamQuestionMode
+import com.example.model.ExamSector
+import com.example.model.ExamSubSystem
+import com.example.model.ExamSystemGroup
+import com.example.ui.components.Elevated3DBevelCard
+import com.example.ui.components.SectionCrownHeader
+import com.example.ui.theme.ChadormaluAmber
+import com.example.ui.theme.EmeraldEco
+import com.example.ui.theme.IronTerracotta
+import com.example.ui.theme.MapnaCyan
+
+@Composable
+fun ExamScreen(
+  onAskAi: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var selectedModeName by rememberSaveable { mutableStateOf(ExamQuestionMode.MULTIPLE_CHOICE.name) }
+  val activeMode =
+    ExamQuestionMode.entries.firstOrNull { it.name == selectedModeName }
+      ?: ExamQuestionMode.MULTIPLE_CHOICE
+
+  // Persisted filter fields via rememberSaveable-friendly primitive/enum names
+  var sectorName by rememberSaveable { mutableStateOf<String?>(null) }
+  var divisionName by rememberSaveable { mutableStateOf<String?>(null) }
+  var plantUnitName by rememberSaveable { mutableStateOf<String?>(null) }
+  var systemGroupName by rememberSaveable { mutableStateOf<String?>(null) }
+  var subSystemName by rememberSaveable { mutableStateOf<String?>(null) }
+  var searchQuery by rememberSaveable { mutableStateOf("") }
+  var shuffleSeed by rememberSaveable { mutableIntStateOf(0) }
+
+  val currentFilter =
+    ExamFilterSelection(
+      sector = sectorName?.let { n -> ExamSector.entries.firstOrNull { it.name == n } },
+      division = divisionName?.let { n -> ExamDivision.entries.firstOrNull { it.name == n } },
+      plantUnit = plantUnitName?.let { n -> ExamPlantUnit.entries.firstOrNull { it.name == n } },
+      systemGroup = systemGroupName?.let { n -> ExamSystemGroup.entries.firstOrNull { it.name == n } },
+      subSystem = subSystemName?.let { n -> ExamSubSystem.entries.firstOrNull { it.name == n } },
+      searchQuery = searchQuery,
+    )
+
+  fun applyFilter(next: ExamFilterSelection) {
+    sectorName = next.sector?.name
+    divisionName = next.division?.name
+    plantUnitName = next.plantUnit?.name
+    systemGroupName = next.systemGroup?.name
+    subSystemName = next.subSystem?.name
+    searchQuery = next.searchQuery
+  }
+
+  val baseMcqList = remember(currentFilter) { ExamBankRepository.filterMcq(currentFilter) }
+  val baseDescList = remember(currentFilter) { ExamBankRepository.filterDescriptive(currentFilter) }
+
+  val mcqQuestions =
+    remember(baseMcqList, shuffleSeed) {
+      if (shuffleSeed == 0) baseMcqList else baseMcqList.shuffled(kotlin.random.Random(shuffleSeed))
+    }
+  val descQuestions =
+    remember(baseDescList, shuffleSeed) {
+      if (shuffleSeed == 0) baseDescList else baseDescList.shuffled(kotlin.random.Random(shuffleSeed))
+    }
+
+  val mcqSelections = remember { mutableStateMapOf<String, Int>() }
+  val descAnswers = remember { mutableStateMapOf<String, String>() }
+  val descEvaluations = remember { mutableStateMapOf<String, DescriptiveEvaluationResult>() }
+
+  val mcqAnsweredCount = mcqQuestions.count { mcqSelections.containsKey(it.id) }
+  val mcqCorrectCount = mcqQuestions.count { q -> mcqSelections[q.id] == q.correctIndex }
+  val mcqWrongCount = (mcqAnsweredCount - mcqCorrectCount).coerceAtLeast(0)
+  val mcqPercent =
+    if (mcqAnsweredCount == 0) 0 else ((mcqCorrectCount.toFloat() / mcqAnsweredCount.toFloat()) * 100f).toInt()
+
+  val descEvaluatedCount = descQuestions.count { descEvaluations.containsKey(it.id) }
+  val descAvgPercent =
+    if (descEvaluatedCount == 0) 0
+    else descQuestions.mapNotNull { descEvaluations[it.id]?.scorePercent }.average().toInt()
+
+  LazyColumn(
+    modifier = modifier.fillMaxSize().testTag("exam_screen"),
+    contentPadding = PaddingValues(bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    item {
+      SectionCrownHeader(
+        title = "آزمون تخصصی و ارزشیابی چادرملو",
+        subtitle = "دو بخش مجزای تستی و تشریحی با فیلتر ۵ سطحی (صنعتی/معدنی تا زیرسامانه دقیق)",
+        icon = Icons.Rounded.Quiz,
+        accentColor = EmeraldEco,
+      )
+    }
+
+    // Two explicit Exam Mode Cards: تستی و تشریحی
+    item {
+      Row(
+        modifier = Modifier.fillMaxWidth().testTag("exam_mode_selector"),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        ExamModeOptionCard(
+          mode = ExamQuestionMode.MULTIPLE_CHOICE,
+          selected = activeMode == ExamQuestionMode.MULTIPLE_CHOICE,
+          questionCount = mcqQuestions.size,
+          icon = Icons.Rounded.Checklist,
+          accentColor = MapnaCyan,
+          onClick = { selectedModeName = ExamQuestionMode.MULTIPLE_CHOICE.name },
+          modifier = Modifier.weight(1f),
+        )
+        ExamModeOptionCard(
+          mode = ExamQuestionMode.DESCRIPTIVE,
+          selected = activeMode == ExamQuestionMode.DESCRIPTIVE,
+          questionCount = descQuestions.size,
+          icon = Icons.Rounded.EditNote,
+          accentColor = ChadormaluAmber,
+          onClick = { selectedModeName = ExamQuestionMode.DESCRIPTIVE.name },
+          modifier = Modifier.weight(1f),
+        )
+      }
+    }
+
+    // Cascading hierarchical filter panel (present inside BOTH تستی and تشریحی)
+    item {
+      ExamCascadingFilterPanel(
+        filter = currentFilter,
+        onFilterChange = ::applyFilter,
+        matchingCount =
+          if (activeMode == ExamQuestionMode.MULTIPLE_CHOICE) mcqQuestions.size else descQuestions.size,
+        modeLabel = if (activeMode == ExamQuestionMode.MULTIPLE_CHOICE) "تستی" else "تشریحی",
+      )
+    }
+
+    // Score & Control Bar
+    item {
+      Elevated3DBevelCard(
+        accentColor = if (activeMode == ExamQuestionMode.MULTIPLE_CHOICE) EmeraldEco else ChadormaluAmber,
+        contentPadding = PaddingValues(12.dp),
+        modifier = Modifier.fillMaxWidth().testTag("exam_score_summary_card"),
+      ) {
+        if (activeMode == ExamQuestionMode.MULTIPLE_CHOICE) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column {
+              Text(
+                text = "وضعیت بخش تستی: $mcqAnsweredCount از ${mcqQuestions.size} سوال",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+              )
+              Text(
+                text = "صحیح: $mcqCorrectCount • نادرست: $mcqWrongCount • درصد فعلی: $mcqPercent٪",
+                style = MaterialTheme.typography.labelSmall,
+                color = EmeraldEco,
+              )
+            }
+          }
+          LinearProgressIndicator(
+            progress = {
+              if (mcqQuestions.isEmpty()) 0f
+              else (mcqAnsweredCount.toFloat() / mcqQuestions.size.toFloat()).coerceIn(0f, 1f)
+            },
+            color = EmeraldEco,
+            modifier = Modifier.fillMaxWidth().height(7.dp),
+          )
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+              onClick = { shuffleSeed += 1 },
+              shape = RoundedCornerShape(12.dp),
+              modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("exam_shuffle_btn"),
+            ) {
+              Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(4.dp))
+              Text("تصادفی‌سازی", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            OutlinedButton(
+              onClick = {
+                mcqQuestions.forEach { mcqSelections.remove(it.id) }
+              },
+              shape = RoundedCornerShape(12.dp),
+              modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("exam_reset_mcq_btn"),
+            ) {
+              Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(4.dp))
+              Text("پاک‌کردن پاسخ‌ها", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+          }
+        } else {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = "وضعیت بخش تشریحی: $descEvaluatedCount از ${descQuestions.size} سوال ارزیابی‌شده",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+              )
+              Text(
+                text = "میانگین انطباق کلیدواژه‌ای پاسخ‌های ثبت‌شده: $descAvgPercent٪",
+                style = MaterialTheme.typography.labelSmall,
+                color = ChadormaluAmber,
+              )
+            }
+            OutlinedButton(
+              onClick = { shuffleSeed += 1 },
+              shape = RoundedCornerShape(12.dp),
+              modifier = Modifier.minimumInteractiveComponentSize().testTag("exam_desc_shuffle_btn"),
+            ) {
+              Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(4.dp))
+              Text("ترتیب جدید")
+            }
+          }
+        }
+      }
+    }
+
+    if (activeMode == ExamQuestionMode.MULTIPLE_CHOICE) {
+      if (mcqQuestions.isEmpty()) {
+        item {
+          ExamEmptyStateCard(
+            pathLabel = currentFilter.activePathLabel(),
+            onResetFilters = { applyFilter(ExamFilterSelection()) },
+          )
+        }
+      } else {
+        itemsIndexed(mcqQuestions, key = { _, q -> q.id }) { index, question ->
+          ExamMcqQuestionCard(
+            indexNumber = index + 1,
+            question = question,
+            selectedOptionIndex = mcqSelections[question.id],
+            onSelectOption = { optIdx -> mcqSelections[question.id] = optIdx },
+            onAskAi = onAskAi,
+          )
+        }
+      }
+    } else {
+      if (descQuestions.isEmpty()) {
+        item {
+          ExamEmptyStateCard(
+            pathLabel = currentFilter.activePathLabel(),
+            onResetFilters = { applyFilter(ExamFilterSelection()) },
+          )
+        }
+      } else {
+        itemsIndexed(descQuestions, key = { _, q -> q.id }) { index, question ->
+          ExamDescriptiveQuestionCard(
+            indexNumber = index + 1,
+            question = question,
+            userAnswer = descAnswers[question.id].orEmpty(),
+            evaluation = descEvaluations[question.id],
+            onAnswerChange = { updated -> descAnswers[question.id] = updated },
+            onEvaluateAnswer = {
+              val ans = descAnswers[question.id].orEmpty()
+              descEvaluations[question.id] = ExamBankRepository.evaluateDescriptiveAnswer(ans, question)
+            },
+            onAskAi = onAskAi,
+          )
+        }
+      }
+    }
+
+    item {
+      Spacer(modifier = Modifier.navigationBarsPadding())
+    }
+  }
+}
+
+@Composable
+private fun ExamModeOptionCard(
+  mode: ExamQuestionMode,
+  selected: Boolean,
+  questionCount: Int,
+  icon: androidx.compose.ui.graphics.vector.ImageVector,
+  accentColor: androidx.compose.ui.graphics.Color,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    shape = RoundedCornerShape(18.dp),
+    color = if (selected) accentColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+    border =
+      BorderStroke(
+        width = if (selected) 1.8.dp else 1.dp,
+        color = if (selected) accentColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+      ),
+    modifier =
+      modifier
+        .minimumInteractiveComponentSize()
+        .clip(RoundedCornerShape(18.dp))
+        .clickable(onClick = onClick)
+        .testTag(mode.testTag),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Surface(
+          shape = RoundedCornerShape(10.dp),
+          color = accentColor.copy(alpha = 0.2f),
+          modifier = Modifier.size(34.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = mode.title, tint = accentColor, modifier = Modifier.size(19.dp))
+          }
+        }
+        Surface(shape = RoundedCornerShape(50), color = accentColor.copy(alpha = 0.18f)) {
+          Text(
+            text = "$questionCount سوال",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = accentColor,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+          )
+        }
+      }
+
+      Text(
+        text = mode.title,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = if (selected) accentColor else MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        text = mode.subtitle,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}
+
+@Composable
+private fun ExamEmptyStateCard(
+  pathLabel: String,
+  onResetFilters: () -> Unit,
+) {
+  Elevated3DBevelCard(
+    accentColor = IronTerracotta,
+    contentPadding = PaddingValues(18.dp),
+    modifier = Modifier.fillMaxWidth().testTag("exam_empty_state_card"),
+  ) {
+    Text(
+      text = "سوالی در مسیر «$pathLabel» یافت نشد",
+      style = MaterialTheme.typography.titleSmall,
+      fontWeight = FontWeight.Bold,
+    )
+    Text(
+      text = "می‌توانید فیلترهای سطح پایین‌تر یا عبارت جستجو را پاک کنید تا سوالات بخش والد نمایش داده شوند.",
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Button(
+      onClick = onResetFilters,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("exam_empty_reset_btn"),
+    ) {
+      Text("نمایش همه سوالات این بخش")
+    }
+  }
+}

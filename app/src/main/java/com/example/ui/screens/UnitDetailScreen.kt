@@ -98,6 +98,7 @@ import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.components.unitOperationalNotePhoto
 import com.example.ui.components.unitOverviewStoryPhoto
 import com.example.ui.components.unitProcessStageDividerPhoto
+import com.example.ui.components.unitSubsystemStoryPhotos
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
@@ -903,24 +904,70 @@ fun UnitDetailScreen(
                               color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
-                            subsystem.specs.forEach { spec ->
-                              Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            val (firstSubPhoto, secondSubPhoto) =
+                              remember(content.id, subsystem.tabTitle, heroImage) {
+                                unitSubsystemStoryPhotos(content.id, subsystem.tabTitle, heroImage)
+                              }
+                            val subAccent =
+                              when (idx % 3) {
+                                0 -> MapnaCyan
+                                1 -> ChadormaluAmber
+                                else -> EmeraldEco
+                              }
+                            InlineStoryPhotoBanner(
+                              photo = firstSubPhoto,
+                              accentColor = subAccent,
+                            )
+                            subsystem.specs.forEachIndexed { specIdx, spec ->
+                              Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.36f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)),
+                                modifier = Modifier.fillMaxWidth(),
                               ) {
-                                Text(
-                                  text = spec.label,
-                                  style = MaterialTheme.typography.bodySmall,
-                                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                  modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                  text = if (spec.unit.isNotEmpty()) "${spec.value} ${spec.unit}" else spec.value,
-                                  style = MaterialTheme.typography.labelMedium,
-                                  fontWeight = FontWeight.Bold,
-                                  color = MaterialTheme.colorScheme.onSurface,
-                                  textAlign = TextAlign.End,
+                                Column(
+                                  modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                  verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                  Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                  ) {
+                                    Surface(
+                                      shape = RoundedCornerShape(8.dp),
+                                      color = subAccent.copy(alpha = 0.16f),
+                                    ) {
+                                      Text(
+                                        text = spec.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = subAccent,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                      )
+                                    }
+                                    Text(
+                                      text = spec.value,
+                                      style = MaterialTheme.typography.labelLarge,
+                                      fontWeight = FontWeight.Bold,
+                                      color = MaterialTheme.colorScheme.onSurface,
+                                      modifier = Modifier.weight(1f),
+                                      textAlign = TextAlign.End,
+                                    )
+                                  }
+                                  if (spec.unit.isNotEmpty()) {
+                                    Text(
+                                      text = spec.unit,
+                                      style = MaterialTheme.typography.bodySmall,
+                                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                  }
+                                }
+                              }
+                              if (secondSubPhoto != null && specIdx == 1 && subsystem.specs.size >= 3) {
+                                InlineStoryPhotoBanner(
+                                  photo = secondSubPhoto,
+                                  accentColor = subAccent,
                                 )
                               }
                             }

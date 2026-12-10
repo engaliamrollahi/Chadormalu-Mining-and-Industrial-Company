@@ -283,7 +283,7 @@ class MainActivity : ComponentActivity() {
               dest == null || dest.hasRoute<AppRoute.Home>() ->
                 UiText.superAppTitle(localeCtx) to "مجتمع صنعتی، معدنی و نیروگاهی"
               dest.hasRoute<AppRoute.Library>() ->
-                "کتابخانه تجهیزات و آموزش" to "آموزش درختی، واژه‌نامه، کدگذاری CH/KKS، بارکدخوان و بارکدساز"
+                "کتابخانه تجهیزات، آموزش و آزمون" to "آموزش درختی، آزمون تستی و تشریحی، واژه‌نامه و بارکدخوان"
               dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "رفاهی (تچاد، ورزش، بیمه) و سازمانی (ind.chadormalu.ir)"
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment

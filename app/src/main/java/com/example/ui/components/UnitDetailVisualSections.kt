@@ -376,3 +376,134 @@ fun unitOperationalNotePhoto(
         null
       }
   }
+
+fun unitSubsystemStoryPhotos(
+  unitId: String,
+  tabTitle: String,
+  @DrawableRes fallback: Int,
+): Pair<ContextualStoryPhoto, ContextualStoryPhoto?> {
+  val lower = tabTitle.lowercase()
+  return when {
+    lower.contains("کابل dc") || lower.contains("پنل") ->
+      ContextualStoryPhoto(
+        imageRes =
+          when (unitId) {
+            "solar_parto" -> R.drawable.img_solar_parto
+            "solar_bahabad" -> R.drawable.img_solar_bahabad
+            "solar_khezrabad" -> R.drawable.img_solar_khezrabad
+            else -> R.drawable.img_solar_power_plant
+          },
+        caption = "آرایه پنل‌های مونوکریستال Half-Cell و مسیر کابل‌کشی دو جفت ۸تایی HIS Solar",
+        badge = "آرایه PV و کابل DC",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_eq_solar_inverter_1796577611695,
+          caption = "ورودی ۶۷۰–۱۱۰۰V DC استرینگ‌ها با فیوز فشنگی قطب مثبت به اینورترهای KACO 60.0TL3",
+          badge = "ورودی اینورتر DC",
+        )
+
+    lower.contains("اینورتر") || lower.contains("کمباینر") || lower.contains("accb") ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_eq_solar_inverter_1796577611695,
+        caption = "تبدیل ۶۷۰V DC به ۴۰۰V سه‌فاز در ۲۰۲ اینورتر KACO با راندمان ۹۸.۵٪",
+        badge = "اینورتر قدرت",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_eq_accb_combiner_1796577654071,
+          caption = "تجمیع ۴ اینورتر در هر کمباینرباکس ACCB با حفاظت MCCB و فیوز ۱۰A ترکر",
+          badge = "تابلو ACCB",
+        )
+
+    lower.contains("ترکر") || lower.contains("ردیاب") || lower.contains("سنسور") ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_eq_solar_tracker_1796577653098,
+        caption = "موتور و گیربکس تک‌محوره DEGER EKS1 با دامنه حرکت ۰ تا ۱۰۵ درجه و ایمنی ۵۵°",
+        badge = "ترکر تک‌محوره",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_eq_weather_station_1796577653773,
+          caption = "سنسور نور MLD، ایستگاه متئو Lufft و بادسنج D100 متصل به کمد IPC",
+          badge = "حسگر و هواشناسی",
+        )
+
+    lower.contains("توربین گاز") || lower.contains("کمپرسور") || lower.contains("سوخت") ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
+        caption = "توربین گاز زیمنس SGT5-2000E (V94.2)، سیستم روغن ۱۳٬۵۰۰L و اسکید سوخت دوگانه",
+        badge = "توربین گاز V94.2",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_combined_cycle_plant,
+          caption = "کمپرسور ۱۶ طبقه با Blow-Off، محفظه احتراق هیبرید Premix و خط اگزوز ۵۴۱°C",
+          badge = "سیکل ترکیبی سرو",
+        )
+
+    lower.contains("بویلر") || lower.contains("بخار") || lower.contains("کندانسور") || lower.contains("acc") ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_eq_steam_acc_1796577654268,
+        caption = "بویلر بازیاب دوفشاره HRSG، توربین بخار ۱۶۰ MW و سازه A-Frame کندانسور هوایی ACC",
+        badge = "بخش بخار و ACC",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_eq_substation_tx_1796577611826,
+          caption = "پمپ تغذیه BFWP ۶.۶kV و ترانسفورماتور قدرت GSU کلیدخانه ۴۰۰kV",
+          badge = "تجهیزات جانبی و برق",
+        )
+
+    lower.contains("پست") || lower.contains("ترانس") || lower.contains("برق") ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_eq_substation_tx_1796577611826,
+        caption = "پست فوق‌توزیع، ترانس‌های قدرت OLTC و رله‌های حفاظتی دیجیتال و بوخهلتز",
+        badge = "پست فشار قوی",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_arfa_substation,
+          caption = "کلیدخانه گازی SF6 و سامانه جبران توان راکتیو برای پایداری شبکه صنعتی",
+          badge = "کلیدخانه و حفاظت",
+        )
+
+    unitId == "mining" ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_eq_mining_mill_1796577613351,
+        caption = "سنگ‌شکن ژیراتوری ۶۰×۸۹، آسیاب‌های SAG/Ball و سپراتورهای مغناطیسی معدن",
+        badge = "خردایش و تغلیظ",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_mining_complex,
+          caption = "استخراج پله‌ای معدن ساغند و بازچرخانی آب مدار بسته در تیکنرها",
+          badge = "معدن روباز",
+        )
+
+    unitId == "pelletizing" ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_eq_pellet_dri_1796577655034,
+        caption = "دیسک گندله‌ساز ۳.۴ میلیون تنی و رآکتور مگامدول احیای مستقیم ۱.۵۵ میلیون تنی",
+        badge = "گندله و DRI",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_ghadir_dri,
+          caption = "تولید آهن اسفنجی با فلزشدگی ۹۲ تا ۹۶ درصد در فرآیند گازمحور MIDREX",
+          badge = "احیای مستقیم",
+        )
+
+    unitId == "steelmaking" || unitId == "company_arfa" ->
+      ContextualStoryPhoto(
+        imageRes = R.drawable.img_steel_plant,
+        caption = "کوره قوس الکتریکی UHP با شارژ پیوسته DRI و ریخته‌گری مداوم CCM",
+        badge = "فولادسازی",
+      ) to
+        ContextualStoryPhoto(
+          imageRes = R.drawable.img_arfa_steel,
+          caption = "ترانس ۹۰–۱۵۰ MVA دارای تپ‌چنجر ۳۳ پله‌ای و سیستم غبارگیر پالس‌جت",
+          badge = "ذوب و پالایش",
+        )
+
+    else ->
+      ContextualStoryPhoto(
+        imageRes = fallback,
+        caption = "مشخصات مهندسی و پارامترهای بهره‌برداری $tabTitle",
+        badge = tabTitle,
+      ) to null
+  }
+}
+

@@ -145,7 +145,7 @@ object TrainingPdfCoursesRepository {
         title = "دوره ۲: نگهداری و بهره‌برداری نیروگاه خورشیدی امید (۴۵ صفحه + ۱۲ SOP)",
         sourceDocumentTitle = "کتابچه نگهداری و بهره‌برداری تجهیزات نیروگاه خورشیدی امید چادرملو (نسخه ۱)",
         pageCountBadge = "۴۵ صفحه • ۱۲ دستورالعمل SOP",
-        authorsOrOrigin = "تدوین: علی امراللهی، عبدالرحمان امین، چنگیز رحمتی، احمدرضا میرحیدری منش",
+        authorsOrOrigin = "تدوین: علی امراللهی، عبدالرحمان امین، چنگیز رحمتی",
         overview = "مرجع عملیاتی کامل ۲۸٬۶۸۴ پنل، ۲۰۲ اینورتر KACO، ۵۰ کمباینر ACCB، ۴۰۳ موتور DEGER و تمام ۱۲ رویه گام‌به‌گام عیب‌یابی میدانی.",
         accentColor = SolarSunGold,
         imageRes = R.drawable.img_solar_power_plant,
