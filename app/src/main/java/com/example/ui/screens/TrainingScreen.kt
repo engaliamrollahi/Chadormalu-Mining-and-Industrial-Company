@@ -6,22 +6,31 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.ElectricBolt
+import androidx.compose.material.icons.rounded.Engineering
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,10 +52,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.GlossaryTerm
+import com.example.model.OnboardingSyllabusRepository
+import com.example.model.TrainingDiscipline
 import com.example.model.TrainingPdfCoursesRepository
 import com.example.model.TrainingTreeNode
 import com.example.model.TrainingTreeRepository
 import com.example.model.TreeEquipmentDetail
+import com.example.model.coursesForDiscipline
 import com.example.ui.components.SubSectionBackBar
 import com.example.ui.components.UnitSubSectionTileModel
 import com.example.ui.components.UnitSubSectionTilesGrid
@@ -56,8 +68,9 @@ import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
 
 private enum class TrainingSubSection(val title: String, val testTag: String) {
-  TREE("درختواره کاشی تجهیزات", "training_tile_tree"),
-  PDF_COURSES("دوره‌های آموزشی PDF چادرملو", "training_tile_pdfs"),
+  PDF_COURSES("دوره‌های تمام‌متن PDF", "training_tile_pdfs"),
+  ONBOARDING("سرفصل‌های آموزشی بدو استخدام", "training_tile_onboarding"),
+  TREE("درختواره کاشی تجهیزات (CH & KKS)", "training_tile_tree"),
   GLOSSARY("واژه‌نامه طبقه‌بندی‌شده نیروگاهی", "training_tile_glossary"),
   DATASHEETS("دیتاشیت فنی سازندگان", "training_tile_datasheets"),
 }
@@ -70,14 +83,21 @@ fun TrainingScreen(
   onAskAi: (prompt: String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  var activeDisciplineName by rememberSaveable { mutableStateOf<String?>(null) }
+  val activeDiscipline =
+    activeDisciplineName?.let { n -> TrainingDiscipline.entries.firstOrNull { it.name == n } }
+
   var activeSectionName by rememberSaveable { mutableStateOf<String?>(null) }
   val activeSection =
     activeSectionName?.let { name -> TrainingSubSection.entries.firstOrNull { it.name == name } }
+
+  var pendingCourseIdToOpen by rememberSaveable { mutableStateOf<String?>(null) }
   val treePath = remember { mutableStateListOf<TrainingTreeNode>() }
 
   LaunchedEffect(initialEquipmentCodeToOpen) {
     val targetCode = initialEquipmentCodeToOpen?.trim()
     if (!targetCode.isNullOrEmpty()) {
+      activeDisciplineName = TrainingDiscipline.COMPLETE.name
       val resolved = TrainingTreeRepository.findPathByCode(targetCode)
       if (!resolved.isNullOrEmpty()) {
         activeSectionName = TrainingSubSection.TREE.name
@@ -90,65 +110,43 @@ fun TrainingScreen(
     }
   }
 
-  BackHandler(enabled = activeSection != null) {
-    if (activeSection == TrainingSubSection.TREE && treePath.isNotEmpty()) {
-      treePath.removeAt(treePath.lastIndex)
-    } else {
-      activeSectionName = null
+  BackHandler(enabled = activeSection != null || activeDiscipline != null) {
+    when {
+      activeSection == TrainingSubSection.TREE && treePath.isNotEmpty() ->
+        treePath.removeAt(treePath.lastIndex)
+      activeSection != null -> activeSectionName = null
+      else -> activeDisciplineName = null
     }
   }
 
-  val trainingTiles =
+  val disciplineTiles =
     remember {
-      listOf(
+      TrainingDiscipline.entries.map { disc ->
+        val courseCount = TrainingPdfCoursesRepository.coursesForDiscipline(disc).size
+        val moduleCount = OnboardingSyllabusRepository.forDiscipline(disc).size
+        val icon =
+          when (disc) {
+            TrainingDiscipline.COMPLETE -> Icons.Rounded.School
+            TrainingDiscipline.OPERATIONS -> Icons.Rounded.Engineering
+            TrainingDiscipline.ELECTRICAL -> Icons.Rounded.ElectricBolt
+            TrainingDiscipline.MECHANICAL -> Icons.Rounded.Build
+            TrainingDiscipline.INSTRUMENTATION -> Icons.Rounded.Tune
+          }
         UnitSubSectionTileModel(
-          key = TrainingSubSection.TREE.name,
-          title = "درختواره کاشی تجهیزات (CH & KKS)",
-          subtitle = "صنعت / معدن ← سیکل ترکیبی، خورشیدی ← لوب اویل ← پمپ DC و...",
-          summary = "مرور درختی کاشی‌به‌کاشی تمام تجهیزات تا سطح جز با معرفی، دیتاشیت، بهره‌برداری، نقشه‌های P&ID، الکتریک و ابزاردقیق",
-          badgeText = "نمودار درختی",
-          imageRes = R.drawable.img_combined_cycle_plant,
-          icon = Icons.Rounded.AccountTree,
-          accentColor = MapnaCyan,
-          testTag = TrainingSubSection.TREE.testTag,
-        ),
-        UnitSubSectionTileModel(
-          key = TrainingSubSection.PDF_COURSES.name,
-          title = "دوره‌های ۱۹ کتابچه تخصصی PDF",
-          subtitle = "جزوه ۲۶۸ص • توربین بخار ۵۸۹ص • توربین گاز ۳۶۹ص • TSE/STC • HRSG • ACC • SLD/P&ID • سولار",
-          summary = "پوشش کامل تمام ۲۲ فایل PDF و کتابچه فنی (مبانی و لوب‌اویل ۲۶۸ص، توربین بخار ۵۸۹ص/۱۹ فصل، توربین گاز مپنا ۳۶۹ص/۱۶ فصل، SGC/TSE/STC، بویلر، ACC، SLD و P&ID) با پیوند مستقیم به تجهیز",
-          badgeText = "${TrainingPdfCoursesRepository.courses.size} دوره کامل",
-          imageRes = R.drawable.img_solar_power_plant,
-          icon = Icons.Rounded.PictureAsPdf,
-          accentColor = ChadormaluAmber,
-          testTag = TrainingSubSection.PDF_COURSES.testTag,
-        ),
-        UnitSubSectionTileModel(
-          key = TrainingSubSection.GLOSSARY.name,
-          title = "واژه‌نامه طبقه‌بندی‌شده (۱۳۵ اصطلاح)",
-          subtitle = "تفکیک سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک/سوخت، برق و HSE",
-          summary = "۱۳۵ اصطلاح تخصصی مپنا، توربین بخار ۱۹ فصلی، توربین گاز V94.2، TSE/STC، HRSG، دایورتر، ATT، بویلر پکمن و نیروگاه خورشیدی با تلفظ IPA و توضیح AI",
-          badgeText = "۱۳۵ اصطلاح",
-          imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
-          icon = Icons.Rounded.MenuBook,
-          accentColor = EmeraldEco,
-          testTag = TrainingSubSection.GLOSSARY.testTag,
-        ),
-        UnitSubSectionTileModel(
-          key = TrainingSubSection.DATASHEETS.name,
-          title = "دیتاشیت فنی سازندگان",
-          subtitle = "Siemens V94.2 • Meggitt VM600 • KACO • DEGER • Iran Transfo",
-          summary = "مشخصات فنی استانداردهای سازنده با کد دوگانه CH-* و زیمنس KKS، کپی سریع و منبع آنلاین",
-          badgeText = "دیتاشیت فنی",
-          imageRes = R.drawable.img_eq_solar_inverter_1796577611695,
-          icon = Icons.Rounded.Description,
-          accentColor = IronTerracotta,
-          testTag = TrainingSubSection.DATASHEETS.testTag,
-        ),
-      )
+          key = disc.name,
+          title = disc.title,
+          subtitle = disc.subtitle,
+          summary = "$courseCount دوره تمام‌متن PDF و کتاب مرجع • $moduleCount سرفصل رسمی آموزشی بدو استخدام",
+          badgeText = disc.badgeText,
+          imageRes = disc.imageRes,
+          icon = icon,
+          accentColor = disc.accentColor,
+          testTag = disc.testTag,
+        )
+      }
     }
 
-  if (activeSection == null) {
+  if (activeDiscipline == null) {
     Column(
       modifier =
         modifier.fillMaxSize()
@@ -175,13 +173,12 @@ fun TrainingScreen(
           )
           Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-              text = "آکادمی آموزش و درختواره تجهیزات چادرملو",
+              text = "آکادمی تخصصی آموزش چادرملو (۵ شاخه تفکیک‌شده)",
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-              text = "مرجع کامل ۱۹ دوره PDF (شامل ۳ کتاب جدید ۲۶۸، ۳۶۹ و ۵۸۹ صفحه‌ای، TSE/STC، SGC، HRSG، ACC، SLD/P&ID و خورشیدی) + کد دوگانه",
+              text = "انتخاب شاخه تخصصی: آموزش کامل، بهره‌برداری، الکتریک، مکانیک و ابزار دقیق با متن کامل PDF بدون خلاصه‌نویسی",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -190,92 +187,251 @@ fun TrainingScreen(
       }
 
       UnitSubSectionTilesGrid(
-        unitTitle = "آموزش جامع",
-        tiles = trainingTiles,
-        headerTitle = "بخش‌های آموزشی",
-        headerSubtitle = "برای ورود به نمودار درختی کاشی‌ها، دوره‌های PDF یا واژه‌نامه، کاشی مربوطه را انتخاب کنید",
+        unitTitle = "سیستم آموزش تخصصی",
+        tiles = disciplineTiles,
+        headerTitle = "رشته‌ها و شاخه‌های آموزشی",
+        headerSubtitle = "ابتدا مسیر تخصصی خود را انتخاب کنید تا سرفصل‌ها و فایل‌های PDF تمام‌متن مرتبط باز شوند",
+        onSelectTile = { tile ->
+          activeDisciplineName = tile.key
+          activeSectionName = null
+        },
+      )
+    }
+    return
+  }
+
+  // Inside selected Discipline Track
+  val discCourses = remember(activeDiscipline) { TrainingPdfCoursesRepository.coursesForDiscipline(activeDiscipline) }
+  val discModules = remember(activeDiscipline) { OnboardingSyllabusRepository.forDiscipline(activeDiscipline) }
+  val discHours = remember(discModules) { discModules.sumOf { it.hours } }
+
+  if (activeSection == null) {
+    val sectionTiles =
+      remember(activeDiscipline, discCourses.size, discModules.size) {
+        listOf(
+          UnitSubSectionTileModel(
+            key = TrainingSubSection.PDF_COURSES.name,
+            title = "جزوه‌ها و دوره‌های PDF (${activeDiscipline.shortTitle})",
+            subtitle = "${discCourses.size} دوره تمام‌متن بدون خلاصه و حذف کلمه • جستجوی کامل صفحات PDF",
+            summary =
+              if (activeDiscipline == TrainingDiscipline.OPERATIONS) {
+                "شامل متن کامل ۱۷۱ صفحه جزوه بهره‌برداری توربین گاز V94.2، بخار، HRSG، ACC، BFWP و خورشیدی"
+              } else {
+                "مطالعه خط‌به‌خط متن کامل PDFهای مرتبط با ${activeDiscipline.title} به همراه جداول مشخصات و AI"
+              },
+            badgeText = "${discCourses.size} PDF تمام‌متن",
+            imageRes = activeDiscipline.imageRes,
+            icon = Icons.Rounded.PictureAsPdf,
+            accentColor = activeDiscipline.accentColor,
+            testTag = TrainingSubSection.PDF_COURSES.testTag,
+          ),
+          UnitSubSectionTileModel(
+            key = TrainingSubSection.ONBOARDING.name,
+            title = "سرفصل‌های آموزشی بدو استخدام",
+            subtitle = "${discModules.size} پودمان رسمی (${discHours} ساعت آموزش تئوری و عملی)",
+            summary = "برنامه هفته ۰ تا ۸ شامل مبانی، KKS، P&ID، SLD، MAPCS، تجهیزات برق/مکانیک و پایش وضعیت",
+            badgeText = "$discHours ساعت دوره",
+            imageRes = R.drawable.img_combined_cycle_plant,
+            icon = Icons.Rounded.School,
+            accentColor = ChadormaluAmber,
+            testTag = TrainingSubSection.ONBOARDING.testTag,
+          ),
+          UnitSubSectionTileModel(
+            key = TrainingSubSection.TREE.name,
+            title = "درختواره کاشی تجهیزات (CH & KKS)",
+            subtitle = "ساختار درختی صنعت/معدن تا جزئی‌ترین تجهیز با نقشه‌های فنی",
+            summary = "مرور سلسله‌مراتبی نیروگاه گازی، بخار، خورشیدی، فولاد و تغلیظ با کد چادرملو و KKS زیمنس",
+            badgeText = "نمودار درختی",
+            imageRes = R.drawable.img_solar_power_plant,
+            icon = Icons.Rounded.AccountTree,
+            accentColor = MapnaCyan,
+            testTag = TrainingSubSection.TREE.testTag,
+          ),
+          UnitSubSectionTileModel(
+            key = TrainingSubSection.GLOSSARY.name,
+            title = "واژه‌نامه طبقه‌بندی‌شده (۱۳۵ اصطلاح)",
+            subtitle = "واژگان عملیاتی مپنا، برق، ابزاردقیق، مکانیک و خورشیدی با تلفظ IPA",
+            summary = "جستجوی سریع بین ۱۳۵ اصطلاح نیروگاهی و صنعتی به همراه مثال عملی هوش مصنوعی",
+            badgeText = "۱۳۵ اصطلاح",
+            imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
+            icon = Icons.Rounded.MenuBook,
+            accentColor = EmeraldEco,
+            testTag = TrainingSubSection.GLOSSARY.testTag,
+          ),
+          UnitSubSectionTileModel(
+            key = TrainingSubSection.DATASHEETS.name,
+            title = "دیتاشیت فنی سازندگان",
+            subtitle = "Siemens V94.2 • Meggitt VM600 • KACO • DEGER • Hyosung",
+            summary = "مشخصات فنی پلاک تجهیزات و استانداردهای کالیبراسیون و حفاظت",
+            badgeText = "دیتاشیت فنی",
+            imageRes = R.drawable.img_eq_solar_inverter_1796577611695,
+            icon = Icons.Rounded.Description,
+            accentColor = IronTerracotta,
+            testTag = TrainingSubSection.DATASHEETS.testTag,
+          ),
+        )
+      }
+
+    Column(
+      modifier =
+        modifier.fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      SubSectionBackBar(
+        title = activeDiscipline.title,
+        backLabel = "بازگشت به ۵ شاخه آموزش",
+        onBackClick = { activeDisciplineName = null },
+        testTag = "training_back_to_disciplines",
+      )
+
+      // Quick featured PDF CTA inside Operations or any specific track
+      val featuredCourse = discCourses.firstOrNull()
+      if (featuredCourse != null) {
+        Surface(
+          shape = RoundedCornerShape(18.dp),
+          color = activeDiscipline.accentColor.copy(alpha = 0.13f),
+          border = BorderStroke(1.2.dp, activeDiscipline.accentColor.copy(alpha = 0.45f)),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              text = "مرجع محوری ${activeDiscipline.title}: ${featuredCourse.title}",
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text = "${featuredCourse.pageCountBadge} — مطالعه متن کامل و بدون خلاصه تمام صفحات PDF",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+              onClick = {
+                pendingCourseIdToOpen = featuredCourse.id
+                activeSectionName = TrainingSubSection.PDF_COURSES.name
+              },
+              shape = RoundedCornerShape(12.dp),
+              colors = ButtonDefaults.buttonColors(containerColor = activeDiscipline.accentColor),
+              modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("training_featured_pdf_btn"),
+            ) {
+              Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+              Spacer(Modifier.width(6.dp))
+              Text("مطالعه متن کامل PDF محوری این بخش", fontWeight = FontWeight.Bold)
+            }
+          }
+        }
+      }
+
+      UnitSubSectionTilesGrid(
+        unitTitle = activeDiscipline.title,
+        tiles = sectionTiles,
+        headerTitle = "منابع ${activeDiscipline.title}",
+        headerSubtitle = "دوره‌های PDF تمام‌متن، سرفصل‌های دوره بدو استخدام، درختواره یا واژه‌نامه را انتخاب کنید",
         onSelectTile = { tile -> activeSectionName = tile.key },
       )
     }
-  } else {
-    Column(
-      modifier = modifier.fillMaxSize(),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      val backLabel =
+    return
+  }
+
+  // Inside active section of selected discipline
+  Column(
+    modifier = modifier.fillMaxSize(),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    val backLabel =
+      if (activeSection == TrainingSubSection.TREE && treePath.isNotEmpty()) {
+        if (treePath.size == 1) "بازگشت به ریشه درختواره (صنعت / معدن)"
+        else "بازگشت به ${treePath[treePath.lastIndex - 1].title}"
+      } else {
+        "بازگشت به ${activeDiscipline.title}"
+      }
+
+    SubSectionBackBar(
+      title =
         if (activeSection == TrainingSubSection.TREE && treePath.isNotEmpty()) {
-          if (treePath.size == 1) "بازگشت به ریشه درختواره (صنعت / معدن)"
-          else "بازگشت به ${treePath[treePath.lastIndex - 1].title}"
+          treePath.last().title
         } else {
-          "بازگشت به بخش‌های آموزش"
-        }
-
-      SubSectionBackBar(
-        title =
-          if (activeSection == TrainingSubSection.TREE && treePath.isNotEmpty()) {
-            treePath.last().title
-          } else {
-            activeSection.title
-          },
-        backLabel = backLabel,
-        onBackClick = {
-          if (activeSection == TrainingSubSection.TREE && treePath.isNotEmpty()) {
-            treePath.removeAt(treePath.lastIndex)
-          } else {
-            activeSectionName = null
-          }
+          "${activeSection.title} — ${activeDiscipline.shortTitle}"
         },
-        testTag = "training_back_button",
-      )
-
-      Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-        when (activeSection) {
-          TrainingSubSection.TREE ->
-            TrainingTreeBrowserPane(
-              path = treePath,
-              onSelectNode = { node -> treePath.add(node) },
-              onJumpToPathIndex = { targetIdx ->
-                while (treePath.size > targetIdx + 1) {
-                  treePath.removeAt(treePath.lastIndex)
-                }
-              },
-              onGenerateBarcode = onGenerateBarcode,
-              onAskAi = { node, detail ->
-                onAskAi(
-                  "درباره تجهیز «${node.title}» با کد چادرملو ${detail.chadormaluCode} و کد زیمنس ${detail.siemensKksCode}، نحوه کار، شرایط تریپ و نکات بهره‌برداری عملی توضیح بده.",
-                )
-              },
-            )
-
-          TrainingSubSection.PDF_COURSES ->
-            PdfCoursesPane(
-              onOpenEquipmentInTree = { eqCode ->
-                val foundPath = TrainingTreeRepository.findPathByCode(eqCode)
-                if (!foundPath.isNullOrEmpty()) {
-                  treePath.clear()
-                  treePath.addAll(foundPath)
-                  activeSectionName = TrainingSubSection.TREE.name
-                }
-              },
-              onAskAiCourseLesson = { course, lesson ->
-                onAskAi(
-                  "در درس «${lesson.title}» از دوره «${course.title}»، نکات کلیدی بهره‌برداری و حدود ایمنی را با مثال عملی شرح بده.",
-                )
-              },
-            )
-
-          TrainingSubSection.GLOSSARY ->
-            PowerPlantGlossaryPane(
-              onAskAiAboutTerm = { term: GlossaryTerm ->
-                onAskAi(
-                  "اصطلاح نیروگاهی «${term.persianTerm}» (${term.englishTerm}) به چه معناست و در نیروگاه چادرملو چه کاربرد عملی دارد؟",
-                )
-              },
-            )
-
-          TrainingSubSection.DATASHEETS ->
-            EquipmentDatasheetPane()
+      backLabel = backLabel,
+      onBackClick = {
+        if (activeSection == TrainingSubSection.TREE && treePath.isNotEmpty()) {
+          treePath.removeAt(treePath.lastIndex)
+        } else {
+          activeSectionName = null
         }
+      },
+      testTag = "training_back_button",
+    )
+
+    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+      when (activeSection) {
+        TrainingSubSection.PDF_COURSES ->
+          PdfCoursesPane(
+            discipline = activeDiscipline,
+            initialCourseIdToOpen = pendingCourseIdToOpen,
+            onConsumeInitialCourseId = { pendingCourseIdToOpen = null },
+            onOpenEquipmentInTree = { eqCode ->
+              val foundPath = TrainingTreeRepository.findPathByCode(eqCode)
+              if (!foundPath.isNullOrEmpty()) {
+                treePath.clear()
+                treePath.addAll(foundPath)
+                activeSectionName = TrainingSubSection.TREE.name
+              }
+            },
+            onAskAiCourseLesson = { course, lesson ->
+              onAskAi(
+                "در درس «${lesson.title}» از دوره «${course.title}»، نکات کلیدی بهره‌برداری و حدود ایمنی را با مثال عملی شرح بده.",
+              )
+            },
+          )
+
+        TrainingSubSection.ONBOARDING ->
+          TrainingOnboardingPane(
+            discipline = activeDiscipline,
+            onOpenRelatedPdfCourse = { courseId ->
+              pendingCourseIdToOpen = courseId
+              activeSectionName = TrainingSubSection.PDF_COURSES.name
+            },
+            onAskAiModule = { mod ->
+              onAskAi(
+                "سرفصل آموزشی «${mod.title}» (${mod.weekLabel}) در نیروگاه سیکل ترکیبی چادرملو شامل چه مباحث فنی و نکات عملیاتی است؟\n${mod.topics.joinToString("\n")}",
+              )
+            },
+          )
+
+        TrainingSubSection.TREE ->
+          TrainingTreeBrowserPane(
+            path = treePath,
+            onSelectNode = { node -> treePath.add(node) },
+            onJumpToPathIndex = { targetIdx ->
+              while (treePath.size > targetIdx + 1) {
+                treePath.removeAt(treePath.lastIndex)
+              }
+            },
+            onGenerateBarcode = onGenerateBarcode,
+            onAskAi = { node, detail ->
+              onAskAi(
+                "درباره تجهیز «${node.title}» با کد چادرملو ${detail.chadormaluCode} و کد زیمنس ${detail.siemensKksCode}، نحوه کار، شرایط تریپ و نکات بهره‌برداری عملی توضیح بده.",
+              )
+            },
+          )
+
+        TrainingSubSection.GLOSSARY ->
+          PowerPlantGlossaryPane(
+            onAskAiAboutTerm = { term: GlossaryTerm ->
+              onAskAi(
+                "اصطلاح نیروگاهی «${term.persianTerm}» (${term.englishTerm}) به چه معناست و در نیروگاه چادرملو چه کاربرد عملی دارد؟",
+              )
+            },
+          )
+
+        TrainingSubSection.DATASHEETS ->
+          EquipmentDatasheetPane()
       }
     }
   }
@@ -304,7 +460,6 @@ private fun TrainingTreeBrowserPane(
         .navigationBarsPadding(),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    // Interactive Hierarchical Breadcrumb Strip
     if (path.isNotEmpty()) {
       Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -395,4 +550,3 @@ private fun TrainingTreeBrowserPane(
     }
   }
 }
-

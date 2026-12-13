@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.model.DescriptiveEvaluationResult
 import com.example.model.ExamBankRepository
+import com.example.model.ExamDiscipline
 import com.example.model.ExamDivision
 import com.example.model.ExamFilterSelection
 import com.example.model.ExamPlantUnit
@@ -81,6 +83,8 @@ fun ExamScreen(
   var plantUnitName by rememberSaveable { mutableStateOf<String?>(null) }
   var systemGroupName by rememberSaveable { mutableStateOf<String?>(null) }
   var subSystemName by rememberSaveable { mutableStateOf<String?>(null) }
+  var disciplineName by rememberSaveable { mutableStateOf<String?>(null) }
+  var onlyShiftEngineer by rememberSaveable { mutableStateOf(false) }
   var searchQuery by rememberSaveable { mutableStateOf("") }
   var shuffleSeed by rememberSaveable { mutableIntStateOf(0) }
 
@@ -91,6 +95,8 @@ fun ExamScreen(
       plantUnit = plantUnitName?.let { n -> ExamPlantUnit.entries.firstOrNull { it.name == n } },
       systemGroup = systemGroupName?.let { n -> ExamSystemGroup.entries.firstOrNull { it.name == n } },
       subSystem = subSystemName?.let { n -> ExamSubSystem.entries.firstOrNull { it.name == n } },
+      discipline = disciplineName?.let { n -> ExamDiscipline.entries.firstOrNull { it.name == n } },
+      onlyShiftEngineer = onlyShiftEngineer,
       searchQuery = searchQuery,
     )
 
@@ -100,6 +106,8 @@ fun ExamScreen(
     plantUnitName = next.plantUnit?.name
     systemGroupName = next.systemGroup?.name
     subSystemName = next.subSystem?.name
+    disciplineName = next.discipline?.name
+    onlyShiftEngineer = next.onlyShiftEngineer
     searchQuery = next.searchQuery
   }
 
@@ -122,16 +130,25 @@ fun ExamScreen(
   val rewardedDescIds = remember { mutableStateMapOf<String, Boolean>() }
   var mcqMilestoneCelebrated by rememberSaveable { mutableStateOf(false) }
 
-  val mcqAnsweredCount = mcqQuestions.count { mcqSelections.containsKey(it.id) }
-  val mcqCorrectCount = mcqQuestions.count { q -> mcqSelections[q.id] == q.correctIndex }
+  val mcqAnsweredCount by remember(mcqQuestions) {
+    derivedStateOf { mcqQuestions.count { mcqSelections.containsKey(it.id) } }
+  }
+  val mcqCorrectCount by remember(mcqQuestions) {
+    derivedStateOf { mcqQuestions.count { q -> mcqSelections[q.id] == q.correctIndex } }
+  }
   val mcqWrongCount = (mcqAnsweredCount - mcqCorrectCount).coerceAtLeast(0)
   val mcqPercent =
     if (mcqAnsweredCount == 0) 0 else ((mcqCorrectCount.toFloat() / mcqAnsweredCount.toFloat()) * 100f).toInt()
 
-  val descEvaluatedCount = descQuestions.count { descEvaluations.containsKey(it.id) }
-  val descAvgPercent =
-    if (descEvaluatedCount == 0) 0
-    else descQuestions.mapNotNull { descEvaluations[it.id]?.scorePercent }.average().toInt()
+  val descEvaluatedCount by remember(descQuestions) {
+    derivedStateOf { descQuestions.count { descEvaluations.containsKey(it.id) } }
+  }
+  val descAvgPercent by remember(descQuestions) {
+    derivedStateOf {
+      if (descEvaluatedCount == 0) 0
+      else descQuestions.mapNotNull { descEvaluations[it.id]?.scorePercent }.average().toInt()
+    }
+  }
 
   LazyColumn(
     modifier = modifier.fillMaxSize().testTag("exam_screen"),
@@ -141,7 +158,7 @@ fun ExamScreen(
     item {
       SectionCrownHeader(
         title = "آزمون تخصصی و ارزشیابی چادرملو",
-        subtitle = "دو بخش مجزای تستی و تشریحی با فیلتر ۵ سطحی (صنعتی/معدنی تا زیرسامانه دقیق)",
+        subtitle = "۱۰۰۰ سوال (۵۰۰ تستی + ۵۰۰ تشریحی)، فیلتر ۵ سطحی تجهیز، ۴ رشته تخصصی و بانک مهندس شیفت",
         icon = Icons.Rounded.Quiz,
         accentColor = EmeraldEco,
       )
@@ -288,16 +305,19 @@ fun ExamScreen(
             question = question,
             selectedOptionIndex = mcqSelections[question.id],
             onSelectOption = { optIdx ->
+              val wasPreviouslyUnanswered = !mcqSelections.containsKey(question.id)
               mcqSelections[question.id] = optIdx
               if (rewardedMcqIds[question.id] != true) {
                 rewardedMcqIds[question.id] = true
                 val isCorrect = optIdx == question.correctIndex
                 appViewModel?.recordExamAnswer(isCorrect)
-                val newAnswered = mcqQuestions.count { mcqSelections.containsKey(it.id) }
-                val newCorrect = mcqQuestions.count { q -> mcqSelections[q.id] == q.correctIndex }
-                if (!mcqMilestoneCelebrated && newAnswered >= 5 && newCorrect * 100 >= newAnswered * 80) {
-                  mcqMilestoneCelebrated = true
-                  appViewModel?.triggerExamCelebration("آفرین! ثبت دقت بالای ۸۰٪ در آزمون تستی")
+                if (!mcqMilestoneCelebrated) {
+                  val newAnswered = if (wasPreviouslyUnanswered) mcqAnsweredCount + 1 else mcqAnsweredCount
+                  val newCorrect = if (wasPreviouslyUnanswered && isCorrect) mcqCorrectCount + 1 else mcqCorrectCount
+                  if (newAnswered >= 5 && newCorrect * 100 >= newAnswered * 80) {
+                    mcqMilestoneCelebrated = true
+                    appViewModel?.triggerExamCelebration("آفرین! ثبت دقت بالای ۸۰٪ در آزمون تستی")
+                  }
                 }
               }
             },

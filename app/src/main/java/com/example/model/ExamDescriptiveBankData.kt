@@ -257,4 +257,14 @@ internal val examDescriptiveBankQuestions: List<ExamDescriptiveQuestion> =
       sampleModelAnswer =
         "در مدار بسته آسیاب‌های SAG/Ball (با پیش‌شرط فشار روغن یاتاقان ترانیون) و هیدروسیکلون، دانه‌های مگنتیت و هماتیت تا اندازه آزادسازی میکرونی خرد می‌شوند. سپس در سپراتورهای LIMS با تنظیم دقیق فاصله وان تا درام و آب شستشو، ذرات مگنتیت از سیلیس و فسفر جدا شده و کنسانتره‌ای با عیار بالای ۶۷٪ به‌دست می‌آید، در حالی که باطله برای بازیابی هماتیت و آپاتیت به WHIMS و فلوتاسیون هدایت و آب در تیکنر بازیابی می‌گردد.",
     ),
-  )
+  ) +
+    examDescPart1() +
+    examDescPart2() +
+    examDescPart3() +
+    examDescPart4() +
+    examDescPart5() +
+    examDescPart6() +
+    examDescPart7() +
+    examDescPart8() +
+    examDescPart9()
+

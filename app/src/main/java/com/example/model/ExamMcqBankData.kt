@@ -535,4 +535,13 @@ internal val examMcqBankQuestions: List<ExamMcqQuestion> =
       correctIndex = 0,
       explanation = "سپراتورهای LIMS مگنتیت فرومغناطیس را در خطوط ۱ تا ۶ جدا کرده (عیار > ۶۷٪) و باطله وارد مدار WHIMS و فلوتاسیون برای بازیابی هماتیت و آپاتیت می‌شود.",
     ),
-  )
+  ) +
+    examMcqPart1() +
+    examMcqPart2() +
+    examMcqPart3() +
+    examMcqPart4() +
+    examMcqPart5() +
+    examMcqPart6() +
+    examMcqPart7() +
+    examMcqPart8()
+

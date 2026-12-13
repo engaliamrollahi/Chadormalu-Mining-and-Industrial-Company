@@ -107,9 +107,9 @@ internal fun buildDriveGasTurbineBookCourse(): PdfTrainingCourse =
   PdfTrainingCourse(
     id = "pdf_drive_gas_book",
     title = "دوره ۱۸: کتاب جامع آموزش بهره‌برداری از توربین گاز مپنا O&M (۳۶۹ صفحه)",
-    sourceDocumentTitle = "آموزش بهره‌برداری از توربین گاز V94.2 / MGT-70 — ترجمه و تألیف مهرداد اسدی‌زاده (۳۶۹ صفحه)",
+    sourceDocumentTitle = "آموزش بهره‌برداری از توربین گاز V94.2 / MGT-70 — مرجع تخصصی مپنا (۳۶۹ صفحه)",
     pageCountBadge = "۳۶۹ صفحه • ۱۶ فصل + پیوست",
-    authorsOrOrigin = "شرکت بهره‌برداری و تعمیراتی مپنا (O&M) — مهندس مهرداد اسدی‌زاده",
+    authorsOrOrigin = "شرکت بهره‌برداری و تعمیراتی مپنا (O&M) — مرجع جامع ۱۶ فصلی",
     overview = "ترجمه و تدوین کامل ۱۶ فصل مرجع بهره‌برداری توربین گاز V94.2 به همراه پیوست کاتالوگ اختصارات مپنا: از تاریخچه، KKS، ساختار کمپرسور و احتراق تا ایر اینتک MBL10، IGV و Blow-Off، آب خنک‌کن MPR، پلتون MBV، Swash Plate MBX، سوخت‌های MBP/MBN و OverSpeed ۳۲۴۰ دور.",
     accentColor = ChadormaluAmber,
     imageRes = R.drawable.img_eq_gas_turbine_1796577612988,

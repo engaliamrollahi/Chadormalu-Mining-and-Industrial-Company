@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,19 +56,49 @@ import androidx.compose.ui.unit.dp
 import com.example.model.PdfCourseCategory
 import com.example.model.PdfLessonSection
 import com.example.model.PdfTrainingCourse
+import com.example.model.TrainingDiscipline
 import com.example.model.TrainingPdfCoursesRepository
 import com.example.model.courseCategory
+import com.example.model.coursesForDiscipline
 
 @Composable
 internal fun PdfCoursesPane(
+  discipline: TrainingDiscipline = TrainingDiscipline.COMPLETE,
+  initialCourseIdToOpen: String? = null,
+  onConsumeInitialCourseId: () -> Unit = {},
   onOpenEquipmentInTree: (String) -> Unit,
   onAskAiCourseLesson: (PdfTrainingCourse, PdfLessonSection) -> Unit,
 ) {
-  var expandedCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+  var expandedCourseId by rememberSaveable(discipline.name) { mutableStateOf<String?>(null) }
   var activeReaderCourseId by rememberSaveable { mutableStateOf<String?>(null) }
   var activeReaderLessonId by rememberSaveable { mutableStateOf<String?>(null) }
-  var selectedCategory by rememberSaveable { mutableStateOf(PdfCourseCategory.ALL) }
-  var searchQuery by rememberSaveable { mutableStateOf("") }
+  var selectedCategory by rememberSaveable(discipline.name) { mutableStateOf(PdfCourseCategory.ALL) }
+  var searchQuery by rememberSaveable(discipline.name) { mutableStateOf("") }
+
+  LaunchedEffect(initialCourseIdToOpen) {
+    val target = initialCourseIdToOpen?.trim()
+    if (!target.isNullOrEmpty()) {
+      expandedCourseId = target
+      selectedCategory = PdfCourseCategory.ALL
+      val targetCourse = TrainingPdfCoursesRepository.courses.firstOrNull { it.id == target }
+      if (targetCourse != null && targetCourse.lessons.isNotEmpty()) {
+        activeReaderCourseId = targetCourse.id
+        activeReaderLessonId = targetCourse.lessons.first().id
+      }
+      onConsumeInitialCourseId()
+    }
+  }
+
+  val baseCourses =
+    remember(discipline) {
+      TrainingPdfCoursesRepository.coursesForDiscipline(discipline)
+    }
+
+  LaunchedEffect(discipline, baseCourses) {
+    if (expandedCourseId == null && discipline != TrainingDiscipline.COMPLETE && baseCourses.isNotEmpty()) {
+      expandedCourseId = baseCourses.first().id
+    }
+  }
 
   val activeReaderCourse =
     remember(activeReaderCourseId) {
@@ -92,10 +123,19 @@ internal fun PdfCoursesPane(
     return
   }
 
+  val availableCategories =
+    remember(baseCourses, discipline) {
+      if (discipline == TrainingDiscipline.COMPLETE) PdfCourseCategory.entries
+      else {
+        val present = baseCourses.map { it.courseCategory() }.toSet()
+        listOf(PdfCourseCategory.ALL) + PdfCourseCategory.entries.filter { it != PdfCourseCategory.ALL && it in present }
+      }
+    }
+
   val filteredCourses =
-    remember(selectedCategory, searchQuery) {
+    remember(baseCourses, selectedCategory, searchQuery) {
       val q = searchQuery.trim()
-      TrainingPdfCoursesRepository.courses.filter { course ->
+      baseCourses.filter { course ->
         val matchCategory =
           selectedCategory == PdfCourseCategory.ALL || course.courseCategory() == selectedCategory
         val matchQuery =
@@ -121,7 +161,9 @@ internal fun PdfCoursesPane(
     OutlinedTextField(
       value = searchQuery,
       onValueChange = { searchQuery = it },
-      placeholder = { Text("جستجو در ۱۹ دوره (مثل ATT، دایورتر، پکمن، PSS، TSE، STC، HRSG، KKS)...") },
+      placeholder = {
+        Text("جستجو در ${baseCourses.size} دوره ${discipline.shortTitle} (V94.2، MAPCS، TSE، HRSG، KKS)...")
+      },
       leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
       trailingIcon = {
         if (searchQuery.isNotEmpty()) {
@@ -139,11 +181,17 @@ internal fun PdfCoursesPane(
       modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      PdfCourseCategory.entries.forEach { cat ->
+      availableCategories.forEach { cat ->
+        val labelText =
+          if (cat == PdfCourseCategory.ALL && discipline != TrainingDiscipline.COMPLETE) {
+            "همه (${baseCourses.size} دوره)"
+          } else {
+            cat.label
+          }
         FilterChip(
           selected = selectedCategory == cat,
           onClick = { selectedCategory = cat },
-          label = { Text(cat.label, style = MaterialTheme.typography.labelMedium) },
+          label = { Text(labelText, style = MaterialTheme.typography.labelMedium) },
           colors =
             FilterChipDefaults.filterChipColors(
               selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -293,7 +341,7 @@ internal fun PdfCoursesPane(
                       Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                       Spacer(Modifier.width(6.dp))
                       Text(
-                        text = "مطالعه متن کامل و جدول‌بندی فصل",
+                        text = "مطالعه متن کامل PDF و جدول‌بندی فصل",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                       )

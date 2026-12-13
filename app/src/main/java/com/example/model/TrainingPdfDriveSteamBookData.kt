@@ -7,9 +7,9 @@ internal fun buildDriveSteamTurbineBookCourse(): PdfTrainingCourse =
   PdfTrainingCourse(
     id = "pdf_drive_steam_book",
     title = "دوره ۱۹: کتاب جامع بهره‌برداری از توربین بخار ۵۸۹ صفحه‌ای (۱۹ فصل کامل)",
-    sourceDocumentTitle = "بهره‌برداری از توربین بخار سری زیمنس E-Type — تهیه و تنظیم سید خلیل سبحانی (۵۸۹ صفحه)",
+    sourceDocumentTitle = "بهره‌برداری از توربین بخار سری زیمنس E-Type — مرجع ۱۹ فصلی (۵۸۹ صفحه)",
     pageCountBadge = "۵۸۹ صفحه • ۱۹ فصل جامع",
-    authorsOrOrigin = "تهیه و تنظیم: سید خلیل سبحانی — مرجع کامل مدارهای بخار، بویلر، بای‌پس، ATT و بویلر کمکی",
+    authorsOrOrigin = "مرجع کامل بهره‌برداری توربین بخار، مدارهای بخار، بویلر، بای‌پس، ATT و بویلر کمکی",
     overview = "پوشش خط‌به‌خط تمام ۱۹ فصل کتاب ۵۸۹ صفحه‌ای بهره‌برداری توربین بخار زیمنس E30-16-1x6,3 شامل KKS، روغن و کندانسور، گلند استیم ۳۵ mbar، درام‌های HP/LP، دایورتر دمپر و فن آب‌بند ۴۵ mbar، خنک‌کاری ACS/MCS، توالی استارت SGC، تست ATT و بویلر کمکی ۱۸ تن بر ساعت پکمن.",
     accentColor = EmeraldEco,
     imageRes = R.drawable.img_eq_steam_acc_1796577654268,

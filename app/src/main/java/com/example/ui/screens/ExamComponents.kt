@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import com.example.model.DescriptiveEvaluationResult
 import com.example.model.ExamBankRepository
 import com.example.model.ExamDescriptiveQuestion
+import com.example.model.ExamDiscipline
 import com.example.model.ExamDivision
 import com.example.model.ExamFilterSelection
 import com.example.model.ExamMcqQuestion
@@ -182,6 +183,21 @@ internal fun ExamCascadingFilterPanel(
               modifier = Modifier.testTag("exam_preset_all"),
             )
             FilterChip(
+              selected = filter.onlyShiftEngineer,
+              onClick = {
+                onFilterChange(
+                  ExamFilterSelection(onlyShiftEngineer = !filter.onlyShiftEngineer),
+                )
+              },
+              label = { Text("بانک مهندس شیفت (۳۶)") },
+              colors =
+                FilterChipDefaults.filterChipColors(
+                  selectedContainerColor = ChadormaluAmber.copy(alpha = 0.22f),
+                  selectedLabelColor = ChadormaluAmber,
+                ),
+              modifier = Modifier.testTag("exam_preset_shift_engineer"),
+            )
+            FilterChip(
               selected = filter.subSystem == ExamSubSystem.LUBE_OIL,
               onClick = {
                 onFilterChange(
@@ -228,6 +244,53 @@ internal fun ExamCascadingFilterPanel(
               modifier = Modifier.testTag("exam_preset_steam"),
             )
             FilterChip(
+              selected = filter.systemGroup == ExamSystemGroup.CCPP_ELECTRICAL && filter.subSystem == null,
+              onClick = {
+                onFilterChange(
+                  ExamFilterSelection(
+                    sector = ExamSector.INDUSTRIAL,
+                    division = ExamDivision.POWER_PLANT,
+                    plantUnit = ExamPlantUnit.CCPP,
+                    systemGroup = ExamSystemGroup.CCPP_ELECTRICAL,
+                    discipline = ExamDiscipline.ELECTRICAL,
+                  ),
+                )
+              },
+              label = { Text("الکتریک و نقشه SLD") },
+              modifier = Modifier.testTag("exam_preset_electrical"),
+            )
+            FilterChip(
+              selected = filter.systemGroup == ExamSystemGroup.INSTRUMENTATION_CONTROL && filter.subSystem == null,
+              onClick = {
+                onFilterChange(
+                  ExamFilterSelection(
+                    sector = ExamSector.INDUSTRIAL,
+                    division = ExamDivision.POWER_PLANT,
+                    plantUnit = ExamPlantUnit.CCPP,
+                    systemGroup = ExamSystemGroup.INSTRUMENTATION_CONTROL,
+                    discipline = ExamDiscipline.INSTRUMENTATION,
+                  ),
+                )
+              },
+              label = { Text("ابزار دقیق و MAPCS") },
+              modifier = Modifier.testTag("exam_preset_ic"),
+            )
+            FilterChip(
+              selected = filter.systemGroup == ExamSystemGroup.CCPP_COMMON_UTILITIES && filter.subSystem == null,
+              onClick = {
+                onFilterChange(
+                  ExamFilterSelection(
+                    sector = ExamSector.INDUSTRIAL,
+                    division = ExamDivision.POWER_PLANT,
+                    plantUnit = ExamPlantUnit.CCPP,
+                    systemGroup = ExamSystemGroup.CCPP_COMMON_UTILITIES,
+                  ),
+                )
+              },
+              label = { Text("مشترکات و BOP") },
+              modifier = Modifier.testTag("exam_preset_common"),
+            )
+            FilterChip(
               selected = filter.plantUnit == ExamPlantUnit.SOLAR && filter.systemGroup == null,
               onClick = {
                 onFilterChange(
@@ -248,6 +311,51 @@ internal fun ExamCascadingFilterPanel(
               },
               label = { Text("حوزه معدنی و تغلیظ") },
               modifier = Modifier.testTag("exam_preset_mining"),
+            )
+          }
+        }
+
+        // Discipline + Shift Engineer filter row
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(
+            text = "رشته تخصصی و سطح مهندس شیفت:",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Bold,
+          )
+          Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            FilterChip(
+              selected = filter.discipline == null,
+              onClick = { onFilterChange(filter.copy(discipline = null)) },
+              label = { Text("همه رشته‌ها") },
+              modifier = Modifier.testTag("exam_filter_discipline_all"),
+            )
+            ExamDiscipline.entries.forEach { disc ->
+              FilterChip(
+                selected = filter.discipline == disc,
+                onClick = { onFilterChange(filter.withDiscipline(disc)) },
+                label = { Text(disc.title) },
+                colors =
+                  FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = EmeraldEco.copy(alpha = 0.22f),
+                    selectedLabelColor = EmeraldEco,
+                  ),
+                modifier = Modifier.testTag("exam_filter_discipline_${disc.name.lowercase()}"),
+              )
+            }
+            FilterChip(
+              selected = filter.onlyShiftEngineer,
+              onClick = { onFilterChange(filter.copy(onlyShiftEngineer = !filter.onlyShiftEngineer)) },
+              label = { Text("فقط سوالات مهندس شیفت (۳۶)") },
+              colors =
+                FilterChipDefaults.filterChipColors(
+                  selectedContainerColor = ChadormaluAmber.copy(alpha = 0.22f),
+                  selectedLabelColor = ChadormaluAmber,
+                ),
+              modifier = Modifier.testTag("exam_filter_shift_engineer"),
             )
           }
         }
@@ -365,6 +473,7 @@ private fun <T> FilterChipRowLevel(
   }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExamMcqQuestionCard(
   indexNumber: Int,
@@ -390,9 +499,13 @@ internal fun ExamMcqQuestionCard(
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+      verticalAlignment = Alignment.Top,
     ) {
-      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      FlowRow(
+        modifier = Modifier.weight(1f),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
         Surface(shape = RoundedCornerShape(8.dp), color = accentColor.copy(alpha = 0.16f)) {
           Text(
             text = "سوال $indexNumber",
@@ -410,13 +523,35 @@ internal fun ExamMcqQuestionCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }
+        Surface(shape = RoundedCornerShape(8.dp), color = EmeraldEco.copy(alpha = 0.14f)) {
+          Text(
+            text = question.discipline.title,
+            style = MaterialTheme.typography.labelSmall,
+            color = EmeraldEco,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+          )
+        }
+        if (question.isShiftEngineer) {
+          Surface(shape = RoundedCornerShape(8.dp), color = IronTerracotta.copy(alpha = 0.16f)) {
+            Text(
+              text = "مهندس شیفت",
+              style = MaterialTheme.typography.labelSmall,
+              color = IronTerracotta,
+              fontWeight = FontWeight.Bold,
+              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+          }
+        }
       }
 
+      Spacer(Modifier.width(6.dp))
       Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
         Text(
           text = question.kksOrCode,
           style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.SemiBold,
+          maxLines = 1,
           modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
         )
       }
@@ -559,9 +694,13 @@ internal fun ExamDescriptiveQuestionCard(
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+      verticalAlignment = Alignment.Top,
     ) {
-      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      FlowRow(
+        modifier = Modifier.weight(1f),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
         Surface(shape = RoundedCornerShape(8.dp), color = ChadormaluAmber.copy(alpha = 0.16f)) {
           Text(
             text = "تشریحی $indexNumber",
@@ -579,13 +718,35 @@ internal fun ExamDescriptiveQuestionCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }
+        Surface(shape = RoundedCornerShape(8.dp), color = EmeraldEco.copy(alpha = 0.14f)) {
+          Text(
+            text = question.discipline.title,
+            style = MaterialTheme.typography.labelSmall,
+            color = EmeraldEco,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+          )
+        }
+        if (question.isShiftEngineer) {
+          Surface(shape = RoundedCornerShape(8.dp), color = IronTerracotta.copy(alpha = 0.16f)) {
+            Text(
+              text = "مهندس شیفت",
+              style = MaterialTheme.typography.labelSmall,
+              color = IronTerracotta,
+              fontWeight = FontWeight.Bold,
+              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+          }
+        }
       }
 
+      Spacer(Modifier.width(6.dp))
       Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
         Text(
           text = question.kksOrCode,
           style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.SemiBold,
+          maxLines = 1,
           modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
         )
       }

@@ -206,9 +206,9 @@ internal fun buildSteamAuxPdfCourses(): List<PdfTrainingCourse> =
     PdfTrainingCourse(
       id = "pdf_mal_drains",
       title = "دوره ۱۱: سیستم درین و تخلیه کندانس توربین بخار — MAL (۲۵ صفحه)",
-      sourceDocumentTitle = "جزوه سیستم درین توربین بخار نیروگاه سیکل ترکیبی (رضا علیمردانی، پاییز ۱۴۰۴)",
+      sourceDocumentTitle = "جزوه سیستم درین توربین بخار نیروگاه سیکل ترکیبی (۲۵ صفحه)",
       pageCountBadge = "۲۵ صفحه • ۳ درس دقیق",
-      authorsOrOrigin = "مهندس رضا علیمردانی — واحد بهره‌برداری نیروگاه سیکل ترکیبی",
+      authorsOrOrigin = "واحد بهره‌برداری نیروگاه سیکل ترکیبی چادرملو",
       overview = "جلوگیری از خمش روتور، ضربه قوچ و افت راندمان با تخلیه خودکار کندانس خطوط بخار از طریق مخزن فلاش کندانسور، ۱۱ خط درین E-Type و منطق باز/بسته‌شدن آن‌ها.",
       accentColor = IronTerracotta,
       imageRes = R.drawable.img_eq_steam_acc_1796577654268,

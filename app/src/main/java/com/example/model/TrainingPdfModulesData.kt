@@ -145,7 +145,7 @@ object TrainingPdfCoursesRepository {
         title = "دوره ۲: نگهداری و بهره‌برداری نیروگاه خورشیدی امید (۴۵ صفحه + ۱۲ SOP)",
         sourceDocumentTitle = "کتابچه نگهداری و بهره‌برداری تجهیزات نیروگاه خورشیدی امید چادرملو (نسخه ۱)",
         pageCountBadge = "۴۵ صفحه • ۱۲ دستورالعمل SOP",
-        authorsOrOrigin = "تدوین: علی امراللهی، عبدالرحمان امین، چنگیز رحمتی",
+        authorsOrOrigin = "واحد بهره‌برداری و تعمیرات نیروگاه خورشیدی امید چادرملو",
         overview = "مرجع عملیاتی کامل ۲۸٬۶۸۴ پنل، ۲۰۲ اینورتر KACO، ۵۰ کمباینر ACCB، ۴۰۳ موتور DEGER و تمام ۱۲ رویه گام‌به‌گام عیب‌یابی میدانی.",
         accentColor = SolarSunGold,
         imageRes = R.drawable.img_solar_power_plant,
@@ -205,7 +205,7 @@ object TrainingPdfCoursesRepository {
         title = "دوره ۳: نگهداری و بهره‌برداری دستگاه سولارواش سی‌پی‌جی پارس (۲۰ صفحه)",
         sourceDocumentTitle = "کتابچه راهنمای نگهداری و بهره‌برداری سولارواش نیروگاه خورشیدی (نسخه ۱)",
         pageCountBadge = "۲۰ صفحه • PM و ایمنی",
-        authorsOrOrigin = "تدوین: علی امراللهی، حمید پایدار، عباس بختیارپور",
+        authorsOrOrigin = "واحد نگهداری و تعمیرات نیروگاه خورشیدی امید چادرملو",
         overview = "معرفی سازنده سی‌پی‌جی پارس روی تراکتور تبریز ۴۷۵، جزئیات ۶ جک، ریموت ۹ ردیفه، ۱۱ گام استارت/بستن و چک‌لیست PM روزانه تا ۶ماهه.",
         accentColor = EmeraldEco,
         imageRes = R.drawable.img_eq_solar_wash_1796577611245,
@@ -330,11 +330,13 @@ object TrainingPdfCoursesRepository {
         buildDriveCcppNotebookCourse(),
         buildDriveGasTurbineBookCourse(),
         buildDriveSteamTurbineBookCourse(),
+        buildOnboardingSyllabusCourse(),
       )
 }
 
 enum class PdfCourseCategory(val label: String) {
-  ALL("همه (۱۹ دوره)"),
+  ALL("همه (۲۰ دوره)"),
+  ONBOARDING("سرفصل بدو استخدام"),
   STEAM_CONTROL("توربین بخار، TSE و STC"),
   HRSG_FWP("بویلر HRSG و BFWP"),
   ACC_BYPASS_AUX("ACC، بای‌پس، MAW و MAL"),
@@ -344,6 +346,7 @@ enum class PdfCourseCategory(val label: String) {
 
 fun PdfTrainingCourse.courseCategory(): PdfCourseCategory =
   when (id) {
+    "pdf_onboarding_syllabus" -> PdfCourseCategory.ONBOARDING
     "pdf_st_startup_prot",
     "pdf_st_tse_stress",
     "pdf_st_stc_controller",
