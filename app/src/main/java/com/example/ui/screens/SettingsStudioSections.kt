@@ -297,7 +297,7 @@ internal fun SettingsLanguageAndBehaviorContent(
         Column {
           Text(
             text =
-              if (prefs.isGuestMode) "حساب فعلی: مهمان (کتابخانه و سامانه‌ها قفل)"
+              if (prefs.isGuestMode) "حساب فعلی: مهمان (کتابخانه، سامانه‌ها و پروفایل قفل)"
               else "حساب فعلی: ${prefs.userName} (${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)})",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
@@ -305,8 +305,8 @@ internal fun SettingsLanguageAndBehaviorContent(
           )
           Text(
             text =
-              if (prefs.isGuestMode) "لمس کنید تا با ورود پرسنل کتابخانه و سامانه‌ها را باز کنید"
-              else "${prefs.userRole} • لمس کنید تا حساب را تغییر دهید",
+              if (prefs.isGuestMode) "لمس کنید تا با ورود پرسنل کتابخانه، سامانه‌ها و پروفایل را باز کنید"
+              else "${prefs.userRole} • مدیریت دستگاه‌های متصل در تب درباره • لمس برای تغییر حساب",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )

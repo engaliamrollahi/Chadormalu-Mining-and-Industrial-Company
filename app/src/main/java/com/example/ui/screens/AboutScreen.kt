@@ -27,9 +27,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -43,9 +45,12 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.ai.DualAiRepository
 import com.example.data.AppLanguage
+import com.example.data.ConnectedDevicesRepository
+import com.example.data.FirebaseSyncRepository
 import com.example.data.UserPreferencesState
 import com.example.model.ChangelogRepository
 import com.example.ui.theme.ChadormaluAmber
+import com.example.util.DeviceTelemetryHelper
 import com.example.util.GitHubReleaseChecker
 import com.example.util.GitHubReleaseStatus
 import com.example.util.PlayInAppUpdateController
@@ -73,8 +78,39 @@ fun AboutScreen(
   var featuresExpanded by rememberSaveable { mutableStateOf(false) }
   var changelogExpanded by rememberSaveable { mutableStateOf(false) }
   var permissionsExpanded by rememberSaveable { mutableStateOf(false) }
+  var connectedDevicesExpanded by rememberSaveable { mutableStateOf(true) }
+  var devicesRefreshing by rememberSaveable { mutableStateOf(false) }
   var showRulesDialog by rememberSaveable { mutableStateOf(false) }
   var showFaqDialog by rememberSaveable { mutableStateOf(false) }
+
+  val currentDeviceId = remember(context) { DeviceTelemetryHelper.resolveSafeDeviceIdAndSerial(context).first }
+  val activeAccountKey = if (prefs.isGuestMode || prefs.personnelNationalCode.isBlank()) "guest" else prefs.personnelNationalCode
+  val activeAccountLabel = if (prefs.isGuestMode) "کاربر مهمان" else prefs.userName
+  val fallbackCurrentDevice =
+    remember(context, activeAccountKey, activeAccountLabel) {
+      DeviceTelemetryHelper.collectLocalSnapshot(
+        context = context,
+        accountKey = activeAccountKey,
+        accountLabel = activeAccountLabel,
+      )
+    }
+  val connectedDevices =
+    remember(prefs.connectedDevicesJson, activeAccountKey, fallbackCurrentDevice) {
+      val cached = ConnectedDevicesRepository.decodeList(prefs.connectedDevicesJson)
+      val filtered = cached.filter { it.accountKey == activeAccountKey || it.deviceId == currentDeviceId }
+      if (filtered.any { it.deviceId == currentDeviceId }) {
+        filtered.sortedByDescending { it.deviceId == currentDeviceId }
+      } else {
+        listOf(fallbackCurrentDevice) + filtered
+      }
+    }
+
+  LaunchedEffect(activeAccountKey) {
+    devicesRefreshing = true
+    appViewModel.refreshConnectedDevices {
+      devicesRefreshing = false
+    }
+  }
 
   var featuresAiLoading by rememberSaveable { mutableStateOf(false) }
   var featuresAiOutput by rememberSaveable { mutableStateOf("") }
@@ -220,6 +256,32 @@ fun AboutScreen(
         },
         context = context,
         prefs = prefs,
+      )
+
+      AboutConnectedDevicesAccordion(
+        expanded = connectedDevicesExpanded,
+        onToggleExpand = { connectedDevicesExpanded = !connectedDevicesExpanded },
+        devices = connectedDevices,
+        currentDeviceId = currentDeviceId,
+        accountLabel = activeAccountLabel,
+        isCloudSyncActive = FirebaseSyncRepository.currentUser() != null,
+        refreshing = devicesRefreshing,
+        onRefresh = {
+          devicesRefreshing = true
+          appViewModel.refreshConnectedDevices { err ->
+            devicesRefreshing = false
+            Toast.makeText(
+              context,
+              if (err == null) "اطلاعات دستگاه‌های متصل بروزرسانی شد" else err,
+              Toast.LENGTH_SHORT,
+            ).show()
+          }
+        },
+        onRemoveDevice = { devId ->
+          appViewModel.removeConnectedDevice(devId)
+          Toast.makeText(context, "نشست دستگاه انتخاب‌شده حذف شد", Toast.LENGTH_SHORT).show()
+        },
+        onCopyValue = { label, value -> copyAboutText(context, label, value) },
       )
 
       AboutOfficialLinksSection(

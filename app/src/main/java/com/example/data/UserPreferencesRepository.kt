@@ -204,6 +204,7 @@ data class UserPreferencesState(
   val isGuestMode: Boolean = false,
   val personnelNationalCode: String = "",
   val personnelPhoneNumber: String = "",
+  val connectedDevicesJson: String = "",
 
   // Economy & Progress
   val coins: Int = 120,
@@ -299,6 +300,7 @@ class UserPreferencesRepository(private val context: Context) {
     val IS_GUEST_MODE = booleanPreferencesKey("is_guest_mode")
     val PERSONNEL_NATIONAL_CODE = stringPreferencesKey("personnel_national_code")
     val PERSONNEL_PHONE_NUMBER = stringPreferencesKey("personnel_phone_number")
+    val CONNECTED_DEVICES_JSON = stringPreferencesKey("connected_devices_json")
 
     val COINS = intPreferencesKey("coins")
     val ENERGY = intPreferencesKey("energy")
@@ -390,6 +392,7 @@ class UserPreferencesRepository(private val context: Context) {
         isGuestMode = prefs[Keys.IS_GUEST_MODE] ?: false,
         personnelNationalCode = prefs[Keys.PERSONNEL_NATIONAL_CODE] ?: "",
         personnelPhoneNumber = prefs[Keys.PERSONNEL_PHONE_NUMBER] ?: "",
+        connectedDevicesJson = prefs[Keys.CONNECTED_DEVICES_JSON] ?: "",
         coins = prefs[Keys.COINS] ?: 120,
         energy = (prefs[Keys.ENERGY] ?: 15).coerceIn(0, 15),
         hearts = (prefs[Keys.HEARTS] ?: 5).coerceIn(0, 99),
@@ -540,7 +543,7 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       prefs[Keys.LOGIN_COMPLETED] = true
       prefs[Keys.IS_GUEST_MODE] = true
-      prefs[Keys.USER_ROLE] = "کاربر مهمان (کتابخانه و سامانه‌ها قفل)"
+      prefs[Keys.USER_ROLE] = "کاربر مهمان (کتابخانه، سامانه‌ها و پروفایل قفل)"
       val currentName = prefs[Keys.USER_NAME]
       if (currentName.isNullOrBlank() || currentName == "همکار پرسنل چادرملو" || currentName == "مهندس علی امراللهی") {
         prefs[Keys.USER_NAME] = "کاربر مهمان"
@@ -552,6 +555,12 @@ class UserPreferencesRepository(private val context: Context) {
   suspend fun logoutLoginGate() {
     context.dataStore.edit { prefs ->
       prefs[Keys.LOGIN_COMPLETED] = false
+    }
+  }
+
+  suspend fun saveConnectedDevicesJson(json: String) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.CONNECTED_DEVICES_JSON] = json
     }
   }
 

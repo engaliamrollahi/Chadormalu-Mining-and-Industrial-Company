@@ -59,6 +59,26 @@ service cloud.firestore {
         (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
     }
 
+    function isValidConnectedDevice(data, userId, deviceId) {
+      return data.userId is string && data.userId == userId &&
+        data.deviceId is string && data.deviceId == deviceId &&
+        data.accountKey is string && data.accountKey.size() >= 1 && data.accountKey.size() <= 32 &&
+        data.accountLabel is string && data.accountLabel.size() >= 1 && data.accountLabel.size() <= 80 &&
+        data.deviceFullName is string && data.deviceFullName.size() >= 1 && data.deviceFullName.size() <= 80 &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 40 &&
+        (!('deviceImageUrl' in data) || (data.deviceImageUrl is string && data.deviceImageUrl.size() <= 400)) &&
+        data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 40 &&
+        data.serialNumber is string && data.serialNumber.size() >= 1 && data.serialNumber.size() <= 64 &&
+        data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 64 &&
+        data.androidVersion is string && data.androidVersion.size() >= 1 && data.androidVersion.size() <= 64 &&
+        data.deviceLocation is string && data.deviceLocation.size() >= 1 && data.deviceLocation.size() <= 120 &&
+        data.deviceIp is string && data.deviceIp.size() >= 1 && data.deviceIp.size() <= 80 &&
+        data.simNetwork is string && data.simNetwork.size() >= 1 && data.simNetwork.size() <= 80 &&
+        data.lastSeenMillis is int && data.lastSeenMillis >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if isOwner(userId);
@@ -110,6 +130,40 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly(['bookmarked', 'visited', 'masteryScore', 'updatedAt']);
 
         allow delete: if isOwner(userId) && isValidId(userId) && isValidId(unitId);
+      }
+
+      match /connectedDevices/{deviceId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(deviceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) && isValidId(deviceId) &&
+          incoming().keys().hasAll([
+            'userId', 'deviceId', 'accountKey', 'accountLabel', 'deviceFullName',
+            'brandName', 'appVersion', 'serialNumber', 'modelName', 'androidVersion',
+            'deviceLocation', 'deviceIp', 'simNetwork', 'lastSeenMillis', 'createdAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'deviceId', 'accountKey', 'accountLabel', 'deviceFullName',
+            'brandName', 'deviceImageUrl', 'appVersion', 'serialNumber', 'modelName',
+            'androidVersion', 'deviceLocation', 'deviceIp', 'simNetwork', 'lastSeenMillis',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidConnectedDevice(incoming(), userId, deviceId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) && isValidId(deviceId) &&
+          incoming().userId == existing().userId &&
+          incoming().deviceId == existing().deviceId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidConnectedDevice(incoming(), userId, deviceId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'accountKey', 'accountLabel', 'deviceFullName', 'brandName', 'deviceImageUrl',
+            'appVersion', 'serialNumber', 'modelName', 'androidVersion', 'deviceLocation',
+            'deviceIp', 'simNetwork', 'lastSeenMillis', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(deviceId);
       }
     }
   }

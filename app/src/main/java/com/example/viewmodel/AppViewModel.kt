@@ -18,6 +18,7 @@ import com.example.data.AppSpeedPreset
 import com.example.data.AvatarCategory
 import com.example.data.CardCornerStyle
 import com.example.data.CardFrameStyle
+import com.example.data.ConnectedDevicesRepository
 import com.example.data.FontScaleMode
 import com.example.data.GiftCodeReward
 import com.example.data.GraphicsQuality
@@ -29,6 +30,7 @@ import com.example.data.UserGender
 import com.example.data.UserPreferencesRepository
 import com.example.data.UserPreferencesState
 import com.example.data.WeatherEnvironmentMode
+import com.example.util.DeviceTelemetryHelper
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -159,15 +161,83 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
   }
 
   fun loginAsPersonnel(nationalCode: String, phoneNumber: String) {
-    viewModelScope.launch { repository.loginAsPersonnel(nationalCode, phoneNumber) }
+    viewModelScope.launch {
+      repository.loginAsPersonnel(nationalCode, phoneNumber)
+      refreshConnectedDevices()
+    }
   }
 
   fun loginAsGuest() {
-    viewModelScope.launch { repository.loginAsGuest() }
+    viewModelScope.launch {
+      repository.loginAsGuest()
+      refreshConnectedDevices()
+    }
   }
 
   fun logoutLoginGate() {
     viewModelScope.launch { repository.logoutLoginGate() }
+  }
+
+  fun refreshConnectedDevices(onComplete: (String?) -> Unit = {}) {
+    viewModelScope.launch {
+      val ctx = getApplication<Application>().applicationContext
+      val state = uiState.value
+      val accountKey =
+        if (state.isGuestMode || state.personnelNationalCode.isBlank()) "guest"
+        else state.personnelNationalCode
+      val accountLabel =
+        if (state.isGuestMode) "کاربر مهمان"
+        else state.userName.ifBlank { "پرسنل چادرملو" }
+
+      val localCached = ConnectedDevicesRepository.decodeList(state.connectedDevicesJson)
+      val existingSelf =
+        localCached.firstOrNull {
+          it.deviceId == DeviceTelemetryHelper.resolveSafeDeviceIdAndSerial(ctx).first
+        }
+      val baseline =
+        DeviceTelemetryHelper.collectLocalSnapshot(
+          context = ctx,
+          accountKey = accountKey,
+          accountLabel = accountLabel,
+          cachedPublicIp = existingSelf?.deviceIp.orEmpty(),
+          cachedLocation = existingSelf?.deviceLocation.orEmpty(),
+          cachedImageUrl = existingSelf?.deviceImageUrl.orEmpty(),
+        )
+      val initialMerged =
+        ConnectedDevicesRepository.mergeDevices(
+          localCached = localCached,
+          cloudDevices = emptyList(),
+          currentDevice = baseline,
+          activeAccountKey = accountKey,
+        )
+      repository.saveConnectedDevicesJson(ConnectedDevicesRepository.encodeList(initialMerged))
+
+      val enriched = DeviceTelemetryHelper.enrichOnlineTelemetry(ctx, baseline)
+      val cloudRes = ConnectedDevicesRepository.syncCurrentDeviceWithCloud(ctx, enriched)
+      val cloudList = cloudRes.getOrDefault(emptyList())
+      val finalMerged =
+        ConnectedDevicesRepository.mergeDevices(
+          localCached = ConnectedDevicesRepository.decodeList(uiState.value.connectedDevicesJson),
+          cloudDevices = cloudList,
+          currentDevice = enriched,
+          activeAccountKey = accountKey,
+        )
+      repository.saveConnectedDevicesJson(ConnectedDevicesRepository.encodeList(finalMerged))
+      onComplete(cloudRes.exceptionOrNull()?.localizedMessage)
+    }
+  }
+
+  fun removeConnectedDevice(deviceId: String) {
+    viewModelScope.launch {
+      val ctx = getApplication<Application>().applicationContext
+      val selfId = DeviceTelemetryHelper.resolveSafeDeviceIdAndSerial(ctx).first
+      if (deviceId == selfId) return@launch
+      val remaining =
+        ConnectedDevicesRepository.decodeList(uiState.value.connectedDevicesJson)
+          .filterNot { it.deviceId == deviceId }
+      repository.saveConnectedDevicesJson(ConnectedDevicesRepository.encodeList(remaining))
+      ConnectedDevicesRepository.deleteCloudDevice(ctx, deviceId)
+    }
   }
 
   fun consumeEnergyForAi() {

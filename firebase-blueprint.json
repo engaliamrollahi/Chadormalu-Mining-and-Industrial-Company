@@ -38,6 +38,35 @@
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
       },
       "required": ["userId", "unitId", "bookmarked", "visited", "masteryScore", "createdAt"]
+    },
+    "ConnectedDeviceDoc": {
+      "title": "ConnectedDeviceDoc",
+      "description": "Device telemetry and active session record per logged-in device",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "deviceId": { "type": "string", "description": "Safe device identifier" },
+        "accountKey": { "type": "string", "description": "Personnel national code or guest key" },
+        "accountLabel": { "type": "string", "description": "Personnel display label" },
+        "deviceFullName": { "type": "string", "description": "Device brand and full marketing name" },
+        "brandName": { "type": "string", "description": "Device manufacturer brand" },
+        "deviceImageUrl": { "type": "string", "description": "Resolved device image URL" },
+        "appVersion": { "type": "string", "description": "Installed app version label" },
+        "serialNumber": { "type": "string", "description": "App-scoped device serial identifier" },
+        "modelName": { "type": "string", "description": "Hardware model code" },
+        "androidVersion": { "type": "string", "description": "Android OS release and API level" },
+        "deviceLocation": { "type": "string", "description": "Approximate IP geolocation or timezone" },
+        "deviceIp": { "type": "string", "description": "Public/local IP address" },
+        "simNetwork": { "type": "string", "description": "SIM operator or active network name" },
+        "lastSeenMillis": { "type": "integer", "description": "Epoch millis of last activity" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "deviceId", "accountKey", "accountLabel", "deviceFullName", "brandName",
+        "appVersion", "serialNumber", "modelName", "androidVersion", "deviceLocation",
+        "deviceIp", "simNetwork", "lastSeenMillis", "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -48,6 +77,10 @@
     "/users/{userId}/unitProgress/{unitId}": {
       "schema": { "$ref": "#/entities/UnitProgressDoc" },
       "description": "User exploration progress per unit"
+    },
+    "/users/{userId}/connectedDevices/{deviceId}": {
+      "schema": { "$ref": "#/entities/ConnectedDeviceDoc" },
+      "description": "Devices logged into this user account"
     }
   }
 }

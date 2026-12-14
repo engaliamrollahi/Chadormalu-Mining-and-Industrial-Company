@@ -85,6 +85,7 @@ import com.example.model.AvatarPortraitBadge
 import com.example.model.ChadormaluRepository
 import com.example.model.UnitDetailContent
 import com.example.ui.components.Elevated3DBevelCard
+import com.example.ui.components.GuestLockedSectionGate
 import com.example.ui.components.SectionCrownHeader
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
@@ -99,8 +100,26 @@ fun ProfileScreen(
   appViewModel: AppViewModel,
   onNavigateToUnit: (AppSectionRoute) -> Unit,
   onOpenAchievementsHall: () -> Unit,
+  isGuestLocked: Boolean = false,
+  initialNationalCode: String = "",
+  initialPhoneNumber: String = "",
+  onUnlockAsPersonnel: (nationalCode: String, phoneNumber: String) -> Unit = { _, _ -> },
+  onGoToHome: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
+  if (isGuestLocked) {
+    GuestLockedSectionGate(
+      sectionTitle = "پروفایل",
+      testTagPrefix = "profile",
+      initialNationalCode = initialNationalCode,
+      initialPhoneNumber = initialPhoneNumber,
+      onUnlockAsPersonnel = onUnlockAsPersonnel,
+      onGoToHome = onGoToHome,
+      modifier = modifier,
+    )
+    return
+  }
+
   val context = LocalContext.current
   val activity = context as? Activity
   val scope = rememberCoroutineScope()
@@ -210,7 +229,7 @@ fun ProfileScreen(
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
               text =
-                if (prefs.isGuestMode) "وضعیت ورود: کاربر مهمان (کتابخانه و سامانه‌ها قفل)"
+                if (prefs.isGuestMode) "وضعیت ورود: کاربر مهمان (کتابخانه، سامانه‌ها و پروفایل قفل)"
                 else "وضعیت ورود: پرسنل چادرملو (دسترسی کامل)",
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
@@ -218,7 +237,7 @@ fun ProfileScreen(
             Text(
               text =
                 if (prefs.isGuestMode) {
-                  "بخش‌های کتابخانه و سامانه‌ها برای کاربر مهمان قفل هستند؛ با ورود پرسنل باز می‌شوند."
+                  "بخش‌های کتابخانه، سامانه‌ها و پروفایل برای کاربر مهمان قفل هستند؛ با ورود پرسنل باز می‌شوند."
                 } else {
                   "کد ملی: ${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)} • همراه: ${LoginValidationUtil.maskPhoneNumber(prefs.personnelPhoneNumber)}"
                 },

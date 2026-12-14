@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.data.ConnectedDevicesRepository
 import com.example.data.GiftCodeCatalog
 import com.example.data.LevelEconomyHelper
 import com.example.model.ArticleSourceCategory
@@ -14,6 +15,8 @@ import com.example.model.TrainingPdfCoursesRepository
 import com.example.model.coursesForDiscipline
 import com.example.model.examDescriptiveBankQuestions
 import com.example.model.examMcqBankQuestions
+import com.example.util.ConnectedDeviceRecord
+import com.example.util.DeviceTelemetryHelper
 import com.example.util.LoginValidationUtil
 import com.example.util.TextConvertersUtil
 import org.junit.Assert.assertEquals
@@ -267,13 +270,70 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion43AndGroup4() {
-    val v43 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 43 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 43", v43)
-    assertEquals("43.0", v43!!.versionLabel)
-    assertTrue(v43.highlightsFa.isNotEmpty())
+  fun deviceTelemetryAndConnectedDevices_resolveNamesCarriersAndMergeOrder() {
+    assertEquals(
+      "Samsung Galaxy S26 Ultra",
+      DeviceTelemetryHelper.resolveMarketingName("samsung", "SM-S948B"),
+    )
+    assertEquals(
+      "همراه اول (IR-MCI)",
+      DeviceTelemetryHelper.normalizeSimOperatorName("IR-MCI", "43211", "شبکه همراه"),
+    )
+    assertEquals(
+      "ایرانسل (MTN Irancell)",
+      DeviceTelemetryHelper.normalizeSimOperatorName("Irancell", "43235", "شبکه همراه"),
+    )
+    assertTrue(
+      DeviceTelemetryHelper.resolveFallbackPhoneImageUrl("Samsung Galaxy S26 Ultra", "SM-S948B")
+        .startsWith("https://"),
+    )
+
+    val current =
+      ConnectedDeviceRecord(
+        deviceId = "DEV_CURRENT",
+        accountKey = "4440101992",
+        accountLabel = "مهندس علی امراللهی",
+        deviceFullName = "Samsung Galaxy S26 Ultra",
+        brandName = "Samsung",
+        appVersion = "46.0",
+        serialNumber = "RFGL546JJXH",
+        modelName = "SM-S948B",
+        androidVersion = "Android 16",
+        deviceLocation = "Yazd, Iran",
+        deviceIp = "192.168.1.20",
+        simNetwork = "همراه اول (IR-MCI)",
+        lastSeenMillis = 1000L,
+      )
+    val other =
+      current.copy(
+        deviceId = "DEV_SECOND",
+        deviceFullName = "Xiaomi 14",
+        brandName = "Xiaomi",
+        modelName = "23127PN0CG",
+        lastSeenMillis = 2000L,
+      )
+
+    val encoded = ConnectedDevicesRepository.encodeList(listOf(other))
+    val decoded = ConnectedDevicesRepository.decodeList(encoded)
+    val merged =
+      ConnectedDevicesRepository.mergeDevices(
+        localCached = decoded,
+        cloudDevices = emptyList(),
+        currentDevice = current,
+        activeAccountKey = "4440101992",
+      )
+    assertEquals(2, merged.size)
+    assertEquals("DEV_CURRENT", merged.first().deviceId)
+  }
+
+  @Test
+  fun changelogRepository_containsVersion46AndGroup4() {
+    val v46 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 46 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 46", v46)
+    assertEquals("46.0", v46!!.versionLabel)
+    assertTrue(v46.highlightsFa.isNotEmpty())
     val group4 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 4 }
     assertNotNull("Expected group 4 (versions 41..50)", group4)
-    assertTrue(group4!!.entries.any { it.versionNumber == 43 })
+    assertTrue(group4!!.entries.any { it.versionNumber == 46 })
   }
 }

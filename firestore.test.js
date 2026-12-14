@@ -129,3 +129,60 @@ test('owner can create and update unitProgress document matching Kotlin payload'
     }),
   );
 });
+
+test('owner can manage connectedDevices and cross-user writes are denied', async () => {
+  const aliceDb = testEnv.authenticatedContext('alice_uid').firestore();
+  const bobDb = testEnv.authenticatedContext('bob_uid').firestore();
+  const devRef = aliceDb.doc('users/alice_uid/connectedDevices/DEV_S948B');
+
+  await assertSucceeds(
+    devRef.set({
+      userId: 'alice_uid',
+      deviceId: 'DEV_S948B',
+      accountKey: '4440101992',
+      accountLabel: 'مهندس علی امراللهی',
+      deviceFullName: 'Samsung Galaxy S26 Ultra',
+      brandName: 'Samsung',
+      deviceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-ultra-sm-s938.jpg',
+      appVersion: '46.0 (کد 46)',
+      serialNumber: 'RFGL546JJXH',
+      modelName: 'SM-S948B',
+      androidVersion: 'Android 16 (API 36)',
+      deviceLocation: 'Yazd, Iran',
+      deviceIp: '192.168.1.10',
+      simNetwork: 'همراه اول (IR-MCI)',
+      lastSeenMillis: 1765720000000,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }),
+  );
+
+  await assertSucceeds(
+    devRef.update({
+      deviceIp: '5.120.10.22',
+      lastSeenMillis: 1765721000000,
+      updatedAt: serverTimestamp(),
+    }),
+  );
+
+  await assertFails(bobDb.doc('users/alice_uid/connectedDevices/DEV_S948B').get());
+  await assertFails(
+    bobDb.doc('users/alice_uid/connectedDevices/DEV_HACK').set({
+      userId: 'alice_uid',
+      deviceId: 'DEV_HACK',
+      accountKey: '4440101992',
+      accountLabel: 'Bob',
+      deviceFullName: 'Fake Phone',
+      brandName: 'Fake',
+      appVersion: '46.0',
+      serialNumber: '000',
+      modelName: 'X',
+      androidVersion: '15',
+      deviceLocation: 'X',
+      deviceIp: '1.1.1.1',
+      simNetwork: 'MCI',
+      lastSeenMillis: 1,
+      createdAt: serverTimestamp(),
+    }),
+  );
+});
