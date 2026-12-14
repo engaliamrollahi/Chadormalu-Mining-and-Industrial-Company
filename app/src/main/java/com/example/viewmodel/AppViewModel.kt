@@ -158,6 +158,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     viewModelScope.launch { repository.setPlayGamesLinked(linked) }
   }
 
+  fun loginAsPersonnel(nationalCode: String, phoneNumber: String) {
+    viewModelScope.launch { repository.loginAsPersonnel(nationalCode, phoneNumber) }
+  }
+
+  fun loginAsGuest() {
+    viewModelScope.launch { repository.loginAsGuest() }
+  }
+
+  fun logoutLoginGate() {
+    viewModelScope.launch { repository.logoutLoginGate() }
+  }
+
   fun consumeEnergyForAi() {
     viewModelScope.launch { repository.consumeEnergyForAi() }
   }
@@ -245,10 +257,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
   fun recordExamAnswer(correct: Boolean) {
     viewModelScope.launch {
       val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-      val newLevel = repository.recordExamAnswer(correct, dayKey)
-      if (newLevel != null) {
-        _celebrations.tryEmit(UiCelebrationEvent.LevelUp(newLevel))
-      }
+      repository.recordExamAnswer(correct, dayKey)
     }
   }
 

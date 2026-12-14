@@ -24,23 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.MonetizationOn
-import androidx.compose.material.icons.rounded.WorkspacePremium
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -84,9 +73,7 @@ fun AboutScreen(
   var featuresExpanded by rememberSaveable { mutableStateOf(false) }
   var changelogExpanded by rememberSaveable { mutableStateOf(false) }
   var permissionsExpanded by rememberSaveable { mutableStateOf(false) }
-  var showCoinShowcaseDialog by rememberSaveable { mutableStateOf(false) }
   var showRulesDialog by rememberSaveable { mutableStateOf(false) }
-  var showGiftCodeDialog by rememberSaveable { mutableStateOf(false) }
   var showFaqDialog by rememberSaveable { mutableStateOf(false) }
 
   var featuresAiLoading by rememberSaveable { mutableStateOf(false) }
@@ -114,14 +101,12 @@ fun AboutScreen(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       AboutHeroDeveloperCard(
-        onOpenCoinShowcase = { showCoinShowcaseDialog = true },
         onOpenUrl = { url -> openAboutUrl(context, url) },
         onCopyText = { label, value -> copyAboutText(context, label, value) },
       )
 
       AboutQuickActionRow(
         onOpenRules = { showRulesDialog = true },
-        onOpenGiftCode = { showGiftCodeDialog = true },
         onOpenFaq = { showFaqDialog = true },
       )
 
@@ -255,140 +240,13 @@ fun AboutScreen(
     }
   }
 
-  if (showCoinShowcaseDialog) {
-    DailyCoinShowcaseDialog(
-      prefs = prefs,
-      onClaimTier = { tierKey, amount ->
-        appViewModel.claimDailyCoinPack(tierKey, amount) { ok ->
-          val msg =
-            if (ok) "تبریک! +$amount سکه به حساب شما اضافه شد."
-            else "این بسته امروز قبلاً دریافت شده است."
-          Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-        }
-      },
-      onDismiss = { showCoinShowcaseDialog = false },
-    )
-  }
-
   if (showRulesDialog) {
     AboutRulesDialog(onDismiss = { showRulesDialog = false })
-  }
-
-  if (showGiftCodeDialog) {
-    AboutGiftCodeDialog(
-      prefs = prefs,
-      onRedeem = { code, cb -> appViewModel.redeemGiftCode(code, cb) },
-      onDismiss = { showGiftCodeDialog = false },
-    )
   }
 
   if (showFaqDialog) {
     AboutFaqDialog(onDismiss = { showFaqDialog = false })
   }
-}
-
-private data class DailyCoinPackSpec(
-  val tierKey: String,
-  val title: String,
-  val subtitle: String,
-  val rewardCoins: Int,
-  val accent: Color,
-)
-
-@Composable
-private fun DailyCoinShowcaseDialog(
-  prefs: UserPreferencesState,
-  onClaimTier: (String, Int) -> Unit,
-  onDismiss: () -> Unit,
-) {
-  val todayKey = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
-  val claimedToday = if (prefs.dailyClaimedCoinDay == todayKey) prefs.dailyClaimedCoinTiers else emptySet()
-
-  val packs =
-    listOf(
-      DailyCoinPackSpec("bronze", "بسته برنزی مهندسی", "پاداش ورود روزانه به بخش درباره", 15, Color(0xFFD97706)),
-      DailyCoinPackSpec("silver", "بسته نقره‌ای پربازده", "هدیه ویژه همراهان نیروگاه و معدن", 50, Color(0xFF38BDF8)),
-      DailyCoinPackSpec("gold", "بسته طلایی چادرملو", "پاداش ویژه روزانه برای آزمون و هوش مصنوعی", 100, Color(0xFFFBBF24)),
-    )
-
-  AlertDialog(
-    onDismissRequest = onDismiss,
-    containerColor = Color(0xFF0F2136),
-    titleContentColor = Color.White,
-    textContentColor = Color(0xFFCBD5E1),
-    title = {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, tint = ChadormaluAmber)
-          Text("ویترین سکه روزانه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        }
-        Surface(shape = CircleShape, color = ChadormaluAmber.copy(alpha = 0.2f)) {
-          Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-          ) {
-            Icon(Icons.Rounded.MonetizationOn, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(16.dp))
-            Text("${prefs.coins}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
-          }
-        }
-      }
-    },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          text = "هر روز می‌توانید هر سه بسته سکه حمایتی زیر را رایگان دریافت کنید (بازنشانی خودکار هر روز در ساعت ۲۴):",
-          style = MaterialTheme.typography.bodySmall,
-          color = Color(0xFF94A3B8),
-        )
-        packs.forEach { pack ->
-          val isClaimed = pack.tierKey in claimedToday
-          Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = Color(0xFF152A44),
-            border = BorderStroke(1.dp, (if (isClaimed) Color(0xFF10B981) else pack.accent).copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Row(
-              modifier = Modifier.fillMaxWidth().padding(12.dp),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Column(modifier = Modifier.weight(1f)) {
-                Text(pack.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
-                Text(pack.subtitle, style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
-              }
-              Spacer(Modifier.width(8.dp))
-              if (isClaimed) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                  Icon(Icons.Rounded.CheckCircle, contentDescription = "دریافت شده", tint = Color(0xFF34D399), modifier = Modifier.size(18.dp))
-                  Text("دریافت شد", style = MaterialTheme.typography.labelSmall, color = Color(0xFF34D399), fontWeight = FontWeight.Bold)
-                }
-              } else {
-                Button(
-                  onClick = { onClaimTier(pack.tierKey, pack.rewardCoins) },
-                  colors = ButtonDefaults.buttonColors(containerColor = pack.accent, contentColor = Color(0xFF0F172A)),
-                  contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                  modifier = Modifier.minimumInteractiveComponentSize().testTag("claim_coin_${pack.tierKey}"),
-                ) {
-                  Text("+${pack.rewardCoins} سکه", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    confirmButton = {
-      TextButton(onClick = onDismiss) {
-        Text("بستن", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
-      }
-    },
-  )
 }
 
 private fun openAboutUrl(context: Context, url: String) {

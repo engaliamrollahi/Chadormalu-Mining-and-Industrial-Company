@@ -83,6 +83,7 @@ import com.example.model.EquipmentCatalog
 import com.example.model.EquipmentDatasheetRepository
 import com.example.model.GoogleMapPin
 import com.example.model.MetricSpec
+import com.example.model.TechnicalArticlesRepository
 import com.example.model.UnitDetailContent
 import com.example.ui.components.CombinedCycleSlidesSection
 import com.example.ui.components.GoogleMapsLocationCard
@@ -93,6 +94,7 @@ import com.example.ui.components.SolarTroubleshootingSection
 import com.example.ui.components.SolarWashSection
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.components.SubSectionBackBar
+import com.example.ui.components.TechnicalArticlesSection
 import com.example.ui.components.UnitSubSectionTileModel
 import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.components.unitOperationalNotePhoto
@@ -705,6 +707,14 @@ fun UnitDetailScreen(
                 unitId = content.id,
                 accentColor = unitAccentColor,
                 fallbackImageRes = content.imageRes,
+              )
+
+              val unitArticles = remember(content.id) { TechnicalArticlesRepository.forUnit(content.id) }
+              TechnicalArticlesSection(
+                articles = unitArticles,
+                headerTitle = "مقالات و منابع علمی معرفی ${content.title}",
+                headerSubtitle = "برگرفته از مقالات مهندسی نیروگاه (kordizade)، فولاد ایران (ahanmadan) و فناوری PERED",
+                showFiltersAndSearch = false,
               )
 
               // Process Flow Timeline with Inline Contextual Photos

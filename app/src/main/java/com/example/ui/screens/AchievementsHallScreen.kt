@@ -73,7 +73,7 @@ fun AchievementsHallScreen(
     ) {
       SectionCrownHeader(
         title = if (isEn) "100 Achievements Hall" else "تالار افتخارات و ۱۰۰ دستاورد",
-        subtitle = if (isEn) "Collect coins & honor badges across every division" else "دریافت سکه و نشان‌های افتخار در معدن، نیروگاه و هوش مصنوعی",
+        subtitle = if (isEn) "Collect honor badges across every division" else "کسب نشان‌های افتخار در معدن، نیروگاه و هوش مصنوعی",
         icon = Icons.Rounded.EmojiEvents,
         accentColor = ChadormaluAmber,
         badgeText = "$unlockedCount / ${all.size}",
@@ -140,13 +140,13 @@ fun AchievementsHallScreen(
               }
               Surface(
                 shape = RoundedCornerShape(50),
-                color = ChadormaluAmber.copy(alpha = 0.22f),
+                color = if (unlocked) EmeraldEco.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant,
               ) {
                 Text(
-                  text = "+${item.rewardCoins} 🪙",
+                  text = if (unlocked) (if (isEn) "Unlocked" else "تکمیل‌شده") else (if (isEn) "Locked" else "در انتظار"),
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = FontWeight.Bold,
-                  color = ChadormaluAmber,
+                  color = if (unlocked) EmeraldEco else MaterialTheme.colorScheme.onSurfaceVariant,
                   modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )
               }

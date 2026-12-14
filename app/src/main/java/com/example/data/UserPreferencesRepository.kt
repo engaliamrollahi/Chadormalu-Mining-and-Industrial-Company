@@ -198,6 +198,11 @@ data class UserPreferencesState(
   val localAccountContact: String = "",
   val isLocalAccountVerified: Boolean = false,
   val playGamesLinked: Boolean = false,
+  val prefsLoaded: Boolean = false,
+  val loginCompleted: Boolean = false,
+  val isGuestMode: Boolean = false,
+  val personnelNationalCode: String = "",
+  val personnelPhoneNumber: String = "",
 
   // Economy & Progress
   val coins: Int = 120,
@@ -289,6 +294,10 @@ class UserPreferencesRepository(private val context: Context) {
     val LOCAL_CONTACT = stringPreferencesKey("local_contact")
     val LOCAL_VERIFIED = booleanPreferencesKey("local_verified")
     val PLAY_GAMES_LINKED = booleanPreferencesKey("play_games_linked")
+    val LOGIN_COMPLETED = booleanPreferencesKey("login_completed")
+    val IS_GUEST_MODE = booleanPreferencesKey("is_guest_mode")
+    val PERSONNEL_NATIONAL_CODE = stringPreferencesKey("personnel_national_code")
+    val PERSONNEL_PHONE_NUMBER = stringPreferencesKey("personnel_phone_number")
 
     val COINS = intPreferencesKey("coins")
     val ENERGY = intPreferencesKey("energy")
@@ -375,6 +384,11 @@ class UserPreferencesRepository(private val context: Context) {
         localAccountContact = prefs[Keys.LOCAL_CONTACT] ?: "",
         isLocalAccountVerified = prefs[Keys.LOCAL_VERIFIED] ?: false,
         playGamesLinked = prefs[Keys.PLAY_GAMES_LINKED] ?: false,
+        prefsLoaded = true,
+        loginCompleted = prefs[Keys.LOGIN_COMPLETED] ?: false,
+        isGuestMode = prefs[Keys.IS_GUEST_MODE] ?: false,
+        personnelNationalCode = prefs[Keys.PERSONNEL_NATIONAL_CODE] ?: "",
+        personnelPhoneNumber = prefs[Keys.PERSONNEL_PHONE_NUMBER] ?: "",
         coins = prefs[Keys.COINS] ?: 120,
         energy = (prefs[Keys.ENERGY] ?: 15).coerceIn(0, 15),
         hearts = (prefs[Keys.HEARTS] ?: 5).coerceIn(0, 99),
@@ -495,6 +509,38 @@ class UserPreferencesRepository(private val context: Context) {
         val unlocked = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: emptySet()
         prefs[Keys.UNLOCKED_ACHIEVEMENTS] = unlocked + "ach_012"
       }
+    }
+  }
+
+  suspend fun loginAsPersonnel(nationalCode: String, phoneNumber: String) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.LOGIN_COMPLETED] = true
+      prefs[Keys.IS_GUEST_MODE] = false
+      prefs[Keys.PERSONNEL_NATIONAL_CODE] = nationalCode
+      prefs[Keys.PERSONNEL_PHONE_NUMBER] = phoneNumber
+      prefs[Keys.USER_ROLE] = "پرسنل چادرملو (دسترسی کامل)"
+      val currentName = prefs[Keys.USER_NAME]
+      if (currentName.isNullOrBlank() || currentName == "کاربر مهمان") {
+        prefs[Keys.USER_NAME] = "همکار پرسنل چادرملو"
+      }
+    }
+  }
+
+  suspend fun loginAsGuest() {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.LOGIN_COMPLETED] = true
+      prefs[Keys.IS_GUEST_MODE] = true
+      prefs[Keys.USER_ROLE] = "کاربر مهمان (کتابخانه قفل)"
+      val currentName = prefs[Keys.USER_NAME]
+      if (currentName.isNullOrBlank() || currentName == "همکار پرسنل چادرملو") {
+        prefs[Keys.USER_NAME] = "کاربر مهمان"
+      }
+    }
+  }
+
+  suspend fun logoutLoginGate() {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.LOGIN_COMPLETED] = false
     }
   }
 

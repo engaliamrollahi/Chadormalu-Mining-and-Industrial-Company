@@ -23,13 +23,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Factory
 import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.MonetizationOn
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Quiz
@@ -89,19 +89,30 @@ private val guideUsageSteps =
   listOf(
     GuideStep(
       stepNumber = "۱",
-      title = "بخش خانه: مجتمع صنعتی و مجتمع معدنی",
-      summary = "از صفحه اصلی می‌توانید بین مجتمع صنعتی اردکان و مجتمع معدنی چادرملو جابه‌جا شوید.",
+      title = "سیستم ورود پرسنل و مهمان (قفل کتابخانه برای مهمان)",
+      summary = "در ابتدای برنامه باید یکی از دو حالت پرسنل یا مهمان را انتخاب کنید.",
+      tips =
+        listOf(
+          "ورود پرسنل با کد ملی ۱۰ رقمی و شماره همراه انجام می‌شود و دسترسی کامل به تمام تب‌ها از جمله کتابخانه، دوره‌های PDF و آزمون را باز می‌کند.",
+          "در حالت مهمان بخش‌های خانه، معرفی، مقالات تخصصی، سامانه‌ها، راهنما و درباره باز هستند؛ اما بخش کتابخانه قفل می‌ماند و می‌توانید هر زمان از پروفایل یا خود کتابخانه به عنوان پرسنل وارد شوید.",
+        ),
+      icon = Icons.Rounded.Lock,
+    ),
+    GuideStep(
+      stepNumber = "۲",
+      title = "بخش خانه و معرفی: مجتمع‌ها + ۱۲ مقاله تخصصی",
+      summary = "از صفحه اصلی می‌توانید بین مجتمع صنعتی اردکان، مجتمع معدنی چادرملو و مقالات تخصصی بخش معرفی جابه‌جا شوید.",
       tips =
         listOf(
           "در بخش مجتمع صنعتی گزینه‌های نیروگاه (خورشیدی امید با راهنمای میدانی ۵۰ ACCB و سولارواش، و سیکل ترکیبی سرو)، فولادسازی و گندله‌سازی و احیا مستقیم در دسترس هستند.",
-          "در هر واحد می‌توانید مشخصات فنی، مراحل فرآیند و برآوردگر تولید نیروگاهی را مشاهده کنید.",
+          "در بخش معرفی هر واحد، صفحه درباره شرکت و صفحه اصلی، مقالات تخصصی پایش روغن و توربین (kordizade)، تولید فولاد ایران (ahanmadan) و فناوری بومی PERED قرار گرفته‌اند.",
         ),
       icon = Icons.Rounded.Factory,
     ),
     GuideStep(
-      stepNumber = "۲",
-      title = "جستجوی تجهیزات، بارکدخوان و بارکدساز دوگانه",
-      summary = "اسکن زنده و تولید برچسب‌های QR و Code-128 مستقیماً در بخش جستجوی تجهیزات قرار گرفته است.",
+      stepNumber = "۳",
+      title = "جستجوی تجهیزات، بارکدخوان و بارکدساز دوگانه (پرسنل)",
+      summary = "اسکن زنده و تولید برچسب‌های QR و Code-128 مستقیماً در بخش کتابخانه ← جستجوی تجهیزات قرار گرفته است.",
       tips =
         listOf(
           "بر اساس کدگذاری چادرملو (CH-IND-CCPP-TRB-LUB-PMPDC) یا کد زیمنس KKS (10MBV22AP001) جستجو کنید.",
@@ -110,25 +121,15 @@ private val guideUsageSteps =
       icon = Icons.Rounded.QrCodeScanner,
     ),
     GuideStep(
-      stepNumber = "۳",
-      title = "استودیوی هوش مصنوعی دوگانه و گوینده ابری",
-      summary = "پرسش تخصصی از Gemini یا ChatGPT همراه با ۷ شخصیت و خواندن صوتی ۱۰۰٪ متن‌های بلند.",
+      stepNumber = "۴",
+      title = "استودیوی AI دوگانه، شخصی‌سازی ۳بعدی و گوینده ابری",
+      summary = "پرسش تخصصی از Gemini یا ChatGPT همراه با ۷ شخصیت و تغییر ظاهر برنامه در تنظیمات.",
       tips =
         listOf(
-          "در تنظیمات می‌توانید مدل هوش مصنوعی، عمق تفکر، لحن و صدای گوینده خانم/آقا را تنظیم کنید.",
+          "در تنظیمات می‌توانید مدل هوش مصنوعی، عمق تفکر، ۵ قاب ۳بعدی، ۶ آب‌وهوای زنده، موزیک ۲۰ قطعه‌ای و صدای گوینده خانم/آقا را تنظیم کنید.",
           "روی هر پیام دستیار دکمه بلندگو را لمس کنید تا با گوینده ابری بدون نیاز به بسته TTS گوشی پخش شود.",
         ),
       icon = Icons.Rounded.AutoAwesome,
-    ),
-    GuideStep(
-      stepNumber = "۴",
-      title = "شخصی‌سازی سه‌بعدی، ۵ قاب و ۶ آب‌وهوای زنده",
-      summary = "در تنظیمات می‌توانید ظاهر کادرها (آبی کوییز، آبی آسمانی، سرمه‌ای طلایی، شیشه‌ای روشن، هماهنگ با تم) و محیط پس‌زمینه را تغییر دهید.",
-      tips =
-        listOf(
-          "حالت سه‌بعدی، سرعت اجرا (عادی/سریع/توربو) و موزیک ۲۰ قطعه‌ای همگی قابل تنظیم و ذخیره هستند.",
-        ),
-      icon = Icons.Rounded.Person,
     ),
   )
 
@@ -147,8 +148,8 @@ fun GuideScreen(
   var quickLoading by rememberSaveable { mutableStateOf(false) }
 
   val tabLabels =
-    if (isEn) listOf("Usage", "Economy & XP", "Exams & Units", "Converters")
-    else listOf("روش استفاده", "اقتصاد و امتیاز", "آزمون و بخش‌ها", "مبدل‌های هوشمند")
+    if (isEn) listOf("Usage", "Exams & Units", "Converters")
+    else listOf("روش استفاده", "آزمون و بخش‌ها", "مبدل‌های هوشمند")
 
   Box(
     modifier = modifier.fillMaxSize().testTag("guide_screen"),
@@ -164,8 +165,8 @@ fun GuideScreen(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       SectionCrownHeader(
-        title = if (isEn) "Interactive App Guide & Tools" else "راهنمای جامع، اقتصاد و مبدل‌های هوشمند",
-        subtitle = if (isEn) "Usage tips, economy mechanics, exam rewards & text converters" else "آشنایی با بخش‌ها، نظام سکه/قهوه/XP، آزمون‌ها و ابزارهای تبدیل متن",
+        title = if (isEn) "Interactive App Guide & Tools" else "راهنمای جامع و مبدل‌های هوشمند",
+        subtitle = if (isEn) "Usage tips, exams, PDF library & text converters" else "آشنایی با بخش‌ها، دوره‌های آموزشی، آزمون‌ها و ابزارهای تبدیل متن",
         icon = Icons.Rounded.Settings,
         accentColor = MaterialTheme.colorScheme.primary,
       )
@@ -211,13 +212,13 @@ fun GuideScreen(
             OutlinedTextField(
               value = quickQuestion,
               onValueChange = { quickQuestion = it },
-              placeholder = { Text(if (isEn) "e.g., How to browse 19 PDF courses?" else "مثلاً: چطور ۱۹ دوره PDF، معیارهای ATT یا دایورتر دمپر را پیدا کنم؟") },
+              placeholder = { Text(if (isEn) "e.g., How to browse 20 PDF courses?" else "مثلاً: چطور ۲۰ دوره PDF، مقالات PERED یا آزمون ۱۰۰۰ سوالی را باز کنم؟") },
               singleLine = true,
               modifier = Modifier.fillMaxWidth().testTag("guide_ai_input"),
             )
             Button(
               onClick = {
-                val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از ۱۹ دوره PDF آموزش، آزمون و بارکدخوان کتابخانه چیست؟" }
+                val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از ورود پرسنل، ۲۰ دوره PDF، ۱۲ مقاله تخصصی و آزمون ۱۰۰۰ سوالی چیست؟" }
                 quickLoading = true
                 scope.launch {
                   val res = DualAiRepository.generateOneShot("به عنوان راهنمای اپلیکیشن چادرملو نسخه ${BuildConfig.VERSION_NAME}، پاسخ دقیق و کوتاه بده:\n$q", prefs)
@@ -252,8 +253,7 @@ fun GuideScreen(
           }
         }
 
-        1 -> GuideEconomyTabContent()
-        2 -> GuideExamsAndUnitsTabContent()
+        1 -> GuideExamsAndUnitsTabContent()
         else -> GuideConvertersTabContent(context = context)
       }
     }
@@ -286,42 +286,6 @@ private fun GuideInfoCard(step: GuideStep) {
 }
 
 @Composable
-private fun GuideEconomyTabContent() {
-  val items =
-    listOf(
-      GuideStep(
-        "🪙",
-        "سکه طلا و بسته‌های روزانه",
-        "سکه برای خرید قلب، شارژ قهوه، نوشابه انرژی‌زا و استفاده از امکانات هوشمند به کار می‌رود.",
-        listOf(
-          "با لمس دکمه + کنار سکه در نوار بالای صفحه، هر روز سه بسته برنز (+۱۵)، نقره (+۵۰) و طلا (+۱۰۰) همراه با بخش ویدیویی حمایتی (+۳۵) قابل دریافت است.",
-          "پاسخ صحیح در آزمون‌ها، باز کردن دستاوردها و کدهای جایزه در تب درباره نیز سکه می‌دهند.",
-        ),
-        Icons.Rounded.MonetizationOn,
-      ),
-      GuideStep(
-        "☕",
-        "نوار ۱۰تایی قهوه و ۱۵تایی نوشابه انرژی‌زا",
-        "قهوه به صورت افزایشی بازیابی می‌شود (۱، ۳، ۵ ... تا ۱۹ دقیقه برای هر خانه) و با هر لول‌آپ خودکار به ۱۰ پر می‌شود.",
-        listOf(
-          "از پنجره قهوه می‌توانید با ۱۰ سکه +۱ خانه قهوه بخرید یا با ۱۰۰ سکه نوشابه انرژی‌زا (+۱۵ خانه نارنجی مازاد روی قهوه) فعال کنید.",
-        ),
-        Icons.Rounded.AutoAwesome,
-      ),
-      GuideStep(
-        "⭐",
-        "نوار سطح (Level XP) و قلب قرمز",
-        "هر سطح معادل ۲۰۰۰ امتیاز تجربه (XP) است. با رسیدن به سطح جدید انیمیشن کاغذرنگی و پرشدن قهوه فعال می‌شود.",
-        listOf(
-          "در بخش درباره → کد جایزه می‌توانید کدهای فعالی مانند NEW، SARV38 و OMID10 را برای سکه، قلب، قهوه و XP بزنید.",
-        ),
-        Icons.Rounded.Person,
-      ),
-    )
-  items.forEach { GuideInfoCard(it) }
-}
-
-@Composable
 private fun GuideExamsAndUnitsTabContent() {
   val items =
     listOf(
@@ -330,19 +294,20 @@ private fun GuideExamsAndUnitsTabContent() {
         "آزمون‌های تستی و تشریحی با فیلتر ۵ سطحی",
         "در کتابخانه ← آزمون می‌توانید سوالات را به صورت تستی چهارگزینه‌ای یا تشریحی کلیدواژه‌ای پاسخ دهید.",
         listOf(
-          "فیلترهای آبشاری از سطح کلان (صنعتی/معدنی) تا واحد، سامانه و زیرسامانه دقیق (مثلاً نیروگاه ← سیکل ترکیبی ← گازی ← لوب اویل) قابل انتخاب‌اند.",
-          "پاسخ به هر سوال تستی صحیح (+۲۵ XP و +۱۰ سکه) و سوال تشریحی با امتیاز ۵۰٪ به بالا (+۳۵ XP و +۱۵ سکه) دارد.",
+          "فیلترهای آبشاری از سطح کلان (صنعتی/معدنی) تا واحد، سامانه، زیرسامانه و بانک مهندس شیفت قابل انتخاب‌اند.",
+          "پاسخ به هر سوال تستی و ارزیابی تشریحی بلافاصله با تحلیل مهندسی و ثبت دقت در کارنامه همراه است.",
         ),
         Icons.Rounded.Quiz,
       ),
       GuideStep(
         "📚",
-        "۱۹ دوره تمام‌متن PDF و ۱۳۵ واژه فنی",
-        "تمام فصول کتابچه‌های زیمنس SGT5-2000E، توربین بخار E-Type، مپنا و خورشیدی امید با فصل‌خوان کامل آفلاین در دسترس‌اند.",
+        "۲۰ دوره تمام‌متن PDF، ۱۲ مقاله تخصصی و ۱۳۵ واژه فنی",
+        "تمام فصول کتابچه‌های زیمنس SGT5-2000E، توربین بخار E-Type، مپنا و خورشیدی امید در ۵ شاخه و مقالات پایش روغن، فولاد ایران و PERED در بخش آموزش و معرفی در دسترس‌اند.",
         listOf(
           "در هر فصل جداول پارامتر، گام‌های SGC، نکات بهره‌برداری و دکمه پرش مستقیم به درختواره و هوش مصنوعی قرار دارد.",
+          "۱۲ مقاله تخصصی از kordizade.com، ahanmadan.com و گزارش فناوری بومی PERED با جستجو و فیلتر قابل مطالعه‌اند.",
         ),
-        Icons.Rounded.MenuBook,
+        Icons.AutoMirrored.Rounded.MenuBook,
       ),
     )
   items.forEach { GuideInfoCard(it) }

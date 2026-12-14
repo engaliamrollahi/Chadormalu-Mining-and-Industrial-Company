@@ -44,6 +44,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.model.TechnicalArticlesRepository
+import com.example.ui.components.TechnicalArticlesSection
 import com.example.ui.theme.ChadormaluAmber
 
 @Composable
@@ -151,6 +153,12 @@ fun AboutCompanyScreen(modifier: Modifier = Modifier) {
           detail = "نیروگاه سیکل ترکیبی ۴۹۲ مگاواتی سرو (۲×۱۶۶ گازی + ۱۶۰ بخار با سیستم ACC) و واحدهای خورشیدی ۱۰ مگاواتی اردکان، خضرآباد و بهاباد",
         )
       }
+
+      TechnicalArticlesSection(
+        articles = TechnicalArticlesRepository.articles,
+        headerTitle = "مقالات تخصصی تولید فولاد ایران، PERED و پایش وضعیت",
+        headerSubtitle = "مجموعه کامل مقالات برگزیده از kordizade.com، ahanmadan.com و گزارش فناوری بومی PERED در بخش معرفی شرکت",
+      )
 
       Button(
         onClick = {

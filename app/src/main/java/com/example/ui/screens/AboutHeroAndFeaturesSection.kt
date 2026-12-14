@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
@@ -32,16 +33,13 @@ import androidx.compose.material.icons.rounded.Factory
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SmartToy
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.WbSunny
@@ -90,15 +88,15 @@ private val chadormaluFeatures =
     AboutFeatureSpec(2, "۲. نیروگاه خورشیدی امید و سولارواش", "۲۸٬۶۸۴ پنل Half-Cell، ۲۰۲ اینورتر KACO، ۵۰ کمباینرباکس ACCB با نقشه، ترکر DEGER، ۱۲ رویه عیب‌یابی و ربات سولارواش ۶ جکه.", Icons.Rounded.WbSunny, SolarSunGold),
     AboutFeatureSpec(3, "۳. نیروگاه سیکل ترکیبی سرو، بخار و Key SLD", "پوشش کامل V94.2، بویلر HRSG و ۱۹ تریپ، BFWP، توربین بخار (SGC 01–35، TSE، کنترلر FM458)، بای‌پس ASA/USP، آب‌بند MAW، درین MAL و ACC.", Icons.Rounded.ViewCarousel, Color(0xFF38BDF8)),
     AboutFeatureSpec(4, "۴. معرفی و نمودارهای تولید انرژی", "کارت‌های اطلاعاتی مقایسه‌ای نیروگاه‌ها به همراه نمودار ۲۴ ساعته شبانه‌روز، روند ۱۲ ماهه و سهم ظرفیت ۵۰۲ مگاواتی و پست ۲۳۰kV ارفع.", Icons.Rounded.BarChart, EmeraldEco),
-    AboutFeatureSpec(5, "۵. آکادمی ۱۹ دوره PDF و آزمون تستی/تشریحی ۵ سطحی", "تمام ۲۲ فایل آموزشی PDF (جزوه ۲۶۸ص، توربین بخار ۵۸۹ص، توربین گاز ۳۶۹ص، P&ID، Key SLD، TSE/STC و سولار)، درختواره CH/KKS و بخش آزمون تستی و تشریحی با فیلتر تا زیرسامانه لوب اویل.", Icons.Rounded.PhotoLibrary, ChadormaluAmber),
-    AboutFeatureSpec(6, "۶. واژه‌نامه ۱۳۵ اصطلاحی طبقه‌بندی‌شده", "مرجع ۶ گانه با تلفظ استاندارد IPA، جستجوی آنی فارسی/انگلیسی و دریافت توضیح تکمیلی از هوش مصنوعی.", Icons.Rounded.AutoStories, Color(0xFFA78BFA)),
+    AboutFeatureSpec(5, "۵. آکادمی ۵ شاخه، ۲۰ PDF، ۱۲ مقاله و آزمون ۱۰۰۰ سوالی", "۲۰ دوره تمام‌متن PDF در ۵ شاخه (کامل، بهره‌برداری، الکتریک، مکانیک، ابزاردقیق)، ۱۲ مقاله تخصصی (پایش روغن، فولاد ایران، PERED)، درختواره CH/KKS و آزمون تستی/تشریحی.", Icons.Rounded.PhotoLibrary, ChadormaluAmber),
+    AboutFeatureSpec(6, "۶. واژه‌نامه ۱۳۵ اصطلاحی و مقالات معرفی", "واژه‌نامه ۶ شاخه‌ای با تلفظ IPA و ۱۲ مقاله مهندسی در بخش‌های آموزش و معرفی (kordizade، ahanmadan و PERED).", Icons.Rounded.AutoStories, Color(0xFFA78BFA)),
     AboutFeatureSpec(7, "۷. اسکنر زنده و بارکدساز صنعتی", "اسکن هم‌زمان بارکد خطی و QR با دوربین (CameraX + ML Kit) و تولید برچسب QR / Code-128 توسط ZXing در تب جستجوی تجهیزات.", Icons.Rounded.QrCodeScanner, Color(0xFFF472B6)),
     AboutFeatureSpec(8, "۸. استودیوی هوش مصنوعی دوگانه (Gemini + ChatGPT)", "جابه‌جایی زنده بین Google Gemini (App Check) و OpenAI ChatGPT با ۷ لحن اختصاصی، عمق تفکر و دمای خلاقیت.", Icons.Rounded.SmartToy, MapnaCyan),
     AboutFeatureSpec(9, "۹. گوینده ابری داخلی و خوش‌آمد هوشمند", "پخش صوتی تمام خط‌های پاسخ به فارسی (fa-IR) و ۳ لهجه انگلیسی با پیش‌بارگذاری همزمان و تبدیل نام‌های فینگلیش.", Icons.Rounded.RecordVoiceOver, Color(0xFF2DD4BF)),
     AboutFeatureSpec(10, "۱۰. سامانه‌های رفاهی و سازمانی با اتوفیل", "بخش رفاهی (ورزش چادرملو، تچاد، آسان خرید، بیمه معلم و البرز) و بخش سازمانی (ind.chadormalu.ir، گالری زنده تصاویر و کچاد) با اتوفیل.", Icons.Rounded.Language, Color(0xFF60A5FA)),
-    AboutFeatureSpec(11, "۱۱. اقتصاد سکه، ویترین روزانه و نوار انرژی ۱۵ تایی", "پاداش بازدید و دستاوردها، ۳ بسته برنز/نقره/طلا تا +۱۰۰ سکه روزانه و نوار انرژی نارنجی با شارژ خودکار.", Icons.Rounded.MonetizationOn, ChadormaluAmber),
+    AboutFeatureSpec(11, "۱۱. سیستم ورود پرسنل/مهمان و کارنامه تخصصی", "ورود اجباری با انتخاب پرسنل (کد ملی و شماره همراه با دسترسی کامل) یا مهمان (با قفل بخش کتابخانه) + کارنامه مربی AI.", Icons.Rounded.EmojiEvents, ChadormaluAmber),
     AboutFeatureSpec(12, "۱۲. تالار ۱۰۰ دستاورد و کارنامه مربی AI", "۱۰۰ دستاورد طبقه‌بندی‌شده با پیگیری پیشرفت، درصد تسلط بر مجتمع‌ها و تحلیل هوشمند کارنامه با پخش صوتی.", Icons.Rounded.EmojiEvents, Color(0xFFFBBF24)),
-    AboutFeatureSpec(13, "۱۳. ۹۳ قهرمان سه‌بعدی و احراز هویت چندلایه", "ورود گوگل (CredentialManager + Firestore)، حساب با تأیید دو مرحله‌ای ۶ رقمی، تقویم شمسی و Photo Picker.", Icons.Rounded.Face, Color(0xFFFB7185)),
+    AboutFeatureSpec(13, "۱۳. ۹۳ قهرمان سه‌بعدی و احراز هویت چندلایه", "ورود گوگل (CredentialManager + Firestore)، تأیید دو مرحله‌ای ۶ رقمی، تقویم شمسی و انتخاب‌گر تصویر.", Icons.Rounded.Face, Color(0xFFFB7185)),
     AboutFeatureSpec(14, "۱۴. موتور موسیقی و افکت صوتی آفلاین", "۲۰ قطعه موسیقی سنتز‌شده بدون کپی‌رایت در ۵ ژانر و ۸ بسته افکت صوتی (SFX) با اسلایدر مجزای صدا و لرزش لمسی.", Icons.Rounded.MusicNote, Color(0xFFC084FC)),
     AboutFeatureSpec(15, "۱۵. ۱۱ پالت ۳بعدی + ۶ فونت + ۳ زبان زنده", "طراحی کاشی فیروزه‌ای و چوب سلطنتی، انتخاب‌گر Hex، وارد کردن فونت دلخواه (.ttf/.otf) و پایشگر زنده وضعیت VPN.", Icons.Rounded.Palette, EmeraldEco),
     AboutFeatureSpec(16, "۱۶. آپدیت تفاضلی گوگل‌پلی و خروجی APK / XAPK / AAB", "تفکیک هوشمند ABI و DPI در بسته‌های AAB با فشرده‌سازی R8 و SDK آپدیت درون‌برنامه‌ای گوگل‌پلی (دریافت پچ کم‌حجم تغییرات).", Icons.Rounded.Share, Color(0xFF34D399)),
@@ -106,7 +104,6 @@ private val chadormaluFeatures =
 
 @Composable
 internal fun AboutHeroDeveloperCard(
-  onOpenCoinShowcase: () -> Unit,
   onOpenUrl: (String) -> Unit,
   onCopyText: (String, String) -> Unit,
 ) {
@@ -207,7 +204,7 @@ internal fun AboutHeroDeveloperCard(
       HeroContactLinkCard(
         title = "تلگرام سازنده",
         value = "@EngAliAmr",
-        icon = Icons.Rounded.Send,
+        icon = Icons.AutoMirrored.Rounded.Send,
         circleColor = Color(0xFF29B6F6),
         onOpen = { onOpenUrl("https://t.me/EngAliAmr") },
         onCopy = { onCopyText("تلگرام", "@EngAliAmr") },
@@ -234,65 +231,32 @@ internal fun AboutHeroDeveloperCard(
         modifier = Modifier.fillMaxWidth(),
       )
 
-      // Side-by-Side CafeTea + Daily Coin Showcase (Play-Creator-compliant)
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Right in RTL: CafeTea Support Card
-        Surface(
-          shape = RoundedCornerShape(16.dp),
-          color = Color(0xFF3A2514),
-          border = BorderStroke(1.2.dp, Color(0xFF925E27)),
-          modifier =
-            Modifier
-              .weight(1f)
-              .minimumInteractiveComponentSize()
-              .clip(RoundedCornerShape(16.dp))
-              .clickable { onOpenUrl("https://coffeete.ir/EngAliAmrollahi") }
-              .testTag("about_cafetea_card"),
+      // CafeTea Support Card (Play-Creator-compliant)
+      Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = Color(0xFF3A2514),
+        border = BorderStroke(1.2.dp, Color(0xFF925E27)),
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .minimumInteractiveComponentSize()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onOpenUrl("https://coffeete.ir/EngAliAmrollahi") }
+            .testTag("about_cafetea_card"),
+      ) {
+        Row(
+          modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            Surface(shape = CircleShape, color = Color(0xFFD97706), modifier = Modifier.size(38.dp)) {
-              Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Coffee, contentDescription = "کافه‌تی", tint = Color.White, modifier = Modifier.size(20.dp))
-              }
-            }
-            Column {
-              Text("کافه‌تی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFFFDE6C4))
-              Text("حمایت با یک قهوه", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD6B588), maxLines = 1)
+          Surface(shape = CircleShape, color = Color(0xFFD97706), modifier = Modifier.size(38.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+              Icon(Icons.Rounded.Coffee, contentDescription = "کافه‌تی", tint = Color.White, modifier = Modifier.size(20.dp))
             }
           }
-        }
-
-        // Left in RTL: Daily Coin Showcase Card (up to +100 coins daily without ad SDKs)
-        Surface(
-          shape = RoundedCornerShape(16.dp),
-          color = Color(0xFF152A40),
-          border = BorderStroke(1.2.dp, Color(0xFF28607E)),
-          modifier =
-            Modifier
-              .weight(1f)
-              .minimumInteractiveComponentSize()
-              .clip(RoundedCornerShape(16.dp))
-              .clickable(onClick = onOpenCoinShowcase)
-              .testTag("about_coin_showcase_card"),
-        ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF0F766E).copy(alpha = 0.45f), modifier = Modifier.size(38.dp)) {
-              Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.TrendingUp, contentDescription = "پاداش روزانه", tint = Color(0xFF34D399), modifier = Modifier.size(20.dp))
-              }
-            }
-            Column {
-              Text("ویترین سکه روزانه", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-              Text("روزانه تا +۱۰۰ سکه", style = MaterialTheme.typography.labelSmall, color = Color(0xFF93C5FD), maxLines = 1)
-            }
+          Column {
+            Text("کافه‌تی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFFFDE6C4))
+            Text("حمایت با یک قهوه", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD6B588), maxLines = 1)
           }
         }
       }

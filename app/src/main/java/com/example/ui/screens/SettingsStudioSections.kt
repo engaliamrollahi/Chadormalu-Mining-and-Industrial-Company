@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.BatterySaver
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhonelinkLock
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SaveAlt
@@ -34,6 +36,7 @@ import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.ButtonDefaults
@@ -64,6 +67,7 @@ import com.example.data.GraphicsQuality
 import com.example.data.UserPreferencesState
 import com.example.util.AutofillProviderStatus
 import com.example.util.ExportPackageFormat
+import com.example.util.LoginValidationUtil
 import com.example.util.PackageDiagnostics
 import com.example.viewmodel.AppViewModel
 
@@ -267,6 +271,46 @@ internal fun SettingsLanguageAndBehaviorContent(
       if (autofillStatus.isSupported) {
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = SettingsStudioColors.MutedText)
       }
+    }
+  }
+
+  // Active Access Mode (Personnel vs Guest) Switch Card
+  Surface(
+    onClick = { appViewModel.logoutLoginGate() },
+    shape = RoundedCornerShape(14.dp),
+    color = SettingsStudioColors.SubCardBg,
+    border = BorderStroke(1.dp, if (prefs.isGuestMode) Color(0xFFF59E0B).copy(alpha = 0.55f) else Color(0xFF10B981).copy(alpha = 0.55f)),
+    modifier = Modifier.fillMaxWidth().testTag("settings_switch_login_mode_row"),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(
+          imageVector = if (prefs.isGuestMode) Icons.Rounded.Lock else Icons.Rounded.VerifiedUser,
+          contentDescription = null,
+          tint = if (prefs.isGuestMode) Color(0xFFFBBF24) else Color(0xFF34D399),
+          modifier = Modifier.size(20.dp),
+        )
+        Column {
+          Text(
+            text =
+              if (prefs.isGuestMode) "حساب فعلی: مهمان (کتابخانه قفل)"
+              else "حساب فعلی: پرسنل (${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)})",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+          )
+          Text(
+            text = "لمس کنید تا به صفحه ورود پرسنل / مهمان برگردید",
+            style = MaterialTheme.typography.labelSmall,
+            color = SettingsStudioColors.MutedText,
+          )
+        }
+      }
+      Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "تغییر حساب", tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
     }
   }
 }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ElectricBolt
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.GlossaryTerm
 import com.example.model.OnboardingSyllabusRepository
+import com.example.model.TechnicalArticlesRepository
 import com.example.model.TrainingDiscipline
 import com.example.model.TrainingPdfCoursesRepository
 import com.example.model.TrainingTreeNode
@@ -60,6 +62,7 @@ import com.example.model.TrainingTreeRepository
 import com.example.model.TreeEquipmentDetail
 import com.example.model.coursesForDiscipline
 import com.example.ui.components.SubSectionBackBar
+import com.example.ui.components.TechnicalArticlesSection
 import com.example.ui.components.UnitSubSectionTileModel
 import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.theme.ChadormaluAmber
@@ -69,6 +72,7 @@ import com.example.ui.theme.MapnaCyan
 
 private enum class TrainingSubSection(val title: String, val testTag: String) {
   PDF_COURSES("دوره‌های تمام‌متن PDF", "training_tile_pdfs"),
+  ARTICLES("مقالات و پژوهش‌های تخصصی", "training_tile_articles"),
   ONBOARDING("سرفصل‌های آموزشی بدو استخدام", "training_tile_onboarding"),
   TREE("درختواره کاشی تجهیزات (CH & KKS)", "training_tile_tree"),
   GLOSSARY("واژه‌نامه طبقه‌بندی‌شده نیروگاهی", "training_tile_glossary"),
@@ -91,12 +95,14 @@ fun TrainingScreen(
   val activeSection =
     activeSectionName?.let { name -> TrainingSubSection.entries.firstOrNull { it.name == name } }
 
+  var showTopArticles by rememberSaveable { mutableStateOf(false) }
   var pendingCourseIdToOpen by rememberSaveable { mutableStateOf<String?>(null) }
   val treePath = remember { mutableStateListOf<TrainingTreeNode>() }
 
   LaunchedEffect(initialEquipmentCodeToOpen) {
     val targetCode = initialEquipmentCodeToOpen?.trim()
     if (!targetCode.isNullOrEmpty()) {
+      showTopArticles = false
       activeDisciplineName = TrainingDiscipline.COMPLETE.name
       val resolved = TrainingTreeRepository.findPathByCode(targetCode)
       if (!resolved.isNullOrEmpty()) {
@@ -110,8 +116,9 @@ fun TrainingScreen(
     }
   }
 
-  BackHandler(enabled = activeSection != null || activeDiscipline != null) {
+  BackHandler(enabled = showTopArticles || activeSection != null || activeDiscipline != null) {
     when {
+      showTopArticles -> showTopArticles = false
       activeSection == TrainingSubSection.TREE && treePath.isNotEmpty() ->
         treePath.removeAt(treePath.lastIndex)
       activeSection != null -> activeSectionName = null
@@ -146,6 +153,30 @@ fun TrainingScreen(
       }
     }
 
+  if (showTopArticles) {
+    Column(
+      modifier =
+        modifier.fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      SubSectionBackBar(
+        title = "مقالات تخصصی آموزش",
+        backLabel = "بازگشت به ۵ شاخه آموزش",
+        onBackClick = { showTopArticles = false },
+        testTag = "training_articles_back_btn",
+      )
+      TechnicalArticlesSection(
+        articles = TechnicalArticlesRepository.articles,
+        onAskAiAboutArticle = { art ->
+          onAskAi("درباره مقاله تخصصی «${art.title}» (${art.sourceName})، تحلیل کاربردی و نکات مهندسی آن در چادرملو را توضیح بده.")
+        },
+      )
+    }
+    return
+  }
+
   if (activeDiscipline == null) {
     Column(
       modifier =
@@ -179,6 +210,34 @@ fun TrainingScreen(
             )
             Text(
               text = "انتخاب شاخه تخصصی: آموزش کامل، بهره‌برداری، الکتریک، مکانیک و ابزار دقیق با متن کامل PDF بدون خلاصه‌نویسی",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+
+      Surface(
+        onClick = { showTopArticles = true },
+        shape = RoundedCornerShape(18.dp),
+        color = EmeraldEco.copy(alpha = 0.14f),
+        border = BorderStroke(1.2.dp, EmeraldEco.copy(alpha = 0.48f)),
+        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("training_open_articles_banner"),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(14.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Icon(Icons.Rounded.Article, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(26.dp))
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = "مقالات و پژوهش‌های تخصصی (${TechnicalArticlesRepository.articles.size} مقاله کامل)",
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text = "پایش وضعیت و روغن توربین (kordizade.com)، تولید فولاد در ایران (ahanmadan.com) و فناوری بومی PERED",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -224,6 +283,17 @@ fun TrainingScreen(
             icon = Icons.Rounded.PictureAsPdf,
             accentColor = activeDiscipline.accentColor,
             testTag = TrainingSubSection.PDF_COURSES.testTag,
+          ),
+          UnitSubSectionTileModel(
+            key = TrainingSubSection.ARTICLES.name,
+            title = "مقالات تخصصی مهندسی (${TechnicalArticlesRepository.forDiscipline(activeDiscipline).size} مقاله)",
+            subtitle = "پایش وضعیت و روغن توربین (kordizade)، فولاد ایران (ahanmadan) و فناوری PERED",
+            summary = "مطالعه کامل مقالات علمی پایش روغن، وارنیش، ESD، ISO 4406، ارتعاشات، زنجیره فولاد ایران و احیای مستقیم PERED",
+            badgeText = "۱۲ مرجع مقاله",
+            imageRes = R.drawable.img_steel_plant,
+            icon = Icons.Rounded.Article,
+            accentColor = EmeraldEco,
+            testTag = TrainingSubSection.ARTICLES.testTag,
           ),
           UnitSubSectionTileModel(
             key = TrainingSubSection.ONBOARDING.name,
@@ -389,6 +459,21 @@ fun TrainingScreen(
               )
             },
           )
+
+        TrainingSubSection.ARTICLES ->
+          Column(
+            modifier =
+              Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding(),
+          ) {
+            TechnicalArticlesSection(
+              articles = TechnicalArticlesRepository.forDiscipline(activeDiscipline),
+              onAskAiAboutArticle = { art ->
+                onAskAi("درباره مقاله تخصصی «${art.title}» (${art.sourceName})، تحلیل کاربردی و نکات مهندسی آن در چادرملو را توضیح بده.")
+              },
+            )
+          }
 
         TrainingSubSection.ONBOARDING ->
           TrainingOnboardingPane(

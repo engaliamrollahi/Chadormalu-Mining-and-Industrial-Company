@@ -45,11 +45,13 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
@@ -118,6 +120,7 @@ import com.example.ui.screens.GuideScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.IndustrialComplexScreen
 import com.example.ui.screens.LibraryScreen
+import com.example.ui.screens.LoginScreen
 import com.example.ui.screens.PowerEstimatorMode
 import com.example.ui.screens.PowerPlantHubScreen
 import com.example.ui.screens.PowerPlantsShowcaseScreen
@@ -135,10 +138,6 @@ import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableIntStateOf
 import com.example.data.UiCelebrationEvent
 import com.example.ui.components.CelebrationConfettiOverlay
-import com.example.ui.components.CoffeeAndEnergyModal
-import com.example.ui.components.DailyCoinPacksModal
-import com.example.ui.components.HeartsStoreModal
-import com.example.ui.components.TopEconomyHudBar
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 
@@ -151,8 +150,6 @@ private data class MainTabSpec(
   val accentColor: Color,
   val testTag: String,
 )
-
-private enum class ActiveEconomyModal { NONE, COINS, HEARTS, COFFEE }
 
 private val mainTabs =
   listOf(
@@ -230,7 +227,6 @@ class MainActivity : ComponentActivity() {
 
       var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
       var showExitConfirm by remember { mutableStateOf(false) }
-      var economyModal by remember { mutableStateOf(ActiveEconomyModal.NONE) }
       var activeCelebration by remember { mutableStateOf<UiCelebrationEvent?>(null) }
 
       LaunchedEffect(appViewModel) {
@@ -264,6 +260,29 @@ class MainActivity : ComponentActivity() {
           hapticsEnabled = prefs.hapticsEnabled,
         ) {
           val playUpdateController = remember(context) { PlayInAppUpdateController(context) }
+          if (!prefs.prefsLoaded) {
+            RoyalGeometricBackdrop {
+              Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Color(0xFF38BDF8))
+              }
+            }
+          } else if (!prefs.loginCompleted) {
+            BackHandler {
+              if (prefs.confirmBeforeExit) showExitConfirm = true else finish()
+            }
+            LoginScreen(
+              initialNationalCode = prefs.personnelNationalCode,
+              initialPhoneNumber = prefs.personnelPhoneNumber,
+              onPersonnelLogin = { natCode, phone ->
+                appViewModel.loginAsPersonnel(natCode, phone)
+                Toast.makeText(context, "ورود پرسنل با موفقیت انجام شد • دسترسی کامل باز است", Toast.LENGTH_SHORT).show()
+              },
+              onGuestLogin = {
+                appViewModel.loginAsGuest()
+                Toast.makeText(context, "ورود به عنوان مهمان • بخش کتابخانه قفل است", Toast.LENGTH_SHORT).show()
+              },
+            )
+          } else {
           val navController = rememberNavController()
           val backStackEntry by navController.currentBackStackEntryAsState()
           val dest = backStackEntry?.destination
@@ -403,15 +422,26 @@ class MainActivity : ComponentActivity() {
                     mainTabs.forEach { tab ->
                       val selected = activeTabKey == tab.key
                       val label = tab.labelProvider(localeCtx)
+                      val showGuestLock = tab.route == AppRoute.Library && prefs.isGuestMode
                       NavigationRailItem(
                         selected = selected,
                         onClick = { navigateToTab(tab.route) },
                         icon = {
-                          Icon(
-                            if (selected) tab.selectedIcon else tab.unselectedIcon,
-                            contentDescription = label,
-                            tint = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.7f),
-                          )
+                          Box {
+                            Icon(
+                              if (selected) tab.selectedIcon else tab.unselectedIcon,
+                              contentDescription = if (showGuestLock) "$label (قفل برای مهمان)" else label,
+                              tint = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.7f),
+                            )
+                            if (showGuestLock) {
+                              Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = "قفل",
+                                tint = Color(0xFFF59E0B),
+                                modifier = Modifier.size(11.dp).align(Alignment.TopEnd),
+                              )
+                            }
+                          }
                         },
                         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.testTag(tab.testTag),
@@ -433,18 +463,7 @@ class MainActivity : ComponentActivity() {
                       isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
                       onToggleBookmark = activeUnitId?.let { unitId -> { appViewModel.toggleBookmark(unitId) } },
                       showAboutAccentBadge = dest?.hasRoute<AppRoute.About>() == true,
-                      hudContent =
-                        if (isRootTab) {
-                          {
-                            TopEconomyHudBar(
-                              prefs = prefs,
-                              onOpenCoinsModal = { economyModal = ActiveEconomyModal.COINS },
-                              onOpenHeartsModal = { economyModal = ActiveEconomyModal.HEARTS },
-                              onOpenCoffeeModal = { economyModal = ActiveEconomyModal.COFFEE },
-                              onOpenLevelProfile = { navigateToTab(AppRoute.Profile) },
-                            )
-                          }
-                        } else null,
+                      hudContent = null,
                     )
                   },
                   bottomBar = {
@@ -452,6 +471,7 @@ class MainActivity : ComponentActivity() {
                       BottomNavBar(
                         activeTabKey = activeTabKey,
                         localeCtx = localeCtx,
+                        isLibraryLockedForGuest = prefs.isGuestMode,
                         onSelectTab = ::navigateToTab,
                       )
                     }
@@ -501,7 +521,20 @@ class MainActivity : ComponentActivity() {
                       )
                     }
 
-                    composable<AppRoute.Library> { LibraryScreen(aiViewModel = aiViewModel, appViewModel = appViewModel) }
+                    composable<AppRoute.Library> {
+                      LibraryScreen(
+                        aiViewModel = aiViewModel,
+                        appViewModel = appViewModel,
+                        isGuestLocked = prefs.isGuestMode,
+                        initialNationalCode = prefs.personnelNationalCode,
+                        initialPhoneNumber = prefs.personnelPhoneNumber,
+                        onUnlockAsPersonnel = { natCode, phone ->
+                          appViewModel.loginAsPersonnel(natCode, phone)
+                          Toast.makeText(context, "دسترسی پرسنل فعال شد • کتابخانه باز شد", Toast.LENGTH_SHORT).show()
+                        },
+                        onGoToHome = { navigateToTab(AppRoute.Home) },
+                      )
+                    }
                     composable<AppRoute.Systems> {
                       SystemsScreen(
                         preferHttpForPortals = prefs.preferHttpForPortals,
@@ -705,64 +738,6 @@ class MainActivity : ComponentActivity() {
               onDismiss = { activeCelebration = null },
             )
           }
-
-          when (economyModal) {
-            ActiveEconomyModal.COINS ->
-              DailyCoinPacksModal(
-                prefs = prefs,
-                onClaimTier = { tierKey, amount ->
-                  appViewModel.claimDailyCoinPack(tierKey, amount) { ok ->
-                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
-                    Toast.makeText(
-                      context,
-                      if (ok) "تبریک! +$amount سکه دریافت شد" else "این بسته امروز قبلاً دریافت شده است",
-                      Toast.LENGTH_SHORT,
-                    ).show()
-                  }
-                },
-                onDismiss = { economyModal = ActiveEconomyModal.NONE },
-              )
-            ActiveEconomyModal.HEARTS ->
-              HeartsStoreModal(
-                prefs = prefs,
-                onBuyHearts = { count, cost ->
-                  appViewModel.buyHearts(count, cost) { ok ->
-                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
-                    Toast.makeText(
-                      context,
-                      if (ok) "+$count قلب اضافه شد" else "سکه کافی نیست",
-                      Toast.LENGTH_SHORT,
-                    ).show()
-                  }
-                },
-                onDismiss = { economyModal = ActiveEconomyModal.NONE },
-              )
-            ActiveEconomyModal.COFFEE ->
-              CoffeeAndEnergyModal(
-                prefs = prefs,
-                onBuyCoffee = {
-                  appViewModel.buyCoffeeBar { ok ->
-                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
-                    Toast.makeText(
-                      context,
-                      if (ok) "+۱ فنجان قهوه شارژ شد" else "فنجان قهوه پر است یا سکه کمتر از ۱۰ است",
-                      Toast.LENGTH_SHORT,
-                    ).show()
-                  }
-                },
-                onBuyEnergyDrink = {
-                  appViewModel.buyEnergyDrink { ok ->
-                    if (ok) SoundMusicEngine.playSfx(SfxEventType.WIN, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
-                    Toast.makeText(
-                      context,
-                      if (ok) "نوشابه انرژی‌زا +۱۵ خط نارنجی فعال شد!" else "نوشابه پر است یا سکه کمتر از ۱۰۰ است",
-                      Toast.LENGTH_SHORT,
-                    ).show()
-                  }
-                },
-                onDismiss = { economyModal = ActiveEconomyModal.NONE },
-              )
-            ActiveEconomyModal.NONE -> Unit
           }
 
           if (showExitConfirm) {
@@ -788,6 +763,7 @@ class MainActivity : ComponentActivity() {
 private fun BottomNavBar(
   activeTabKey: String,
   localeCtx: AppLocaleContext,
+  isLibraryLockedForGuest: Boolean,
   onSelectTab: (AppRoute) -> Unit,
 ) {
   Surface(
@@ -808,6 +784,7 @@ private fun BottomNavBar(
       mainTabs.forEach { tab ->
         val selected = activeTabKey == tab.key
         val label = tab.labelProvider(localeCtx)
+        val showGuestLock = tab.route == AppRoute.Library && isLibraryLockedForGuest
         val tintColor by
           animateColorAsState(
             targetValue = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.72f),
@@ -852,10 +829,18 @@ private fun BottomNavBar(
             ) {
               Icon(
                 imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                contentDescription = label,
+                contentDescription = if (showGuestLock) "$label (قفل برای مهمان)" else label,
                 tint = tintColor,
                 modifier = Modifier.size(21.dp),
               )
+              if (showGuestLock) {
+                Icon(
+                  imageVector = Icons.Rounded.Lock,
+                  contentDescription = "قفل",
+                  tint = Color(0xFFF59E0B),
+                  modifier = Modifier.size(11.dp).align(Alignment.TopEnd),
+                )
+              }
             }
           }
           Text(

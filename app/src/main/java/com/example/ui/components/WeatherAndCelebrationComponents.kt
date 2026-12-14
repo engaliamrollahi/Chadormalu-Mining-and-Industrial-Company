@@ -320,7 +320,7 @@ fun CelebrationConfettiOverlay(
             is UiCelebrationEvent.GiftClaimed ->
               event.title to "+${event.coins} سکه و +${event.xp} XP به حساب شما اضافه شد"
             is UiCelebrationEvent.ExamMilestone ->
-              event.title to "امتیاز و سکه تشویقی در کارنامه شما ثبت گردید"
+              event.title to "پیشرفت و دقت پاسخ‌گویی در کارنامه شما ثبت گردید"
           }
         Surface(
           onClick = onDismiss,

@@ -2,15 +2,18 @@ package com.example
 
 import com.example.data.GiftCodeCatalog
 import com.example.data.LevelEconomyHelper
+import com.example.model.ArticleSourceCategory
 import com.example.model.ExamBankRepository
 import com.example.model.ExamDiscipline
 import com.example.model.ExamFilterSelection
 import com.example.model.OnboardingSyllabusRepository
+import com.example.model.TechnicalArticlesRepository
 import com.example.model.TrainingDiscipline
 import com.example.model.TrainingPdfCoursesRepository
 import com.example.model.coursesForDiscipline
 import com.example.model.examDescriptiveBankQuestions
 import com.example.model.examMcqBankQuestions
+import com.example.util.LoginValidationUtil
 import com.example.util.TextConvertersUtil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -184,10 +187,56 @@ class ExampleUnitTest {
           appendLine(q.rubricHint)
           appendLine(q.sampleModelAnswer)
         }
+        TechnicalArticlesRepository.articles.forEach { a ->
+          appendLine(a.title)
+          appendLine(a.sourceName)
+          appendLine(a.summary)
+          a.keyHighlights.forEach { appendLine(it) }
+          a.sections.forEach { (heading, body) ->
+            appendLine(heading)
+            appendLine(body)
+          }
+        }
       }
 
     forbiddenNames.forEach { name ->
       assertFalse("Forbidden instructor/personal name found: $name", corpus.contains(name))
+    }
+  }
+
+  @Test
+  fun loginValidation_acceptsValidPersianAndAsciiAndRejectsInvalid() {
+    val validPersian = LoginValidationUtil.validatePersonnelCredentials("۴۴۳۰۱۲۳۴۵۶", "۰۹۱۳۱۲۳۴۵۶۷")
+    assertTrue(validPersian.isValid)
+    assertEquals("4430123456", validPersian.normalizedNationalCode)
+    assertEquals("09131234567", validPersian.normalizedPhoneNumber)
+
+    val validAscii = LoginValidationUtil.validatePersonnelCredentials("4430123456", "09123456789")
+    assertTrue(validAscii.isValid)
+
+    assertFalse(LoginValidationUtil.validatePersonnelCredentials("12345", "09131234567").isValid)
+    assertFalse(LoginValidationUtil.validatePersonnelCredentials("1111111111", "09131234567").isValid)
+    assertFalse(LoginValidationUtil.validatePersonnelCredentials("4430123456", "08131234567").isValid)
+    assertFalse(LoginValidationUtil.validatePersonnelCredentials("4430123456", "0913123").isValid)
+  }
+
+  @Test
+  fun technicalArticlesRepository_coversAllThreeWebSourcesWithFullSections() {
+    assertEquals(12, TechnicalArticlesRepository.articles.size)
+    assertEquals(12, TechnicalArticlesRepository.articles.map { it.id }.toSet().size)
+
+    listOf(
+      ArticleSourceCategory.KORDIZADE_CM,
+      ArticleSourceCategory.IRAN_STEELMAKING,
+      ArticleSourceCategory.PERED_DRI,
+    ).forEach { source ->
+      val filtered = TechnicalArticlesRepository.filterArticles(category = source)
+      assertTrue("Missing articles for $source", filtered.isNotEmpty())
+      filtered.forEach { article ->
+        assertTrue("Blank highlights for ${article.id}", article.keyHighlights.isNotEmpty())
+        assertTrue("Blank sections for ${article.id}", article.sections.isNotEmpty())
+        assertTrue("Blank URL for ${article.id}", article.sourceUrl.startsWith("https://"))
+      }
     }
   }
 }

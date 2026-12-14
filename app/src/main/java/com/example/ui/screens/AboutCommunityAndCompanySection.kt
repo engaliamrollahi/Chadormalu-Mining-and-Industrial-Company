@@ -83,6 +83,9 @@ private val appSourceReferences =
     AboutSourceReference(21, "کتاب جامع بهره‌برداری از توربین بخار سری زیمنس E-Type", "تهیه و تنظیم سید خلیل سبحانی (۱۹ فصل کامل): از E30-16 و دایورتر دمپر تا ACS/MCS، ATT و بویلر کمکی پکمن", "۵۸۹ صفحه"),
     AboutSourceReference(22, "کتاب آموزش بهره‌برداری از توربین گاز (مپنا O&M)", "ترجمه و تألیف مهرداد اسدی‌زاده (۱۶ فصل + پیوست اختصارات): MBL10، IGV/Blow-Off، MBV/MBX، MBN/MBP و OverSpeed", "۳۶۹ صفحه"),
     AboutSourceReference(23, "پورتال و منابع رسمی شرکت معدنی و صنعتی چادرملو", "اطلاعات رسمی مجتمع‌های معدن ساغند، صنعتی اردکان، پست ارفع و سایت chadormalu.com", "مرجع رسمی"),
+    AboutSourceReference(24, "مقالات مهندسی پایش وضعیت و روغن توربین (kordizade.com)", "۹ مقاله تخصصی شامل پایش روغن، وارنیش و BCA، تخلیه الکترواستاتیکی ESD، تمیزی ISO 4406، ویسکوزیته ISO VG، فیلتر و ITP، فیلتراسیون هوای V94.2، ارتعاشات ISO 10816 و بازدید برنرها", "۹ مقاله"),
+    AboutSourceReference(25, "روش‌های تولید فولاد در ایران (ahanmadan.com)", "تحلیل جامع زنجیره کوره بلند (BF-BOF) و احیای مستقیم + کوره قوس الکتریکی (DRI-EAF) و جایگاه فولادسازی اردکان", "۲ مقاله"),
+    AboutSourceReference(26, "فناوری بومی احیای مستقیم پِرِد (PERED - Pered.pdf)", "پژوهش فنی فناوری ایرانی Persian Reduction ثبت‌شده در آلمان و ایران: تزریق دو داکته گاز، کاهش ۱۰ تا ۲۰٪ آب و انرژی و متالیزاسیون >۹۵٪", "گزارش PERED"),
   )
 
 @Composable
@@ -305,7 +308,7 @@ internal fun AboutSourcesAccordion(
           Column {
             Text("منابع", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
             Text(
-              text = if (expanded) "فهرست کامل جزوه‌ها، نقشه‌ها و کتابچه‌های مرجع • برای بستن لمس کنید" else "فهرست کامل ۲۲ فایل PDF و منابع مرجع • برای باز کردن لمس کنید",
+              text = if (expanded) "فهرست کامل جزوه‌ها، مقالات تخصصی و منابع مرجع • برای بستن لمس کنید" else "فهرست ۲۰ دوره PDF، مقالات تخصصی و منابع مرجع • برای باز کردن لمس کنید",
               style = MaterialTheme.typography.labelSmall,
               color = Color(0xFF94A3B8),
             )

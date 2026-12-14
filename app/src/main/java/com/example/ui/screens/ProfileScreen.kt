@@ -4,7 +4,6 @@ import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +27,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CloudUpload
@@ -36,10 +34,8 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Face
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.LocalCafe
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Logout
-import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -82,7 +78,6 @@ import com.example.ai.DualAiRepository
 import com.example.ai.SmartGreetingHelper
 import com.example.data.AppLanguage
 import com.example.data.FirebaseSyncRepository
-import com.example.data.LevelEconomyHelper
 import com.example.data.UserGender
 import com.example.data.UserPreferencesState
 import com.example.model.AppSectionRoute
@@ -94,6 +89,7 @@ import com.example.ui.components.SectionCrownHeader
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
+import com.example.util.LoginValidationUtil
 import com.example.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
 
@@ -194,92 +190,51 @@ fun ProfileScreen(
         }
       }
 
-      // Coins, Level XP, Hearts & Coffee/Energy Bar
-      val currentLevel = LevelEconomyHelper.levelForXp(prefs.totalXp)
-      val xpInLevel = LevelEconomyHelper.xpProgressInLevel(prefs.totalXp)
-      val xpRatio = (xpInLevel.toFloat() / LevelEconomyHelper.XP_PER_LEVEL.toFloat()).coerceIn(0f, 1f)
-
-      Elevated3DBevelCard(accentColor = Color(0xFFF97316), contentPadding = PaddingValues(14.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Rounded.MonetizationOn, contentDescription = null, tint = ChadormaluAmber)
-            Text(text = "${prefs.coins} سکه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ChadormaluAmber)
-          }
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-              Icon(Icons.Rounded.Favorite, contentDescription = null, tint = Color(0xFFFB7185), modifier = Modifier.size(17.dp))
-              Text(text = "${prefs.hearts}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFFB7185))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-              Icon(Icons.Rounded.LocalCafe, contentDescription = null, tint = Color(0xFF60A5FA), modifier = Modifier.size(17.dp))
-              Text(text = "${prefs.coffeeEnergy}/10", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF93C5FD))
-            }
-            if (prefs.energyDrinkExtra > 0) {
-              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Color(0xFFF97316), modifier = Modifier.size(17.dp))
-                Text(text = "+${prefs.energyDrinkExtra}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFFF97316))
-              }
-            }
-          }
-        }
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(16.dp))
-            Text(text = "سطح $currentLevel (Lv.$currentLevel)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-          }
-          Text(text = "$xpInLevel / ${LevelEconomyHelper.XP_PER_LEVEL} XP", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFDE68A))
-        }
-        LinearProgressIndicator(
-          progress = { xpRatio },
-          color = Color(0xFFFBBF24),
-          trackColor = Color.Black.copy(alpha = 0.25f),
-          modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
-        )
-
-        // 10-slot Coffee + 15-slot Orange Energy Drink bar
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-          repeat(10) { idx ->
-            val hasDrinkOverlay = idx < prefs.energyDrinkExtra
-            val filledCoffee = idx < prefs.coffeeEnergy
-            val slotColor =
-              when {
-                hasDrinkOverlay -> Color(0xFFF97316)
-                filledCoffee -> Color(0xFF38BDF8)
-                else -> MaterialTheme.colorScheme.surfaceVariant
-              }
-            Box(
-              modifier =
-                Modifier
-                  .weight(1f)
-                  .height(9.dp)
-                  .clip(RoundedCornerShape(4.dp))
-                  .background(slotColor),
+      // Active Login Access Status (Personnel vs Guest)
+      Elevated3DBevelCard(
+        accentColor = if (prefs.isGuestMode) ChadormaluAmber else EmeraldEco,
+        contentPadding = PaddingValues(14.dp),
+        modifier = Modifier.testTag("profile_access_mode_card"),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          Icon(
+            imageVector = if (prefs.isGuestMode) Icons.Rounded.Lock else Icons.Rounded.VerifiedUser,
+            contentDescription = null,
+            tint = if (prefs.isGuestMode) ChadormaluAmber else EmeraldEco,
+            modifier = Modifier.size(24.dp),
+          )
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text =
+                if (prefs.isGuestMode) "وضعیت ورود: کاربر مهمان (کتابخانه قفل)"
+                else "وضعیت ورود: پرسنل چادرملو (دسترسی کامل)",
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text =
+                if (prefs.isGuestMode) {
+                  "بخش‌های خانه، مقالات، سامانه‌ها، راهنما و درباره باز است و بخش کتابخانه قفل است."
+                } else {
+                  "کد ملی: ${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)} • همراه: ${LoginValidationUtil.maskPhoneNumber(prefs.personnelPhoneNumber)}"
+                },
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-          Text(
-            text = "شارژ افزایشی قهوه + پرشدن خودکار به ۱۰ در زمان لول‌آپ",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-          )
-          OutlinedButton(
-            onClick = {
-              appViewModel.buyCoffeeBar { ok ->
-                Toast.makeText(
-                  context,
-                  if (ok) "+۱ قهوه با ۱۰ سکه اضافه شد" else "قهوه پر است یا سکه کمتر از ۱۰ است",
-                  Toast.LENGTH_SHORT,
-                ).show()
-              }
-            },
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-          ) {
-            Text("+۱ قهوه (۱۰ 🪙)", style = MaterialTheme.typography.labelSmall)
-          }
+        OutlinedButton(
+          onClick = { appViewModel.logoutLoginGate() },
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.fillMaxWidth().testTag("logout_login_gate_button"),
+        ) {
+          Icon(Icons.Rounded.Logout, contentDescription = null, modifier = Modifier.size(17.dp))
+          Spacer(Modifier.width(6.dp))
+          Text("تغییر نوع ورود (پرسنل ⇄ مهمان) / خروج به صفحه ورود", style = MaterialTheme.typography.labelMedium)
         }
       }
 
@@ -446,7 +401,7 @@ fun ProfileScreen(
             onClick = {
               aiCoachLoading = true
               scope.launch {
-                val prompt = "یک تحلیل کارنامه مربیگری برای کاربر ${prefs.userName} بنویس: سطح=$currentLevel، XP کل=${prefs.totalXp}، واحدهای بازدیدشده=$visitedCount از $totalUnits، سوالات آزمون=${prefs.examsAnswered} (دقت $examAccuracy٪)، سکه=${prefs.coins}، پرسش AI=${prefs.aiQueriesCount}، دستاوردها=${prefs.unlockedAchievements.size}/100. دو پیشنهاد گام بعدی بده."
+                val prompt = "یک تحلیل کارنامه مربیگری برای کاربر ${prefs.userName} بنویس: واحدهای بازدیدشده=$visitedCount از $totalUnits، سوالات آزمون=${prefs.examsAnswered} (دقت $examAccuracy٪)، پرسش AI=${prefs.aiQueriesCount}، دستاوردها=${prefs.unlockedAchievements.size}/100. دو پیشنهاد گام بعدی بده."
                 val res = DualAiRepository.generateOneShot(prompt, prefs)
                 aiCoachText = res.getOrElse { it.localizedMessage ?: "تحلیل در دسترس نیست" }
                 aiCoachLoading = false
