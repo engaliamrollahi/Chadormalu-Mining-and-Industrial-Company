@@ -287,6 +287,10 @@ class ExampleUnitTest {
       DeviceTelemetryHelper.resolveFallbackPhoneImageUrl("Samsung Galaxy S26 Ultra", "SM-S948B")
         .startsWith("https://"),
     )
+    assertTrue(
+      DeviceTelemetryHelper.resolveManufacturerPhoneImageUrls("Samsung Galaxy S26 Ultra", "SM-S948B")
+        .any { "samsung.com" in it },
+    )
 
     val current =
       ConnectedDeviceRecord(
@@ -295,7 +299,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "46.0",
+        appVersion = "47.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -304,6 +308,10 @@ class ExampleUnitTest {
         simNetwork = "همراه اول (IR-MCI)",
         lastSeenMillis = 1000L,
       )
+    val candidates = DeviceTelemetryHelper.buildImageCandidateUrls(current)
+    assertTrue("Expected multiple image candidates (manufacturer + direct CDN)", candidates.size >= 3)
+    assertTrue(candidates.all { it.startsWith("https://") })
+
     val other =
       current.copy(
         deviceId = "DEV_SECOND",
@@ -327,13 +335,13 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion46AndGroup4() {
-    val v46 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 46 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 46", v46)
-    assertEquals("46.0", v46!!.versionLabel)
-    assertTrue(v46.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion47AndGroup4() {
+    val v47 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 47 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 47", v47)
+    assertEquals("47.0", v47!!.versionLabel)
+    assertTrue(v47.highlightsFa.isNotEmpty())
     val group4 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 4 }
     assertNotNull("Expected group 4 (versions 41..50)", group4)
-    assertTrue(group4!!.entries.any { it.versionNumber == 46 })
+    assertTrue(group4!!.entries.any { it.versionNumber == 47 })
   }
 }

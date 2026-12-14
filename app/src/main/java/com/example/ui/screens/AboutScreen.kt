@@ -78,7 +78,7 @@ fun AboutScreen(
   var featuresExpanded by rememberSaveable { mutableStateOf(false) }
   var changelogExpanded by rememberSaveable { mutableStateOf(false) }
   var permissionsExpanded by rememberSaveable { mutableStateOf(false) }
-  var connectedDevicesExpanded by rememberSaveable { mutableStateOf(true) }
+  var connectedDevicesExpanded by rememberSaveable { mutableStateOf(false) }
   var devicesRefreshing by rememberSaveable { mutableStateOf(false) }
   var showRulesDialog by rememberSaveable { mutableStateOf(false) }
   var showFaqDialog by rememberSaveable { mutableStateOf(false) }

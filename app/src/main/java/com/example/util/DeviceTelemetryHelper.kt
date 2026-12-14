@@ -132,7 +132,47 @@ object DeviceTelemetryHelper {
     else brand
   }
 
+  fun resolveManufacturerPhoneImageUrls(
+    fullName: String,
+    model: String,
+  ): List<String> {
+    val key = "${fullName.lowercase(Locale.US)} ${model.lowercase(Locale.US)}"
+    val urls = mutableListOf<String>()
+    when {
+      "s26 ultra" in key || "sm-s948" in key -> {
+        urls += "https://images.samsung.com/is/image/samsung/assets/us/smartphones/galaxy-s26-ultra/images/galaxy-s26-ultra-features-kv-1.jpg?imbypass=true"
+        urls += "https://images.samsung.com/in/smartphones/galaxy-s26-ultra/images/galaxy-s26-ultra-features-kv.jpg?imbypass=true"
+        urls += "https://images.samsung.com/is/image/samsung/assets/us/smartphones/galaxy-s25-ultra/S25U-MLP-FT02-KV-EOL-MO.jpg?\$720_N_JPG\$"
+      }
+      "s25 ultra" in key || "sm-s938" in key -> {
+        urls += "https://images.samsung.com/is/image/samsung/assets/us/smartphones/galaxy-s25-ultra/S25U-MLP-FT02-KV-EOL-MO.jpg?\$720_N_JPG\$"
+        urls += "https://design.samsung.com/global/contents/galaxy-s25/img/samsung-galaxy-s25-kv.png"
+      }
+      "galaxy s25" in key || "sm-s93" in key || "s26" in key || "sm-s94" in key -> {
+        urls += "https://design.samsung.com/global/contents/galaxy-s25/img/samsung-galaxy-s25-kv.png"
+        urls += "https://images.samsung.com/is/image/samsung/assets/us/smartphones/galaxy-s25-ultra/S25U-MLP-FT02-KV-EOL-MO.jpg?\$720_N_JPG\$"
+      }
+      "samsung" in key || "galaxy" in key || "sm-" in key -> {
+        urls += "https://design.samsung.com/global/contents/galaxy-s25/img/samsung-galaxy-s25-kv.png"
+      }
+      "pixel" in key -> {
+        urls += "https://lh3.googleusercontent.com/EZ1J-gFzMWfAXKe51qtr-5jWH-TcHdTqZpSFcXdopWDTi-GkDbAqhGwJclQSMPKDeIrHBa4GB_xa_O_4_sqUrGRbeUXwTYumme8=w1132-h738-rw-nu"
+      }
+    }
+    return urls.distinct()
+  }
+
   fun resolveFallbackPhoneImageUrl(
+    fullName: String,
+    model: String,
+  ): String {
+    val cleanQuery = fullName.replace(Regex("\\(.*?\\)"), "").trim().ifBlank { model.trim() }.ifBlank { "Android smartphone" }
+    val encoded = runCatching { URLEncoder.encode("$cleanQuery phone", "UTF-8") }.getOrDefault("Android+smartphone")
+    return resolveManufacturerPhoneImageUrls(fullName, model).firstOrNull()
+      ?: "https://tse1.mm.bing.net/th?q=$encoded&w=480&h=480&c=7&rs=1&p=0"
+  }
+
+  fun resolveGsmArenaFallbackUrl(
     fullName: String,
     model: String,
   ): String {
@@ -173,6 +213,25 @@ object DeviceTelemetryHelper {
       else ->
         "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-ultra-sm-s938.jpg"
     }
+  }
+
+  fun buildImageCandidateUrls(device: ConnectedDeviceRecord): List<String> {
+    val cleanQuery =
+      device.deviceFullName.replace(Regex("\\(.*?\\)"), "").trim()
+        .ifBlank { device.modelName.trim() }
+        .ifBlank { "Samsung Galaxy smartphone" }
+    val encodedFull = runCatching { URLEncoder.encode("$cleanQuery smartphone", "UTF-8") }.getOrDefault("smartphone")
+    val encodedModel = runCatching { URLEncoder.encode("${device.brandName} ${device.modelName}", "UTF-8") }.getOrDefault(encodedFull)
+    return buildList {
+      if (device.deviceImageUrl.startsWith("https://")) add(device.deviceImageUrl)
+      // 1) Official manufacturer CDN (Samsung, Google Store, etc.)
+      addAll(resolveManufacturerPhoneImageUrls(device.deviceFullName, device.modelName))
+      // 2) Direct unfiltered image CDN mirrors (Bing / Google-compatible HTTPS)
+      add("https://tse1.mm.bing.net/th?q=$encodedFull&w=480&h=480&c=7&rs=1&p=0")
+      add("https://tse2.mm.bing.net/th?q=$encodedModel&w=480&h=480&c=7&rs=1&p=0")
+      // 3) GSMArena fallback (with Referer in Coil)
+      add(resolveGsmArenaFallbackUrl(device.deviceFullName, device.modelName))
+    }.distinct()
   }
 
   fun normalizeSimOperatorName(
@@ -321,6 +380,17 @@ object DeviceTelemetryHelper {
     )
   }
 
+  private val imageProbeClient: OkHttpClient by lazy {
+    OkHttpClient.Builder()
+      .connectTimeout(3, TimeUnit.SECONDS)
+      .readTimeout(3, TimeUnit.SECONDS)
+      .followRedirects(true)
+      .build()
+  }
+
+  private const val BROWSER_USER_AGENT =
+    "Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+
   suspend fun enrichOnlineTelemetry(
     context: Context,
     baseline: ConnectedDeviceRecord,
@@ -328,7 +398,33 @@ object DeviceTelemetryHelper {
     withContext(Dispatchers.IO) {
       val localIp = resolveLocalIpv4Address()
       val geo = fetchPublicIpAndLocation()
-      val wikiImg = fetchWikipediaPhoneImageUrl(baseline.deviceFullName, baseline.modelName)
+
+      val manufacturerUrls = resolveManufacturerPhoneImageUrls(baseline.deviceFullName, baseline.modelName)
+      val googleUrls = fetchGooglePhoneImageUrls(baseline.deviceFullName, baseline.modelName)
+      val wikiUrl = fetchWikipediaPhoneImageUrl(baseline.deviceFullName, baseline.modelName)
+
+      val cleanQuery =
+        baseline.deviceFullName.replace(Regex("\\(.*?\\)"), "").trim()
+          .ifBlank { baseline.modelName.trim() }
+          .ifBlank { "Samsung Galaxy smartphone" }
+      val encodedFull = runCatching { URLEncoder.encode("$cleanQuery smartphone", "UTF-8") }.getOrDefault("smartphone")
+      val bingUrl = "https://tse1.mm.bing.net/th?q=$encodedFull&w=480&h=480&c=7&rs=1&p=0"
+      val gsmUrl = resolveGsmArenaFallbackUrl(baseline.deviceFullName, baseline.modelName)
+
+      // Priority:
+      // 1) Official manufacturer site (Samsung / Google Store)
+      // 2) Google Images CDN (loads reliably without VPN if manufacturer site is filtered)
+      // 3) Bing direct CDN & Wikipedia & GSMArena
+      val orderedCandidates =
+        buildList {
+          addAll(manufacturerUrls)
+          addAll(googleUrls)
+          add(bingUrl)
+          if (wikiUrl.isNotBlank()) add(wikiUrl)
+          add(gsmUrl)
+        }.distinct()
+
+      val reachableUrl = probeReachableImageUrl(orderedCandidates)
 
       val resolvedIp =
         when {
@@ -352,7 +448,11 @@ object DeviceTelemetryHelper {
         }
 
       val finalImage =
-        wikiImg.ifBlank { baseline.deviceImageUrl.ifBlank { resolveFallbackPhoneImageUrl(baseline.deviceFullName, baseline.modelName) } }
+        reachableUrl.ifBlank {
+          googleUrls.firstOrNull()
+            ?: manufacturerUrls.firstOrNull()
+            ?: bingUrl
+        }
 
       baseline.copy(
         deviceImageUrl = finalImage,
@@ -362,6 +462,76 @@ object DeviceTelemetryHelper {
         lastSeenMillis = System.currentTimeMillis(),
       )
     }
+
+  private fun probeReachableImageUrl(candidates: List<String>): String {
+    for (url in candidates) {
+      if (!url.startsWith("https://")) continue
+      val ok =
+        runCatching {
+          val builder =
+            Request.Builder()
+              .url(url)
+              .header("User-Agent", BROWSER_USER_AGENT)
+              .header("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+          if ("gsmarena.com" in url) {
+            builder.header("Referer", "https://www.gsmarena.com/")
+          }
+          imageProbeClient.newCall(builder.build()).execute().use { resp ->
+            val contentType = resp.header("Content-Type").orEmpty().lowercase(Locale.US)
+            val isImage = contentType.startsWith("image/") || contentType.contains("octet-stream")
+            val firstByte = runCatching { resp.body?.source()?.peek()?.readByte() }.isSuccess
+            resp.isSuccessful && isImage && firstByte
+          }
+        }.getOrDefault(false)
+      if (ok) return url
+    }
+    return ""
+  }
+
+  private fun fetchGooglePhoneImageUrls(
+    fullName: String,
+    model: String,
+  ): List<String> {
+    val cleanName =
+      fullName.replace(Regex("\\(.*?\\)"), "").trim().ifBlank { model.trim() }
+    if (cleanName.contains("Android Device", ignoreCase = true) || cleanName.contains("SDK_GPHONE", ignoreCase = true)) {
+      return emptyList()
+    }
+    return runCatching {
+      val query = URLEncoder.encode("$cleanName phone official image", "UTF-8")
+      val url = "https://www.google.com/search?tbm=isch&udm=2&hl=en&safe=active&q=$query"
+      val req =
+        Request.Builder()
+          .url(url)
+          .header("User-Agent", BROWSER_USER_AGENT)
+          .header("Accept-Language", "en-US,en;q=0.9")
+          .build()
+      imageProbeClient.newCall(req).execute().use { resp ->
+        if (!resp.isSuccessful) return@runCatching emptyList()
+        val html =
+          resp.body?.string().orEmpty()
+            .replace("\\u003d", "=")
+            .replace("\\u0026", "&")
+            .replace("\\x3d", "=")
+            .replace("\\x26", "&")
+            .replace("&amp;", "&")
+            .replace("\\/", "/")
+        val tbnRegex =
+          Regex("""https://encrypted-tbn0\.gstatic\.com/images\?q=tbn:[A-Za-z0-9_\-]+(?:&usqp=[A-Za-z0-9]+)?""")
+        val gstaticUrls = tbnRegex.findAll(html).map { it.value }.distinct().take(4).toList()
+        val gUserRegex =
+          Regex("""https://lh3\.googleusercontent\.com/[A-Za-z0-9_\-=/]+""")
+        val lh3Urls =
+          gUserRegex.findAll(html)
+            .map { it.value }
+            .filter { it.length > 36 && !it.contains("favicon", ignoreCase = true) }
+            .distinct()
+            .take(2)
+            .toList()
+        (gstaticUrls + lh3Urls).distinct()
+      }
+    }.getOrDefault(emptyList())
+  }
 
   private data class NetworkGeoResult(
     val publicIp: String = "",
@@ -436,7 +606,7 @@ object DeviceTelemetryHelper {
       val req =
         Request.Builder()
           .url(url)
-          .header("User-Agent", "ChadormaluApp/${BuildConfig.VERSION_NAME} (Android)")
+          .header("User-Agent", "ChadormaluApp/${BuildConfig.VERSION_NAME} (https://engaliamrollahi.github.io)")
           .build()
       httpClient.newCall(req).execute().use { resp ->
         if (!resp.isSuccessful) return@runCatching ""

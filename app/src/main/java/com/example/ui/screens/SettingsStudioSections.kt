@@ -306,7 +306,7 @@ internal fun SettingsLanguageAndBehaviorContent(
           Text(
             text =
               if (prefs.isGuestMode) "لمس کنید تا با ورود پرسنل کتابخانه، سامانه‌ها و پروفایل را باز کنید"
-              else "${prefs.userRole} • مدیریت دستگاه‌های متصل در تب درباره • لمس برای تغییر حساب",
+              else "${prefs.userRole} • مدیریت کادرهای دستگاه‌های متصل در تب درباره • لمس برای تغییر حساب",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )

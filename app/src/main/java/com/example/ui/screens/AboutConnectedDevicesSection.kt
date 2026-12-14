@@ -41,6 +41,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,9 +65,13 @@ import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
 import com.example.util.ConnectedDeviceRecord
+import com.example.util.DeviceTelemetryHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private const val DEVICE_IMAGE_UA =
+  "Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 @Composable
 internal fun AboutConnectedDevicesAccordion(
@@ -87,7 +97,7 @@ internal fun AboutConnectedDevicesAccordion(
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onToggleExpand),
+        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().clickable(onClick = onToggleExpand),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
@@ -119,8 +129,8 @@ internal fun AboutConnectedDevicesAccordion(
             )
             Text(
               text =
-                if (expanded) "نشست‌های فعال حساب کاربری و مشخصات سخت‌افزاری"
-                else "مشاهده گوشی‌ها و مشخصات دستگاه‌های متصل • لمس کنید",
+                if (expanded) "برای بستن لمس کنید"
+                else "برای باز کردن لمس کنید",
               style = MaterialTheme.typography.labelSmall,
               color = Color(0xFF94A3B8),
             )
@@ -176,7 +186,7 @@ internal fun AboutConnectedDevicesAccordion(
           }
           Icon(
             imageVector = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-            contentDescription = null,
+            contentDescription = if (expanded) "بستن دستگاه های متصل" else "باز کردن دستگاه های متصل",
             tint = Color(0xFF94A3B8),
           )
         }
@@ -246,6 +256,14 @@ private fun ConnectedDeviceDetailCard(
 ) {
   val context = LocalContext.current
   val accent = if (isCurrentDevice) EmeraldEco else Color(0xFF38BDF8)
+  var detailsExpanded by rememberSaveable(device.deviceId) { mutableStateOf(false) }
+
+  val candidateUrls =
+    remember(device.deviceId, device.deviceImageUrl, device.deviceFullName, device.modelName) {
+      DeviceTelemetryHelper.buildImageCandidateUrls(device)
+    }
+  var candidateIndex by remember(candidateUrls) { mutableIntStateOf(0) }
+  val activeImageUrl = candidateUrls.getOrNull(candidateIndex).orEmpty()
 
   Surface(
     shape = RoundedCornerShape(22.dp),
@@ -258,13 +276,16 @@ private fun ConnectedDeviceDetailCard(
       modifier =
         Modifier
           .fillMaxWidth()
-          .background(Brush.verticalGradient(listOf(Color(0xFF16243A), Color(0xFF0E1726))))
-          .padding(14.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+          .background(Brush.verticalGradient(listOf(Color(0xFF16243A), Color(0xFF0E1726)))),
     ) {
-      // Hero Device Row (Inspired by Samsung One UI About Phone)
+      // Hero Device Header Row — clickable to toggle specs (collapsed by default)
       Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .minimumInteractiveComponentSize()
+            .clickable { detailsExpanded = !detailsExpanded }
+            .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
@@ -272,42 +293,63 @@ private fun ConnectedDeviceDetailCard(
           shape = RoundedCornerShape(16.dp),
           color = Color(0xFF0A1320),
           border = BorderStroke(1.dp, Color(0xFF284768)),
-          modifier = Modifier.size(width = 76.dp, height = 96.dp),
+          modifier = Modifier.size(width = 72.dp, height = 90.dp),
         ) {
-          SubcomposeAsyncImage(
-            model =
+          if (activeImageUrl.isNotBlank()) {
+            val reqBuilder =
               ImageRequest.Builder(context)
-                .data(device.deviceImageUrl)
+                .data(activeImageUrl)
                 .crossfade(true)
-                .build(),
-            contentDescription = device.deviceFullName,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize().padding(6.dp).clip(RoundedCornerShape(10.dp)),
-            loading = {
-              Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                CircularProgressIndicator(
-                  modifier = Modifier.size(20.dp),
-                  strokeWidth = 2.dp,
-                  color = Color(0xFF38BDF8),
-                )
-              }
-            },
-            error = {
-              Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                Icon(
-                  imageVector = Icons.Rounded.Smartphone,
-                  contentDescription = device.deviceFullName,
-                  tint = Color(0xFF60A5FA),
-                  modifier = Modifier.size(40.dp),
-                )
-              }
-            },
-          )
+                .addHeader("User-Agent", DEVICE_IMAGE_UA)
+                .addHeader("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+            if ("gsmarena.com" in activeImageUrl) {
+              reqBuilder.addHeader("Referer", "https://www.gsmarena.com/")
+            }
+            SubcomposeAsyncImage(
+              model = reqBuilder.build(),
+              contentDescription = device.deviceFullName,
+              contentScale = ContentScale.Fit,
+              modifier = Modifier.fillMaxSize().padding(5.dp).clip(RoundedCornerShape(10.dp)),
+              onError = {
+                if (candidateIndex < candidateUrls.lastIndex) {
+                  candidateIndex += 1
+                }
+              },
+              loading = {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                  CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = Color(0xFF38BDF8),
+                  )
+                }
+              },
+              error = {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                  Icon(
+                    imageVector = Icons.Rounded.Smartphone,
+                    contentDescription = device.deviceFullName,
+                    tint = Color(0xFF60A5FA),
+                    modifier = Modifier.size(38.dp),
+                  )
+                }
+              },
+            )
+          } else {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+              Icon(
+                imageVector = Icons.Rounded.Smartphone,
+                contentDescription = device.deviceFullName,
+                tint = Color(0xFF60A5FA),
+                modifier = Modifier.size(38.dp),
+              )
+            }
+          }
         }
 
         Column(
           modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
+          verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
           Row(
             modifier = Modifier.fillMaxWidth(),
@@ -365,69 +407,93 @@ private fun ConnectedDeviceDetailCard(
               color = Color(0xFF94A3B8),
             )
           }
+
+          Text(
+            text =
+              if (detailsExpanded) "بستن مشخصات دستگاه"
+              else "برای مشاهده مشخصات دستگاه لمس کنید",
+            style = MaterialTheme.typography.labelSmall,
+            color = Color(0xFF7DD3FC),
+          )
         }
 
-        if (!isCurrentDevice) {
-          IconButton(
-            onClick = onRemove,
-            modifier = Modifier.minimumInteractiveComponentSize().testTag("remove_device_btn_${device.deviceId}"),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.DeleteOutline,
-              contentDescription = "حذف این دستگاه",
-              tint = Color(0xFFF87171),
-            )
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          if (!isCurrentDevice) {
+            IconButton(
+              onClick = onRemove,
+              modifier = Modifier.minimumInteractiveComponentSize().testTag("remove_device_btn_${device.deviceId}"),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.DeleteOutline,
+                contentDescription = "حذف این دستگاه",
+                tint = Color(0xFFF87171),
+              )
+            }
           }
+          Icon(
+            imageVector = if (detailsExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+            contentDescription = if (detailsExpanded) "بستن مشخصات" else "باز کردن مشخصات",
+            tint = Color(0xFF94A3B8),
+          )
         }
       }
 
-      HorizontalDivider(color = Color(0xFF243B55).copy(alpha = 0.7f))
+      AnimatedVisibility(visible = detailsExpanded) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          HorizontalDivider(color = Color(0xFF243B55).copy(alpha = 0.7f))
+          Spacer(modifier = Modifier.height(2.dp))
 
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DeviceSpecRow(
-          icon = Icons.Rounded.NewReleases,
-          iconColor = Color(0xFFF59E0B),
-          label = "نسخه برنامه",
-          value = device.appVersion,
-        )
-        DeviceSpecRow(
-          icon = Icons.Rounded.Tag,
-          iconColor = Color(0xFF38BDF8),
-          label = "سریال نامبر",
-          value = device.serialNumber,
-          onCopy = { onCopyValue("سریال نامبر", device.serialNumber) },
-        )
-        DeviceSpecRow(
-          icon = Icons.Rounded.Smartphone,
-          iconColor = Color(0xFF60A5FA),
-          label = "مدل نیم گوشی",
-          value = device.modelName,
-        )
-        DeviceSpecRow(
-          icon = Icons.Rounded.Android,
-          iconColor = Color(0xFF34D399),
-          label = "نسخه اندروید",
-          value = device.androidVersion,
-        )
-        DeviceSpecRow(
-          icon = Icons.Rounded.LocationOn,
-          iconColor = Color(0xFFFB7185),
-          label = "لوکیشن دستگاه",
-          value = device.deviceLocation,
-        )
-        DeviceSpecRow(
-          icon = Icons.Rounded.Public,
-          iconColor = Color(0xFF818CF8),
-          label = "ای پی دستگاه",
-          value = device.deviceIp,
-          onCopy = { onCopyValue("ای پی دستگاه", device.deviceIp) },
-        )
-        DeviceSpecRow(
-          icon = Icons.Rounded.SimCard,
-          iconColor = Color(0xFFFBBF24),
-          label = "شبکه سیمکارت",
-          value = device.simNetwork,
-        )
+          DeviceSpecRow(
+            icon = Icons.Rounded.NewReleases,
+            iconColor = Color(0xFFF59E0B),
+            label = "نسخه برنامه",
+            value = device.appVersion,
+          )
+          DeviceSpecRow(
+            icon = Icons.Rounded.Tag,
+            iconColor = Color(0xFF38BDF8),
+            label = "سریال نامبر",
+            value = device.serialNumber,
+            onCopy = { onCopyValue("سریال نامبر", device.serialNumber) },
+          )
+          DeviceSpecRow(
+            icon = Icons.Rounded.Smartphone,
+            iconColor = Color(0xFF60A5FA),
+            label = "مدل نیم گوشی",
+            value = device.modelName,
+          )
+          DeviceSpecRow(
+            icon = Icons.Rounded.Android,
+            iconColor = Color(0xFF34D399),
+            label = "نسخه اندروید",
+            value = device.androidVersion,
+          )
+          DeviceSpecRow(
+            icon = Icons.Rounded.LocationOn,
+            iconColor = Color(0xFFFB7185),
+            label = "لوکیشن دستگاه",
+            value = device.deviceLocation,
+          )
+          DeviceSpecRow(
+            icon = Icons.Rounded.Public,
+            iconColor = Color(0xFF818CF8),
+            label = "ای پی دستگاه",
+            value = device.deviceIp,
+            onCopy = { onCopyValue("ای پی دستگاه", device.deviceIp) },
+          )
+          DeviceSpecRow(
+            icon = Icons.Rounded.SimCard,
+            iconColor = Color(0xFFFBBF24),
+            label = "شبکه سیمکارت",
+            value = device.simNetwork,
+          )
+        }
       }
     }
   }
@@ -484,13 +550,13 @@ private fun DeviceSpecRow(
       if (onCopy != null) {
         IconButton(
           onClick = onCopy,
-          modifier = Modifier.size(28.dp),
+          modifier = Modifier.minimumInteractiveComponentSize().size(36.dp),
         ) {
           Icon(
             imageVector = Icons.Rounded.ContentCopy,
             contentDescription = "کپی $label",
             tint = Color(0xFF7DD3FC),
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(16.dp),
           )
         }
       }
