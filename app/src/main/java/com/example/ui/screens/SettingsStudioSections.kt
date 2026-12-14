@@ -297,14 +297,16 @@ internal fun SettingsLanguageAndBehaviorContent(
         Column {
           Text(
             text =
-              if (prefs.isGuestMode) "حساب فعلی: مهمان (کتابخانه قفل)"
-              else "حساب فعلی: پرسنل (${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)})",
+              if (prefs.isGuestMode) "حساب فعلی: مهمان (کتابخانه و سامانه‌ها قفل)"
+              else "حساب فعلی: ${prefs.userName} (${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)})",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = Color.White,
           )
           Text(
-            text = "لمس کنید تا به صفحه ورود پرسنل / مهمان برگردید",
+            text =
+              if (prefs.isGuestMode) "لمس کنید تا با ورود پرسنل کتابخانه و سامانه‌ها را باز کنید"
+              else "${prefs.userRole} • لمس کنید تا حساب را تغییر دهید",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )

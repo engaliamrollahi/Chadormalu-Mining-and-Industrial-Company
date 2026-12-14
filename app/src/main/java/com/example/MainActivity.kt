@@ -130,6 +130,7 @@ import com.example.ui.screens.SolarPlantsHubScreen
 import com.example.ui.screens.SystemsScreen
 import com.example.ui.screens.UnitDetailScreen
 import com.example.ui.theme.ChadormaluTheme
+import com.example.util.LoginValidationUtil
 import com.example.util.PlayInAppUpdateController
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AppViewModel
@@ -275,11 +276,15 @@ class MainActivity : ComponentActivity() {
               initialPhoneNumber = prefs.personnelPhoneNumber,
               onPersonnelLogin = { natCode, phone ->
                 appViewModel.loginAsPersonnel(natCode, phone)
-                Toast.makeText(context, "ورود پرسنل با موفقیت انجام شد • دسترسی کامل باز است", Toast.LENGTH_SHORT).show()
+                val verified = LoginValidationUtil.findVerifiedPersonnel(natCode, phone)
+                val msg =
+                  if (verified != null) "خوش آمدید ${verified.fullName} • ${verified.role}"
+                  else "ورود پرسنل با موفقیت انجام شد"
+                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
               },
               onGuestLogin = {
                 appViewModel.loginAsGuest()
-                Toast.makeText(context, "ورود به عنوان مهمان • بخش کتابخانه قفل است", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "ورود به عنوان مهمان • کتابخانه و سامانه‌ها قفل است", Toast.LENGTH_SHORT).show()
               },
             )
           } else {
@@ -422,7 +427,7 @@ class MainActivity : ComponentActivity() {
                     mainTabs.forEach { tab ->
                       val selected = activeTabKey == tab.key
                       val label = tab.labelProvider(localeCtx)
-                      val showGuestLock = tab.route == AppRoute.Library && prefs.isGuestMode
+                      val showGuestLock = (tab.route == AppRoute.Library || tab.route == AppRoute.Systems) && prefs.isGuestMode
                       NavigationRailItem(
                         selected = selected,
                         onClick = { navigateToTab(tab.route) },
@@ -471,7 +476,7 @@ class MainActivity : ComponentActivity() {
                       BottomNavBar(
                         activeTabKey = activeTabKey,
                         localeCtx = localeCtx,
-                        isLibraryLockedForGuest = prefs.isGuestMode,
+                        isGuestMode = prefs.isGuestMode,
                         onSelectTab = ::navigateToTab,
                       )
                     }
@@ -530,7 +535,7 @@ class MainActivity : ComponentActivity() {
                         initialPhoneNumber = prefs.personnelPhoneNumber,
                         onUnlockAsPersonnel = { natCode, phone ->
                           appViewModel.loginAsPersonnel(natCode, phone)
-                          Toast.makeText(context, "دسترسی پرسنل فعال شد • کتابخانه باز شد", Toast.LENGTH_SHORT).show()
+                          Toast.makeText(context, "دسترسی پرسنل فعال شد • کتابخانه و سامانه‌ها باز شدند", Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },
                       )
@@ -539,6 +544,14 @@ class MainActivity : ComponentActivity() {
                       SystemsScreen(
                         preferHttpForPortals = prefs.preferHttpForPortals,
                         onSetPreferHttpForPortals = appViewModel::setPreferHttpForPortals,
+                        isGuestLocked = prefs.isGuestMode,
+                        initialNationalCode = prefs.personnelNationalCode,
+                        initialPhoneNumber = prefs.personnelPhoneNumber,
+                        onUnlockAsPersonnel = { natCode, phone ->
+                          appViewModel.loginAsPersonnel(natCode, phone)
+                          Toast.makeText(context, "دسترسی پرسنل فعال شد • سامانه‌ها و کتابخانه باز شدند", Toast.LENGTH_SHORT).show()
+                        },
+                        onGoToHome = { navigateToTab(AppRoute.Home) },
                       )
                     }
 
@@ -763,7 +776,7 @@ class MainActivity : ComponentActivity() {
 private fun BottomNavBar(
   activeTabKey: String,
   localeCtx: AppLocaleContext,
-  isLibraryLockedForGuest: Boolean,
+  isGuestMode: Boolean,
   onSelectTab: (AppRoute) -> Unit,
 ) {
   Surface(
@@ -784,7 +797,7 @@ private fun BottomNavBar(
       mainTabs.forEach { tab ->
         val selected = activeTabKey == tab.key
         val label = tab.labelProvider(localeCtx)
-        val showGuestLock = tab.route == AppRoute.Library && isLibraryLockedForGuest
+        val showGuestLock = (tab.route == AppRoute.Library || tab.route == AppRoute.Systems) && isGuestMode
         val tintColor by
           animateColorAsState(
             targetValue = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.72f),

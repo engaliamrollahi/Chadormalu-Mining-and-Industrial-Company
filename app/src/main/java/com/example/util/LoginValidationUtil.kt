@@ -1,14 +1,36 @@
 package com.example.util
 
+data class VerifiedPersonnelRecord(
+  val nationalCode: String,
+  val phoneNumber: String,
+  val fullName: String,
+  val role: String,
+  val department: String,
+)
+
 data class PersonnelLoginValidationResult(
   val isValid: Boolean,
   val normalizedNationalCode: String = "",
   val normalizedPhoneNumber: String = "",
   val nationalCodeError: String? = null,
   val phoneNumberError: String? = null,
+  val notPersonnelMessage: String? = null,
+  val canReportError: Boolean = false,
+  val matchedPersonnel: VerifiedPersonnelRecord? = null,
 )
 
 object LoginValidationUtil {
+
+  private val verifiedDirectory: List<VerifiedPersonnelRecord> =
+    listOf(
+      VerifiedPersonnelRecord(
+        nationalCode = "4440101992",
+        phoneNumber = "09135283922",
+        fullName = "مهندس علی امراللهی",
+        role = "توسعه دهنده برنامه و مدیر نیروگاه خورشیدی",
+        department = "مدیریت نیروگاه خورشیدی و توسعه سامانه چادرملو",
+      ),
+    )
 
   fun normalizeDigits(raw: String): String {
     val sb = StringBuilder(raw.length)
@@ -23,6 +45,17 @@ object LoginValidationUtil {
     return sb.toString()
   }
 
+  fun findVerifiedPersonnel(
+    rawNationalCode: String,
+    rawPhoneNumber: String,
+  ): VerifiedPersonnelRecord? {
+    val nat = normalizeDigits(rawNationalCode)
+    val phone = normalizeDigits(rawPhoneNumber)
+    return verifiedDirectory.firstOrNull {
+      it.nationalCode == nat && it.phoneNumber == phone
+    }
+  }
+
   fun validatePersonnelCredentials(
     rawNationalCode: String,
     rawPhoneNumber: String,
@@ -30,29 +63,73 @@ object LoginValidationUtil {
     val nat = normalizeDigits(rawNationalCode)
     val phone = normalizeDigits(rawPhoneNumber)
 
-    val natError =
-      when {
-        nat.isEmpty() -> "کد ملی پرسنل را وارد کنید."
-        nat.length != 10 -> "کد ملی باید دقیقاً ۱۰ رقم باشد."
-        nat.all { it == nat.first() } -> "کد ملی نمی‌تواند از ارقام تکراری تشکیل شده باشد."
-        else -> null
-      }
+    if (nat.isEmpty() && phone.isEmpty()) {
+      return PersonnelLoginValidationResult(
+        isValid = false,
+        normalizedNationalCode = nat,
+        normalizedPhoneNumber = phone,
+        nationalCodeError = "کد ملی را وارد کنید.",
+        phoneNumberError = "شماره همراه را وارد کنید.",
+      )
+    }
 
-    val phoneError =
-      when {
-        phone.isEmpty() -> "شماره همراه را وارد کنید."
-        phone.length != 11 || !phone.startsWith("09") ->
-          "شماره همراه باید ۱۱ رقم و با ۰۹ شروع شود (مثلاً ۰۹۱۳xxxxxxx)."
-        else -> null
-      }
+    val exactMatch =
+      verifiedDirectory.firstOrNull { it.nationalCode == nat && it.phoneNumber == phone }
+    if (exactMatch != null) {
+      return PersonnelLoginValidationResult(
+        isValid = true,
+        normalizedNationalCode = nat,
+        normalizedPhoneNumber = phone,
+        matchedPersonnel = exactMatch,
+      )
+    }
 
-    return PersonnelLoginValidationResult(
-      isValid = natError == null && phoneError == null,
-      normalizedNationalCode = nat,
-      normalizedPhoneNumber = phone,
-      nationalCodeError = natError,
-      phoneNumberError = phoneError,
-    )
+    val natMatched = verifiedDirectory.any { it.nationalCode == nat }
+    val phoneMatched = verifiedDirectory.any { it.phoneNumber == phone }
+
+    return when {
+      natMatched && !phoneMatched ->
+        PersonnelLoginValidationResult(
+          isValid = false,
+          normalizedNationalCode = nat,
+          normalizedPhoneNumber = phone,
+          phoneNumberError = "شماره همراه اشتباه است.",
+        )
+
+      !natMatched && phoneMatched ->
+        PersonnelLoginValidationResult(
+          isValid = false,
+          normalizedNationalCode = nat,
+          normalizedPhoneNumber = phone,
+          nationalCodeError = "کد ملی اشتباه است.",
+        )
+
+      else ->
+        PersonnelLoginValidationResult(
+          isValid = false,
+          normalizedNationalCode = nat,
+          normalizedPhoneNumber = phone,
+          notPersonnelMessage = "شما جز پرسنل نمی باشید",
+          canReportError = true,
+        )
+    }
+  }
+
+  fun buildDeveloperErrorReport(
+    nationalCode: String,
+    phoneNumber: String,
+    description: String,
+    versionName: String,
+  ): String {
+    val nat = normalizeDigits(nationalCode).ifBlank { "(وارد نشده)" }
+    val phone = normalizeDigits(phoneNumber).ifBlank { "(وارد نشده)" }
+    val desc = description.trim().ifBlank { "عدم تطابق اطلاعات پرسنلی هنگام ورود" }
+    return buildString {
+      appendLine("گزارش خطای ورود پرسنل - سوپر اپلیکیشن چادرملو (نسخه $versionName)")
+      appendLine("کد ملی وارد شده: $nat")
+      appendLine("شماره همراه وارد شده: $phone")
+      append("توضیحات کاربر: $desc")
+    }
   }
 
   fun maskNationalCode(raw: String): String {

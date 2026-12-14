@@ -3,6 +3,7 @@ package com.example
 import com.example.data.GiftCodeCatalog
 import com.example.data.LevelEconomyHelper
 import com.example.model.ArticleSourceCategory
+import com.example.model.ChangelogRepository
 import com.example.model.ExamBankRepository
 import com.example.model.ExamDiscipline
 import com.example.model.ExamFilterSelection
@@ -205,19 +206,44 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun loginValidation_acceptsValidPersianAndAsciiAndRejectsInvalid() {
-    val validPersian = LoginValidationUtil.validatePersonnelCredentials("۴۴۳۰۱۲۳۴۵۶", "۰۹۱۳۱۲۳۴۵۶۷")
+  fun loginValidation_acceptsVerifiedPersonnelAndProducesExactMismatchErrors() {
+    val validPersian = LoginValidationUtil.validatePersonnelCredentials("۴۴۴۰۱۰۱۹۹۲", "۰۹۱۳۵۲۸۳۹۲۲")
     assertTrue(validPersian.isValid)
-    assertEquals("4430123456", validPersian.normalizedNationalCode)
-    assertEquals("09131234567", validPersian.normalizedPhoneNumber)
+    assertEquals("4440101992", validPersian.normalizedNationalCode)
+    assertEquals("09135283922", validPersian.normalizedPhoneNumber)
+    assertEquals("مهندس علی امراللهی", validPersian.matchedPersonnel?.fullName)
+    assertEquals("توسعه دهنده برنامه و مدیر نیروگاه خورشیدی", validPersian.matchedPersonnel?.role)
 
-    val validAscii = LoginValidationUtil.validatePersonnelCredentials("4430123456", "09123456789")
+    val validAscii = LoginValidationUtil.validatePersonnelCredentials("4440101992", "09135283922")
     assertTrue(validAscii.isValid)
 
-    assertFalse(LoginValidationUtil.validatePersonnelCredentials("12345", "09131234567").isValid)
-    assertFalse(LoginValidationUtil.validatePersonnelCredentials("1111111111", "09131234567").isValid)
-    assertFalse(LoginValidationUtil.validatePersonnelCredentials("4430123456", "08131234567").isValid)
-    assertFalse(LoginValidationUtil.validatePersonnelCredentials("4430123456", "0913123").isValid)
+    val wrongPhone = LoginValidationUtil.validatePersonnelCredentials("4440101992", "09120000000")
+    assertFalse(wrongPhone.isValid)
+    assertEquals("شماره همراه اشتباه است.", wrongPhone.phoneNumberError)
+    assertNull(wrongPhone.nationalCodeError)
+    assertFalse(wrongPhone.canReportError)
+
+    val wrongNational = LoginValidationUtil.validatePersonnelCredentials("4430123456", "09135283922")
+    assertFalse(wrongNational.isValid)
+    assertEquals("کد ملی اشتباه است.", wrongNational.nationalCodeError)
+    assertNull(wrongNational.phoneNumberError)
+    assertFalse(wrongNational.canReportError)
+
+    val bothWrong = LoginValidationUtil.validatePersonnelCredentials("4430123456", "09120000000")
+    assertFalse(bothWrong.isValid)
+    assertEquals("شما جز پرسنل نمی باشید", bothWrong.notPersonnelMessage)
+    assertTrue(bothWrong.canReportError)
+
+    val report =
+      LoginValidationUtil.buildDeveloperErrorReport(
+        nationalCode = "4430123456",
+        phoneNumber = "09120000000",
+        description = "درخواست ثبت کد پرسنلی جدید",
+        versionName = "43.0",
+      )
+    assertTrue(report.contains("4430123456"))
+    assertTrue(report.contains("09120000000"))
+    assertTrue(report.contains("درخواست ثبت کد پرسنلی جدید"))
   }
 
   @Test
@@ -238,5 +264,16 @@ class ExampleUnitTest {
         assertTrue("Blank URL for ${article.id}", article.sourceUrl.startsWith("https://"))
       }
     }
+  }
+
+  @Test
+  fun changelogRepository_containsVersion43AndGroup4() {
+    val v43 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 43 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 43", v43)
+    assertEquals("43.0", v43!!.versionLabel)
+    assertTrue(v43.highlightsFa.isNotEmpty())
+    val group4 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 4 }
+    assertNotNull("Expected group 4 (versions 41..50)", group4)
+    assertTrue(group4!!.entries.any { it.versionNumber == 43 })
   }
 }

@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.util.LoginValidationUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -513,15 +514,24 @@ class UserPreferencesRepository(private val context: Context) {
   }
 
   suspend fun loginAsPersonnel(nationalCode: String, phoneNumber: String) {
+    val normNat = LoginValidationUtil.normalizeDigits(nationalCode)
+    val normPhone = LoginValidationUtil.normalizeDigits(phoneNumber)
+    val verified = LoginValidationUtil.findVerifiedPersonnel(normNat, normPhone)
     context.dataStore.edit { prefs ->
       prefs[Keys.LOGIN_COMPLETED] = true
       prefs[Keys.IS_GUEST_MODE] = false
-      prefs[Keys.PERSONNEL_NATIONAL_CODE] = nationalCode
-      prefs[Keys.PERSONNEL_PHONE_NUMBER] = phoneNumber
-      prefs[Keys.USER_ROLE] = "پرسنل چادرملو (دسترسی کامل)"
-      val currentName = prefs[Keys.USER_NAME]
-      if (currentName.isNullOrBlank() || currentName == "کاربر مهمان") {
-        prefs[Keys.USER_NAME] = "همکار پرسنل چادرملو"
+      prefs[Keys.PERSONNEL_NATIONAL_CODE] = normNat
+      prefs[Keys.PERSONNEL_PHONE_NUMBER] = normPhone
+      if (verified != null) {
+        prefs[Keys.USER_NAME] = verified.fullName
+        prefs[Keys.USER_ROLE] = verified.role
+        prefs[Keys.USER_DEPARTMENT] = verified.department
+      } else {
+        prefs[Keys.USER_ROLE] = "پرسنل چادرملو (دسترسی کامل)"
+        val currentName = prefs[Keys.USER_NAME]
+        if (currentName.isNullOrBlank() || currentName == "کاربر مهمان") {
+          prefs[Keys.USER_NAME] = "همکار پرسنل چادرملو"
+        }
       }
     }
   }
@@ -530,10 +540,11 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       prefs[Keys.LOGIN_COMPLETED] = true
       prefs[Keys.IS_GUEST_MODE] = true
-      prefs[Keys.USER_ROLE] = "کاربر مهمان (کتابخانه قفل)"
+      prefs[Keys.USER_ROLE] = "کاربر مهمان (کتابخانه و سامانه‌ها قفل)"
       val currentName = prefs[Keys.USER_NAME]
-      if (currentName.isNullOrBlank() || currentName == "همکار پرسنل چادرملو") {
+      if (currentName.isNullOrBlank() || currentName == "همکار پرسنل چادرملو" || currentName == "مهندس علی امراللهی") {
         prefs[Keys.USER_NAME] = "کاربر مهمان"
+        prefs[Keys.USER_DEPARTMENT] = "بخش فنی و مهندسی"
       }
     }
   }

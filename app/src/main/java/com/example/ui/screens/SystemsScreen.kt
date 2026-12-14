@@ -53,6 +53,7 @@ import com.example.model.ChadormaluSystemPortal
 import com.example.model.ChadormaluSystemsRepository
 import com.example.model.InsuranceCompany
 import com.example.model.SystemPortalCategory
+import com.example.ui.components.GuestLockedSectionGate
 import com.example.ui.components.PulsingBeacon
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.components.SubSectionBackBar
@@ -79,8 +80,26 @@ private enum class SystemsSubView {
 fun SystemsScreen(
   preferHttpForPortals: Boolean = false,
   onSetPreferHttpForPortals: (Boolean) -> Unit = {},
+  isGuestLocked: Boolean = false,
+  initialNationalCode: String = "",
+  initialPhoneNumber: String = "",
+  onUnlockAsPersonnel: (nationalCode: String, phoneNumber: String) -> Unit = { _, _ -> },
+  onGoToHome: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
+  if (isGuestLocked) {
+    GuestLockedSectionGate(
+      sectionTitle = "سامانه‌ها",
+      testTagPrefix = "systems",
+      initialNationalCode = initialNationalCode,
+      initialPhoneNumber = initialPhoneNumber,
+      onUnlockAsPersonnel = onUnlockAsPersonnel,
+      onGoToHome = onGoToHome,
+      modifier = modifier,
+    )
+    return
+  }
+
   val context = LocalContext.current
   var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
   var showInsuranceSection by rememberSaveable { mutableStateOf(false) }

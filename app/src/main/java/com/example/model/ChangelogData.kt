@@ -60,11 +60,10 @@ object ChangelogRepository {
       headlineEn = "Official Release $versionName of Chadormalu Super App",
       highlightsFa =
         listOf(
-          "افزودن سیستم ورود اجباری در ابتدای برنامه با دو گزینه پرسنل (کد ملی و شماره همراه + دکمه ورود) و مهمان",
-          "قفل کردن بخش کتابخانه (آموزش PDF، آزمون‌ها و بارکدخوان) برای کاربران مهمان با قابلیت ارتقای فوری به دسترسی پرسنل",
-          "افزودن ۱۲ مقاله تخصصی برگرفته از kordizade.com، روش‌های تولید فولاد ایران (ahanmadan.com) و فناوری بومی PERED در هر دو بخش آموزش و معرفی",
-          "حذف بخش قلب، سکه، انرژی، سطح و باکس خوش‌آمدگویی از نوار بالا و صفحه اصلی برای تمرکز بر محتوای فنی",
-          "آکادمی کامل آموزش با $courseCount دوره تمام‌متن PDF و درختواره کد دوگانه CH/KKS، آزمون ۱۰۰۰ سوالی و واژه‌نامه $glossaryCount اصطلاحی",
+          "احراز هویت پرسنل مجتمع با اتصال خودکار مشخصات و سمت سازمانی و تشخیص دقیق خطای کد ملی یا شماره همراه",
+          "نمایش پیام «شما جز پرسنل نمی باشید» با لینک «گزارش خطا»، پیش‌فرض خودکار کد ملی و شماره همراه در فرم توضیحات و ارسال مستقیم به توسعه‌دهنده",
+          "قفل کردن بخش‌های کتابخانه و سامانه‌ها در ورود مهمان با قابلیت بازگشایی فوری از طریق ورود پرسنلی",
+          "انتقال ۱۲ مقاله تخصصی به کاشی اختصاصی کتابخانه، بخش آموزش و معرفی واحدها + ۲۰ دوره تمام‌متن PDF و آزمون ۱۰۰۰ سوالی",
         ),
     )
   }
@@ -72,9 +71,39 @@ object ChangelogRepository {
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
       ChangelogReleaseEntry(
+        versionNumber = 43,
+        versionLabel = "43.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-14",
+        headlineFa = "احراز هویت دقیق پرسنل، پروفایل خودکار و فرم «گزارش خطا» با ارسال به توسعه‌دهنده",
+        headlineEn = "Verified Personnel Authentication, Auto Profile Binding & Developer Error Reporting",
+        highlightsFa =
+          listOf(
+            "ثبت و تطبیق دقیق اطلاعات پرسنلی با درج خودکار نام و سمت سازمانی در پروفایل کاربری بلافاصله پس از ورود",
+            "نمایش پیام مجزا برای خطاهای ورود: «شماره همراه اشتباه است.»، «کد ملی اشتباه است.» و در صورت اشتباه بودن هر دو پیام «شما جز پرسنل نمی باشید»",
+            "افزودن لینک کوچک «گزارش خطا» زیر پیام عدم احراز با پرکردن خودکار کد ملی و شماره همراه واردشده، کادر توضیحات و دکمه «ارسال به توسعه‌ دهنده»",
+            "به‌روزرسانی کامل بخش‌های درباره، تنظیمات، راهنما و مستندات Readme.MD مطابق نسخه ۴۳",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 42,
+        versionLabel = "42.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-14",
+        headlineFa = "انتقال مقالات تخصصی به کتابخانه، قفل کتابخانه و سامانه‌ها برای مهمان و ساده‌سازی صفحه ورود",
+        headlineEn = "Technical Articles Moved to Library, Guest Lock on Library & Systems, Minimal Login Gate",
+        highlightsFa =
+          listOf(
+            "انتقال کادر مقالات تخصصی از صفحه اصلی به داخل تب کتابخانه با کاشی اختصاصی ۱۲ مقاله (پایش روغن و توربین، تولید فولاد ایران و فناوری PERED)",
+            "قفل شدن بخش سامانه‌ها علاوه بر بخش کتابخانه برای دسترسی مهمان، با قرارگیری فرم ورود پرسنل در هر دو بخش قفل‌شده برای باز کردن فوری دسترسی",
+            "ساده‌سازی کادر ورود ابتدای برنامه و حذف متن‌های توضیحی جزیی دسترسی‌های پرسنل و مهمان",
+            "به‌روزرسانی محتوای تب‌های درباره، تنظیمات، راهنما و مستندات Readme.MD همگام با نسخه ۴۲",
+          ),
+      ),
+      ChangelogReleaseEntry(
         versionNumber = 41,
         versionLabel = "41.0",
-        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        jalaliDate = "۱۴۰۵/۰۹/۲۴",
         gregorianDate = "2026-12-14",
         headlineFa = "ورود اجباری پرسنل/مهمان، قفل کتابخانه مهمان، ۱۲ مقاله تخصصی (روغن، فولاد ایران و PERED) و پاکسازی نوار بالا",
         headlineEn = "Mandatory Personnel/Guest Login Gate, Guest Library Lock, 12 Technical Articles & Clean HUD",

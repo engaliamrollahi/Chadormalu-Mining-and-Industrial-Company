@@ -31,14 +31,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -69,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import com.example.ui.components.Elevated3DBevelCard
+import com.example.ui.components.NotPersonnelErrorBanner
+import com.example.ui.components.PersonnelErrorReportDialog
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
@@ -92,6 +91,16 @@ fun LoginScreen(
   var phoneNumber by rememberSaveable { mutableStateOf(initialPhoneNumber) }
   var nationalCodeError by rememberSaveable { mutableStateOf<String?>(null) }
   var phoneNumberError by rememberSaveable { mutableStateOf<String?>(null) }
+  var notPersonnelError by rememberSaveable { mutableStateOf<String?>(null) }
+  var showErrorReportDialog by rememberSaveable { mutableStateOf(false) }
+
+  if (showErrorReportDialog) {
+    PersonnelErrorReportDialog(
+      enteredNationalCode = nationalCode,
+      enteredPhoneNumber = phoneNumber,
+      onDismiss = { showErrorReportDialog = false },
+    )
+  }
 
   Box(
     modifier =
@@ -149,7 +158,7 @@ fun LoginScreen(
           textAlign = TextAlign.Center,
         )
         Text(
-          text = "لطفاً نوع دسترسی خود (پرسنل یا مهمان) را انتخاب کنید • نسخه ${BuildConfig.VERSION_NAME}",
+          text = "نسخه ${BuildConfig.VERSION_NAME}",
           style = MaterialTheme.typography.bodySmall,
           color = Color(0xFF93C5FD),
           textAlign = TextAlign.Center,
@@ -163,7 +172,6 @@ fun LoginScreen(
       ) {
         LoginModeCardButton(
           title = "پرسنل",
-          subtitle = "دسترسی کامل به تمام بخش‌ها",
           icon = Icons.Rounded.VerifiedUser,
           selected = selectedMode == LoginAccessType.PERSONNEL,
           accentColor = EmeraldEco,
@@ -173,7 +181,6 @@ fun LoginScreen(
         )
         LoginModeCardButton(
           title = "مهمان",
-          subtitle = "بخش کتابخانه قفل است",
           icon = Icons.Rounded.PersonOutline,
           selected = selectedMode == LoginAccessType.GUEST,
           accentColor = ChadormaluAmber,
@@ -200,19 +207,12 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
               ) {
                 Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(22.dp))
-                Column {
-                  Text(
-                    text = "ورود پرسنل چادرملو",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                  )
-                  Text(
-                    text = "با ورود پرسنل، تمامی بخش‌ها از جمله کتابخانه، آموزش PDF و آزمون باز می‌شوند.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFA7F3D0),
-                  )
-                }
+                Text(
+                  text = "ورود پرسنل",
+                  style = MaterialTheme.typography.titleMedium,
+                  fontWeight = FontWeight.Bold,
+                  color = Color.White,
+                )
               }
 
               OutlinedTextField(
@@ -221,9 +221,10 @@ fun LoginScreen(
                   val filtered = LoginValidationUtil.normalizeDigits(input).take(10)
                   nationalCode = filtered
                   nationalCodeError = null
+                  notPersonnelError = null
                 },
                 label = { Text("کد ملی (۱۰ رقمی)") },
-                placeholder = { Text("مثلاً 4430123456") },
+                placeholder = { Text("۱۰ رقمی") },
                 leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = MapnaCyan) },
                 isError = nationalCodeError != null,
                 supportingText = nationalCodeError?.let { err -> { Text(err) } },
@@ -247,9 +248,10 @@ fun LoginScreen(
                   val filtered = LoginValidationUtil.normalizeDigits(input).take(11)
                   phoneNumber = filtered
                   phoneNumberError = null
+                  notPersonnelError = null
                 },
                 label = { Text("شماره همراه (۱۱ رقمی)") },
-                placeholder = { Text("مثلاً 09130000000") },
+                placeholder = { Text("۱۱ رقمی با ۰۹") },
                 leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = MapnaCyan) },
                 isError = phoneNumberError != null,
                 supportingText = phoneNumberError?.let { err -> { Text(err) } },
@@ -267,11 +269,20 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth().testTag("login_phone_input"),
               )
 
+              notPersonnelError?.let { msg ->
+                NotPersonnelErrorBanner(
+                  message = msg,
+                  onReportClick = { showErrorReportDialog = true },
+                  testTagPrefix = "login",
+                )
+              }
+
               Button(
                 onClick = {
                   val res = LoginValidationUtil.validatePersonnelCredentials(nationalCode, phoneNumber)
                   nationalCodeError = res.nationalCodeError
                   phoneNumberError = res.phoneNumberError
+                  notPersonnelError = res.notPersonnelMessage
                   if (res.isValid) {
                     onPersonnelLogin(res.normalizedNationalCode, res.normalizedPhoneNumber)
                   }
@@ -293,47 +304,12 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
               ) {
                 Icon(Icons.Rounded.PersonOutline, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(22.dp))
-                Column {
-                  Text(
-                    text = "ورود مهمان",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                  )
-                  Text(
-                    text = "دسترسی سریع به معرفی واحدها، مقالات فنی، سامانه‌ها، راهنما و درباره",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFFDE68A),
-                  )
-                }
-              }
-
-              Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF1A293F),
-                border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth(),
-              ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(16.dp))
-                    Text(
-                      text = "مجتمع صنعتی، معدنی، نیروگاه‌ها، مقالات تخصصی و سامانه‌ها باز است.",
-                      style = MaterialTheme.typography.bodySmall,
-                      color = Color(0xFFE2E8F0),
-                    )
-                  }
-                  HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
-                  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.Lock, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(16.dp))
-                    Text(
-                      text = "توجه: بخش کتابخانه (آموزش PDF و آزمون‌های تخصصی) برای کاربر مهمان قفل است.",
-                      style = MaterialTheme.typography.bodySmall,
-                      fontWeight = FontWeight.SemiBold,
-                      color = Color(0xFFFDE68A),
-                    )
-                  }
-                }
+                Text(
+                  text = "ورود مهمان",
+                  style = MaterialTheme.typography.titleMedium,
+                  fontWeight = FontWeight.Bold,
+                  color = Color.White,
+                )
               }
 
               Button(
@@ -354,7 +330,7 @@ fun LoginScreen(
                 border = BorderStroke(1.dp, EmeraldEco.copy(alpha = 0.65f)),
                 modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
               ) {
-                Text("پرسنل هستید؟ ورود با کد ملی و شماره همراه", color = Color(0xFF6EE7B7), style = MaterialTheme.typography.labelMedium)
+                Text("ورود پرسنل با کد ملی و شماره همراه", color = Color(0xFF6EE7B7), style = MaterialTheme.typography.labelMedium)
               }
             }
           }
@@ -369,7 +345,6 @@ fun LoginScreen(
 @Composable
 private fun LoginModeCardButton(
   title: String,
-  subtitle: String,
   icon: androidx.compose.ui.graphics.vector.ImageVector,
   selected: Boolean,
   accentColor: Color,
@@ -385,31 +360,25 @@ private fun LoginModeCardButton(
     shadowElevation = if (selected) 5.dp else 1.dp,
     modifier = modifier.minimumInteractiveComponentSize().testTag(testTag),
   ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       Icon(
         imageVector = icon,
         contentDescription = title,
         tint = if (selected) accentColor else Color(0xFF94A3B8),
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(22.dp),
       )
+      Spacer(Modifier.width(8.dp))
       Text(
         text = title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = Color.White,
         maxLines = 1,
-      )
-      Text(
-        text = subtitle,
-        style = MaterialTheme.typography.labelSmall,
-        color = if (selected) accentColor.copy(alpha = 0.95f) else Color(0xFF94A3B8),
-        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        textAlign = TextAlign.Center,
       )
     }
   }

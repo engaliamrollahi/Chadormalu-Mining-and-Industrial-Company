@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,10 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Factory
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,13 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -57,13 +48,10 @@ import com.example.R
 import com.example.data.UserPreferencesState
 import com.example.i18n.LocalAppLocale
 import com.example.i18n.UiText
-import com.example.model.TechnicalArticlesRepository
 import com.example.ui.components.SectionCrownHeader
 import com.example.ui.components.StaggeredEntrance
-import com.example.ui.components.TechnicalArticlesSection
 import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
-import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
 
 import androidx.compose.ui.draw.drawBehind
@@ -191,57 +179,6 @@ fun HomeScreen(
             )
           }
         }
-      }
-
-      var showHomeArticles by rememberSaveable { mutableStateOf(false) }
-      Surface(
-        onClick = { triggerHaptic(); showHomeArticles = !showHomeArticles },
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.1.dp, EmeraldEco.copy(alpha = 0.5f)),
-        tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("home_articles_expand_card"),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = EmeraldEco.copy(alpha = 0.16f),
-            modifier = Modifier.size(40.dp),
-          ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(Icons.Rounded.Article, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(22.dp))
-            }
-          }
-          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-              text = "معرفی و مقالات تخصصی (${TechnicalArticlesRepository.articles.size} مقاله)",
-              style = MaterialTheme.typography.titleSmall,
-              fontWeight = FontWeight.Bold,
-            )
-            Text(
-              text = "روغن توربین و پایش وضعیت (kordizade)، تولید فولاد ایران (ahanmadan) و فناوری PERED",
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          Icon(
-            imageVector = if (showHomeArticles) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-            contentDescription = if (showHomeArticles) "بستن مقالات" else "باز کردن مقالات",
-            tint = EmeraldEco,
-          )
-        }
-      }
-
-      AnimatedVisibility(visible = showHomeArticles) {
-        TechnicalArticlesSection(
-          articles = TechnicalArticlesRepository.articles,
-          headerTitle = "مقالات و معرفی فنی زنجیره فولاد، PERED و پایش نیروگاه",
-          headerSubtitle = "قابل مشاهده برای پرسنل و مهمان در بخش معرفی صفحه اصلی",
-        )
       }
     }
   }

@@ -210,7 +210,7 @@ fun ProfileScreen(
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
               text =
-                if (prefs.isGuestMode) "وضعیت ورود: کاربر مهمان (کتابخانه قفل)"
+                if (prefs.isGuestMode) "وضعیت ورود: کاربر مهمان (کتابخانه و سامانه‌ها قفل)"
                 else "وضعیت ورود: پرسنل چادرملو (دسترسی کامل)",
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
@@ -218,7 +218,7 @@ fun ProfileScreen(
             Text(
               text =
                 if (prefs.isGuestMode) {
-                  "بخش‌های خانه، مقالات، سامانه‌ها، راهنما و درباره باز است و بخش کتابخانه قفل است."
+                  "بخش‌های کتابخانه و سامانه‌ها برای کاربر مهمان قفل هستند؛ با ورود پرسنل باز می‌شوند."
                 } else {
                   "کد ملی: ${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)} • همراه: ${LoginValidationUtil.maskPhoneNumber(prefs.personnelPhoneNumber)}"
                 },
