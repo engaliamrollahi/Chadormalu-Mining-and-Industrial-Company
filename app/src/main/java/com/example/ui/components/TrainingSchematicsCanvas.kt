@@ -409,10 +409,10 @@ private fun schematicSpecFor(detail: TreeEquipmentDetail): SchematicBlueprintSpe
             DiagramBlock("MBV22AA011", "شیر یک‌طرفه NRV", "ممانعت از برگشت AC"),
             DiagramBlock("HEADER 1.5b", "کلکتور یاتاقان‌ها", "حفاظت روتور در توقف"),
           ),
-        elecHeader = "نقشه تک‌خطی تغذیه ۲۲۰V DC پمپ اضطراری (10BUB)",
+        elecHeader = "نقشه تک‌خطی تغذیه ۲۲۰V DC پمپ اضطراری (11BUB)",
         elecBlocks =
           listOf(
-            DiagramBlock("10BUB01", "بانک باتری ۲۲۰V DC", "مستقل از شبکه AC"),
+            DiagramBlock("11BUB01", "بانک باتری ۲۲۰V DC", "مستقل از شبکه AC"),
             DiagramBlock("MCB / FUSE", "بریکر اصلی DC", "پایش خطا در CCR"),
             DiagramBlock("STEP-STR", "استارتر مقاومتی DC", "فرمان خودکار SGC"),
             DiagramBlock("K22-AUX", "کنتاکت تایید جریان", "فیدبک سلامت موتور"),
@@ -443,7 +443,7 @@ private fun schematicSpecFor(detail: TreeEquipmentDetail): SchematicBlueprintSpe
         elecHeader = "نقشه تک‌خطی تغذیه موتورهای جکینگ (باس ایمن BME)",
         elecBlocks =
           listOf(
-            DiagramBlock("10BME", "باس ۴۰۰V AC ایمن", "پشتیبان دیزل‌ژنراتور"),
+            DiagramBlock("11BME", "باس ۴۰۰V AC ایمن", "پشتیبان دیزل‌ژنراتور"),
             DiagramBlock("MCC-CB", "کلید قدرت و بیمتال", "حفاظت اضافه‌جریان"),
             DiagramBlock("SGC-800RPM", "اینترلاک سرعت روتور", "قطع بالای ~۸۰۰ rpm"),
             DiagramBlock("400V 3Ph", "موتور جکینگ توربین", "یا پمپ جکینگ ژنراتور"),
@@ -628,7 +628,7 @@ private fun schematicSpecFor(detail: TreeEquipmentDetail): SchematicBlueprintSpe
             DiagramBlock("MBV/MKF", "مبدل روغن و ژنراتور", "انتقال حرارت غیرمستقیم"),
             DiagramBlock("FIN-FAN", "رادیاتور خشک فن‌دار", "خنک‌کاری بدون اتلاف آب"),
           ),
-        elecHeader = "نقشه تک‌خطی پمپ‌های PGC و استارت پله‌ای بانک فن‌ها",
+        elecHeader = "نقشه تک‌خطی پمپ‌های MPR و استارت پله‌ای بانک فن‌ها",
         elecBlocks =
           listOf(
             DiagramBlock("400V BFA", "تابلوی مرکز موتور", "پمپ اصلی + Standby"),
@@ -703,7 +703,7 @@ private fun schematicSpecFor(detail: TreeEquipmentDetail): SchematicBlueprintSpe
           listOf(
             DiagramBlock("541°C EXH", "گاز اگزوز ۵۲۵ kg/s", "از توربین گاز + مشعل کمکی"),
             DiagramBlock("ECO-HP/LP", "بخش پیش‌گرمکن اکونومایزر", "تغذیه آب از پمپ BFP"),
-            DiagramBlock("HAD10BB001", "درام فشار بالا HP و LP", "جداسازی بخار از آب"),
+            DiagramBlock("11HAD10BB001", "درام فشار بالا HP و LP", "جداسازی بخار از آب"),
             DiagramBlock("SUP-HTR", "سوپرهیتر و دی‌سوپرهیتر", "تحویل بخار داغ به ۱۶۰MW"),
           ),
         elecHeader = "نقشه تغذیه پمپ تغذیه بویلر BFP و دوزینگ شیمیایی",

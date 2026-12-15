@@ -294,7 +294,7 @@ internal fun SettingsFontsAndScaleContent(
         color = SettingsStudioColors.MutedText,
       )
       Text(
-        text = if (isEn) "Chadormalu Industrial & Power Complex — 492 MW" else "نیروگاه سیکل ترکیبی چادرملو — ۴۹۲ مگاوات • واحد ۵۱",
+        text = if (isEn) "Chadormalu CCPP — 492 MW • Block 1 & Block 2" else "نیروگاه سیکل ترکیبی چادرملو — ۴۹۲ مگاوات • بلوک ۱ و ۲ (G11/G12/S1 و G21/G22/S2)",
         fontFamily = activeFontFamily,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,

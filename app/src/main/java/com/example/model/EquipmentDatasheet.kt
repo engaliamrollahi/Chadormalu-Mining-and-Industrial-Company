@@ -166,7 +166,7 @@ object EquipmentDatasheetRepository {
         equipmentCode = "CH-IND-CCPP-TRB-SYS-SGT5",
         modelName = "Siemens SGT5-2000E (V94.2) Heavy-Duty Gas Turbine (166 MW)",
         manufacturer = "Siemens Energy / MAPNA",
-        standardOrCode = "ISO 2314 / 50 Hz • KKS: 10MBA10AM001",
+        standardOrCode = "ISO 2314 / 50 Hz • KKS: 11MBA10AM001 (G11/12=11/12 • G21/22=21/22)",
         summary = "توربین گاز تک‌شفت ۱۶۶ مگاواتی با کمپرسور ۱۶ طبقه (نسبت فشار ۱۲:۱)، ۲ محفظه احتراق سیلویی، ۸ برنر هیبرید و ۶ زون دمایی اگزوز.",
         specs =
           listOf(
@@ -184,11 +184,11 @@ object EquipmentDatasheetRepository {
         equipmentCode = "CH-IND-CCPP-BLR-HRSG-DRM",
         modelName = "Dual-Pressure Heat Recovery Steam Generator (HRSG)",
         manufacturer = "بویلر بازیاب دوفشاره HP/LP با مشعل کمکی",
-        standardOrCode = "ASME Boiler Code I • KKS: 10HAD10BB001",
+        standardOrCode = "ASME Boiler Code I • KKS: 11HAD10BB001 (HRSG 11/12 و 21/22)",
         summary = "بویلر بازیاب دوفشاره دریافت‌کننده دود ۵۴۱°C با دبی ۵۲۵ kg/s جهت تولید بخار فوق‌گرم برای توربین بخار ۱۶۰ مگاواتی.",
         specs =
           listOf(
-            DatasheetSpec("چیدمان بلوک سرو چادرملو", "بلوک 2×2×1 (۲ توربین گاز + ۲ HRSG + ۱ توربین بخار ۱۶۰ MW)"),
+            DatasheetSpec("چیدمان بلوک‌های سرو چادرملو", "۲ بلوک 2×2×1 (بلوک ۱: G11/G12 کد 11/12 و بخار S1 کد 10 • بلوک ۲: G21/G22 کد 21/22 و بخار S2 کد 20)"),
             DatasheetSpec("دما و دبی گاز داغ ورودی", "541°C • 525 kg/s + امکان مشعل اضافی Duct Firing در پیک"),
             DatasheetSpec("بخش‌های اصلی داخلی بویلر", "اکونومایزر، درام بخار HP/LP، اواپراتور سیرکولاسیون و سوپرهیتر"),
             DatasheetSpec("کنترل ایمن درام و پرج (Purge)", "کنترل سطح سه‌عنصری + تخلیه پیوسته/متناوب Blowdown و پرج الزامی پیش از جرقه"),
@@ -200,7 +200,7 @@ object EquipmentDatasheetRepository {
         equipmentCode = "CH-IND-CCPP-STM-ACC-CON",
         modelName = "Condensing Steam Turbine (160 MW) + Air-Cooled Condenser (ACC)",
         manufacturer = "توربین بخار متراکم‌شونده + کندانسور هوایی کویری",
-        standardOrCode = "ASME PTC 6 / HEI • KKS: 10MAC10 / MAG / LCB",
+        standardOrCode = "ASME PTC 6 / HEI • KKS: 10MAC10 / 10MAG / 10LCB (بلوک ۲: 20)",
         summary = "توربین بخار ۱۶۰ مگاواتی ۳۰۰۰ دور متصل به کندانسور هواخنک A-Frame جهت کاهش مصرف آب بالای ۹۵٪ در اقلیم اردکان.",
         specs =
           listOf(
@@ -216,13 +216,13 @@ object EquipmentDatasheetRepository {
         equipmentCode = "CH-IND-CCPP-ELC-GSU-SWY",
         modelName = "GSU Power Transformer, LCC 6.6kV/400V & 230/400kV Switchyard",
         manufacturer = "ایران‌ترانسفو / زیمنس / ABB",
-        standardOrCode = "IEC 60076 / IEEE C57.12 • KKS: 10BAT10 / BBA / BKA",
-        summary = "پست فشارقوی ۲۳۰/۴۰۰ کیلوولت، ترانس اصلی GSU (10BAT)، ترانس یونیت (10BKA) و باس‌های اضطراری BME/BUB.",
+        standardOrCode = "IEC 60076 / IEEE C57.12 • KKS: 11BAT10 (GT) / 10BAT10 (ST) • BBE / BKA",
+        summary = "پست فشارقوی ۲۳۰/۴۰۰ کیلوولت، ترانس‌های GSU (گازی 11/12BAT و بخار 10BAT در بلوک ۱؛ 21/22BAT و 20BAT در بلوک ۲)، ترانس یونیت BKA و باس‌های اضطراری BME/BUB.",
         specs =
           listOf(
-            DatasheetSpec("ترانس‌های قدرت و مصرف داخلی", "10BAT10GT001 (GSU 20/400kV) • 10BKA10/20 (ترانس یونیت) • 10BBF (اضطراری ۶.۶kV)"),
-            DatasheetSpec("باس‌های ولتاژ در ساختمان LCC", "باس 20kV (10UBA) • باس 6.6kV (10BBA) • باس 400V (BFA/BMA) • باس اضطراری BME"),
-            DatasheetSpec("باتری‌خانه و تغذیه DC", "10BUB (۲۲۰V DC پمپ اضطراری و بریکرها) + دیزل‌ژنراتور اضطراری و سیستم سنکرون"),
+            DatasheetSpec("ترانس‌های قدرت و مصرف داخلی", "11/12BAT10GT001 (GSU گازی) و 10BAT10GT001 (GSU بخار S1) • 11/12BKA (یونیت GT) • بلوک ۲: 21/22 و 20"),
+            DatasheetSpec("باس‌های ولتاژ در ساختمان LCC", "باس 15.75/20kV (UBA) • باس 6.6kV (11/12BBE گازی و 10BBE بخار) • باس 400V (BFA/BMA/BJA) • باس اضطراری BME"),
+            DatasheetSpec("باتری‌خانه و تغذیه DC", "11/12BUB (DC گازی)، 10BUB (بخار S1) و 00BUB (مشترک سایت) + دیزل‌ژنراتور اضطراری و سیستم سنکرون"),
             DatasheetSpec("حفاظت کلیدی الکتریکی", "رله دیفرانسیل 87G/87T، بوخهلتز، اضافه/کاهش ولتاژ، فرکانس و فاصله (Distance)"),
           ),
         referenceSource = "V94.2 Electrical KKS & Switchyard Spec",

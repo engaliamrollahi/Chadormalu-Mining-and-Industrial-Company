@@ -116,7 +116,7 @@ private val guideUsageSteps =
       summary = "اسکن زنده و تولید برچسب‌های QR و Code-128 مستقیماً در بخش کتابخانه ← جستجوی تجهیزات قرار گرفته است.",
       tips =
         listOf(
-          "بر اساس کدگذاری چادرملو (CH-IND-CCPP-TRB-LUB-PMPDC) یا کد زیمنس KKS (10MBV22AP001) جستجو کنید.",
+          "بر اساس کدگذاری چادرملو (CH-IND-CCPP-TRB-LUB-PMPDC) یا کد استاندارد زیمنس KKS (11MBV22AP001 برای پمپ DC لوب‌اویل G11؛ یا پیش‌شماره‌های بلوک ۱: 11/12/10 و بلوک ۲: 21/22/20) جستجو کنید.",
           "با کلید دوربین داخل کادر جستجو بارکدخوان زنده را باز کرده یا برچسب QR دوگانه بسازید.",
         ),
       icon = Icons.Rounded.QrCodeScanner,
@@ -166,8 +166,8 @@ fun GuideScreen(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       SectionCrownHeader(
-        title = if (isEn) "Interactive App Guide & Tools" else "راهنمای جامع و مبدل‌های هوشمند",
-        subtitle = if (isEn) "Usage tips, exams, PDF library & text converters" else "آشنایی با بخش‌ها، دوره‌های آموزشی، آزمون‌ها و ابزارهای تبدیل متن",
+        title = if (isEn) "Interactive App Guide & Tools" else "راهنمای جامع، آموزش KKS و مبدل‌های هوشمند",
+        subtitle = if (isEn) "Usage tips, KKS standard, exams, PDF library & converters" else "آشنایی با بخش‌ها، استاندارد KKS بلوک ۱ و ۲، دوره‌ها، آزمون‌ها و ابزارهای تبدیل متن",
         icon = Icons.Rounded.Settings,
         accentColor = MaterialTheme.colorScheme.primary,
       )
@@ -213,13 +213,13 @@ fun GuideScreen(
             OutlinedTextField(
               value = quickQuestion,
               onValueChange = { quickQuestion = it },
-              placeholder = { Text(if (isEn) "e.g., How to browse 20 PDF courses?" else "مثلاً: چطور ۲۰ دوره PDF، مقالات PERED یا آزمون ۱۰۰۰ سوالی را باز کنم؟") },
+              placeholder = { Text(if (isEn) "e.g., How to study KKS training & 20 PDFs?" else "مثلاً: تفاوت پیش‌شماره KKS بلوک ۱ و ۲ چیست یا چطور آموزش KKS را باز کنم؟") },
               singleLine = true,
               modifier = Modifier.fillMaxWidth().testTag("guide_ai_input"),
             )
             Button(
               onClick = {
-                val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از ورود پرسنل، ۲۰ دوره PDF، ۱۲ مقاله تخصصی و آزمون ۱۰۰۰ سوالی چیست؟" }
+                val q = quickQuestion.trim().ifEmpty { "نحوه استفاده از بخش آموزش KKS، ساختار بلوک ۱ و ۲ چادرملو، ۲۰ دوره PDF، ۱۲ مقاله تخصصی و آزمون ۱۰۰۰ سوالی چیست؟" }
                 quickLoading = true
                 scope.launch {
                   val res = DualAiRepository.generateOneShot("به عنوان راهنمای اپلیکیشن چادرملو نسخه ${BuildConfig.VERSION_NAME}، پاسخ دقیق و کوتاه بده:\n$q", prefs)
@@ -302,13 +302,23 @@ private fun GuideExamsAndUnitsTabContent() {
       ),
       GuideStep(
         "📚",
-        "۲۰ دوره تمام‌متن PDF، ۱۲ مقاله تخصصی و ۱۳۵ واژه فنی در کتابخانه",
-        "تمام فصول کتابچه‌های زیمنس SGT5-2000E، توربین بخار E-Type، مپنا و خورشیدی امید در ۵ شاخه و کاشی مجزای مقالات پایش روغن، فولاد ایران و PERED در کتابخانه در دسترس‌اند.",
+        "۲۰ دوره تمام‌متن PDF، بخش آموزش KKS، ۱۲ مقاله و ۱۳۵ واژه در کتابخانه",
+        "تمام فصول کتابچه‌های زیمنس SGT5-2000E، توربین بخار E-Type، مپنا و خورشیدی امید در ۵ شاخه، بخش کامل «آموزش KKS» و کاشی مجزای مقالات پایش روغن، فولاد ایران و PERED در کتابخانه در دسترس‌اند.",
         listOf(
           "در هر فصل جداول پارامتر، گام‌های SGC، نکات بهره‌برداری و دکمه پرش مستقیم به درختواره و هوش مصنوعی قرار دارد.",
           "۱۲ مقاله تخصصی از kordizade.com، ahanmadan.com و گزارش فناوری بومی PERED در تب کتابخانه و معرفی واحدها با جستجو و فیلتر قابل مطالعه‌اند.",
         ),
         Icons.AutoMirrored.Rounded.MenuBook,
+      ),
+      GuideStep(
+        "🏷️",
+        "آموزش KKS و ساختار کدگذاری بلوک ۱ و ۲ نیروگاه سرو چادرملو",
+        "جزوه کامل KKS توربین گاز (۱۴ صفحه طرح نیام + سیگنال‌های XG01–XG54) و توربین بخار (۴ صفحه + جداول ۱ تا ۳) بدون حذف حتی یک کلمه در بخش کتابخانه و آموزش آورده شده است.",
+        listOf(
+          "پیش‌شماره واحدها (F0): مشترکات و پست ارفع = 00 • بلوک ۱: واحدهای گازی G11=11، G12=12 و واحد بخار S1=10 • بلوک ۲: واحدهای گازی G21=21، G22=22 و واحد بخار S2=20.",
+          "کلیدهای سیستم (F1+F2+F3): توربین گاز MBA/MBM/MBN/MBP/MBV/MBX/MPR/MBR/MBL و توربین بخار MAA/MAC/MAD/MAG/MAJ/MAK/MAL/MAN/MAV/MAW و ژنراتور MK.",
+        ),
+        Icons.Rounded.QrCodeScanner,
       ),
     )
   items.forEach { GuideInfoCard(it) }

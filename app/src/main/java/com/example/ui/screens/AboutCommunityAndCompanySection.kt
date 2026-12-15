@@ -86,6 +86,7 @@ private val appSourceReferences =
     AboutSourceReference(24, "مقالات مهندسی پایش وضعیت و روغن توربین (kordizade.com)", "۹ مقاله تخصصی شامل پایش روغن، وارنیش و BCA، تخلیه الکترواستاتیکی ESD، تمیزی ISO 4406، ویسکوزیته ISO VG، فیلتر و ITP، فیلتراسیون هوای V94.2، ارتعاشات ISO 10816 و بازدید برنرها", "۹ مقاله"),
     AboutSourceReference(25, "روش‌های تولید فولاد در ایران (ahanmadan.com)", "تحلیل جامع زنجیره کوره بلند (BF-BOF) و احیای مستقیم + کوره قوس الکتریکی (DRI-EAF) و جایگاه فولادسازی اردکان", "۲ مقاله"),
     AboutSourceReference(26, "فناوری بومی احیای مستقیم پِرِد (PERED - Pered.pdf)", "پژوهش فنی فناوری ایرانی Persian Reduction ثبت‌شده در آلمان و ایران: تزریق دو داکته گاز، کاهش ۱۰ تا ۲۰٪ آب و انرژی و متالیزاسیون >۹۵٪", "گزارش PERED"),
+    AboutSourceReference(27, "جزوه‌های رسمی آموزش کدگذاری KKS توربین گاز و بخار", "۱۴ صفحه استاندارد KKS توربین گاز (طرح نیام + سیگنال‌های DCS XG01–XG54) و ۴ صفحه KKS توربین بخار مطابق ساختار بلوک ۱ (11/12/10) و بلوک ۲ (21/22/20) چادرملو", "۱۸ صفحه KKS"),
   )
 
 @Composable
@@ -232,7 +233,7 @@ internal fun AboutCompanyAccordion(
           )
           CompanyAccordionItem(Icons.Rounded.Landscape, "مجتمع معدنی ساغند و کنسانتره", "بیش از ۱۰ میلیون تن کنسانتره، ۱.۲ میلیون تن سنگ‌آهن دانه‌بندی و محصول جانبی آپاتیت.", MapnaCyan)
           CompanyAccordionItem(Icons.Rounded.Factory, "صنایع فولاد و گندله اردکان", "۳.۴ میلیون تن گندله، ۱.۵۵ میلیون تن آهن اسفنجی و ۱ میلیون تن شمش فولادی بیلت و بلوم.", ChadormaluAmber)
-          CompanyAccordionItem(Icons.Rounded.Bolt, "نیروگاه‌های سیکل ترکیبی، خورشیدی و پست ارفع", "نیروگاه ۴۹۲ MW سرو (ACC)، ۵۰۲ مگاوات ظرفیت ترکیبی/خورشیدی امید و پست ۲۳۰ کیلوولت ارفع.", EmeraldEco)
+          CompanyAccordionItem(Icons.Rounded.Bolt, "نیروگاه‌های سیکل ترکیبی، خورشیدی و پست ارفع", "نیروگاه ۴۹۲ MW سرو (بلوک ۱: G11/G12/S1 و بلوک ۲: G21/G22/S2 با ACC)، ۵۰۲ مگاوات ظرفیت ترکیبی/خورشیدی امید و پست ۲۳۰ کیلوولت ارفع.", EmeraldEco)
 
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
@@ -308,7 +309,7 @@ internal fun AboutSourcesAccordion(
           Column {
             Text("منابع", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
             Text(
-              text = if (expanded) "فهرست کامل جزوه‌ها، مقالات تخصصی و منابع مرجع • برای بستن لمس کنید" else "فهرست ۲۰ دوره PDF، مقالات تخصصی و منابع مرجع • برای باز کردن لمس کنید",
+              text = if (expanded) "فهرست کامل جزوه‌ها، آموزش KKS، مقالات تخصصی و منابع مرجع • برای بستن لمس کنید" else "فهرست ۲۰ دوره PDF، آموزش KKS، مقالات تخصصی و منابع مرجع • برای باز کردن لمس کنید",
               style = MaterialTheme.typography.labelSmall,
               color = Color(0xFF94A3B8),
             )

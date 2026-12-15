@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,7 @@ import com.example.viewmodel.AppViewModel
 
 private enum class LibrarySubTab(val title: String, val testTag: String) {
   TRAINING("آموزش جامع و درختی", "library_tab_training"),
+  KKS_TRAINING("آموزش KKS (کدگذاری تجهیزات نیروگاه)", "library_tab_kks"),
   ARTICLES("مقالات تخصصی (پایش روغن، فولاد ایران و PERED)", "library_tab_articles"),
   EXAM("آزمون و ارزشیابی تخصصی (تستی و تشریحی)", "library_tab_exam"),
   SEARCH("جستجوی تجهیزات، بارکدخوان و بارکدساز", "library_tab_search"),
@@ -108,6 +110,17 @@ fun LibraryScreen(
           icon = Icons.Rounded.School,
           accentColor = EmeraldEco,
           testTag = LibrarySubTab.TRAINING.testTag,
+        ),
+        UnitSubSectionTileModel(
+          key = LibrarySubTab.KKS_TRAINING.name,
+          title = "آموزش KKS (استاندارد کامل کدگذاری)",
+          subtitle = "بلوک ۱ (G11=11, G12=12, S1=10) و بلوک ۲ (G21=21, G22=22, S2=20) • متن کامل توربین گاز و بخار",
+          summary = "تمام جداول F0..F3، F11، A1+A2، An، تجهیزات فرعی B1+B2+BN، سیگنال‌های DCS و ۶۹ سامانه بدون حذف یک کلمه",
+          badgeText = "۱۸ صفحه KKS",
+          imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
+          icon = Icons.Rounded.Tag,
+          accentColor = ChadormaluAmber,
+          testTag = LibrarySubTab.KKS_TRAINING.testTag,
         ),
         UnitSubSectionTileModel(
           key = LibrarySubTab.ARTICLES.name,
@@ -207,6 +220,14 @@ fun LibraryScreen(
                     searchSubModeName = SearchSubMode.GENERATOR.name
                     activeTabName = LibrarySubTab.SEARCH.name
                   },
+                  onAskAi = { prompt ->
+                    pendingAiPrompt = prompt
+                    activeTabName = LibrarySubTab.AI_CHAT.name
+                  },
+                )
+
+              LibrarySubTab.KKS_TRAINING ->
+                KksTrainingPane(
                   onAskAi = { prompt ->
                     pendingAiPrompt = prompt
                     activeTabName = LibrarySubTab.AI_CHAT.name

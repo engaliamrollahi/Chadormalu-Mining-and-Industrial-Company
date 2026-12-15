@@ -201,7 +201,7 @@ fun BarcodeScannerPane(
           OutlinedTextField(
             value = manualCodeInput,
             onValueChange = { manualCodeInput = it },
-            placeholder = { Text("مثال: CH-IND-CCPP-TRB-LUB-PMPDC یا 10MBV22AP001") },
+            placeholder = { Text("مثال: CH-IND-CCPP-TRB-LUB-PMPDC یا 11MBV22AP001") },
             singleLine = true,
             modifier = Modifier.weight(1f).testTag("manual_barcode_input"),
           )
@@ -228,7 +228,7 @@ fun BarcodeScannerPane(
         ) {
           listOf(
             "CH-IND-CCPP-TRB-LUB-PMPDC",
-            "10MBV22AP001",
+            "11MBV22AP001",
             "CH-IND-SOLAR-INV-KAC-60TL",
             "CH-IND-SUBST-ARF-230KV-TRF",
             "CH-MIN-SAGH-CRU-PRM-GYR",

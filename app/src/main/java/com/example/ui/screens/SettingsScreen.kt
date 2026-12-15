@@ -438,8 +438,8 @@ private fun SettingsStudioHeaderCard(
           )
           Text(
             text =
-              if (isEn) "Theme, custom fonts, audio, AI studio, language & APK sharing"
-              else "ظاهر، فونت دلخواه، صدا، هوش مصنوعی، زبان و اشتراک‌گذاری به صورت دسته‌بندی‌شده",
+              if (isEn) "Theme, custom fonts, audio, AI studio, portals mode & APK sharing"
+              else "ظاهر ۳بعدی، فونت دلخواه، صدا، هوش مصنوعی، حالت HTTP/HTTPS و اشتراک‌گذاری",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )

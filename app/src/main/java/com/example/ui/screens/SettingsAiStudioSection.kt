@@ -124,7 +124,7 @@ internal fun SettingsAdvisorCard(
             color = Color.White,
           )
           Text(
-            text = if (isEn) "Recommends best model, voice, reading font & battery profile" else "پیشنهاد بهترین مدل AI، فونت مطالعه دوره‌های PDF، سرعت و صدا",
+            text = if (isEn) "Recommends best model, voice, reading font & battery profile" else "پیشنهاد بهترین مدل AI، فونت مطالعه دوره‌های PDF و جزوه‌های KKS، سرعت و صدا",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )
@@ -133,9 +133,9 @@ internal fun SettingsAdvisorCard(
 
       val quickPrompts =
         if (isEn) {
-          listOf("Best settings for me?", "Recommend fast model & battery", "Best font & speed for PDF study")
+          listOf("Best settings for me?", "Recommend fast model & battery", "Best font & speed for PDF & KKS study")
         } else {
-          listOf("بهترین تنظیمات برای من چیست؟", "پیشنهاد مدل و سرعت مناسب", "بهترین چیدمان برای مطالعه ۱۶ دوره PDF و بازدید سایت")
+          listOf("بهترین تنظیمات برای من چیست؟", "پیشنهاد مدل و سرعت مناسب", "بهترین چیدمان برای مطالعه ۲۰ دوره PDF، آموزش KKS و بازدید سایت")
         }
 
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

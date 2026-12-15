@@ -8,6 +8,8 @@ import com.example.model.ChangelogRepository
 import com.example.model.ExamBankRepository
 import com.example.model.ExamDiscipline
 import com.example.model.ExamFilterSelection
+import com.example.model.KksCategory
+import com.example.model.KksTrainingRepository
 import com.example.model.OnboardingSyllabusRepository
 import com.example.model.TechnicalArticlesRepository
 import com.example.model.TrainingDiscipline
@@ -299,7 +301,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "47.0",
+        appVersion = "48.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -335,13 +337,39 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion47AndGroup4() {
-    val v47 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 47 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 47", v47)
-    assertEquals("47.0", v47!!.versionLabel)
-    assertTrue(v47.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion48AndGroup4() {
+    val v48 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 48 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 48", v48)
+    assertEquals("48.0", v48!!.versionLabel)
+    assertTrue(v48.highlightsFa.isNotEmpty())
     val group4 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 4 }
     assertNotNull("Expected group 4 (versions 41..50)", group4)
-    assertTrue(group4!!.entries.any { it.versionNumber == 47 })
+    assertTrue(group4!!.entries.any { it.versionNumber == 48 })
+  }
+
+  @Test
+  fun kksTrainingRepository_coversChadormaluBlocksAndCleanCcppCodes() {
+    val units = KksTrainingRepository.chadormaluUnits
+    assertEquals(7, units.size)
+    assertEquals(listOf("00", "11", "12", "10", "21", "22", "20"), units.map { it.kksPrefix })
+
+    KksCategory.entries.forEach { category ->
+      val filtered = KksTrainingRepository.filterSections(category, "")
+      if (category != KksCategory.CHADORMLU_BLOCKS) {
+        assertTrue("Expected KKS sections for $category", filtered.isNotEmpty())
+      }
+    }
+
+    val wrongTags = listOf("10MBV22AP001", "10PGC", "10HBK", "10BCT")
+    examMcqBankQuestions.forEach { q ->
+      wrongTags.forEach { bad ->
+        assertFalse("Stale wrong KKS '$bad' in MCQ ${q.id}", q.question.contains(bad) || q.explanation.contains(bad))
+      }
+    }
+    examDescriptiveBankQuestions.forEach { q ->
+      wrongTags.forEach { bad ->
+        assertFalse("Stale wrong KKS '$bad' in Desc ${q.id}", q.question.contains(bad) || q.sampleModelAnswer.contains(bad))
+      }
+    }
   }
 }

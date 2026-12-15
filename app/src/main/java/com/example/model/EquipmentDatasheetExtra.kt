@@ -4,15 +4,15 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
   listOf(
     EquipmentDatasheet(
       equipmentCode = "CH-IND-CCPP-TRB-LUB-PMPDC",
-      modelName = "Emergency DC Lube Oil Centrifugal Pump (10MBV22AP001)",
+      modelName = "Emergency DC Lube Oil Centrifugal Pump (11MBV22AP001)",
       manufacturer = "Siemens / V94.2 Auxiliary Skids",
-      standardOrCode = "API 614 • Siemens KKS: 10MBV22AP001",
+      standardOrCode = "API 614 • Siemens KKS: 11MBV22AP001 (G12=12 • بلوک۲: 21/22)",
       summary = "پمپ اضطراری DC مدار روغن روانکاری یاتاقان‌های توربین و ژنراتور با تغذیه مستقیم باتری‌های ۲۲۰V DC برای حفاظت از روتور در قطع برق AC.",
       specs =
         listOf(
-          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-LUB-PMPDC  /  10MBV22AP001"),
+          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-LUB-PMPDC  /  11MBV22AP001"),
           DatasheetSpec("فشار طراحی روی کلکتور", "حداقل 1.5 bar (فعال‌شدن خودکار در افت فشار زیر 1.8 bar)"),
-          DatasheetSpec("منبع تغذیه الکتریکی", "باس DC اضطراری نیروگاه 10BUB (۲۲۰ ولت جریان مستقیم)"),
+          DatasheetSpec("منبع تغذیه الکتریکی", "باس DC اضطراری واحد 11BUB (۲۲۰ ولت جریان مستقیم)"),
           DatasheetSpec("اینترلاک و منطق کنترل (SGC)", "استارت خودکار در Step راه‌اندازی، بلک‌اوت، یا شکست پمپ‌های AC"),
           DatasheetSpec("منبع تغذیه مکش و حفاظت", "مکش مستقیم از تانک ۱۳٬۵۰۰ لیتری با شیر یک‌طرفه (NRV) روی دهش"),
         ),
@@ -21,13 +21,13 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
     ),
     EquipmentDatasheet(
       equipmentCode = "CH-IND-CCPP-TRB-LUB-PMPTRB",
-      modelName = "Turbine High-Pressure Jacking Oil Pump (10MBV31AP001)",
+      modelName = "Turbine High-Pressure Jacking Oil Pump (11MBV31AP001)",
       manufacturer = "Siemens / High-Pressure Positive Displacement",
-      standardOrCode = "API 614 • Siemens KKS: 10MBV31AP001",
+      standardOrCode = "API 614 • Siemens KKS: 11MBV31AP001",
       summary = "پمپ جکینگ فشار قوی جهت تزریق روغن تحت فشار به کف یاتاقان‌های کمپرسور و توربین در دور پایین و استارت ترنینگ‌گیر.",
       specs =
         listOf(
-          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-LUB-PMPTRB  /  10MBV31AP001"),
+          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-LUB-PMPTRB  /  11MBV31AP001"),
           DatasheetSpec("فشار استارت / فشار پیوسته", "260 bar در لحظه بلندکردن روتور / 150 bar پایدار در دور پایین"),
           DatasheetSpec("شرط قطع خودکار پمپ", "رسیدن سرعت روتور به بالای حدود 800 rpm (شکل‌گیری فیلم هیدرودینامیک)"),
           DatasheetSpec("نکته حیاتی ترنینگ‌گیر", "بدون رسیدن فشار جکینگ به حد مجاز، فرمان درگیری ترنینگ‌گیر مسدود می‌شود"),
@@ -37,13 +37,13 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
     ),
     EquipmentDatasheet(
       equipmentCode = "CH-IND-CCPP-TRB-LUB-PMPGEN",
-      modelName = "Generator Jacking Oil Pump (10MKV11AP001)",
+      modelName = "Generator Jacking Oil Pump (11MKV11AP001)",
       manufacturer = "Siemens Energy Generator Aux",
-      standardOrCode = "API 614 • Siemens KKS: 10MKV11AP001",
+      standardOrCode = "API 614 • Siemens KKS: 11MKV11AP001",
       summary = "پمپ فشار بالای جکینگ اویل سمت ژنراتور برای ایجاد بالشتک روغن هیدرواستاتیک زیر یاتاقان‌های ژنراتور ۲۰kV در دور پایین.",
       specs =
         listOf(
-          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-LUB-PMPGEN  /  10MKV11AP001"),
+          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-LUB-PMPGEN  /  11MKV11AP001"),
           DatasheetSpec("محدوده فشار جکینگ ژنراتور", "160 تا 260 bar با شیرهای اطمینان و سوئیچ فشار مجزا"),
           DatasheetSpec("تامین روغن مکش", "انشعاب فشار پایین از کلکتور اصلی روغن روانکاری (MBV) پس از فیلتر"),
           DatasheetSpec("همکاری با مدار ترنینگ", "عملکرد همزمان با MBV31 جهت حذف اصطکاک خشک در دور ~120 rpm"),
@@ -55,7 +55,7 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
       equipmentCode = "CH-IND-CCPP-TRB-LUB-PMPMN",
       modelName = "Main & Auxiliary AC Lube Oil Pumps + 13,500L Tank + Coolers/Filters",
       manufacturer = "Siemens / V94.2 Lube Oil Console",
-      standardOrCode = "API 614 • Siemens KKS: 10MBV21AP001/002 • MBV10BB001",
+      standardOrCode = "API 614 • Siemens KKS: 11MBV21AP001/002 • 11MBV10BB001",
       summary = "مجموعه کامل تانک ۱۳۵۰۰ لیتری، پمپ‌های ۱۰۰٪ AC (اصلی و رزرو)، فیلترهای دوتایی و مبدل‌های خنک‌کن روغن روانکاری یاتاقان‌ها.",
       specs =
         listOf(
@@ -70,9 +70,9 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
     ),
     EquipmentDatasheet(
       equipmentCode = "CH-IND-CCPP-TRB-LUB-TRNGR",
-      modelName = "Hydraulic Turning Gear & Interval Turning System (10MBV40AA001)",
+      modelName = "Hydraulic Turning Gear & Interval Turning System (11MBV40AA001)",
       manufacturer = "Siemens V94.2 Hydraulic Turning Unit",
-      standardOrCode = "OEM Cool-Down Spec • KKS: 10MBV40AA001",
+      standardOrCode = "OEM Cool-Down Spec • KKS: 11MBV40AA001",
       summary = "سامانه چرخش آرام هیدرولیکی روتور پس از خاموشی جهت خنک‌کاری یکنواخت و جلوگیری از خمش حرارتی (Thermal Bowing).",
       specs =
         listOf(
@@ -88,11 +88,11 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
       equipmentCode = "CH-IND-CCPP-TRB-HYD-SKD",
       modelName = "160 bar Hydraulic Control & Trip Oil Skid (HLP32)",
       manufacturer = "Siemens / Bosch Rexroth Hydraulic Power Unit",
-      standardOrCode = "ISO VG 32 / DIN 51524-2 • KKS: 10MBX10AP001 / BB001",
+      standardOrCode = "ISO VG 32 / DIN 51524-2 • KKS: 11MBX10AP001 / BB001",
       summary = "اسکید هیدرولیک ۱۶۰ بار تأمین‌کننده فشار عملگرهای پره‌های IGV و مدار حفاظت سریع Trip Oil شیرهای سوخت ESV.",
       specs =
         listOf(
-          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-HYD-SKD  /  10MBX10AP001"),
+          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-HYD-SKD  /  11MBX10AP001"),
           DatasheetSpec("فشار اسمی و نوع روغن", "160 bar • روغن هیدرولیک HLP 32 با پالایش میکرونی پیوسته"),
           DatasheetSpec("عملکرد Trip Oil روی ESV", "پاک‌شدن فشار خط فرمان هنگام تریپ باعث بسته شدن فنری شیر ESV در < 0.3 s می‌شود"),
           DatasheetSpec("تجهیزات تثبیت و آکومولاتور", "۲ پمپ AC (Duty/Standby) + آکومولاتورهای نیتروژن + کولر روغن مجزا"),
@@ -104,7 +104,7 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
       equipmentCode = "CH-IND-CCPP-TRB-GAS-SKD",
       modelName = "Natural Gas Fuel Skid, Scrubber & Diffusion/Premix Valves",
       manufacturer = "Siemens / Gas Conditioning Package",
-      standardOrCode = "NFPA 85 • Siemens KKS: 10MBP11AA001 / EKE11",
+      standardOrCode = "NFPA 85 • Siemens KKS: 11MBP11AA001 / EKE11",
       summary = "اسکید آماده‌سازی گاز طبیعی (۱۴–۲۵ bar)، شامل اسکرابر، تست خودکار نشتی شیرها و مسیرهای موازی Diffusion و Premix.",
       specs =
         listOf(
@@ -118,9 +118,9 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
     ),
     EquipmentDatasheet(
       equipmentCode = "CH-IND-CCPP-TRB-FO-PMP",
-      modelName = "High-Pressure Diesel Fuel Oil Screw Pump 200 kW (10MBN)",
+      modelName = "High-Pressure Diesel Fuel Oil Screw Pump 200 kW (11MBN)",
       manufacturer = "Siemens / Leistritz Screw Pump",
-      standardOrCode = "API 610 / NFPA 85 • KKS: 10MBN12AP001 / AA032",
+      standardOrCode = "API 610 / NFPA 85 • KKS: 11MBN12AP001 / AA032",
       summary = "پمپ اسکرو فشارقوی ۲۰۰ کیلوواتی تغذیه گازوئیل رینگ برنرها همراه با کنترل‌ولو خط برگشت و حفاظت دمای >۵۵°C.",
       specs =
         listOf(
@@ -136,7 +136,7 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
       equipmentCode = "CH-IND-CCPP-TRB-AIR-PLS",
       modelName = "Air Intake Filtration House (1200 Cartridges + Pulse-Jet + Anti-Icing)",
       manufacturer = "سیستم فیلتراسیون هوای ورودی کویری V94.2",
-      standardOrCode = "ISO 16890 • Siemens KKS: 10MBL10AT001 / CT002",
+      standardOrCode = "ISO 16890 • Siemens KKS: 11MBL10AT001 / CT002",
       summary = "خانه فیلتر ۱۲۰۰ کارتریجی با پالس‌جت خودکار در ΔP=80 mmH2O، سایلنسرها، سیستم ضدیخ و درب انفجاری ۱۸۰۰ Pa.",
       specs =
         listOf(
@@ -152,7 +152,7 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
       equipmentCode = "CH-IND-CCPP-TRB-AIR-BLW",
       modelName = "Compressor Anti-Surge Blow-Off Valves (Stage 5 & 10) + IGV",
       manufacturer = "Siemens Compressor Bleed & IGV Package",
-      standardOrCode = "OEM Surge Protection • KKS: 10MBA11AA001..004",
+      standardOrCode = "OEM Surge Protection • KKS: 11MBA11AA001..004",
       summary = "شیرهای تخلیه هوای میانی طبقات ۵ و ۱۰ کمپرسور برای جلوگیری از سرج در استارت/شات‌دان به همراه عملگر پره‌های راهنمای ورودی IGV.",
       specs =
         listOf(
@@ -166,9 +166,9 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
     ),
     EquipmentDatasheet(
       equipmentCode = "CH-IND-CCPP-TRB-CCW-PMP",
-      modelName = "Closed-Loop Cooling Water System (CCW / 10PGC10)",
+      modelName = "Closed-Loop Cooling Water System (CCW / 11MPR10)",
       manufacturer = "Power Plant Closed-Circuit Cooling",
-      standardOrCode = "ASME B31.1 • KKS: 10PGC10AP001 / BB001",
+      standardOrCode = "ASME B31.1 • KKS: 11MPR10AP001 / BB001 (G12=12 • بلوک۲: 21/22)",
       summary = "مدار آب خنک‌کن بسته با آب دمین و ضدیخ در فشار ۳–۴ بار، سرج تانک، مبدل روغن/ژنراتور و رادیاتورهای فن‌دار پله‌ای.",
       specs =
         listOf(
@@ -177,14 +177,14 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
           DatasheetSpec("خنک‌کاری تجهیزات هدف", "کولرهای روغن روانکاری MBV و کولرهای هوای مدار بسته ژنراتور ۲۰ کیلوولت"),
           DatasheetSpec("کنترل استارت فن‌ها", "راه‌اندازی پله‌ای فن‌ها برای جلوگیری از افت ولتاژ باس مصرف داخلی ۴۰۰V"),
         ),
-      referenceSource = "V94.2 PGC Closed Cooling System",
+      referenceSource = "V94.2 MPR Closed Cooling System",
       referenceUrl = "https://www.siemens-energy.com",
     ),
     EquipmentDatasheet(
       equipmentCode = "CH-IND-CCPP-TRB-IGN-VAP",
-      modelName = "Propane Ignition Gas Package, Vaporizer & Spark Igniters (10MBQ)",
+      modelName = "Propane Ignition Gas Package, Vaporizer & Spark Igniters (11MBQ)",
       manufacturer = "Siemens V94.2 Ignition Package",
-      standardOrCode = "NFPA 85 • KKS: 10MBQ10AA091 / AH001",
+      standardOrCode = "NFPA 85 • KKS: 11MBQ10AA091 / AH001",
       summary = "سامانه گاز پروپان جرقه‌زن همراه با بخارساز الکتریکی ۷۰ درجه سانتی‌گراد، مشعل‌های کمکی و ترانس‌های جرقه دو محفظه احتراق.",
       specs =
         listOf(
@@ -199,11 +199,11 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
       equipmentCode = "CH-IND-CCPP-TRB-TSI-VM600",
       modelName = "Meggitt Vibro-Meter VM600 Turbine Supervisory Instrumentation (TSI)",
       manufacturer = "Meggitt Vibro-Meter (Switzerland)",
-      standardOrCode = "API 670 / SIL 1 • KKS: 10MBD11CY101 / CJP03",
+      standardOrCode = "API 670 / SIL 1 • KKS: 11MBD11CY101 / CJP03",
       summary = "سیستم پایش ارتعاش مطلق/نسبی، KeyPhasor، نوسان احتراق (CP104 Humming) و حسگر شعله UV/IR با منطق First Trip.",
       specs =
         listOf(
-          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-TSI-VM600  /  10MBD11CY101 & CJP03"),
+          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-CCPP-TRB-TSI-VM600  /  11MBD11CY101 & CJP03"),
           DatasheetSpec("لرزش مطلق بدنه (CA202 پیزو)", "آلارم/حد بحرانی 14.7 mm/s برای یاتاقان‌های توربین و ژنراتور"),
           DatasheetSpec("لرزش نسبی شفت (TQ402 گردابی)", "حد آستانه 90 µm/pp + پراب سرعت و مرجع فاز KeyPhasor"),
           DatasheetSpec("سنسور نوسان احتراق (CP104)", "محدوده ایمن Premix زیر 1.4% برای پیشگیری از Humming مخرب"),
@@ -216,11 +216,11 @@ internal val extraDatasheets: List<EquipmentDatasheet> =
       equipmentCode = "CH-IND-SUBST-ARF-230KV-TRF",
       modelName = "Arfa 230/33 kV Substation Transformers & AIS/SF6 Switchgear",
       manufacturer = "ایران‌ترانسفو / تجهیزات فشارقوی زیمنس/پارس‌سوئیچ",
-      standardOrCode = "IEC 62271 / IEC 60076 • KKS: 10BCT10GT001",
+      standardOrCode = "IEC 62271 / IEC 60076 • KKS: 00BCT10GT001",
       summary = "پست برق ۲۳۰ کیلوولت مجاور نیروگاه سرو چادرملو جهت دریافت توان نیروگاهی و تغذیه کوره‌های قوس فولاد ارفع و واحدهای صنعتی.",
       specs =
         listOf(
-          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-SUBST-ARF-230KV-TRF  /  10BCT10GT001"),
+          DatasheetSpec("کد چادرملو / زیمنس", "CH-IND-SUBST-ARF-230KV-TRF  /  00BCT10GT001"),
           DatasheetSpec("سطوح ولتاژ پست ارفع", "خطوط ورودی/خروجی 230 kV و فیدرهای صنعتی 33/66 kV"),
           DatasheetSpec("کلیدخانه و بریکرها", "بریکرهای گازی SF6، سکسیونرهای باس و خط، ترانس جریان CT/PT"),
           DatasheetSpec("رله‌های حفاظتی و دیسپاچینگ", "حفاظت دیفرانسیل باس و ترانس (87B/87T)، دیستانس (21) و RTU دیسپاچینگ"),

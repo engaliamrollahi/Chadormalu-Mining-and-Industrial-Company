@@ -24,21 +24,21 @@ internal fun examDescPart1(): List<ExamDescriptiveQuestion> =
       difficulty = ExamDifficulty.TROUBLESHOOTING,
       kksOrCode = "SE-Q02 / 12BAC01 / GCB",
       question = "در صورت نیاز به ایزوله کامل کلید GCB، چه فعالیت‌هایی انجام می‌شود و نیاز به ایزوله کدام فیدرها و کلیدها می‌باشد؟",
-      rubricHint = "جدول ۱۱ ردیفه ایزولاسیون شامل 12BAC01، کلیدهای ارت Q81/Q82/Q8، بریکر Q0 و سکسیونر Q9 پست، دو تغذیه AC از BLS/BFE، تغذیه ترانس 11SEE و دو تغذیه 220V DC از BUC/BUE و BUD را ذکر کنید.",
+      rubricHint = "جدول ۱۱ ردیفه ایزولاسیون واحد گازی G12 (12BAC01) شامل کلیدهای ارت Q81/Q82/Q8، بریکر Q0 و سکسیونر Q9 پست، دو تغذیه AC از BLS/BFE، تغذیه ترانس 12SEE و دو تغذیه 220V DC از BUC/BUE و BUD را ذکر کنید.",
       keyConcepts = listOf("12BAC01", "Q81", "Q82", "Q0", "Q9", "BUC", "BUD"),
       sampleModelAnswer =
-        "جهت ایزولاسیون کامل کلید GCB واحد بخار (12BAC01)، ۱۱ فیدر و کلید زیر به‌ترتیب باز و ارت می‌شوند:\n" +
+        "جهت ایزولاسیون کامل کلید GCB واحد گازی ۲ (12BAC01 در G12؛ در G11 کد 11BAC01 و در واحد بخار S1 کد 10BAC01)، ۱۱ فیدر و کلید زیر به‌ترتیب باز و ارت می‌شوند:\n" +
           "• 12BAC01: GENERATOR CIRCUIT BREAKER (GCB) -> OPEN\n" +
           "• 12BAC-Q81: GCB EARTH SWITCH - GENERATOR SIDE (Q81) -> EARTH\n" +
           "• 12BAC-Q82: GCB EARTH SWITCH - GENERATOR SIDE (Q82) -> EARTH\n" +
-          "• 12SUBSTATION-Q8: GT12 EARTH SWITCH IN SUB STATION (Q8) -> EARTH\n" +
-          "• 12SUBSTATION-Q0: GT12 CIRCUIT BREAKER IN SUB STATION (Q0) -> OPEN\n" +
-          "• 12SUBSTATION-Q9: GT12 DISCONNECTOR SWITCH IN SUB STATION (Q9) -> OPEN\n" +
+          "• 12SUBSTATION-Q8: G12 EARTH SWITCH IN SUB STATION (Q8) -> EARTH\n" +
+          "• 12SUBSTATION-Q0: G12 CIRCUIT BREAKER IN SUB STATION (Q0) -> OPEN\n" +
+          "• 12SUBSTATION-Q9: G12 DISCONNECTOR SWITCH IN SUB STATION (Q9) -> OPEN\n" +
           "• 12BAC01GH001-56.22/F: تغذیه AC شماره ۱ (باس BFE تابلو BLS)\n" +
           "• 12BAC01GH001-56.14/F: تغذیه AC شماره ۲ (باس BFE تابلو BLS)\n" +
-          "• 12MKC01GT001/F: OUTGOING TO 11SEE TRANSFORMER (optional)\n" +
+          "• 12MKC01GT001/F: OUTGOING TO 12SEE TRANSFORMER (یا 11SEE در G11)\n" +
           "• 12BAC01GH001-1.7/F: تغذیه DC شماره ۱ (220V DC در BUC/BUE)\n" +
-          "• 12BAC01GH001-31.9/F: تغذیه DC شماره ۲ (220V DC در BUD/BUD).",
+          "• 12BAC01GH001-31.9/F: تغذیه DC شماره ۲ (220V DC در BUD).",
       discipline = ExamDiscipline.ELECTRICAL,
       isShiftEngineer = true,
     ),
@@ -509,8 +509,8 @@ internal fun examDescPart1(): List<ExamDescriptiveQuestion> =
       id = "desc_se_35",
       scope = ExamScopes.GT_FUEL,
       difficulty = ExamDifficulty.TROUBLESHOOTING,
-      kksOrCode = "SE-Q35 / GT1 EXHAUST TC",
-      question = "دلیل افزایش دمای تعدادی از ترموکوپل‌های خروجی اگزوز واحد یک گازی در هنگام گازوئیل‌سوز شدن واحد چیست؟",
+      kksOrCode = "SE-Q35 / G11 (11) EXHAUST TC",
+      question = "دلیل افزایش دمای تعدادی از ترموکوپل‌های خروجی اگزوز واحد یک گازی (G11) در هنگام گازوئیل‌سوز شدن واحد چیست؟",
       rubricHint = "گرفتگی جزئی یا عدم اتمیزاسیون یکنواخت تعدادی از نازل‌ها/لانس‌های گازوئیل در رینگ، عدم تقارن دبی بین مشعل‌ها (اختلاف فشار یا اوریفیس) یا رسوب کک در نازل سوخت مایع.",
       keyConcepts = listOf("نازل", "اتمیزاسیون", "گرفتگی", "کک", "مشعل"),
       sampleModelAnswer =
@@ -522,8 +522,8 @@ internal fun examDescPart1(): List<ExamDescriptiveQuestion> =
       id = "desc_se_36",
       scope = ExamScopes.GT_AIR,
       difficulty = ExamDifficulty.TROUBLESHOOTING,
-      kksOrCode = "SE-Q36 / GT2 OVERHAUL MW",
-      question = "پس از بازدید اخیر واحد دو گازی، اختلاف فاحشی بین مگاوات تولیدی این واحد و واحد یک به وجود آمده است؛ این اختلاف حداکثر چه مقدار می‌باشد و به چه دلیلی رخ داده است؟",
+      kksOrCode = "SE-Q36 / G12 (12) OVERHAUL MW",
+      question = "پس از بازدید اخیر واحد دو گازی (G12)، اختلاف فاحشی بین مگاوات تولیدی این واحد و واحد یک (G11) به وجود آمده است؛ این اختلاف حداکثر چه مقدار می‌باشد و به چه دلیلی رخ داده است؟",
       rubricHint = "بازه اختلاف حدود ۱۰ تا ۱۵+ مگاوات (بهبود راندمان واحد اورهال‌شده)؛ علت: تمیزکاری/تعویض پره‌های کمپرسور و داغی توربین، بازیابی کلیرانس آب‌بندها، کالیبراسیون IGV و نبود افت فشار فیلترها پس از تعمیرات اساسی.",
       keyConcepts = listOf("راندمان", "کلیرانس", "کمپرسور", "IGV", "فیلتر"),
       sampleModelAnswer =

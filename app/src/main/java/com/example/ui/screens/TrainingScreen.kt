@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -71,6 +72,7 @@ import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
 
 private enum class TrainingSubSection(val title: String, val testTag: String) {
+  KKS("آموزش KKS (متن کامل استاندارد)", "training_tile_kks"),
   PDF_COURSES("دوره‌های تمام‌متن PDF", "training_tile_pdfs"),
   ARTICLES("مقالات و پژوهش‌های تخصصی", "training_tile_articles"),
   ONBOARDING("سرفصل‌های آموزشی بدو استخدام", "training_tile_onboarding"),
@@ -96,6 +98,7 @@ fun TrainingScreen(
     activeSectionName?.let { name -> TrainingSubSection.entries.firstOrNull { it.name == name } }
 
   var showTopArticles by rememberSaveable { mutableStateOf(false) }
+  var showTopKks by rememberSaveable { mutableStateOf(false) }
   var pendingCourseIdToOpen by rememberSaveable { mutableStateOf<String?>(null) }
   val treePath = remember { mutableStateListOf<TrainingTreeNode>() }
 
@@ -103,6 +106,7 @@ fun TrainingScreen(
     val targetCode = initialEquipmentCodeToOpen?.trim()
     if (!targetCode.isNullOrEmpty()) {
       showTopArticles = false
+      showTopKks = false
       activeDisciplineName = TrainingDiscipline.COMPLETE.name
       val resolved = TrainingTreeRepository.findPathByCode(targetCode)
       if (!resolved.isNullOrEmpty()) {
@@ -116,9 +120,10 @@ fun TrainingScreen(
     }
   }
 
-  BackHandler(enabled = showTopArticles || activeSection != null || activeDiscipline != null) {
+  BackHandler(enabled = showTopArticles || showTopKks || activeSection != null || activeDiscipline != null) {
     when {
       showTopArticles -> showTopArticles = false
+      showTopKks -> showTopKks = false
       activeSection == TrainingSubSection.TREE && treePath.isNotEmpty() ->
         treePath.removeAt(treePath.lastIndex)
       activeSection != null -> activeSectionName = null
@@ -152,6 +157,24 @@ fun TrainingScreen(
         )
       }
     }
+
+  if (showTopKks) {
+    Column(
+      modifier = modifier.fillMaxSize(),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      SubSectionBackBar(
+        title = "آموزش استاندارد KKS نیروگاه",
+        backLabel = "بازگشت به ۵ شاخه آموزش",
+        onBackClick = { showTopKks = false },
+        testTag = "training_kks_back_btn",
+      )
+      Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        KksTrainingPane(onAskAi = onAskAi)
+      }
+    }
+    return
+  }
 
   if (showTopArticles) {
     Column(
@@ -218,6 +241,34 @@ fun TrainingScreen(
       }
 
       Surface(
+        onClick = { showTopKks = true },
+        shape = RoundedCornerShape(18.dp),
+        color = ChadormaluAmber.copy(alpha = 0.14f),
+        border = BorderStroke(1.2.dp, ChadormaluAmber.copy(alpha = 0.48f)),
+        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("training_open_kks_banner"),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(14.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Icon(Icons.Rounded.Tag, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(26.dp))
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = "آموزش استاندارد KKS (کدگذاری کامل نیروگاه سرو چادرملو)",
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text = "بلوک ۱ (G11=11, G12=12, S1=10) و بلوک ۲ (G21=21, G22=22, S2=20) • متن کامل توربین گاز و بخار",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+
+      Surface(
         onClick = { showTopArticles = true },
         shape = RoundedCornerShape(18.dp),
         color = EmeraldEco.copy(alpha = 0.14f),
@@ -268,6 +319,17 @@ fun TrainingScreen(
     val sectionTiles =
       remember(activeDiscipline, discCourses.size, discModules.size) {
         listOf(
+          UnitSubSectionTileModel(
+            key = TrainingSubSection.KKS.name,
+            title = "آموزش KKS (کدگذاری تجهیزات نیروگاه)",
+            subtitle = "بلوک ۱ (G11=11, G12=12, S1=10) و بلوک ۲ (G21=21, G22=22, S2=20)",
+            summary = "متن کامل جزوه KKS توربین گاز (۱۴ ص) و بخار (۴ ص)، تمام جداول و قواعد طرح نیام بدون حذف یک کلمه",
+            badgeText = "آموزش KKS",
+            imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
+            icon = Icons.Rounded.Tag,
+            accentColor = ChadormaluAmber,
+            testTag = TrainingSubSection.KKS.testTag,
+          ),
           UnitSubSectionTileModel(
             key = TrainingSubSection.PDF_COURSES.name,
             title = "جزوه‌ها و دوره‌های PDF (${activeDiscipline.shortTitle})",
@@ -440,6 +502,9 @@ fun TrainingScreen(
 
     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
       when (activeSection) {
+        TrainingSubSection.KKS ->
+          KksTrainingPane(onAskAi = onAskAi)
+
         TrainingSubSection.PDF_COURSES ->
           PdfCoursesPane(
             discipline = activeDiscipline,

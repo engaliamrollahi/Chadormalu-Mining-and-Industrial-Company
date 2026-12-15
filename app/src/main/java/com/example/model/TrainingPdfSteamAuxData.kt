@@ -33,7 +33,7 @@ internal fun buildSteamAuxPdfCourses(): List<PdfTrainingCourse> =
           ),
           PdfLessonSection(
             id = "acc_2",
-            title = "درس ۲: مخزن Hotwell / VDT (AMAL30EJ110 / 10MAG30EJ290) و منطق سطح پمپ تخلیه",
+            title = "درس ۲: مخزن Hotwell / VDT (10MAL30EJ110 / 10MAG30EJ290) و منطق سطح پمپ تخلیه",
             summary = "کنترل اتوماتیک دو پمپ تخلیه VDT از ۳۰۰mm تا آستانه تریپ ۲۳۴۰mm.",
             keyPoints =
               listOf(
@@ -45,7 +45,7 @@ internal fun buildSteamAuxPdfCourses(): List<PdfTrainingCourse> =
           ),
           PdfLessonSection(
             id = "acc_3",
-            title = "درس ۳: پمپ‌های کندانس CEP (ALCB11/21AP001) و مخزن ذخیره CRT (AMAG60EJ101)",
+            title = "درس ۳: پمپ‌های کندانس CEP (10LCB11/21AP001) و مخزن ذخیره CRT (10MAG60EJ101)",
             summary = "پمپ ۵ طبقه (H=208m, Q=860m³/h, 1489rpm, 611.2kW) و ۷ آستانه کنترلی مخزن CRT.",
             keyPoints =
               listOf(
@@ -57,7 +57,7 @@ internal fun buildSteamAuxPdfCourses(): List<PdfTrainingCourse> =
           ),
           PdfLessonSection(
             id = "acc_4",
-            title = "درس ۴: سیستم تخلیه خلأ و اجکتورها (AMAJ50EJ213 — Hogging & Holding)",
+            title = "درس ۴: سیستم تخلیه خلأ و اجکتورها (10MAJ50EJ213 — Hogging & Holding)",
             summary = "عملکرد اجکتور راه‌انداز (~۱۲۰ mbar) و اجکتورهای نگهدارنده ۱ و ۲ با بخار >۱۲.۵ bar.",
             keyPoints =
               listOf(
@@ -168,12 +168,12 @@ internal fun buildSteamAuxPdfCourses(): List<PdfTrainingCourse> =
           PdfLessonSection(
             id = "maw_1",
             title = "درس ۱: اصول کار هدر +۳۵ mbar و اگزاست -۵ mbar و ۱۴ تگ کلیدی KKS",
-            summary = "جلوگیری از ورود هوا به کندانسور، نشت بخار به یاتاقان و لیست کامل AMAW/LBG30.",
+            summary = "جلوگیری از ورود هوا به کندانسور، نشت بخار به یاتاقان و لیست کامل 10MAW/LBG30.",
             keyPoints =
               listOf(
-                "کلکتور بخار آب‌بند باید دقیقاً در فشار مثبت +۳۵ mbar (MAW20CP001) تثبیت شود تا هنگام خلأ کندانسور هوا وارد آب‌بندهای هزارتو (Labyrinth) نشود.",
+                "کلکتور بخار آب‌بند باید دقیقاً در فشار مثبت +۳۵ mbar (10MAW20CP001) تثبیت شود تا هنگام خلأ کندانسور هوا وارد آب‌بندهای هزارتو (Labyrinth) نشود.",
                 "فن‌های بخارکش (Exhauster Fans) محفظه خروجی آب‌بندها را در خلأ خفیف -۵ تا -۱۰ mbar نگه می‌دارند تا بخار به داخل سالن و یاتاقان‌های روغن (MAV) نشت نکند.",
-                "تجهیزات اصلی KKS: شیرهای تامین و سرریز AMAW10AA151/152/252-3، خط LP/دامپ AMAW50AA151/152/252-3، پمپ و شیرهای AMAW80AA257/CL011/AA251/AC001/AN001-2/AA051/AA501 و خط تغذیه بویلر کمکی LBG30CP901/CT901/AAX09.",
+                "تجهیزات اصلی KKS: شیرهای تامین و سرریز 10MAW10AA151/152/252-3، خط LP/دامپ 10MAW50AA151/152/252-3، پمپ و شیرهای 10MAW80AA257/CL011/AA251/AC001/AN001-2/AA051/AA501 و خط تغذیه بویلر کمکی LBG30CP901/CT901/AAX09.",
               ),
             relatedEquipmentCode = "CH-IND-CCPP-STM-AUX-MAW",
           ),

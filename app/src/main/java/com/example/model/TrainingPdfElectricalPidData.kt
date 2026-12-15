@@ -8,11 +8,11 @@ internal fun buildElectricalAndPidPdfCourses(): List<PdfTrainingCourse> =
   listOf(
     PdfTrainingCourse(
       id = "pdf_sld_common_gt_st",
-      title = "دوره ۶: نقشه‌های تک‌خطی برق (Key SLD Common، GT11/12 و بلوک بخار 2GTG/1STG)",
-      sourceDocumentTitle = "نقشه‌های Key SLD Common، GT 11-12 و Steam SLD (MP-ACC-EM-02-E00-100)",
-      pageCountBadge = "۳ نقشه مرجع SLD • ۵ درس",
+      title = "دوره ۶: نقشه‌های تک‌خطی برق (Key SLD Common، G11/12 و بلوک بخار 2GTG/1STG)",
+      sourceDocumentTitle = "نقشه‌های Key SLD Common، GT 11-12/21-22 و Steam SLD (MP-ACC-EM-02-E00-100)",
+      pageCountBadge = "۳ نقشه مرجع SLD • ۴ درس",
       authorsOrOrigin = "مستندات مهندسی برق نیروگاه سیکل ترکیبی (کدگذاری ۶.۶kV، ۴۰۰V و ۲۲۰/۲۴V DC)",
-      overview = "تحلیل جامع توزیع برق مصرف داخلی Common، شینه‌های ۶.۶kV و ۴۰۰V توربین‌های گاز GT11/GT12، بویلرهای HRSG، واحد بخار STG و کندانسور هوایی ACC.",
+      overview = "تحلیل جامع توزیع برق مصرف داخلی Common، شینه‌های ۶.۶kV و ۴۰۰V توربین‌های گاز G11/G12 (11/12) و G21/G22 (21/22)، بویلرهای HRSG، واحد بخار S1/S2 (10/20) و کندانسور هوایی ACC.",
       accentColor = MapnaCyan,
       imageRes = R.drawable.img_eq_substation_tx_1796577611826,
       lessons =
@@ -43,13 +43,13 @@ internal fun buildElectricalAndPidPdfCourses(): List<PdfTrainingCourse> =
           ),
           PdfLessonSection(
             id = "sld_3",
-            title = "درس ۳: نقشه تک‌خطی مصرف داخلی واحدهای گازی (GT 11 & GT 12)",
-            summary = "ساختمان E-Container، ترانس‌های کمکی ۱۱/۱۲BAC01 و شینه‌های ۱۱۲/۱۲BJA و DC.",
+            title = "درس ۳: نقشه تک‌خطی مصرف داخلی واحدهای گازی (G11/12 و G21/22)",
+            summary = "ساختمان E-Container، ترانس‌های کمکی ۱۱/۱۲BAC01 و شینه‌های ۱۱/۱۲BJA و DC (بلوک ۲: ۲۱/۲۲).",
             keyPoints =
               listOf(
-                "هر توربین گاز دارای تابلوی فشار متوسط ۶.۶kV اختصاصی 11BBE و 12BBE مستقر در E-Container و تجهیزات ۱۱/۱۲BAC01 و ۱۱/۱۲BBT11 است.",
-                "بویلرهای HRSG 1 و HRSG 2 توسط تابلوهای فشار ضعیف 11BJA/11BJB و 12BJA/12BJB به همراه فیدرهای موتوروالوها (MOV) تغذیه می‌شوند.",
-                "مصرف ۲۲۰V DC هر واحد گازی با دو باتری و شارژر A/B تحت کدهای 11BUB–11BUE (واحد ۱۱) و 12BUB–12BUE (واحد ۱۲) حفاظت می‌گردد.",
+                "هر توربین گاز دارای تابلوی فشار متوسط ۶.۶kV اختصاصی 11BBE و 12BBE (در بلوک ۲: 21BBE و 22BBE) مستقر در E-Container و تجهیزات ۱۱/۱۲BAC01 و ۱۱/۱۲BBT11 است.",
+                "بویلرهای HRSG 11 و HRSG 12 توسط تابلوهای فشار ضعیف 11BJA/11BJB و 12BJA/12BJB به همراه فیدرهای موتوروالوها (MOV) تغذیه می‌شوند.",
+                "مصرف ۲۲۰V DC هر واحد گازی با دو باتری و شارژر A/B تحت کدهای 11BUB–11BUE (واحد ۱۱) و 12BUB–12BUE (واحد ۱۲) حفاظت می‌گردد (بلوک ۲: 21/22BUB–E).",
               ),
             relatedEquipmentCode = "CH-IND-CCPP-ELC-SLD-BLK",
           ),

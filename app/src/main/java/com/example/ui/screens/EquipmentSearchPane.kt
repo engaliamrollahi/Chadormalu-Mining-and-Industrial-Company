@@ -175,7 +175,7 @@ fun EquipmentSearchPane(
         OutlinedTextField(
           value = searchQuery,
           onValueChange = { searchQuery = it },
-          placeholder = { Text("جستجو با نام، کد چادرملو (CH-IND-...) یا زیمنس KKS (10MBV22AP001)...") },
+          placeholder = { Text("جستجو با نام، کد چادرملو (CH-IND-...) یا زیمنس KKS (11MBV22AP001)...") },
           leadingIcon = { Icon(imageVector = Icons.Rounded.Search, contentDescription = null) },
           trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {

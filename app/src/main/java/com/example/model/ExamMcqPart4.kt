@@ -43,7 +43,7 @@ internal fun examMcqPart4(): List<ExamMcqQuestion> =
       0, "استفاده از Steam Flow به عنوان Feed-Forward و مقایسه آن با Feedwater Flow خطای گمراه‌کننده Shrink & Swell را به‌سرعت خنثی می‌کند.",
       ExamDiscipline.INSTRUMENTATION),
     mcq("mcq_ext_146", ExamScopes.HRSG_PURGE, ExamDifficulty.TROUBLESHOOTING, "HRSG / 19 TRIPS",
-      "در ماتریس ۱۹ شرط تریپ بویلر HRSG (10HAY00EU001)، هدف از تریپ با افت فشار هوای ابزاردقیق (QFB10FP902 < 4.5 bar) چیست؟",
+      "در ماتریس ۱۹ شرط تریپ بویلر HRSG (11HAY00EU001 در بویلر ۱۱ و 12HAY00EU001 در بویلر ۱۲)، هدف از تریپ با افت فشار هوای ابزاردقیق (QFB10FP902 < 4.5 bar) چیست؟",
       "با قطع هوای ابزاردقیق، شیرهای کنترل و ایمنی پنوماتیکی بویلر از کنترل خارج می‌شوند؛ لذا پیش از از دست‌رفتن کنترل درام و سوپرهیتر، دایورتر بسته می‌شود",
       "زیرا هوای ابزاردقیق سوخت اصلی توربین گاز است",
       "برای صرفه‌جویی در مصرف آب دی‌ائراتور",
