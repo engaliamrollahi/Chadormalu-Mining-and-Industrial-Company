@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Engineering
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Schema
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -113,23 +114,34 @@ fun TrainingEquipmentDetailPane(
         modifier = Modifier.fillMaxWidth().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Box(
-          modifier = Modifier.fillMaxWidth().height(148.dp).clip(RoundedCornerShape(14.dp)),
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          DrawableBannerImage(
-            imageRes = node.imageRes,
-            contentDescription = node.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().height(148.dp),
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = node.accentColor.copy(alpha = 0.16f),
+            border = BorderStroke(1.dp, node.accentColor.copy(alpha = 0.42f)),
+            modifier = Modifier.size(52.dp),
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Icon(
+                imageVector = Icons.Rounded.PrecisionManufacturing,
+                contentDescription = node.title,
+                tint = node.accentColor,
+                modifier = Modifier.size(28.dp),
+              )
+            }
+          }
+          Text(
+            text = node.title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
           )
         }
-
-        Text(
-          text = node.title,
-          style = MaterialTheme.typography.titleLarge,
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
 
         Row(
           modifier = Modifier.fillMaxWidth(),

@@ -135,7 +135,7 @@ internal fun SettingsAdvisorCard(
         if (isEn) {
           listOf("Best settings for me?", "Recommend fast model & battery", "Best font & speed for PDF & KKS study")
         } else {
-          listOf("بهترین تنظیمات برای من چیست؟", "پیشنهاد مدل و سرعت مناسب", "بهترین چیدمان برای مطالعه ۲۰ دوره PDF، آموزش KKS و بازدید سایت")
+          listOf("بهترین تنظیمات برای من چیست؟", "پیشنهاد مدل و سرعت مناسب", "بهترین تم برای کاشی‌های مربعی دوتایی آیکون‌دار و بازدید سریع سایت")
         }
 
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

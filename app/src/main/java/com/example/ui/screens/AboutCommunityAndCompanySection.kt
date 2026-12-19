@@ -309,7 +309,7 @@ internal fun AboutSourcesAccordion(
           Column {
             Text("منابع", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
             Text(
-              text = if (expanded) "فهرست کامل جزوه‌ها، آموزش KKS، مقالات تخصصی و منابع مرجع • برای بستن لمس کنید" else "فهرست ۲۰ دوره PDF، آموزش KKS، مقالات تخصصی و منابع مرجع • برای باز کردن لمس کنید",
+              text = if (expanded) "فهرست کامل منابع فنی و مهندسی مرجع مجموعه چادرملو • برای بستن لمس کنید" else "فهرست منابع مرجع مجموعه و معرفی شرکت چادرملو • برای باز کردن لمس کنید",
               style = MaterialTheme.typography.labelSmall,
               color = Color(0xFF94A3B8),
             )

@@ -72,6 +72,7 @@ import com.example.model.PlantShowcaseInfoCard
 import com.example.model.PowerPlantAnalyticsRepository
 import com.example.model.PowerPlantFilter
 import com.example.ui.components.CapacityDonutAndEfficiencyCard
+import com.example.ui.components.CompactSquareSectionCard
 import com.example.ui.components.Elevated3DBevelCard
 import com.example.ui.components.HourlyGenerationChartCard
 import com.example.ui.components.MonthlyGenerationBarChartCard
@@ -206,38 +207,22 @@ fun PowerPlantsShowcaseScreen(
         accentColor = ChadormaluAmber,
       )
 
-      BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val isWide = maxWidth >= 720.dp && visibleCards.size > 1
-        if (isWide) {
-          Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            visibleCards.chunked(2).forEach { rowCards ->
-              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                rowCards.forEach { card ->
-                  PowerPlantDetailedInfoCard(
-                    card = card,
-                    isEn = isEn,
-                    onExploreUnit = {
-                      if (card.id.startsWith("solar_")) onOpenSolarUnit(card.id) else onOpenCombinedCycleUnit()
-                    },
-                    modifier = Modifier.weight(1f),
-                  )
-                }
-                if (rowCards.size == 1) Spacer(Modifier.weight(1f))
-              }
-            }
-          }
-        } else {
-          Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            visibleCards.forEach { card ->
-              PowerPlantDetailedInfoCard(
-                card = card,
-                isEn = isEn,
-                onExploreUnit = {
+      Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        visibleCards.chunked(2).forEach { rowCards ->
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            rowCards.forEach { card ->
+              CompactSquareSectionCard(
+                title = if (isEn) card.titleEn else card.titleFa,
+                icon = if (card.id.startsWith("solar_")) Icons.Rounded.WbSunny else Icons.Rounded.Bolt,
+                accentColor = card.accentColor,
+                testTag = "showcase_info_card_${card.id}",
+                onClick = {
                   if (card.id.startsWith("solar_")) onOpenSolarUnit(card.id) else onOpenCombinedCycleUnit()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
               )
             }
+            if (rowCards.size == 1) Spacer(Modifier.weight(1f))
           }
         }
       }
@@ -361,139 +346,3 @@ private fun ShowcaseKpiTile(
   }
 }
 
-@Composable
-private fun PowerPlantDetailedInfoCard(
-  card: PlantShowcaseInfoCard,
-  isEn: Boolean,
-  onExploreUnit: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  Elevated3DBevelCard(
-    accentColor = card.accentColor,
-    contentPadding = PaddingValues(0.dp),
-    modifier = modifier.testTag("showcase_info_card_${card.id}"),
-  ) {
-    Box(modifier = Modifier.fillMaxWidth().height(152.dp)) {
-      DrawableBannerImage(
-        imageRes = card.imageRes,
-        contentDescription = if (isEn) card.titleEn else card.titleFa,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),
-      )
-      Box(
-        modifier =
-          Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.82f)))),
-      )
-      Surface(
-        shape = RoundedCornerShape(50),
-        color = card.accentColor,
-        modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
-      ) {
-        Text(
-          text = if (isEn) card.badgeEn else card.badgeFa,
-          style = MaterialTheme.typography.labelSmall,
-          fontWeight = FontWeight.Bold,
-          color = Color.White,
-          modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-        )
-      }
-      Column(modifier = Modifier.align(Alignment.BottomStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-          text = if (isEn) card.titleEn else card.titleFa,
-          style = MaterialTheme.typography.titleLarge,
-          fontWeight = FontWeight.Bold,
-          color = Color.White,
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-          Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = card.accentColor, modifier = Modifier.size(14.dp))
-          Text(
-            text = if (isEn) card.locationEn else card.locationFa,
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.9f),
-          )
-        }
-      }
-    }
-
-    Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      Text(
-        text = if (isEn) card.subtitleEn else card.subtitleFa,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = card.accentColor,
-      )
-      Text(
-        text = if (isEn) card.engineeringSummaryEn else card.engineeringSummaryFa,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-
-      HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-
-      // 3x2 Technical Specs Grid
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        card.highlights.chunked(3).forEach { rowSpecs ->
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            rowSpecs.forEach { spec ->
-              Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier.weight(1f),
-              ) {
-                Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                  Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                  Text(spec.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                  if (spec.unit.isNotBlank()) {
-                    Text(spec.unit, style = MaterialTheme.typography.labelSmall, color = card.accentColor, maxLines = 1)
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-          Icon(Icons.Rounded.Eco, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(16.dp))
-          Text(
-            text = if (isEn) card.annualGenerationLabelEn else card.annualGenerationLabelFa,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = EmeraldEco,
-          )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-          if (card.mapPin != null) {
-            val mapCtx = LocalContext.current
-            androidx.compose.material3.OutlinedButton(
-              onClick = { com.example.ui.components.openGoogleMapPin(mapCtx, card.mapPin) },
-              shape = RoundedCornerShape(12.dp),
-              border = BorderStroke(1.dp, EmeraldEco.copy(alpha = 0.5f)),
-              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-              modifier = Modifier.minimumInteractiveComponentSize().testTag("showcase_map_${card.id}"),
-            ) {
-              Icon(Icons.Rounded.LocationOn, contentDescription = "گوگل مپ", tint = EmeraldEco, modifier = Modifier.size(16.dp))
-            }
-          }
-          Button(
-            onClick = onExploreUnit,
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = card.accentColor, contentColor = Color.White),
-            modifier = Modifier.minimumInteractiveComponentSize().testTag("showcase_open_${card.id}"),
-          ) {
-            Text(if (isEn) "Full Specs" else "مشخصات کامل", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(4.dp))
-            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
-          }
-        }
-      }
-    }
-  }
-}
