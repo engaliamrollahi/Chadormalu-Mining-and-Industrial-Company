@@ -124,7 +124,7 @@ internal fun SettingsAdvisorCard(
             color = Color.White,
           )
           Text(
-            text = if (isEn) "Recommends best model, voice, reading font & battery profile" else "پیشنهاد بهترین مدل AI، فونت مطالعه دوره‌های PDF و جزوه‌های KKS، سرعت و صدا",
+            text = if (isEn) "Recommends best model, voice, reading font & battery profile" else "پیشنهاد بهترین مدل AI، فونت مطالعه درختواره تجهیزات، سرعت، صدا و ظاهر برنامه",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )

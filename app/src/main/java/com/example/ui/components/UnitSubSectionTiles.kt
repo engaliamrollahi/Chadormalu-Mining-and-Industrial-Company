@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -192,6 +193,7 @@ fun CompactSquareSectionCard(
   testTag: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
+  showLockBadge: Boolean = false,
 ) {
   val visual = LocalAppVisualConfig.current
   val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
@@ -215,7 +217,7 @@ fun CompactSquareSectionCard(
     elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) 5.dp else 1.5.dp),
     border = BorderStroke(if (is3d) 1.2.dp else 1.dp, borderColor),
   ) {
-    Column(
+    Box(
       modifier =
         Modifier
           .fillMaxSize()
@@ -232,37 +234,59 @@ fun CompactSquareSectionCard(
               },
           )
           .padding(horizontal = 10.dp, vertical = 12.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.Center,
     ) {
-      Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = accentColor.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f)),
-        modifier = Modifier.size(56.dp),
-      ) {
-        Box(contentAlignment = Alignment.Center) {
-          Icon(
-            imageVector = icon,
-            contentDescription = title,
-            tint = accentColor,
-            modifier = Modifier.size(30.dp),
-          )
+      if (showLockBadge) {
+        Surface(
+          shape = RoundedCornerShape(50),
+          color = Color(0xFFF59E0B).copy(alpha = 0.2f),
+          border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.55f)),
+          modifier = Modifier.align(Alignment.TopEnd).size(26.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = androidx.compose.material.icons.Icons.Rounded.Lock,
+              contentDescription = "قفل برای مهمان",
+              tint = Color(0xFFF59E0B),
+              modifier = Modifier.size(14.dp),
+            )
+          }
         }
       }
 
-      Spacer(modifier = Modifier.size(10.dp))
+      Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+      ) {
+        Surface(
+          shape = RoundedCornerShape(18.dp),
+          color = accentColor.copy(alpha = 0.16f),
+          border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f)),
+          modifier = Modifier.size(56.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = icon,
+              contentDescription = if (showLockBadge) "$title (قفل برای مهمان)" else title,
+              tint = accentColor,
+              modifier = Modifier.size(30.dp),
+            )
+          }
+        }
 
-      Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall.copy(lineHeight = 19.sp),
-        fontWeight = FontWeight.Bold,
-        color = titleColor,
-        textAlign = TextAlign.Center,
-        maxLines = 3,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth(),
-      )
+        Spacer(modifier = Modifier.size(10.dp))
+
+        Text(
+          text = title,
+          style = MaterialTheme.typography.titleSmall.copy(lineHeight = 19.sp),
+          fontWeight = FontWeight.Bold,
+          color = titleColor,
+          textAlign = TextAlign.Center,
+          maxLines = 3,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.fillMaxWidth(),
+        )
+      }
     }
   }
 }

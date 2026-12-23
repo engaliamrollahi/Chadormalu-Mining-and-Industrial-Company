@@ -22,8 +22,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Factory
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -66,8 +73,14 @@ import com.example.ui.theme.LocalAppVisualConfig
 fun HomeScreen(
   prefs: UserPreferencesState = UserPreferencesState(),
   hapticsEnabled: Boolean = prefs.hapticsEnabled,
+  isGuestMode: Boolean = prefs.isGuestMode,
   onIndustrialClick: () -> Unit,
   onMiningClick: () -> Unit,
+  onLibraryClick: () -> Unit = {},
+  onSystemsClick: () -> Unit = {},
+  onGuideClick: () -> Unit = {},
+  onSettingsClick: () -> Unit = {},
+  onAboutClick: () -> Unit = {},
   onSolarClick: () -> Unit = {},
   onCombinedCycleClick: () -> Unit = {},
   onPowerShowcaseClick: () -> Unit = {},
@@ -87,7 +100,61 @@ fun HomeScreen(
     }
   }
 
-  BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+  val menuTiles =
+    remember(localeCtx, isGuestMode, onLibraryClick, onSystemsClick, onProfileClick, onGuideClick, onSettingsClick, onAboutClick) {
+      listOf(
+        HomeMenuTileSpec(
+          title = UiText.tabLibrary(localeCtx),
+          icon = androidx.compose.material.icons.Icons.Rounded.AutoStories,
+          accentColor = Color(0xFFF59E0B),
+          testTag = "nav_tab_library",
+          showLock = isGuestMode,
+          onClick = onLibraryClick,
+        ),
+        HomeMenuTileSpec(
+          title = UiText.tabSystems(localeCtx),
+          icon = androidx.compose.material.icons.Icons.Rounded.Language,
+          accentColor = Color(0xFF10B981),
+          testTag = "nav_tab_systems",
+          showLock = isGuestMode,
+          onClick = onSystemsClick,
+        ),
+        HomeMenuTileSpec(
+          title = UiText.tabProfile(localeCtx),
+          icon = androidx.compose.material.icons.Icons.Rounded.Person,
+          accentColor = Color(0xFFA78BFA),
+          testTag = "nav_tab_profile",
+          showLock = isGuestMode,
+          onClick = onProfileClick,
+        ),
+        HomeMenuTileSpec(
+          title = UiText.tabGuide(localeCtx),
+          icon = androidx.compose.material.icons.Icons.AutoMirrored.Rounded.MenuBook,
+          accentColor = Color(0xFF22D3EE),
+          testTag = "nav_tab_guide",
+          showLock = false,
+          onClick = onGuideClick,
+        ),
+        HomeMenuTileSpec(
+          title = UiText.tabSettings(localeCtx),
+          icon = androidx.compose.material.icons.Icons.Rounded.Settings,
+          accentColor = Color(0xFFF472B6),
+          testTag = "nav_tab_settings",
+          showLock = false,
+          onClick = onSettingsClick,
+        ),
+        HomeMenuTileSpec(
+          title = UiText.tabAbout(localeCtx),
+          icon = androidx.compose.material.icons.Icons.Rounded.Info,
+          accentColor = Color(0xFFFBBF24),
+          testTag = "nav_tab_about",
+          showLock = false,
+          onClick = onAboutClick,
+        ),
+      )
+    }
+
+  BoxWithConstraints(modifier = modifier.fillMaxSize().testTag("home_screen"), contentAlignment = Alignment.TopCenter) {
     val isWide = maxWidth >= 600.dp
     val portraitBannerHeight =
       when {
@@ -102,8 +169,8 @@ fun HomeScreen(
           .widthIn(max = 900.dp)
           .fillMaxWidth()
           .verticalScroll(scrollState)
-          .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 34.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+          .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       // Section 1: Main Company Complexes
       SectionCrownHeader(
@@ -180,9 +247,52 @@ fun HomeScreen(
           }
         }
       }
+
+      // Section 2: All Former Tabs Consolidated into Organized Home Menu (2-Column Square Cards)
+      SectionCrownHeader(
+        title = "منوی اصلی برنامه",
+        subtitle = "دسترسی یکپارچه به کتابخانه، سامانه‌ها، پروفایل، راهنما، تنظیمات و درباره",
+        icon = androidx.compose.material.icons.Icons.Rounded.GridView,
+        accentColor = ChadormaluAmber,
+      )
+
+      Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        menuTiles.chunked(2).forEachIndexed { rowIdx, rowTiles ->
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            rowTiles.forEachIndexed { colIdx, tile ->
+              StaggeredEntrance(index = rowIdx * 2 + colIdx + 2, modifier = Modifier.weight(1f)) {
+                com.example.ui.components.CompactSquareSectionCard(
+                  title = tile.title,
+                  icon = tile.icon,
+                  accentColor = tile.accentColor,
+                  testTag = tile.testTag,
+                  showLockBadge = tile.showLock,
+                  onClick = { triggerHaptic(); tile.onClick() },
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              }
+            }
+            if (rowTiles.size == 1) {
+              Spacer(modifier = Modifier.weight(1f))
+            }
+          }
+        }
+      }
     }
   }
 }
+
+private data class HomeMenuTileSpec(
+  val title: String,
+  val icon: ImageVector,
+  val accentColor: Color,
+  val testTag: String,
+  val showLock: Boolean,
+  val onClick: () -> Unit,
+)
 
 @Composable
 private fun DivisionCard(

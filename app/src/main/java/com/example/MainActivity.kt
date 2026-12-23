@@ -9,58 +9,21 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -71,19 +34,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -136,32 +92,8 @@ import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
 
-import androidx.compose.runtime.mutableIntStateOf
 import com.example.data.UiCelebrationEvent
 import com.example.ui.components.CelebrationConfettiOverlay
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-
-private data class MainTabSpec(
-  val route: AppRoute,
-  val key: String,
-  val labelProvider: (AppLocaleContext) -> String,
-  val selectedIcon: ImageVector,
-  val unselectedIcon: ImageVector,
-  val accentColor: Color,
-  val testTag: String,
-)
-
-private val mainTabs =
-  listOf(
-    MainTabSpec(AppRoute.Home, "home", UiText::tabHome, Icons.Rounded.Home, Icons.Outlined.Home, Color(0xFF38BDF8), "nav_tab_home"),
-    MainTabSpec(AppRoute.Library, "library", UiText::tabLibrary, Icons.Rounded.AutoStories, Icons.Outlined.AutoStories, Color(0xFFF59E0B), "nav_tab_library"),
-    MainTabSpec(AppRoute.Systems, "systems", UiText::tabSystems, Icons.Rounded.Language, Icons.Outlined.Language, Color(0xFF10B981), "nav_tab_systems"),
-    MainTabSpec(AppRoute.Profile, "profile", UiText::tabProfile, Icons.Rounded.Person, Icons.Outlined.Person, Color(0xFFA78BFA), "nav_tab_profile"),
-    MainTabSpec(AppRoute.Guide, "guide", UiText::tabGuide, Icons.Rounded.MenuBook, Icons.Outlined.MenuBook, Color(0xFF22D3EE), "nav_tab_guide"),
-    MainTabSpec(AppRoute.Settings, "settings", UiText::tabSettings, Icons.Rounded.Settings, Icons.Outlined.Settings, Color(0xFFF472B6), "nav_tab_settings"),
-    MainTabSpec(AppRoute.About, "about", UiText::tabAbout, Icons.Rounded.Info, Icons.Outlined.Info, Color(0xFFFBBF24), "nav_tab_about"),
-  )
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -291,23 +223,9 @@ class MainActivity : ComponentActivity() {
           val navController = rememberNavController()
           val backStackEntry by navController.currentBackStackEntryAsState()
           val dest = backStackEntry?.destination
-          var lastTabIndex by rememberSaveable { mutableIntStateOf(0) }
-          var slideForward by remember { mutableStateOf(true) }
+          val isHome = dest == null || dest.hasRoute<AppRoute.Home>()
 
-          val activeTabKey =
-            when {
-              dest == null || dest.hasRoute<AppRoute.Home>() -> "home"
-              dest.hasRoute<AppRoute.Library>() -> "library"
-              dest.hasRoute<AppRoute.Systems>() -> "systems"
-              dest.hasRoute<AppRoute.Profile>() -> "profile"
-              dest.hasRoute<AppRoute.Guide>() -> "guide"
-              dest.hasRoute<AppRoute.Settings>() -> "settings"
-              dest.hasRoute<AppRoute.About>() -> "about"
-              else -> ""
-            }
-          val isRootTab = activeTabKey.isNotEmpty()
-
-          BackHandler(enabled = dest == null || dest.hasRoute<AppRoute.Home>()) {
+          BackHandler(enabled = isHome) {
             if (prefs.confirmBeforeExit) showExitConfirm = true else finish()
           }
 
@@ -339,7 +257,7 @@ class MainActivity : ComponentActivity() {
               dest == null || dest.hasRoute<AppRoute.Home>() ->
                 UiText.superAppTitle(localeCtx) to "مجتمع صنعتی، معدنی و نیروگاهی"
               dest.hasRoute<AppRoute.Library>() ->
-                "کتابخانه تجهیزات، آموزش و آزمون" to "آموزش درختی، آزمون تستی و تشریحی، واژه‌نامه و بارکدخوان"
+                "کتابخانه و درختواره تجهیزات" to "کدگذاری دوگانه CH/KKS، آزمون تخصصی، جستجو/بارکد و دستیار AI"
               dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "رفاهی (تچاد، ورزش، بیمه) و سازمانی (ind.chadormalu.ir)"
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment
@@ -393,16 +311,12 @@ class MainActivity : ComponentActivity() {
             }
 
           fun navigateToTab(route: AppRoute) {
-            val targetIdx = mainTabs.indexOfFirst { it.route == route }.coerceAtLeast(0)
-            slideForward = targetIdx >= lastTabIndex
-            lastTabIndex = targetIdx
             SoundMusicEngine.playSfx(SfxEventType.TICK, prefs.selectedSfxPackIndex, prefs.sfxEnabled, prefs.sfxVolume)
             navController.navigate(route) {
               popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true
+                inclusive = false
               }
               launchSingleTop = true
-              restoreState = true
             }
           }
 
@@ -414,76 +328,23 @@ class MainActivity : ComponentActivity() {
             }
 
           RoyalGeometricBackdrop {
-            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-              val useNavRail = maxWidth >= 600.dp
-
-              Row(modifier = Modifier.fillMaxSize()) {
-                if (useNavRail && isRootTab) {
-                  NavigationRail(
-                    modifier = Modifier.fillMaxHeight().statusBarsPadding(),
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                  ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    mainTabs.forEach { tab ->
-                      val selected = activeTabKey == tab.key
-                      val label = tab.labelProvider(localeCtx)
-                      val showGuestLock =
-                        (tab.route == AppRoute.Library || tab.route == AppRoute.Systems || tab.route == AppRoute.Profile) &&
-                          prefs.isGuestMode
-                      NavigationRailItem(
-                        selected = selected,
-                        onClick = { navigateToTab(tab.route) },
-                        icon = {
-                          Box {
-                            Icon(
-                              if (selected) tab.selectedIcon else tab.unselectedIcon,
-                              contentDescription = if (showGuestLock) "$label (قفل برای مهمان)" else label,
-                              tint = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.7f),
-                            )
-                            if (showGuestLock) {
-                              Icon(
-                                imageVector = Icons.Rounded.Lock,
-                                contentDescription = "قفل",
-                                tint = Color(0xFFF59E0B),
-                                modifier = Modifier.size(11.dp).align(Alignment.TopEnd),
-                              )
-                            }
-                          }
-                        },
-                        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.testTag(tab.testTag),
-                      )
-                    }
-                    Spacer(modifier = Modifier.weight(1f))
-                  }
-                }
-
-                Scaffold(
-                  modifier = Modifier.weight(1f).fillMaxHeight(),
-                  containerColor = Color.Transparent,
-                  topBar = {
-                    AppTopBar(
-                      title = topTitle,
-                      subtitle = topSubtitle,
-                      showBackButton = !isRootTab,
-                      onBackClick = { navController.popBackStack() },
-                      isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
-                      onToggleBookmark = activeUnitId?.let { unitId -> { appViewModel.toggleBookmark(unitId) } },
-                      showAboutAccentBadge = dest?.hasRoute<AppRoute.About>() == true,
-                      hudContent = null,
-                    )
-                  },
-                  bottomBar = {
-                    if (!useNavRail && isRootTab) {
-                      BottomNavBar(
-                        activeTabKey = activeTabKey,
-                        localeCtx = localeCtx,
-                        isGuestMode = prefs.isGuestMode,
-                        onSelectTab = ::navigateToTab,
-                      )
-                    }
-                  },
-                ) { innerPadding ->
+            Box(modifier = Modifier.fillMaxSize()) {
+              Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
+                topBar = {
+                  AppTopBar(
+                    title = topTitle,
+                    subtitle = topSubtitle,
+                    showBackButton = !isHome,
+                    onBackClick = { navController.popBackStack() },
+                    isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
+                    onToggleBookmark = activeUnitId?.let { unitId -> { appViewModel.toggleBookmark(unitId) } },
+                    showAboutAccentBadge = dest?.hasRoute<AppRoute.About>() == true,
+                    hudContent = null,
+                  )
+                },
+              ) { innerPadding ->
                   Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                   NavHost(
                     navController = navController,
@@ -491,33 +352,33 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     enterTransition = {
                       if (animMs <= 0) fadeIn(tween(0))
-                      else {
-                        val sign = if (slideForward) 1 else -1
-                        fadeIn(tween(animMs)) + slideInHorizontally(tween(animMs)) { (it / 5) * sign }
-                      }
+                      else fadeIn(tween(animMs)) + slideInHorizontally(tween(animMs)) { it / 6 }
                     },
                     exitTransition = {
                       if (animMs <= 0) fadeOut(tween(0))
-                      else {
-                        val sign = if (slideForward) -1 else 1
-                        fadeOut(tween(animMs)) + slideOutHorizontally(tween(animMs)) { (it / 6) * sign }
-                      }
+                      else fadeOut(tween(animMs)) + slideOutHorizontally(tween(animMs)) { -it / 6 }
                     },
                     popEnterTransition = {
                       if (animMs <= 0) fadeIn(tween(0))
-                      else fadeIn(tween(animMs)) + slideInHorizontally(tween(animMs)) { -it / 5 }
+                      else fadeIn(tween(animMs)) + slideInHorizontally(tween(animMs)) { -it / 6 }
                     },
                     popExitTransition = {
                       if (animMs <= 0) fadeOut(tween(0))
-                      else fadeOut(tween(animMs)) + slideOutHorizontally(tween(animMs)) { it / 5 }
+                      else fadeOut(tween(animMs)) + slideOutHorizontally(tween(animMs)) { it / 6 }
                     },
                   ) {
                     composable<AppRoute.Home> {
                       HomeScreen(
                         prefs = prefs,
                         hapticsEnabled = prefs.hapticsEnabled,
+                        isGuestMode = prefs.isGuestMode,
                         onIndustrialClick = { navController.navigate(AppRoute.IndustrialComplex) },
                         onMiningClick = { navController.navigate(AppRoute.MiningComplex) },
+                        onLibraryClick = { navigateToTab(AppRoute.Library) },
+                        onSystemsClick = { navigateToTab(AppRoute.Systems) },
+                        onGuideClick = { navigateToTab(AppRoute.Guide) },
+                        onSettingsClick = { navigateToTab(AppRoute.Settings) },
+                        onAboutClick = { navigateToTab(AppRoute.About) },
                         onSolarClick = { navController.navigate(AppRoute.SolarPlantsHub) },
                         onCombinedCycleClick = { navController.navigate(AppRoute.CombinedCyclePowerPlant) },
                         onPowerShowcaseClick = { navController.navigate(AppRoute.PowerGenerationAnalytics) },
@@ -757,7 +618,6 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.align(Alignment.BottomCenter),
                   )
                   }
-                }
               }
             }
             CelebrationConfettiOverlay(
@@ -786,103 +646,3 @@ class MainActivity : ComponentActivity() {
   }
 }
 
-@Composable
-private fun BottomNavBar(
-  activeTabKey: String,
-  localeCtx: AppLocaleContext,
-  isGuestMode: Boolean,
-  onSelectTab: (AppRoute) -> Unit,
-) {
-  Surface(
-    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-    tonalElevation = 5.dp,
-    shadowElevation = 10.dp,
-    modifier = Modifier.fillMaxWidth().testTag("bottom_navigation_bar"),
-  ) {
-    Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .navigationBarsPadding()
-          .padding(horizontal = 4.dp, vertical = 6.dp),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      mainTabs.forEach { tab ->
-        val selected = activeTabKey == tab.key
-        val label = tab.labelProvider(localeCtx)
-        val showGuestLock =
-          (tab.route == AppRoute.Library || tab.route == AppRoute.Systems || tab.route == AppRoute.Profile) &&
-            isGuestMode
-        val tintColor by
-          animateColorAsState(
-            targetValue = if (selected) tab.accentColor else tab.accentColor.copy(alpha = 0.72f),
-            animationSpec = tween(140),
-            label = "nav_tint_${tab.key}",
-          )
-
-        Column(
-          modifier =
-            Modifier
-              .weight(1f)
-              .minimumInteractiveComponentSize()
-              .clip(RoundedCornerShape(14.dp))
-              .clickable { onSelectTab(tab.route) }
-              .padding(vertical = 3.dp)
-              .testTag(tab.testTag),
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-          Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = if (selected) tab.accentColor.copy(alpha = 0.24f) else tab.accentColor.copy(alpha = 0.08f),
-            border = if (selected) BorderStroke(1.dp, tab.accentColor.copy(alpha = 0.7f)) else null,
-            shadowElevation = if (selected) 4.dp else 0.dp,
-            modifier =
-              Modifier.then(
-                if (!selected) Modifier
-                else
-                  Modifier.drawBehind {
-                    drawLine(
-                      color = tab.accentColor.copy(alpha = 0.75f),
-                      start = Offset(6.dp.toPx(), size.height - 1.5.dp.toPx()),
-                      end = Offset(size.width - 6.dp.toPx(), size.height - 1.5.dp.toPx()),
-                      strokeWidth = 2.5.dp.toPx(),
-                    )
-                  },
-              ),
-          ) {
-            Box(
-              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-              contentAlignment = Alignment.Center,
-            ) {
-              Icon(
-                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                contentDescription = if (showGuestLock) "$label (قفل برای مهمان)" else label,
-                tint = tintColor,
-                modifier = Modifier.size(21.dp),
-              )
-              if (showGuestLock) {
-                Icon(
-                  imageVector = Icons.Rounded.Lock,
-                  contentDescription = "قفل",
-                  tint = Color(0xFFF59E0B),
-                  modifier = Modifier.size(11.dp).align(Alignment.TopEnd),
-                )
-              }
-            }
-          }
-          Text(
-            text = label,
-            fontSize = 9.5.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-      }
-    }
-  }
-}

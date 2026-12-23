@@ -301,7 +301,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "50.0",
+        appVersion = "51.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -337,14 +337,14 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion50AndGroup4() {
-    val v50 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 50 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 50", v50)
-    assertEquals("50.0", v50!!.versionLabel)
-    assertTrue(v50.highlightsFa.isNotEmpty())
-    val group4 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 4 }
-    assertNotNull("Expected group 4 (versions 41..50)", group4)
-    assertTrue(group4!!.entries.any { it.versionNumber == 50 })
+  fun changelogRepository_containsVersion51AndGroup5() {
+    val v51 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 51 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 51", v51)
+    assertEquals("51.0", v51!!.versionLabel)
+    assertTrue(v51.highlightsFa.isNotEmpty())
+    val group5 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 5 }
+    assertNotNull("Expected group 5 (versions 51..60)", group5)
+    assertTrue(group5!!.entries.any { it.versionNumber == 51 })
   }
 
   @Test

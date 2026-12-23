@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -8,18 +9,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bolt
@@ -28,19 +28,21 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -63,13 +65,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.BuildConfig
-import com.example.audio.BUILT_IN_MUSIC_TRACKS
-import com.example.audio.BUILT_IN_SFX_PACKS
 import com.example.data.AiProviderType
-import com.example.data.AnimationLevel
 import com.example.data.AppLanguage
-import com.example.data.GraphicsQuality
 import com.example.data.UserPreferencesState
+import com.example.ui.components.CompactSquareSectionCard
+import com.example.ui.components.SectionCrownHeader
+import com.example.ui.components.SubSectionBackBar
 import com.example.util.AppShareExporter
 import com.example.util.AutofillHelper
 import com.example.util.ExportPackageFormat
@@ -81,14 +82,16 @@ enum class SettingsCategory(
   val titleFa: String,
   val titleEn: String,
   val icon: ImageVector,
+  val accentColor: Color,
 ) {
-  ALL("همه بخش‌ها", "All", Icons.Rounded.Apps),
-  AI("هوش مصنوعی", "AI Studio", Icons.Rounded.AutoAwesome),
-  APPEARANCE("ظاهر و فونت", "Theme & Font", Icons.Rounded.Palette),
-  SPEED_BATTERY("سرعت و باتری", "Speed & Battery", Icons.Rounded.Speed),
-  SOUND("صدا و لرزش", "Audio & Haptics", Icons.Rounded.LibraryMusic),
-  LANGUAGE("زبان و رفتار", "Language & Behavior", Icons.Rounded.Translate),
-  SHARE_RESET("اشتراک و بازنشانی", "Share & Reset", Icons.Rounded.Share),
+  AI("هوش مصنوعی", "AI Studio", Icons.Rounded.AutoAwesome, Color(0xFF22D3EE)),
+  APPEARANCE("ظاهر و تم", "Theme & Frames", Icons.Rounded.Palette, Color(0xFFF472B6)),
+  FONTS("فونت و اندازه متن", "Fonts & Size", Icons.Rounded.FontDownload, Color(0xFF38BDF8)),
+  SOUND("موسیقی، صدا و لرزش", "Audio & Haptics", Icons.Rounded.LibraryMusic, Color(0xFF93C5FD)),
+  SPEED_BATTERY("سرعت و باتری", "Speed & Battery", Icons.Rounded.BatterySaver, Color(0xFF34D399)),
+  LANGUAGE("زبان و رفتار برنامه", "Language & Behavior", Icons.Rounded.Language, Color(0xFF2DD4BF)),
+  SHARE_EXPORT("اشتراک و خروجی", "Share & Export", Icons.Rounded.Share, Color(0xFF38BDF8)),
+  RESET("بازنشانی تنظیمات", "Reset Data", Icons.Rounded.RestartAlt, Color(0xFFF87171)),
 }
 
 private enum class PendingResetType {
@@ -110,14 +113,8 @@ fun SettingsScreen(
   val scope = rememberCoroutineScope()
   val scrollState = rememberScrollState()
 
-  var activeFilter by rememberSaveable { mutableStateOf(SettingsCategory.ALL) }
-  var expandAi by rememberSaveable { mutableStateOf(false) }
-  var expandAppearance by rememberSaveable { mutableStateOf(false) }
-  var expandFonts by rememberSaveable { mutableStateOf(false) }
-  var expandSound by rememberSaveable { mutableStateOf(false) }
-  var expandSpeedBattery by rememberSaveable { mutableStateOf(false) }
-  var expandLanguage by rememberSaveable { mutableStateOf(false) }
-  var expandShareExport by rememberSaveable { mutableStateOf(false) }
+  var selectedSectionName by rememberSaveable { mutableStateOf<String?>(null) }
+  val selectedSection = SettingsCategory.entries.firstOrNull { it.name == selectedSectionName }
 
   var pendingReset by remember { mutableStateOf(PendingResetType.NONE) }
   var pendingSafFormat by remember { mutableStateOf(ExportPackageFormat.APK_SINGLE) }
@@ -153,15 +150,8 @@ fun SettingsScreen(
     }
   }
 
-  fun selectFilter(cat: SettingsCategory) {
-    activeFilter = cat
-    expandAi = cat == SettingsCategory.AI
-    expandAppearance = cat == SettingsCategory.APPEARANCE
-    expandFonts = cat == SettingsCategory.APPEARANCE
-    expandSound = cat == SettingsCategory.SOUND
-    expandSpeedBattery = cat == SettingsCategory.SPEED_BATTERY
-    expandLanguage = cat == SettingsCategory.LANGUAGE
-    expandShareExport = cat == SettingsCategory.SHARE_RESET
+  BackHandler(enabled = selectedSection != null) {
+    selectedSectionName = null
   }
 
   Box(modifier = modifier.fillMaxSize().testTag("settings_screen"), contentAlignment = Alignment.TopCenter) {
@@ -174,192 +164,162 @@ fun SettingsScreen(
           .padding(horizontal = 14.dp, vertical = 12.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      // Studio Hero Header Card + Live Status Strip Pills (exact match to Screenshot 1!)
-      SettingsStudioHeaderCard(prefs = prefs, isEn = isEn)
+      if (selectedSection == null) {
+        SettingsStudioHeaderCard(prefs = prefs, isEn = isEn)
 
-      // Horizontal Category Filter Pills
-      LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(SettingsCategory.entries) { cat ->
-          val selected = activeFilter == cat
-          Surface(
-            onClick = { selectFilter(cat) },
-            shape = RoundedCornerShape(14.dp),
-            color = if (selected) Color(0xFF1E5D8B) else SettingsStudioColors.SubCardBg,
-            border = BorderStroke(1.dp, if (selected) SettingsStudioColors.CyanAccent else SettingsStudioColors.SubBorder),
-            modifier = Modifier.minimumInteractiveComponentSize().testTag("settings_filter_${cat.name}"),
-          ) {
+        SectionCrownHeader(
+          title = if (isEn) "Settings Categories" else "بخش‌های تنظیمات",
+          subtitle =
+            if (isEn) "Each setting is organized in its own dedicated screen"
+            else "هر تنظیم درون بخش اختصاصی خود برای دسترسی سریع و منظم قرار دارد",
+          icon = Icons.Rounded.Tune,
+          accentColor = SettingsStudioColors.CyanAccent,
+        )
+
+        // Clean 2-column compact square grid of all 8 dedicated settings categories
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          SettingsCategory.entries.chunked(2).forEach { rowCats ->
             Row(
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(6.dp),
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-              Icon(cat.icon, contentDescription = null, tint = if (selected) Color.White else Color(0xFF93C5FD), modifier = Modifier.size(16.dp))
-              Text(
-                text = if (isEn) cat.titleEn else cat.titleFa,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Color.White else SettingsStudioColors.BodyText,
-              )
+              rowCats.forEach { cat ->
+                CompactSquareSectionCard(
+                  title = if (isEn) cat.titleEn else cat.titleFa,
+                  icon = cat.icon,
+                  accentColor = cat.accentColor,
+                  testTag = "settings_tile_${cat.name}",
+                  onClick = { selectedSectionName = cat.name },
+                  modifier = Modifier.weight(1f),
+                )
+              }
+              if (rowCats.size == 1) {
+                Spacer(modifier = Modifier.weight(1f))
+              }
             }
           }
         }
-      }
-
-      // Embedded AI Advisor Card (top card below filters matching Screenshot 1!)
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.AI) {
-        SettingsAdvisorCard(prefs = prefs)
-      }
-
-      // 1. AI Studio & Cloud TTS Accordion (with Master AI Switch right in header!)
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.AI) {
-        val aiModelName = if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
-        val aiProviderLabel = if (prefs.aiProvider == AiProviderType.GEMINI) "Gemini" else "ChatGPT"
-        StudioAccordionCard(
-          title = if (isEn) "AI Studio ($aiProviderLabel)" else "هوش مصنوعی ($aiProviderLabel)",
-          subtitle = "${if (prefs.aiEnabled) "فعال" else "خاموش"} • $aiModelName • ${prefs.aiPersona.titleFa}",
-          icon = Icons.Rounded.AutoAwesome,
-          iconTint = SettingsStudioColors.CyanAccent,
-          expanded = expandAi,
-          onToggle = { expandAi = !expandAi },
-          headerSwitchChecked = prefs.aiEnabled,
-          onHeaderSwitchChanged = appViewModel::setAiEnabled,
-          testTag = "settings_accordion_ai",
-        ) {
-          SettingsAiAccordionContent(
-            prefs = prefs,
-            appViewModel = appViewModel,
-            vpnState = vpnState,
-            onRefreshVpn = { vpnMonitor.refresh() },
-          )
-        }
-      }
-
-      // 2. Theme, Brightness & 11 Color Palettes Accordion
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.APPEARANCE) {
-        StudioAccordionCard(
-          title = if (isEn) "Theme, Frame Styles & Weather (11 Palettes)" else "ظاهر، قاب‌های ۳بعدی و آب‌وهوای زنده",
-          subtitle = "${prefs.colorPalette.titleFa} • ${prefs.cardFrameStyle.titleFa} • ${prefs.weatherMode.titleFa}",
-          icon = Icons.Rounded.Palette,
-          iconTint = Color(0xFFF472B6),
-          expanded = expandAppearance,
-          onToggle = { expandAppearance = !expandAppearance },
-          testTag = "settings_accordion_appearance",
-        ) {
-          SettingsThemePaletteContent(prefs = prefs, appViewModel = appViewModel)
-        }
-
-        // 3. Fonts, Live Preview, File Manager Import & Text Scale Accordion
-        StudioAccordionCard(
-          title = if (isEn) "Font, Custom .ttf & Text Size" else "فونت، فونت دلخواه و اندازه متن",
-          subtitle = "${prefs.fontChoice.titleFa.substringBefore(" (")} • ${prefs.fontScaleMode.label}",
-          icon = Icons.Rounded.FontDownload,
-          iconTint = Color(0xFF38BDF8),
-          expanded = expandFonts,
-          onToggle = { expandFonts = !expandFonts },
-          testTag = "settings_accordion_fonts",
-        ) {
-          SettingsFontsAndScaleContent(prefs = prefs, appViewModel = appViewModel)
-        }
-      }
-
-      // 4. Music (20 tracks), SFX (8 packs) & Haptics Accordion (matches Screenshots 2 & 3!)
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.SOUND) {
-        val trackTitle = BUILT_IN_MUSIC_TRACKS.getOrNull(prefs.selectedTrackIndex)?.titleFa ?: ""
-        val sfxPackTitle = BUILT_IN_SFX_PACKS.getOrNull(prefs.selectedSfxPackIndex)?.titleFa ?: ""
-        StudioAccordionCard(
-          title = if (isEn) "Music, SFX & Haptics" else "موسیقی، افکت صوتی و لرزش",
-          subtitle = "${if (prefs.musicEnabled) trackTitle else "موزیک خاموش"} • $sfxPackTitle",
-          icon = Icons.Rounded.LibraryMusic,
-          iconTint = Color(0xFF93C5FD),
-          expanded = expandSound,
-          onToggle = { expandSound = !expandSound },
-          testTag = "settings_accordion_sound",
-        ) {
-          SettingsAudioAndHapticsContent(prefs = prefs, appViewModel = appViewModel)
-        }
-      }
-
-      // 5. Speed, Animations, 3D Tiles & Battery Accordion
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.APPEARANCE || activeFilter == SettingsCategory.SPEED_BATTERY) {
-        val animDesc =
-          when (prefs.animationLevel) {
-            AnimationLevel.FULL -> "کامل و جذاب"
-            AnimationLevel.REDUCED -> "کاهش‌یافته"
-            AnimationLevel.OFF -> "خاموش"
-          }
-        val tileDesc = if (prefs.tiles3dEnabled && prefs.graphicsQuality != GraphicsQuality.LOW) "کاشی سه‌بعدی" else "نمای سبک"
-        StudioAccordionCard(
-          title = if (isEn) "Speed, Motion, 3D & Battery" else "سرعت، انیمیشن، سه‌بعدی و باتری",
-          subtitle = "${prefs.speedPreset.titleFa} ⚡ • $animDesc • $tileDesc",
-          icon = Icons.Rounded.BatterySaver,
-          iconTint = Color(0xFF34D399),
-          expanded = expandSpeedBattery,
-          onToggle = { expandSpeedBattery = !expandSpeedBattery },
-          testTag = "settings_accordion_speed_battery",
-        ) {
-          SettingsSpeedAndBatteryContent(prefs = prefs, appViewModel = appViewModel)
-        }
-      }
-
-      // 6. Language & Behavior Accordion (WITHOUT Game Rules as requested!)
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.LANGUAGE) {
-        StudioAccordionCard(
-          title = if (isEn) "Language & App Behavior" else "زبان و رفتار برنامه",
-          subtitle = "${prefs.language.labelFa} • ${if (prefs.keepScreenOn) "صفحه بیدار" else "خاموشی خودکار"} • ${if (prefs.confirmBeforeExit) "تأیید خروج" else "خروج سریع"}",
-          icon = Icons.Rounded.Language,
-          iconTint = Color(0xFF34D399),
-          expanded = expandLanguage,
-          onToggle = { expandLanguage = !expandLanguage },
-          testTag = "settings_accordion_language",
-        ) {
-          SettingsLanguageAndBehaviorContent(
-            prefs = prefs,
-            appViewModel = appViewModel,
-            autofillStatus = autofillStatus,
-            onOpenAutofill = { AutofillHelper.openSystemAutofillSettings(context) },
-          )
-        }
-      }
-
-      // 7. Share & Installable Export Accordion (APK / XAPK / AAB)
-      if (activeFilter == SettingsCategory.ALL || activeFilter == SettingsCategory.SHARE_RESET) {
-        StudioAccordionCard(
-          title = if (isEn) "Share & Package Export" else "اشتراک‌گذاری و خروجی نصبی",
-          subtitle = "ارسال مستقیم یا ذخیره فایل ... APK / XAPK / AAB",
-          icon = Icons.Rounded.Share,
-          iconTint = Color(0xFF38BDF8),
-          expanded = expandShareExport,
-          onToggle = { expandShareExport = !expandShareExport },
-          testTag = "settings_accordion_share_reset",
-        ) {
-          SettingsShareAndExportContent(
-            packageDiag = packageDiag,
-            onDirectShare = {
-              scope.launch {
-                val res = AppShareExporter.shareApplicationPackage(context, ExportPackageFormat.AUTO_UNIVERSAL)
-                Toast.makeText(context, res.message, Toast.LENGTH_SHORT).show()
-              }
-            },
-            onExportFormat = { fmt ->
-              scope.launch {
-                val res = AppShareExporter.exportToDownloads(context, fmt)
-                if (res.message == "NEEDS_SAF") {
-                  pendingSafFormat = fmt
-                  safCreateLauncher.launch("Chadormalu_v${BuildConfig.VERSION_CODE}.${fmt.ext}")
-                } else {
-                  Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
-                }
-              }
-            },
-          )
-        }
-
-        // 8. Reset Settings & Data Card (bottom card matching Screenshot 1!)
-        SettingsResetDataCard(
-          onResetAppearanceAndSound = { pendingReset = PendingResetType.APPEARANCE_SOUND },
-          onResetStatsAndReport = { pendingReset = PendingResetType.STATS_REPORT },
-          onResetAll = { pendingReset = PendingResetType.FULL },
+      } else {
+        SubSectionBackBar(
+          title = if (isEn) selectedSection.titleEn else selectedSection.titleFa,
+          backLabel = if (isEn) "Back to Settings Menu" else "بازگشت به منوی تنظیمات",
+          onBackClick = { selectedSectionName = null },
+          testTag = "settings_section_back",
         )
+
+        when (selectedSection) {
+          SettingsCategory.AI -> {
+            SettingsAdvisorCard(prefs = prefs)
+            val aiModelName = if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
+            val aiProviderLabel = if (prefs.aiProvider == AiProviderType.GEMINI) "Gemini" else "ChatGPT"
+            SettingsDetailContainer {
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                  Text(
+                    text = if (isEn) "AI Studio ($aiProviderLabel)" else "هوش مصنوعی ($aiProviderLabel)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                  )
+                  Text(
+                    text = "${if (prefs.aiEnabled) "فعال" else "خاموش"} • $aiModelName • ${prefs.aiPersona.titleFa}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SettingsStudioColors.MutedText,
+                  )
+                }
+                Switch(
+                  checked = prefs.aiEnabled,
+                  onCheckedChange = appViewModel::setAiEnabled,
+                  colors =
+                    SwitchDefaults.colors(
+                      checkedThumbColor = Color.White,
+                      checkedTrackColor = SettingsStudioColors.CyanAccent,
+                    ),
+                  modifier = Modifier.testTag("settings_ai_master_switch"),
+                )
+              }
+              HorizontalDivider(color = SettingsStudioColors.SubBorder.copy(alpha = 0.7f))
+              SettingsAiAccordionContent(
+                prefs = prefs,
+                appViewModel = appViewModel,
+                vpnState = vpnState,
+                onRefreshVpn = { vpnMonitor.refresh() },
+              )
+            }
+          }
+
+          SettingsCategory.APPEARANCE -> {
+            SettingsDetailContainer {
+              SettingsThemePaletteContent(prefs = prefs, appViewModel = appViewModel)
+            }
+          }
+
+          SettingsCategory.FONTS -> {
+            SettingsDetailContainer {
+              SettingsFontsAndScaleContent(prefs = prefs, appViewModel = appViewModel)
+            }
+          }
+
+          SettingsCategory.SOUND -> {
+            SettingsDetailContainer {
+              SettingsAudioAndHapticsContent(prefs = prefs, appViewModel = appViewModel)
+            }
+          }
+
+          SettingsCategory.SPEED_BATTERY -> {
+            SettingsDetailContainer {
+              SettingsSpeedAndBatteryContent(prefs = prefs, appViewModel = appViewModel)
+            }
+          }
+
+          SettingsCategory.LANGUAGE -> {
+            SettingsDetailContainer {
+              SettingsLanguageAndBehaviorContent(
+                prefs = prefs,
+                appViewModel = appViewModel,
+                autofillStatus = autofillStatus,
+                onOpenAutofill = { AutofillHelper.openSystemAutofillSettings(context) },
+              )
+            }
+          }
+
+          SettingsCategory.SHARE_EXPORT -> {
+            SettingsDetailContainer {
+              SettingsShareAndExportContent(
+                packageDiag = packageDiag,
+                onDirectShare = {
+                  scope.launch {
+                    val res = AppShareExporter.shareApplicationPackage(context, ExportPackageFormat.AUTO_UNIVERSAL)
+                    Toast.makeText(context, res.message, Toast.LENGTH_SHORT).show()
+                  }
+                },
+                onExportFormat = { fmt ->
+                  scope.launch {
+                    val res = AppShareExporter.exportToDownloads(context, fmt)
+                    if (res.message == "NEEDS_SAF") {
+                      pendingSafFormat = fmt
+                      safCreateLauncher.launch("Chadormalu_v${BuildConfig.VERSION_CODE}.${fmt.ext}")
+                    } else {
+                      Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
+                    }
+                  }
+                },
+              )
+            }
+          }
+
+          SettingsCategory.RESET -> {
+            SettingsResetDataCard(
+              onResetAppearanceAndSound = { pendingReset = PendingResetType.APPEARANCE_SOUND },
+              onResetStatsAndReport = { pendingReset = PendingResetType.STATS_REPORT },
+              onResetAll = { pendingReset = PendingResetType.FULL },
+            )
+          }
+        }
       }
     }
   }
@@ -408,6 +368,26 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsDetailContainer(
+  content: @Composable () -> Unit,
+) {
+  Surface(
+    shape = RoundedCornerShape(20.dp),
+    color = SettingsStudioColors.CardBg,
+    border = BorderStroke(1.dp, SettingsStudioColors.CardBorder),
+    shadowElevation = 4.dp,
+    modifier = Modifier.fillMaxWidth().testTag("settings_detail_container"),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      content()
+    }
+  }
+}
+
+@Composable
 private fun SettingsStudioHeaderCard(
   prefs: UserPreferencesState,
   isEn: Boolean,
@@ -438,15 +418,14 @@ private fun SettingsStudioHeaderCard(
           )
           Text(
             text =
-              if (isEn) "Theme, custom fonts, audio, AI studio, portals mode & APK sharing"
-              else "ظاهر ۳بعدی، فونت دلخواه، صدا، هوش مصنوعی، حالت HTTP/HTTPS و اشتراک‌گذاری",
+              if (isEn) "8 organized sections: AI, theme, fonts, audio, speed, language, share & reset"
+              else "۸ بخش مجزا و منظم: هوش مصنوعی، ظاهر، فونت، صدا، سرعت، زبان، اشتراک و بازنشانی",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )
         }
       }
 
-      // Horizontally scrollable live status pills (exact match to Screenshot 1!)
       LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
           val providerBadge = if (prefs.aiProvider == AiProviderType.GEMINI) "جمنای:" else "ChatGPT:"
