@@ -23,8 +23,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,12 +51,15 @@ import com.example.model.TrainingTreeRepository
 import com.example.ui.components.GuestLockedSectionGate
 import com.example.ui.components.SubSectionBackBar
 import com.example.ui.theme.ChadormaluAmber
+import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.MapnaCyan
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AppViewModel
 
 private enum class LibraryToolTab(val title: String, val testTag: String) {
+  VIEW_3D("نمای سه بعدی کامل (۱۳ سایت)", "library_tab_view3d"),
+  BLUEPRINTS_3D("نقشه‌های سه‌بعدی CAD (۱۲ نقشه)", "library_tab_cad3d"),
   EXAM("آزمون و ارزشیابی تخصصی", "library_tab_exam"),
   SEARCH("جستجوی تجهیزات، بارکدخوان و بارکدساز", "library_tab_search"),
   AI_CHAT("دستیار هوش مصنوعی", "library_tab_ai"),
@@ -132,6 +137,20 @@ fun LibraryScreen(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             LibraryQuickToolChip(
+              label = "نمای سه بعدی",
+              icon = Icons.Rounded.Public,
+              accentColor = MapnaCyan,
+              testTag = LibraryToolTab.VIEW_3D.testTag,
+              onClick = { activeToolName = LibraryToolTab.VIEW_3D.name },
+            )
+            LibraryQuickToolChip(
+              label = "نقشه‌های سه‌بعدی",
+              icon = Icons.Rounded.ViewInAr,
+              accentColor = EmeraldEco,
+              testTag = LibraryToolTab.BLUEPRINTS_3D.testTag,
+              onClick = { activeToolName = LibraryToolTab.BLUEPRINTS_3D.name },
+            )
+            LibraryQuickToolChip(
               label = "آزمون تخصصی",
               icon = Icons.Rounded.Quiz,
               accentColor = IronTerracotta,
@@ -208,6 +227,10 @@ fun LibraryScreen(
 
           Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (currentTool) {
+              LibraryToolTab.VIEW_3D -> SiteView3dPane()
+
+              LibraryToolTab.BLUEPRINTS_3D -> Cad3dBlueprintsGalleryPane()
+
               LibraryToolTab.EXAM ->
                 ExamScreen(
                   appViewModel = appViewModel,

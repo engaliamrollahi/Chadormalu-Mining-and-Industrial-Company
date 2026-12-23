@@ -304,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "52.0",
+        appVersion = "54.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -340,14 +340,58 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion52AndGroup5() {
-    val v52 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 52 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 52", v52)
-    assertEquals("52.0", v52!!.versionLabel)
-    assertTrue(v52.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion54AndGroup5() {
+    val v54 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 54 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 54", v54)
+    assertEquals("54.0", v54!!.versionLabel)
+    assertTrue(v54.highlightsFa.isNotEmpty())
     val group5 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 5 }
     assertNotNull("Expected group 5 (versions 51..60)", group5)
-    assertTrue(group5!!.entries.any { it.versionNumber == 52 })
+    assertTrue(group5!!.entries.any { it.versionNumber == 54 })
+  }
+
+  @Test
+  fun siteView3d_coversAll13FacilitiesWithValidCoordsAndHotspots() {
+    val sites = com.example.model.SiteView3dRepository.allSites
+    assertEquals(13, sites.size)
+    assertEquals(13, sites.map { it.id }.toSet().size)
+    com.example.model.SiteView3dCategory.entries.forEach { cat ->
+      assertTrue("Missing sites for $cat", sites.any { it.category == cat })
+    }
+    sites.forEach { site ->
+      assertTrue("Invalid latitude on ${site.id}", site.mapPin.latitude in 25.0..40.0)
+      assertTrue("Invalid longitude on ${site.id}", site.mapPin.longitude in 44.0..63.5)
+      assertTrue("Expected Google Earth 3D URL on ${site.id}", site.googleEarth3dUrl.startsWith("https://earth.google.com/web/@"))
+      assertTrue("Expected Google Maps satellite URL on ${site.id}", site.googleMapsSatelliteUrl.startsWith("https://www.google.com/maps/@"))
+      assertTrue("Expected >= 5 hotspots on ${site.id}", site.hotspots.size >= 5)
+      site.hotspots.forEach { h ->
+        assertTrue("xNorm out of bounds on ${site.id}#${h.number}", h.xNorm in 0.05f..0.95f)
+        assertTrue("yNorm out of bounds on ${site.id}#${h.number}", h.yNorm in 0.05f..0.95f)
+        assertTrue("Blank label on ${site.id}#${h.number}", h.labelFa.isNotBlank())
+      }
+      val html = com.example.ui.components.SiteView3dHtmlBuilder.buildLiveSatelliteHtml(site, tilt3d = true, tileMode = "google_hybrid")
+      assertTrue("Leaflet HTML missing maxZoom 21 on ${site.id}", html.contains("maxZoom: 21"))
+      assertTrue("Leaflet HTML missing 3D tilt transform on ${site.id}", html.contains("rotateX(42deg)"))
+    }
+  }
+
+  @Test
+  fun cad3dBlueprints_coverAllCcppAndSolarSectionsWithValidPins() {
+    val all = com.example.model.Cad3dBlueprintsRepository.allBlueprints
+    assertEquals(12, all.size)
+    assertEquals(8, com.example.model.Cad3dBlueprintsRepository.ccppBlueprints.size)
+    assertEquals(4, com.example.model.Cad3dBlueprintsRepository.solarBlueprints.size)
+    assertEquals(all.size, all.map { it.id }.toSet().size)
+    all.forEach { bp ->
+      assertTrue("Blueprint ${bp.id} must have callouts", bp.callouts.size >= 6)
+      assertTrue("Blueprint ${bp.id} must have KKS group", bp.kksGroup.isNotBlank())
+      bp.callouts.forEach { pin ->
+        assertTrue("Pin xNorm out of bounds on ${bp.id}#${pin.number}", pin.xNorm in 0.02f..0.98f)
+        assertTrue("Pin yNorm out of bounds on ${bp.id}#${pin.number}", pin.yNorm in 0.02f..0.98f)
+        assertTrue("Pin label empty on ${bp.id}#${pin.number}", pin.labelFa.isNotBlank())
+        assertTrue("Pin KKS empty on ${bp.id}#${pin.number}", pin.kksCode.isNotBlank())
+      }
+    }
   }
 
   @Test

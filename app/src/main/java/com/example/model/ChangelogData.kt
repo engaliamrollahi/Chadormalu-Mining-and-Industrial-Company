@@ -60,16 +60,46 @@ object ChangelogRepository {
       headlineEn = "Official Release $versionName of Chadormalu Super App",
       highlightsFa =
         listOf(
-          "حذف موقت موتور ChatGPT / OpenAI و پاک‌سازی کلید API از تنظیمات برنامه",
-          "افزودن کامل‌ترین فهرست مدل‌های هوش مصنوعی گوگل جمنای (۱۰ مدل شامل متن، استدلال، ساخت تصویر Nano Banana و گویندگی TTS)",
-          "نمایش برچسب دقیق سطح اشتراک کنار هر مدل: رایگان، پولی • پلاس (Google AI Plus)، پولی • پرو (Google AI Pro) و پولی • اولترا (Google AI Ultra)",
-          "افزودن کارت بررسی وضعیت اشتراک هوش مصنوعی پس از ورود با حساب گوگل و به‌روزرسانی کامل درباره، تنظیمات، راهنما و Readme.MD همگام با نسخه ۵۲",
+          "افزودن بخش «نمای سه بعدی» داخل کتابخانه با پوشش کامل هر ۱۳ سایت و مجتمع چادرملو (نیروگاه سیکل ترکیبی سرو، ۴ نیروگاه خورشیدی، پست ارفع، گندله‌سازی، فولادسازی، غدیر، ارفع، سی‌پی‌جی پارس، معدن و سرمد ابرکوه)",
+          "نمایشگر ۳حالته با قابلیت زوم بالا در حد نمای نزدیک به ساختمان: ماهواره زنده گوگل‌مپ (تا زوم z=21 با لایه ترکیبی/ماهواره/Esri پشتیبان و زاویه مایل سه‌بعدی)، Google Earth 3D با زاویه ۶۰° و رندر هوایی سه‌بعدی آفلاین با بزرگ‌نمایی ۸×",
+          "نقاط کلیدی و ساختمان‌های شماره‌دار روی نقشه و رندر هوایی، پرواز هوشمند به هر ساختمان، کپی مختصات GPS و دکمه‌های باز کردن مستقیم در Google Earth و Google Maps",
+          "به‌روزرسانی کامل بخش‌های درباره، تنظیمات، راهنما، تست‌های واحد و مستندات Readme.MD همگام با نسخه ۵۴",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 54,
+        versionLabel = "54.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-23",
+        headlineFa = "بخش «نمای سه بعدی» در کتابخانه با گوگل‌مپ (زوم تا ساختمان)، Google Earth 3D و رندر هوایی ۸× برای هر ۱۳ مجتمع",
+        headlineEn = "3D Site View Section in Library Covering All 13 Chadormalu Sites (Google Maps z=21, Google Earth 3D & 8x Aerial Renders)",
+        highlightsFa =
+          listOf(
+            "پوشش هر ۱۳ زیرمجموعه چادرملو با فیلتر دسته‌ای (نیروگاه‌ها، صنعتی و فولاد، معدن) و مختصات واقعی GPS",
+            "حالت ماهواره زنده گوگل‌مپ (ترکیبی / ماهواره / Esri پشتیبان) با زوم نزدیک ساختمان (z=21)، تغییر زاویه مایل سه‌بعدی و پرواز مستقیم به ساختمان‌های شماره‌دار",
+            "حالت رندر سه‌بعدی هوایی آفلاین با بزرگ‌نمایی چندلمسی ۱× تا ۸×، نمایش تمام‌صفحه و پین‌های تعاملی + حالت Google Earth 3D با زاویه ۶۰° و لینک باز کردن مستقیم در اپ‌های گوگل",
+            "به‌روزرسانی کامل بخش‌های درباره، تنظیمات، راهنما، تست‌های واحد و مستندات Readme.MD همگام با نسخه ۵۴",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 53,
+        versionLabel = "53.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-23",
+        headlineFa = "تولید ۱۲ نقشه سه‌بعدی ایزومتریک (CAD 3D) برای تمام بخش‌های نیروگاه سیکل ترکیبی و خورشیدی",
+        headlineEn = "Generated 12 3D Isometric CAD Blueprints for All Combined Cycle & Solar Power Plant Sections",
+        highlightsFa =
+          listOf(
+            "سیکل ترکیبی سرو (۸ نقشه): اسکید لوب‌اویل (MBV/MKV)، هیدرولیک ۱۶۰ بار (MBX)، دوگانه‌سوز گاز/گازوئیل (MBP/MBN)، هوای ورودی و ضدسرج (MBL/MBA)، توربین V94.2 + CCW + پروپان (MBA/MPR/MBQ)، بویلر HRSG + BFWP (HAD/LAC)، توربین بخار + بای‌پس + ACC (MAC/MAN/MAW/MAG) و کلیدخانه ۴۰۰kV/GSU (BAT/BBE)",
+            "نیروگاه‌های خورشیدی چادرملو (۴ نقشه): آرایه PV Half-Cell و اینورتر KACO (50PVS/50BRU)، ردیاب تک‌محوره DEGER EKS1 (50PVT)، تابلو ACCB و پست کمپکت ۲۵۰۰kVA (50BFA/50BAT) و سولارواش ۶ جکه + هواشناسی Lufft/IPC (50PWS/50CYA)",
+            "پیاده‌سازی نمایشگر تعاملی با خطوط راهنما، پین‌های شماره‌دار، بزرگ‌نمایی تمام‌صفحه و راهنمای فنی مستخرج از PDFهای ارسالی و منابع استاندارد اینترنتی",
+            "افزودن میانبر «نقشه‌های سه‌بعدی» به کتابخانه و تب «۵. نقشه سه‌بعدی (CAD)» داخل صفحه جزئیات هر تجهیز همراه با به‌روزرسانی درباره، تنظیمات، راهنما و Readme.MD",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 52,
         versionLabel = "52.0",

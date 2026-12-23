@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Schema
+import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -59,10 +60,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.model.Cad3dBlueprintsRepository
 import com.example.model.EquipmentCatalog
 import com.example.model.EquipmentDatasheetRepository
 import com.example.model.TrainingTreeNode
 import com.example.model.TreeEquipmentDetail
+import com.example.ui.components.Cad3dBlueprintViewer
 import com.example.ui.components.TrainingSchematicsBoard
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
@@ -77,6 +80,7 @@ private enum class EquipmentDetailTab(
   DATASHEET("۲. دیتاشیت و کدگذاری", Icons.Rounded.Description),
   OPERATION("۳. بهره‌برداری و تریپ", Icons.Rounded.Engineering),
   SCHEMATICS("۴. نقشه P&ID، الکتریک و ابزاردقیق", Icons.Rounded.Schema),
+  CAD_3D("۵. نقشه سه‌بعدی (CAD)", Icons.Rounded.ViewInAr),
 }
 
 @Composable
@@ -318,6 +322,14 @@ fun TrainingEquipmentDetailPane(
 
       EquipmentDetailTab.SCHEMATICS -> {
         TrainingSchematicsBoard(detail = detail)
+      }
+
+      EquipmentDetailTab.CAD_3D -> {
+        val matchedBlueprint =
+          remember(detail.schematicType) {
+            Cad3dBlueprintsRepository.findBySchematicType(detail.schematicType)
+          }
+        Cad3dBlueprintViewer(blueprint = matchedBlueprint)
       }
     }
 
