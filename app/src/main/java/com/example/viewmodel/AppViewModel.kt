@@ -373,10 +373,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     viewModelScope.launch { repository.setGeminiModel(model) }
   }
 
-  fun setOpenAiModel(model: String) {
-    viewModelScope.launch { repository.setOpenAiModel(model) }
-  }
-
   fun setAiThinkingDepth(depth: AiThinkingDepth) {
     viewModelScope.launch { repository.setAiThinkingDepth(depth) }
   }

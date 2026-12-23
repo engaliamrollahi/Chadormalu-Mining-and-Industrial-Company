@@ -1,9 +1,6 @@
 package com.example.ai
 
 import android.util.Log
-import com.example.BuildConfig
-import com.example.data.AiPersona
-import com.example.data.AiProviderType
 import com.example.data.AiResponseStyle
 import com.example.data.AiThinkingDepth
 import com.example.data.AppLanguage
@@ -20,9 +17,6 @@ import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -33,35 +27,16 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONArray
-import org.json.JSONObject
 
 private const val TAG = "DualAiRepository"
 private const val PRIMARY_TIMEOUT_MS = 28_000L
 private const val FALLBACK_TIMEOUT_MS = 38_000L
 
-val GEMINI_AVAILABLE_MODELS =
-  listOf(
-    "gemini-4-hydrogen" to "Gemini 4 Hydrogen (پیش‌فرض با Failover)",
-    "gemini-3.5-flash-lite" to "Gemini 3.5 Flash Lite (سریع و سبک)",
-    "gemini-3.8-flash" to "Gemini 3.8 Flash (متعادل و سریع)",
-    "gemini-4-argon" to "Gemini 4 Argon (تحلیل عمیق)",
-  )
-
-val OPENAI_AVAILABLE_MODELS =
-  listOf(
-    "gpt-4o-mini" to "GPT-4o Mini (سریع)",
-    "gpt-4o" to "GPT-4o (پیشرفته)",
-    "gpt-4.1-mini" to "GPT-4.1 Mini (مهندسی)",
-    "o4-mini" to "o4-mini (استدلال عمیق)",
-  )
+val GEMINI_AVAILABLE_MODELS: List<Pair<String, String>> =
+  GOOGLE_AI_ALL_MODELS.map { it.id to "${it.titleFa} (${it.tier.shortPaidBadgeFa})" }
 
 private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
-private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
+private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403|404)\\b")
 private val TRANSIENT_SERVER_ERROR_PHRASES =
   listOf(
     "unavailable",
@@ -81,20 +56,11 @@ sealed interface AiStreamChunk {
   data class Failure(val message: String) : AiStreamChunk
 }
 
+/**
+ * Unified Google Gemini AI repository powered exclusively by Firebase AI Logic + App Check.
+ * ChatGPT / OpenAI provider has been removed in v52.0.
+ */
 object DualAiRepository {
-
-  private fun hasValidOpenAiKey(): Boolean {
-    val key = BuildConfig.OPENAI_API_KEY
-    return key.isNotBlank() && key != "OPENAI_API_KEY_DEFAULT_VALUE"
-  }
-
-  private val okHttpClient: OkHttpClient by lazy {
-    OkHttpClient.Builder()
-      .connectTimeout(20, TimeUnit.SECONDS)
-      .readTimeout(60, TimeUnit.SECONDS)
-      .writeTimeout(20, TimeUnit.SECONDS)
-      .build()
-  }
 
   private val baseChadormaluKnowledge =
     """
@@ -107,11 +73,11 @@ object DualAiRepository {
        - احیا مستقیم مگامدول (۱.۵۵ میلیون تن آهن اسفنجی/سال): رآکتور شفت MIDREX، ریفرمر کاتالیستی تولید H2 و CO، کمپرسورهای گاز.
        - فولادسازی (۱ میلیون تن شمش بیلت و بلوم/سال): کوره قوس الکتریکی EAF و ترانسفورماتور ویژه OLTC، کوره پاتیلی LF با دمش آرگون، ریخته‌گری مداوم CCM، غبارگیر Baghouse.
     ۳) نیروگاه سیکل ترکیبی سرو چادرملو (۴۹۲ مگاوات ISO در ۱۰۰ هکتار) و توربین گاز:
-       - ۲ توربین گاز ۱۶۶ مگاواتی (حداکثر ۱۷۳ MW)، ۲ بویلر HRSG، ۱ توربین بخار ۱۶۰ مگاواتی (۳۰۰۰ rpm)، کندانسور هوایی ACC، سیستم خنک‌کننده CCW و پست ۲۳۰/۴۰۰ کیلوولت.
-       - زاویه IGV از ۱۰۲ تا ۱۴۲ درجه، مد احتراق Premix و Diffusion، سیستم روغن ۱۳۵۰۰ لیتری، جکینگ ۲۶۰/۱۵۰ بار، ترنینگ‌گیر با Cool-Down ۲۴ ساعته، هیدرولیک ۱۶۰ بار، ایر اینتک پالس‌جت، پایش TSI/VM600 و کنترل فرکانس Droop در ۵۰ هرتز.
-    ۴) نیروگاه خورشیدی امید چادرملو (۱۰ مگاواتی در ۳۰ هکتار اردکان + طرح‌های خضرآباد و بهاباد):
-       - ۲۰۲ ردیف (۲۸٬۶۸۴ پنل Half-Cell برندهای Trina و Jention)، ۲۰۲ اینورتر KACO 60.0TL3، ۵۰ کمباینرباکس ACCB (باکس ۳۴ و ۵۰ فاقد زاپاس)، ۵ ترانس ۲۵۰۰ kVA ایران‌ترانسفو با پست ۷ سلولی، سیستم ردیاب خورشیدی DEGER (۴۰۳ موتور EKS1، ۲۰۴ کنترلر، ۲۰۴ MLD، سنسور باد D100 با موقعیت امن ۵۵ درجه)، ۱۲ رویه عیب‌یابی میدانی و ربات شستشوی سولارواش ۶ جکه سی‌پی‌جی پارس روی تراکتور تبریز ۴۷۵ با PLC زیمنس.
-    ۵) کتابخانه، اسکن بارکد، واژه‌نامه ۷۵ اصطلاحی و کدگذاری تجهیزات (CH-MIN, CH-PEL, CH-DRI, CH-STL, CH-CCPP, CH-SOL).
+       - بلوک ۱: واحدهای گازی G11 (کد 11) و G12 (کد 12) و واحد بخار S1 (کد 10)؛ بلوک ۲: G21 (21)، G22 (22) و S2 (20) و مشترکات (00).
+       - ۲ توربین گاز V94.2، بویلرهای HRSG، سیستم خنک‌کاری بسته MPR، اگزوز/دایورتر MBR، کندانسور هوایی ACC، کلیدخانه‌های ۶.۶kV و ۴۰۰V (BBE/BFE/BFA/BFB) و بریکرهای ژنراتور (11BAC01/12BAC01/10BAC01).
+    ۴) نیروگاه خورشیدی امید چادرملو (۱۰ مگاواتی در ۳۰ هکتار اردکان + پرتو، بهاباد و خضرآباد):
+       - ۲۰۲ ردیف (۲۸٬۶۸۴ پنل Half-Cell)، ۲۰۲ اینورتر KACO 60.0TL3، ۵۰ کمباینرباکس ACCB، ترکر DEGER، ۱۲ رویه عیب‌یابی میدانی و ربات شستشوی سولارواش ۶ جکه.
+    ۵) کتابخانه درختواره تجهیزات، اسکن بارکد و کدگذاری دوگانه CH/KKS (CH-MIN, CH-PEL, CH-DRI, CH-STL, CH-CCPP, CH-SOL).
     """.trimIndent()
 
   fun buildSystemInstructionText(
@@ -154,12 +120,18 @@ object DualAiRepository {
   }
 
   private fun thinkingLevelFor(modelName: String, depth: AiThinkingDepth): ThinkingLevel {
-    val isLite = modelName.contains("lite", ignoreCase = true)
+    val spec = GoogleAiSubscriptionHelper.findModel(modelName)
+    val isLite = spec.supportsMinimalThinking || modelName.contains("lite", ignoreCase = true)
     return when (depth) {
       AiThinkingDepth.FAST -> if (isLite) ThinkingLevel.MINIMAL else ThinkingLevel.LOW
       AiThinkingDepth.BALANCED -> ThinkingLevel.MEDIUM
       AiThinkingDepth.DEEP -> ThinkingLevel.HIGH
     }
+  }
+
+  private fun resolveChatModelId(requestedId: String): String {
+    val spec = GoogleAiSubscriptionHelper.findModel(requestedId.ifBlank { "gemini-4-hydrogen" })
+    return if (spec.supportsChat) spec.id else "gemini-4-hydrogen"
   }
 
   private fun createGeminiModel(
@@ -190,6 +162,22 @@ object DualAiRepository {
     return false
   }
 
+  private fun formatFriendlyGeminiError(e: Exception, modelName: String): String {
+    val spec = GoogleAiSubscriptionHelper.findModel(modelName)
+    val msg = e.localizedMessage.orEmpty()
+    val lower = msg.lowercase()
+    return when {
+      "404" in lower || "not found" in lower || "not supported" in lower ->
+        "مدل ${spec.titleFa} ($modelName) در حال حاضر روی این پروژه فعال نیست. لطفاً یک مدل رایگان (مثل جمنای ۴ هیدروژن) انتخاب کنید."
+      "403" in lower || "app check" in lower ->
+        "خطای دسترسی یا App Check برای مدل $modelName. وضعیت اتصال و تنظیمات حساب گوگل را بررسی کنید."
+      "billing" in lower || "blaze" in lower ->
+        "مدل ${spec.titleFa} نیازمند فعال بودن اشتراک/طرح پولی Google AI (${spec.tier.shortPaidBadgeFa}) یا Firebase Blaze است."
+      msg.isNotBlank() -> msg
+      else -> "خطا در ارتباط با Google Gemini ($modelName)"
+    }
+  }
+
   fun streamChat(
     prompt: String,
     history: List<Pair<Boolean, String>>,
@@ -207,22 +195,7 @@ object DualAiRepository {
       }
 
       val systemText = buildSystemInstructionText(prefs)
-
-      if (prefs.aiProvider == AiProviderType.OPENAI) {
-        try {
-          streamOpenAiFlow(prompt, history, prefs).collect { chunk ->
-            emit(chunk)
-          }
-        } catch (e: CancellationException) {
-          throw e
-        } catch (e: Exception) {
-          emit(AiStreamChunk.Failure(e.localizedMessage ?: "خطا در ارتباط با OpenAI ChatGPT"))
-        }
-        return@flow
-      }
-
-      // Google Gemini via Firebase AI Logic + App Check
-      val primaryName = prefs.geminiModel.ifBlank { "gemini-4-hydrogen" }
+      val primaryName = resolveChatModelId(prefs.geminiModel)
       val fallbackName = if (primaryName == "gemini-3.5-flash-lite") "gemini-4-hydrogen" else "gemini-3.5-flash-lite"
 
       val firebaseHistory: List<Content> =
@@ -256,7 +229,11 @@ object DualAiRepository {
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
-          if (!isTransientAiFailure(e)) throw e
+          if (!isTransientAiFailure(e)) {
+            Log.e(TAG, "Non-transient Gemini error on $primaryName", e)
+            emit(AiStreamChunk.Failure(formatFriendlyGeminiError(e, primaryName)))
+            return@flow
+          }
           Log.w(TAG, "Primary Gemini transient error; failing over to $fallbackName", e)
           usedModelLabel = "$fallbackName (Failover)"
           runGeminiFallback(fallbackName, prefs, systemText, firebaseHistory, prompt) { partial ->
@@ -295,158 +272,7 @@ object DualAiRepository {
   }
 
   /**
-   * Real-time OpenAI SSE streaming helper emitting live deltas via Flow channel-free loop.
-   */
-  fun streamOpenAiFlow(
-    prompt: String,
-    history: List<Pair<Boolean, String>>,
-    prefs: UserPreferencesState,
-  ): Flow<AiStreamChunk> =
-    flow {
-      if (!hasValidOpenAiKey()) {
-        emit(
-          AiStreamChunk.Failure(
-            if (prefs.language == AppLanguage.ENGLISH) {
-              "OpenAI API key is missing. Add OPENAI_API_KEY in Secrets panel or switch to Google Gemini."
-            } else {
-              "کلید OpenAI تنظیم نشده است. لطفاً در تنظیمات روی Google Gemini جابه‌جا شوید یا کلید را در Secrets وارد کنید."
-            },
-          ),
-        )
-        return@flow
-      }
-      val apiKey = BuildConfig.OPENAI_API_KEY
-
-      val systemText = buildSystemInstructionText(prefs)
-      val messagesArray =
-        JSONArray().apply {
-          put(JSONObject().put("role", "system").put("content", systemText))
-          history.forEach { (isUser, msg) ->
-            put(JSONObject().put("role", if (isUser) "user" else "assistant").put("content", msg))
-          }
-          put(JSONObject().put("role", "user").put("content", prompt))
-        }
-
-      val bodyJson =
-        JSONObject()
-          .put("model", prefs.openAiModel)
-          .put("messages", messagesArray)
-          .put("stream", true)
-          .apply {
-            if (!prefs.openAiModel.startsWith("o4")) {
-              put("temperature", prefs.aiTemperature.toDouble())
-            }
-          }
-
-      val request =
-        Request.Builder()
-          .url("https://api.openai.com/v1/chat/completions")
-          .addHeader("Authorization", "Bearer $apiKey")
-          .addHeader("Content-Type", "application/json")
-          .post(bodyJson.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
-          .build()
-
-      okHttpClient.newCall(request).execute().use { response ->
-        if (!response.isSuccessful) {
-          val errBody = response.body?.string().orEmpty()
-          throw IllegalStateException("OpenAI HTTP ${response.code}: ${errBody.take(180)}")
-        }
-        val stream = response.body?.byteStream() ?: throw IllegalStateException("Empty OpenAI response")
-        val reader = BufferedReader(InputStreamReader(stream, Charsets.UTF_8))
-        val sb = StringBuilder()
-        while (true) {
-          currentCoroutineContext().ensureActive()
-          val line = reader.readLine() ?: break
-          if (!line.startsWith("data:")) continue
-          val payload = line.removePrefix("data:").trim()
-          if (payload == "[DONE]") break
-          runCatching {
-            val json = JSONObject(payload)
-            val choices = json.optJSONArray("choices")
-            if (choices != null && choices.length() > 0) {
-              val delta = choices.getJSONObject(0).optJSONObject("delta")
-              val token = delta?.optString("content").orEmpty()
-              if (token.isNotEmpty()) {
-                sb.append(token)
-                emit(AiStreamChunk.Delta(sb.toString()))
-              }
-            }
-          }
-        }
-        val result = sb.toString().trim()
-        if (result.isNotBlank()) {
-          emit(AiStreamChunk.Complete(result, "OpenAI (${prefs.openAiModel})"))
-        } else {
-          emit(AiStreamChunk.Failure("پاسخی از OpenAI دریافت نشد."))
-        }
-      }
-    }.flowOn(Dispatchers.IO)
-
-  private fun streamOpenAiSse(
-    apiKey: String,
-    model: String,
-    systemPrompt: String,
-    history: List<Pair<Boolean, String>>,
-    userPrompt: String,
-    temperature: Float,
-    onToken: (String) -> Unit,
-  ) {
-    val messagesArray =
-      JSONArray().apply {
-        put(JSONObject().put("role", "system").put("content", systemPrompt))
-        history.forEach { (isUser, msg) ->
-          put(JSONObject().put("role", if (isUser) "user" else "assistant").put("content", msg))
-        }
-        put(JSONObject().put("role", "user").put("content", userPrompt))
-      }
-
-    val bodyJson =
-      JSONObject()
-        .put("model", model)
-        .put("messages", messagesArray)
-        .put("stream", true)
-        .apply {
-          if (!model.startsWith("o4")) {
-            put("temperature", temperature.toDouble())
-          }
-        }
-
-    val request =
-      Request.Builder()
-        .url("https://api.openai.com/v1/chat/completions")
-        .addHeader("Authorization", "Bearer $apiKey")
-        .addHeader("Content-Type", "application/json")
-        .post(bodyJson.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
-        .build()
-
-    okHttpClient.newCall(request).execute().use { response ->
-      if (!response.isSuccessful) {
-        val err = response.body?.string().orEmpty()
-        throw IllegalStateException("OpenAI HTTP ${response.code}: ${err.take(180)}")
-      }
-      val stream = response.body?.byteStream() ?: return
-      val reader = BufferedReader(InputStreamReader(stream, Charsets.UTF_8))
-      while (true) {
-        val line = reader.readLine() ?: break
-        if (!line.startsWith("data:")) continue
-        val payload = line.removePrefix("data:").trim()
-        if (payload == "[DONE]") break
-        runCatching {
-          val json = JSONObject(payload)
-          val choices = json.optJSONArray("choices")
-          if (choices != null && choices.length() > 0) {
-            val delta = choices.getJSONObject(0).optJSONObject("delta")
-            val token = delta?.optString("content").orEmpty()
-            if (token.isNotEmpty()) onToken(token)
-          }
-        }
-      }
-    }
-  }
-
-  /**
-   * Single-turn helper used across Settings Advisor, Guide AI Q&A, Changelog Summarizer,
-   * Next-Release Predictor, and Pro Report Card Coach.
+   * Single-turn helper powered exclusively by Google Gemini (Firebase AI Logic + App Check).
    */
   suspend fun generateOneShot(
     prompt: String,
@@ -457,35 +283,34 @@ object DualAiRepository {
       if (!prefs.aiEnabled) {
         return@withContext Result.failure(IllegalStateException("هوش مصنوعی در تنظیمات غیرفعال است."))
       }
-      runCatching {
+      val modelName = resolveChatModelId(prefs.geminiModel)
+      val fallbackName = "gemini-3.5-flash-lite"
+      try {
         val systemText = buildSystemInstructionText(prefs, extraSystemContext)
-        if (prefs.aiProvider == AiProviderType.OPENAI && hasValidOpenAiKey()) {
-          val sb = StringBuilder()
-          streamOpenAiSse(
-            apiKey = BuildConfig.OPENAI_API_KEY,
-            model = prefs.openAiModel,
-            systemPrompt = systemText,
-            history = emptyList(),
-            userPrompt = prompt,
-            temperature = prefs.aiTemperature,
-          ) { token -> sb.append(token) }
-          val res = sb.toString().trim()
-          if (res.isEmpty()) error("پاسخی دریافت نشد")
-          res
-        } else {
-          val modelName = prefs.geminiModel.ifBlank { "gemini-4-hydrogen" }
-          val fallbackName = "gemini-3.5-flash-lite"
+        val output =
           try {
             withTimeout(PRIMARY_TIMEOUT_MS) {
               createGeminiModel(modelName, prefs, systemText).generateContent(prompt).text.orEmpty().trim()
             }
+          } catch (e: CancellationException) {
+            throw e
           } catch (e: Exception) {
-            if (e is CancellationException) throw e
+            if (!isTransientAiFailure(e)) {
+              return@withContext Result.failure(IllegalStateException(formatFriendlyGeminiError(e, modelName), e))
+            }
             withTimeout(FALLBACK_TIMEOUT_MS) {
               createGeminiModel(fallbackName, prefs, systemText).generateContent(prompt).text.orEmpty().trim()
             }
-          }.ifBlank { error("پاسخی دریافت نشد") }
+          }
+        if (output.isBlank()) {
+          Result.failure(IllegalStateException("پاسخی دریافت نشد"))
+        } else {
+          Result.success(output)
         }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(IllegalStateException(formatFriendlyGeminiError(e, modelName), e))
       }
     }
 }

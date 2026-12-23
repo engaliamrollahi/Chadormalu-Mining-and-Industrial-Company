@@ -61,7 +61,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ai.CloudTtsEngine
 import com.example.ai.DualAiRepository
 import com.example.data.AiPersona
-import com.example.data.AiProviderType
 import com.example.data.AiResponseStyle
 import com.example.data.AiThinkingDepth
 import com.example.data.AppLanguage
@@ -90,11 +89,11 @@ internal fun SettingsAdvisorCard(
     if (q.isEmpty() || loading) return
     loading = true
     scope.launch {
-      val activeModel = if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
+      val activeModel = prefs.geminiModel.ifBlank { "gemini-4-hydrogen" }
       val res =
         DualAiRepository.generateOneShot(
           prompt =
-            "کاربر داخل استودیو تنظیمات اپلیکیشن صنعتی چادرملو است. وضعیت فعلی: ارائه\u200cدهنده=${prefs.aiProvider.name}، مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
+            "کاربر داخل استودیو تنظیمات اپلیکیشن صنعتی چادرملو است. وضعیت فعلی: هوش مصنوعی=Google Gemini، مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
           prefs = prefs,
         )
       answer = res.getOrElse { it.localizedMessage ?: "خطا در دریافت راهنمایی" }
@@ -282,8 +281,8 @@ internal fun SettingsAiAccordionContent(
               if (isEn) {
                 "Transport: ${vpnState.transportLabelEn}"
               } else {
-                if (vpnState.isVpnActive) "اتصال VPN فعال است — ارتباط با Gemini و OpenAI آماده است."
-                else "جمنای با App Check مستقیم فعال است؛ برای OpenAI به VPN نیاز دارید."
+                if (vpnState.isVpnActive) "اتصال VPN فعال است — ارتباط با تمام مدل‌های Google Gemini آماده است."
+                else "جمنای با Firebase App Check مستقیم متصل است؛ در صورت محدودیت شبکه از VPN استفاده کنید."
               },
             style = MaterialTheme.typography.labelSmall,
             color = Color(0xFFCBD5E1),
@@ -296,63 +295,12 @@ internal fun SettingsAiAccordionContent(
     }
   }
 
-  // Provider Selection Cards
-  StudioSubLabel(icon = Icons.Rounded.Psychology, text = if (isEn) "AI Provider:" else "انتخاب موتور هوش مصنوعی (AI Provider):")
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    StudioRadioChoiceCard(
-      title = "گوگل جمنای (Gemini)",
-      subtitle = "هوش مصنوعی پیش‌فرض برنامه (با Firebase App Check بدون نیاز به کلید مجزا)",
-      selected = prefs.aiProvider == AiProviderType.GEMINI,
-      onClick = { appViewModel.setAiProvider(AiProviderType.GEMINI) },
-      testTag = "ai_provider_${AiProviderType.GEMINI.name}",
-    )
-    StudioRadioChoiceCard(
-      title = "چت‌جی‌پی‌تی (ChatGPT)",
-      subtitle = "مدل‌های OpenAI با انتخاب مدل اختصاصی (نیازمند کلید در Secrets)",
-      selected = prefs.aiProvider == AiProviderType.OPENAI,
-      onClick = { appViewModel.setAiProvider(AiProviderType.OPENAI) },
-      testTag = "ai_provider_${AiProviderType.OPENAI.name}",
-    )
-  }
-
-  // Model Selection Cards
-  StudioSubLabel(
-    icon = Icons.Rounded.AutoAwesome,
-    text = if (prefs.aiProvider == AiProviderType.GEMINI) "انتخاب مدل هوش مصنوعی Gemini" else "انتخاب مدل هوش مصنوعی OpenAI",
+  // Google Account Subscription Check + Complete Google Gemini Models Catalog (Free / Plus / Pro / Ultra)
+  GoogleAiModelsAndSubscriptionSection(
+    selectedModelId = prefs.geminiModel,
+    isEn = isEn,
+    onSelectModel = appViewModel::setGeminiModel,
   )
-  val activeModelList =
-    if (prefs.aiProvider == AiProviderType.GEMINI) {
-      listOf(
-        Triple("gemini-4-hydrogen", "جمنای ۴ هیدروژن", "پیشنهادی • هوشمند و دقیق برای تحلیل فنی نیروگاه و معدن"),
-        Triple("gemini-3.5-flash-lite", "جمنای ۳.۵ فلش لایت", "فوق سریع • کمترین تأخیر و مصرف سبک‌تر"),
-        Triple("gemini-3.8-flash", "جمنای ۳.۸ فلش", "پایدار و کلاسیک • مناسب چت مهندسی و راهنما"),
-        Triple("gemini-4-argon", "جمنای ۴ آرگون", "قدرت استدلال بالا • تحلیل عمیق داده‌ها"),
-      )
-    } else {
-      listOf(
-        Triple("gpt-4o-mini", "GPT-4o Mini", "سریع و بهینه • مناسب چت و خلاصه‌سازی روزمره"),
-        Triple("gpt-4o", "GPT-4o", "پیشرفته • تحلیل دقیق متون و دیتاشیت‌های فنی"),
-        Triple("gpt-4.1-mini", "GPT-4.1 Mini", "نسل جدید مهندسی • پاسخ‌های منظم و ساختاریافته"),
-        Triple("o4-mini", "o4-mini", "استدلال عمیق • تحلیل مسائل پیچیده فرآیندی"),
-      )
-    }
-  val selectedModelId = if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
-
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    activeModelList.forEach { (id, titleFa, descFa) ->
-      StudioRadioChoiceCard(
-        title = titleFa,
-        subtitle = descFa,
-        badgeTag = id,
-        selected = selectedModelId == id,
-        onClick = {
-          if (prefs.aiProvider == AiProviderType.GEMINI) appViewModel.setGeminiModel(id)
-          else appViewModel.setOpenAiModel(id)
-        },
-        testTag = "ai_model_$id",
-      )
-    }
-  }
 
   // Thinking Depth (3 equal pills)
   StudioSubLabel(icon = Icons.Rounded.Speed, text = "سرعت و عمق پردازش (Thinking / Reasoning):")

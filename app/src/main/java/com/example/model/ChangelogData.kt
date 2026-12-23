@@ -60,16 +60,31 @@ object ChangelogRepository {
       headlineEn = "Official Release $versionName of Chadormalu Super App",
       highlightsFa =
         listOf(
-          "حذف کامل نوار تب‌های پایین و ریل کناری و انتقال همه بخش‌های اصلی (کتابخانه، سامانه‌ها، پروفایل، راهنما، تنظیمات و درباره) به صفحه اصلی در قالب منوی مربعی دوتایی",
-          "سازمان‌دهی کامل صفحه تنظیمات در ۸ بخش مجزا و اختصاصی (هوش مصنوعی، ظاهر و تم، فونت و اندازه متن، موسیقی/صدا/لرزش، سرعت و باتری، زبان و رفتار، اشتراک و خروجی، بازنشانی)",
-          "نمایش نشان قفل روی کاشی‌های کتابخانه، سامانه‌ها و پروفایل در حالت مهمان درون صفحه اصلی",
-          "به‌روزرسانی کامل بخش‌های درباره، تنظیمات، راهنما و مستندات Readme.MD همگام با نسخه ۵۱",
+          "حذف موقت موتور ChatGPT / OpenAI و پاک‌سازی کلید API از تنظیمات برنامه",
+          "افزودن کامل‌ترین فهرست مدل‌های هوش مصنوعی گوگل جمنای (۱۰ مدل شامل متن، استدلال، ساخت تصویر Nano Banana و گویندگی TTS)",
+          "نمایش برچسب دقیق سطح اشتراک کنار هر مدل: رایگان، پولی • پلاس (Google AI Plus)، پولی • پرو (Google AI Pro) و پولی • اولترا (Google AI Ultra)",
+          "افزودن کارت بررسی وضعیت اشتراک هوش مصنوعی پس از ورود با حساب گوگل و به‌روزرسانی کامل درباره، تنظیمات، راهنما و Readme.MD همگام با نسخه ۵۲",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 52,
+        versionLabel = "52.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-23",
+        headlineFa = "حذف موقت ChatGPT، افزودن تمام مدل‌های گوگل جمنای با برچسب رایگان/پولی و بررسی اشتراک حساب گوگل",
+        headlineEn = "Removed ChatGPT, Added Full Google Gemini Model Catalog with Tier Badges & Google Plan Check",
+        highlightsFa =
+          listOf(
+            "حذف کامل ارائه‌دهنده OpenAI / ChatGPT و کلید OPENAI_API_KEY و تمرکز یکپارچه بر هوش مصنوعی گوگل با Firebase AI Logic + App Check",
+            "افزودن تمام ۱۰ مدل فعال هوش مصنوعی گوگل با برچسب شفاف کنار هر مدل: رایگان (Hydrogen، Flash Lite، Flash، TTS)، پولی • پلاس (Nano Banana 2 Lite)، پولی • پرو (Argon، Neon، Nano Banana 2.1، Nano Banana Pro) و پولی • اولترا (Carbon)",
+            "افزودن کارت بررسی اشتراک گوگل در تنظیمات هوش مصنوعی با امکان ورود واقعی گوگل، بازخوانی مجوز ثبت‌شده روی سرور، نمایش شفاف محدودیت API گوگل وان و لینک مشاهده طرح‌های گوگل",
+            "به‌روزرسانی کامل بخش‌های درباره، تنظیمات، راهنما، تست‌های واحد و مستندات Readme.MD همگام با نسخه ۵۲",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 51,
         versionLabel = "51.0",

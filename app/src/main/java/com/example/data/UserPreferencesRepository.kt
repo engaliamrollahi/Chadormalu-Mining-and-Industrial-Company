@@ -93,7 +93,6 @@ enum class GraphicsQuality(val titleFa: String, val titleEn: String) {
 
 enum class AiProviderType(val titleFa: String, val titleEn: String) {
   GEMINI("Google Gemini (App Check)", "Google Gemini"),
-  OPENAI("OpenAI ChatGPT", "OpenAI ChatGPT"),
 }
 
 enum class AiThinkingDepth(val titleFa: String, val titleEn: String) {
@@ -249,11 +248,10 @@ data class UserPreferencesState(
   val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
   val batterySaver: Boolean = false,
 
-  // Dual AI Studio & Cloud TTS
+  // Google Gemini AI Studio & Cloud TTS
   val aiEnabled: Boolean = true,
   val aiProvider: AiProviderType = AiProviderType.GEMINI,
   val geminiModel: String = "gemini-4-hydrogen",
-  val openAiModel: String = "gpt-4o-mini",
   val aiThinkingDepth: AiThinkingDepth = AiThinkingDepth.FAST,
   val aiResponseStyle: AiResponseStyle = AiResponseStyle.BALANCED,
   val aiTemperature: Float = 0.65f,
@@ -433,7 +431,6 @@ class UserPreferencesRepository(private val context: Context) {
         aiEnabled = prefs[Keys.AI_ENABLED] ?: true,
         aiProvider = enumOrDefault(prefs[Keys.AI_PROVIDER], AiProviderType.GEMINI),
         geminiModel = prefs[Keys.GEMINI_MODEL] ?: "gemini-4-hydrogen",
-        openAiModel = prefs[Keys.OPENAI_MODEL] ?: "gpt-4o-mini",
         aiThinkingDepth = enumOrDefault(prefs[Keys.AI_THINKING], AiThinkingDepth.FAST),
         aiResponseStyle = enumOrDefault(prefs[Keys.AI_STYLE], AiResponseStyle.BALANCED),
         aiTemperature = (prefs[Keys.AI_TEMPERATURE] ?: 0.65f).coerceIn(0f, 1.5f),
@@ -889,10 +886,6 @@ class UserPreferencesRepository(private val context: Context) {
 
   suspend fun setGeminiModel(model: String) {
     context.dataStore.edit { it[Keys.GEMINI_MODEL] = model }
-  }
-
-  suspend fun setOpenAiModel(model: String) {
-    context.dataStore.edit { it[Keys.OPENAI_MODEL] = model }
   }
 
   suspend fun setAiThinkingDepth(depth: AiThinkingDepth) {

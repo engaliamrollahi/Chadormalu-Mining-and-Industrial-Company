@@ -50,7 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ai.CloudTtsEngine
-import com.example.data.AiProviderType
+import com.example.ai.GoogleAiSubscriptionHelper
 import com.example.data.UserPreferencesState
 import com.example.ui.theme.MapnaCyan
 import com.example.viewmodel.AiAssistantViewModel
@@ -137,10 +137,9 @@ fun AiAssistantScreen(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
-              val activeModel =
-                if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
+              val activeSpec = GoogleAiSubscriptionHelper.findModel(prefs.geminiModel)
               Text(
-                text = "$activeModel • لحن: ${prefs.aiPersona.titleFa}",
+                text = "${activeSpec.titleFa} (${activeSpec.tier.shortPaidBadgeFa}) • لحن: ${prefs.aiPersona.titleFa}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
               )

@@ -65,7 +65,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.BuildConfig
-import com.example.data.AiProviderType
+import com.example.ai.GoogleAiSubscriptionHelper
 import com.example.data.AppLanguage
 import com.example.data.UserPreferencesState
 import com.example.ui.components.CompactSquareSectionCard
@@ -210,8 +210,7 @@ fun SettingsScreen(
         when (selectedSection) {
           SettingsCategory.AI -> {
             SettingsAdvisorCard(prefs = prefs)
-            val aiModelName = if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
-            val aiProviderLabel = if (prefs.aiProvider == AiProviderType.GEMINI) "Gemini" else "ChatGPT"
+            val activeSpec = GoogleAiSubscriptionHelper.findModel(prefs.geminiModel)
             SettingsDetailContainer {
               Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -220,13 +219,13 @@ fun SettingsScreen(
               ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                   Text(
-                    text = if (isEn) "AI Studio ($aiProviderLabel)" else "هوش مصنوعی ($aiProviderLabel)",
+                    text = if (isEn) "Google Gemini AI Studio" else "هوش مصنوعی گوگل جمنای (Gemini)",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                   )
                   Text(
-                    text = "${if (prefs.aiEnabled) "فعال" else "خاموش"} • $aiModelName • ${prefs.aiPersona.titleFa}",
+                    text = "${if (prefs.aiEnabled) "فعال" else "خاموش"} • ${activeSpec.titleFa} (${activeSpec.tier.shortPaidBadgeFa})",
                     style = MaterialTheme.typography.labelSmall,
                     color = SettingsStudioColors.MutedText,
                   )
@@ -392,8 +391,7 @@ private fun SettingsStudioHeaderCard(
   prefs: UserPreferencesState,
   isEn: Boolean,
 ) {
-  val activeModel =
-    if (prefs.aiProvider == AiProviderType.GEMINI) prefs.geminiModel else prefs.openAiModel
+  val activeSpec = GoogleAiSubscriptionHelper.findModel(prefs.geminiModel)
 
   Surface(
     shape = RoundedCornerShape(22.dp),
@@ -418,8 +416,8 @@ private fun SettingsStudioHeaderCard(
           )
           Text(
             text =
-              if (isEn) "8 organized sections: AI, theme, fonts, audio, speed, language, share & reset"
-              else "۸ بخش مجزا و منظم: هوش مصنوعی، ظاهر، فونت، صدا، سرعت، زبان، اشتراک و بازنشانی",
+              if (isEn) "8 organized sections: Gemini AI, theme, fonts, audio, speed, language, share & reset"
+              else "۸ بخش مجزا و منظم: هوش مصنوعی جمنای، ظاهر، فونت، صدا، سرعت، زبان، اشتراک و بازنشانی",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
           )
@@ -428,10 +426,9 @@ private fun SettingsStudioHeaderCard(
 
       LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-          val providerBadge = if (prefs.aiProvider == AiProviderType.GEMINI) "جمنای:" else "ChatGPT:"
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Key,
-            text = "${if (prefs.aiEnabled) providerBadge else "AI خاموش:"} $activeModel • ${prefs.aiPersona.titleFa}",
+            text = "${if (prefs.aiEnabled) "جمنای:" else "AI خاموش:"} ${activeSpec.id} (${activeSpec.tier.shortPaidBadgeFa})",
             bgColor = Color(0xFF0E2D2C),
             borderColor = Color(0xFF14B8A6).copy(alpha = 0.55f),
             tint = Color(0xFF5EEAD4),

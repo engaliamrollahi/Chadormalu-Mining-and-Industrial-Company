@@ -1,5 +1,8 @@
 package com.example
 
+import com.example.ai.GOOGLE_AI_ALL_MODELS
+import com.example.ai.GoogleAiSubscriptionHelper
+import com.example.ai.GoogleAiSubscriptionTier
 import com.example.data.ConnectedDevicesRepository
 import com.example.data.GiftCodeCatalog
 import com.example.data.LevelEconomyHelper
@@ -301,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "51.0",
+        appVersion = "52.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -337,14 +340,38 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion51AndGroup5() {
-    val v51 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 51 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 51", v51)
-    assertEquals("51.0", v51!!.versionLabel)
-    assertTrue(v51.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion52AndGroup5() {
+    val v52 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 52 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 52", v52)
+    assertEquals("52.0", v52!!.versionLabel)
+    assertTrue(v52.highlightsFa.isNotEmpty())
     val group5 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 5 }
     assertNotNull("Expected group 5 (versions 51..60)", group5)
-    assertTrue(group5!!.entries.any { it.versionNumber == 51 })
+    assertTrue(group5!!.entries.any { it.versionNumber == 52 })
+  }
+
+  @Test
+  fun googleAiCatalog_hasAllTiersAndZeroChatGptModels() {
+    assertTrue(GOOGLE_AI_ALL_MODELS.size >= 10)
+    assertEquals(GOOGLE_AI_ALL_MODELS.size, GOOGLE_AI_ALL_MODELS.map { it.id }.toSet().size)
+    GOOGLE_AI_ALL_MODELS.forEach { m ->
+      assertFalse("ChatGPT/OpenAI model should be removed: ${m.id}", m.id.contains("gpt", ignoreCase = true) || m.id.contains("o4", ignoreCase = true))
+    }
+
+    GoogleAiSubscriptionTier.entries.forEach { tier ->
+      assertTrue("Missing models for tier $tier", GOOGLE_AI_ALL_MODELS.any { it.tier == tier })
+    }
+
+    assertEquals(GoogleAiSubscriptionTier.FREE, GoogleAiSubscriptionHelper.parseTierFromServerValue(null))
+    assertEquals(GoogleAiSubscriptionTier.PLUS, GoogleAiSubscriptionHelper.parseTierFromServerValue("google_ai_plus"))
+    assertEquals(GoogleAiSubscriptionTier.PRO, GoogleAiSubscriptionHelper.parseTierFromServerValue("AI Pro"))
+    assertEquals(GoogleAiSubscriptionTier.ULTRA, GoogleAiSubscriptionHelper.parseTierFromServerValue("ULTRA"))
+
+    val freeModel = GoogleAiSubscriptionHelper.findModel("gemini-4-hydrogen")
+    val proModel = GoogleAiSubscriptionHelper.findModel("gemini-4-argon")
+    assertTrue(GoogleAiSubscriptionHelper.isModelUnlocked(freeModel, GoogleAiSubscriptionTier.FREE))
+    assertFalse(GoogleAiSubscriptionHelper.isModelUnlocked(proModel, GoogleAiSubscriptionTier.FREE))
+    assertTrue(GoogleAiSubscriptionHelper.isModelUnlocked(proModel, GoogleAiSubscriptionTier.PRO))
   }
 
   @Test
