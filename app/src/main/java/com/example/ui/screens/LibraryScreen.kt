@@ -6,32 +6,23 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.ViewInAr
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,15 +31,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.model.EquipmentCatalog
 import com.example.model.TrainingTreeNode
 import com.example.model.TrainingTreeRepository
 import com.example.ui.components.GuestLockedSectionGate
+import com.example.ui.components.MiniSquareMenuTile
 import com.example.ui.components.SubSectionBackBar
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
@@ -128,54 +117,8 @@ fun LibraryScreen(
       if (currentTool == null) {
         Column(
           modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
-          verticalArrangement = Arrangement.spacedBy(12.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-          // Compact quick-access shortcuts for remaining Library tools (Articles, KKS Training & Specialized Training removed)
-          Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            LibraryQuickToolChip(
-              label = "نمای سه بعدی",
-              icon = Icons.Rounded.Public,
-              accentColor = MapnaCyan,
-              testTag = LibraryToolTab.VIEW_3D.testTag,
-              onClick = { activeToolName = LibraryToolTab.VIEW_3D.name },
-            )
-            LibraryQuickToolChip(
-              label = "نقشه‌های سه‌بعدی",
-              icon = Icons.Rounded.ViewInAr,
-              accentColor = EmeraldEco,
-              testTag = LibraryToolTab.BLUEPRINTS_3D.testTag,
-              onClick = { activeToolName = LibraryToolTab.BLUEPRINTS_3D.name },
-            )
-            LibraryQuickToolChip(
-              label = "آزمون تخصصی",
-              icon = Icons.Rounded.Quiz,
-              accentColor = IronTerracotta,
-              testTag = LibraryToolTab.EXAM.testTag,
-              onClick = { activeToolName = LibraryToolTab.EXAM.name },
-            )
-            LibraryQuickToolChip(
-              label = "جستجو و بارکد",
-              icon = Icons.Rounded.QrCodeScanner,
-              accentColor = MapnaCyan,
-              testTag = LibraryToolTab.SEARCH.testTag,
-              onClick = {
-                searchSubModeName = SearchSubMode.CATALOG.name
-                activeToolName = LibraryToolTab.SEARCH.name
-              },
-            )
-            LibraryQuickToolChip(
-              label = "دستیار AI",
-              icon = Icons.Rounded.AutoAwesome,
-              accentColor = ChadormaluAmber,
-              testTag = LibraryToolTab.AI_CHAT.testTag,
-              onClick = { activeToolName = LibraryToolTab.AI_CHAT.name },
-            )
-          }
-
           if (resolvedTreePath.isNotEmpty()) {
             val currentNode = resolvedTreePath.last()
             SubSectionBackBar(
@@ -190,9 +133,21 @@ fun LibraryScreen(
             )
           }
 
-          // Equipment Tree directly on the first page of Library
+          // Equipment Tree directly on the first page of Library with square quick-tool tiles scrolling at top
           TrainingTreeBrowserPane(
             path = resolvedTreePath,
+            topHeader = {
+              LibraryQuickToolsSquareGrid(
+                onOpenView3d = { activeToolName = LibraryToolTab.VIEW_3D.name },
+                onOpenBlueprints3d = { activeToolName = LibraryToolTab.BLUEPRINTS_3D.name },
+                onOpenExam = { activeToolName = LibraryToolTab.EXAM.name },
+                onOpenSearch = {
+                  searchSubModeName = SearchSubMode.CATALOG.name
+                  activeToolName = LibraryToolTab.SEARCH.name
+                },
+                onOpenAi = { activeToolName = LibraryToolTab.AI_CHAT.name },
+              )
+            },
             onSelectNode = { node -> treePathJoined = (treePathIds + node.id).joinToString("|") },
             onJumpToPathIndex = { idx ->
               treePathJoined =
@@ -296,36 +251,65 @@ private fun resolveTreeNodesByIds(ids: List<String>): List<TrainingTreeNode> {
 }
 
 @Composable
-private fun LibraryQuickToolChip(
-  label: String,
-  icon: ImageVector,
-  accentColor: Color,
-  testTag: String,
-  onClick: () -> Unit,
+private fun LibraryQuickToolsSquareGrid(
+  onOpenView3d: () -> Unit,
+  onOpenBlueprints3d: () -> Unit,
+  onOpenExam: () -> Unit,
+  onOpenSearch: () -> Unit,
+  onOpenAi: () -> Unit,
 ) {
-  Surface(
-    onClick = onClick,
-    shape = RoundedCornerShape(14.dp),
-    color = accentColor.copy(alpha = 0.12f),
-    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
-    modifier = Modifier.minimumInteractiveComponentSize().testTag(testTag),
+  Column(
+    modifier = Modifier.fillMaxWidth().testTag("library_quick_tools_grid"),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Icon(
-        imageVector = icon,
-        contentDescription = label,
-        tint = accentColor,
-        modifier = Modifier.size(18.dp),
+      MiniSquareMenuTile(
+        title = "نمای سه بعدی",
+        icon = Icons.Rounded.Public,
+        accentColor = MapnaCyan,
+        testTag = LibraryToolTab.VIEW_3D.testTag,
+        onClick = onOpenView3d,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
       )
-      Spacer(modifier = Modifier.width(6.dp))
-      Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
+      MiniSquareMenuTile(
+        title = "نقشه‌های سه‌بعدی",
+        icon = Icons.Rounded.ViewInAr,
+        accentColor = EmeraldEco,
+        testTag = LibraryToolTab.BLUEPRINTS_3D.testTag,
+        onClick = onOpenBlueprints3d,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+      MiniSquareMenuTile(
+        title = "آزمون تخصصی",
+        icon = Icons.Rounded.Quiz,
+        accentColor = IronTerracotta,
+        testTag = LibraryToolTab.EXAM.testTag,
+        onClick = onOpenExam,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+    }
+    Row(
+      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      MiniSquareMenuTile(
+        title = "جستجو و بارکد",
+        icon = Icons.Rounded.QrCodeScanner,
+        accentColor = MapnaCyan,
+        testTag = LibraryToolTab.SEARCH.testTag,
+        onClick = onOpenSearch,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+      MiniSquareMenuTile(
+        title = "دستیار هوش مصنوعی",
+        icon = Icons.Rounded.AutoAwesome,
+        accentColor = ChadormaluAmber,
+        testTag = LibraryToolTab.AI_CHAT.testTag,
+        onClick = onOpenAi,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
       )
     }
   }

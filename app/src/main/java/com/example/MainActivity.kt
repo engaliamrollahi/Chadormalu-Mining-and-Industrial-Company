@@ -76,6 +76,7 @@ import com.example.ui.screens.GuideScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.IndustrialComplexScreen
 import com.example.ui.screens.LibraryScreen
+import com.example.ui.screens.LiveWalkthroughScreen
 import com.example.ui.screens.LoginScreen
 import com.example.ui.screens.PowerEstimatorMode
 import com.example.ui.screens.PowerPlantHubScreen
@@ -256,6 +257,8 @@ class MainActivity : ComponentActivity() {
             when {
               dest == null || dest.hasRoute<AppRoute.Home>() ->
                 UiText.superAppTitle(localeCtx) to "مجتمع صنعتی، معدنی و نیروگاهی"
+              dest.hasRoute<AppRoute.LiveWalkthrough>() ->
+                "پیمایش زنده (جهان‌باز ۳بعدی)" to "قدم زدن و رانندگی در نیروگاه‌ها و مجتمع‌های چادرملو"
               dest.hasRoute<AppRoute.Library>() ->
                 "کتابخانه و درختواره تجهیزات" to "کدگذاری دوگانه CH/KKS، آزمون تخصصی، جستجو/بارکد و دستیار AI"
               dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "رفاهی (تچاد، ورزش، بیمه) و سازمانی (ind.chadormalu.ir)"
@@ -374,6 +377,7 @@ class MainActivity : ComponentActivity() {
                         isGuestMode = prefs.isGuestMode,
                         onIndustrialClick = { navController.navigate(AppRoute.IndustrialComplex) },
                         onMiningClick = { navController.navigate(AppRoute.MiningComplex) },
+                        onLiveWalkthroughClick = { navigateToTab(AppRoute.LiveWalkthrough) },
                         onLibraryClick = { navigateToTab(AppRoute.Library) },
                         onSystemsClick = { navigateToTab(AppRoute.Systems) },
                         onGuideClick = { navigateToTab(AppRoute.Guide) },
@@ -387,6 +391,10 @@ class MainActivity : ComponentActivity() {
                         onAiStudioClick = { navController.navigate(AppRoute.AiStudio) },
                         onProfileClick = { navigateToTab(AppRoute.Profile) },
                       )
+                    }
+
+                    composable<AppRoute.LiveWalkthrough> {
+                      LiveWalkthroughScreen()
                     }
 
                     composable<AppRoute.Library> {

@@ -5,19 +5,19 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -33,9 +33,6 @@ import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +63,7 @@ import com.example.model.EquipmentDatasheetRepository
 import com.example.model.TrainingTreeNode
 import com.example.model.TreeEquipmentDetail
 import com.example.ui.components.Cad3dBlueprintViewer
+import com.example.ui.components.MiniSquareMenuTile
 import com.example.ui.components.TrainingSchematicsBoard
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
@@ -75,12 +73,13 @@ import com.example.ui.theme.MapnaCyan
 private enum class EquipmentDetailTab(
   val title: String,
   val icon: ImageVector,
+  val accentColor: Color,
 ) {
-  INTRO("۱. معرفی و نحوه کار", Icons.Rounded.Info),
-  DATASHEET("۲. دیتاشیت و کدگذاری", Icons.Rounded.Description),
-  OPERATION("۳. بهره‌برداری و تریپ", Icons.Rounded.Engineering),
-  SCHEMATICS("۴. نقشه P&ID، الکتریک و ابزاردقیق", Icons.Rounded.Schema),
-  CAD_3D("۵. نقشه سه‌بعدی (CAD)", Icons.Rounded.ViewInAr),
+  INTRO("معرفی و نحوه کار", Icons.Rounded.Info, MapnaCyan),
+  DATASHEET("دیتاشیت و کدگذاری", Icons.Rounded.Description, ChadormaluAmber),
+  OPERATION("بهره‌برداری و تریپ", Icons.Rounded.Engineering, EmeraldEco),
+  SCHEMATICS("نقشه P&ID / SLD", Icons.Rounded.Schema, IronTerracotta),
+  CAD_3D("نقشه سه‌بعدی CAD", Icons.Rounded.ViewInAr, Color(0xFF38BDF8)),
 }
 
 @Composable
@@ -191,31 +190,42 @@ fun TrainingEquipmentDetailPane(
       }
     }
 
-    // 4-Section Pill Bar
-    Row(
-      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    // 5-Section Compact Square Tile Menu (3 + 2 grid — zero horizontal clipping)
+    Column(
+      modifier = Modifier.fillMaxWidth().testTag("tree_detail_tabs_square_grid"),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      EquipmentDetailTab.entries.forEach { tab ->
-        FilterChip(
-          selected = activeTab == tab,
-          onClick = { activeTab = tab },
-          leadingIcon = {
-            Icon(
-              imageVector = tab.icon,
-              contentDescription = null,
-              modifier = Modifier.size(16.dp),
-            )
-          },
-          label = { Text(tab.title, style = MaterialTheme.typography.labelMedium) },
-          colors =
-            FilterChipDefaults.filterChipColors(
-              selectedContainerColor = MaterialTheme.colorScheme.primary,
-              selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-              selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-          modifier = Modifier.minimumInteractiveComponentSize().testTag("tree_detail_tab_${tab.name}"),
-        )
+      Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        EquipmentDetailTab.entries.take(3).forEach { tab ->
+          MiniSquareMenuTile(
+            title = tab.title,
+            icon = tab.icon,
+            accentColor = tab.accentColor,
+            selected = activeTab == tab,
+            testTag = "tree_detail_tab_${tab.name}",
+            onClick = { activeTab = tab },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
+        }
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        EquipmentDetailTab.entries.drop(3).forEach { tab ->
+          MiniSquareMenuTile(
+            title = tab.title,
+            icon = tab.icon,
+            accentColor = tab.accentColor,
+            selected = activeTab == tab,
+            testTag = "tree_detail_tab_${tab.name}",
+            onClick = { activeTab = tab },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
+        }
       }
     }
 

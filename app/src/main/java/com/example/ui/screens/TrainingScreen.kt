@@ -19,13 +19,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ElectricBolt
 import androidx.compose.material.icons.rounded.Engineering
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
 import androidx.compose.material.icons.rounded.School
@@ -280,7 +280,7 @@ fun TrainingScreen(
           horizontalArrangement = Arrangement.spacedBy(12.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(Icons.Rounded.Article, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(26.dp))
+          Icon(Icons.AutoMirrored.Rounded.Article, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(26.dp))
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
               text = "مقالات و پژوهش‌های تخصصی (${TechnicalArticlesRepository.articles.size} مقاله کامل)",
@@ -353,7 +353,7 @@ fun TrainingScreen(
             summary = "مطالعه کامل مقالات علمی پایش روغن، وارنیش، ESD، ISO 4406، ارتعاشات، زنجیره فولاد ایران و احیای مستقیم PERED",
             badgeText = "۱۲ مرجع مقاله",
             imageRes = R.drawable.img_steel_plant,
-            icon = Icons.Rounded.Article,
+            icon = Icons.AutoMirrored.Rounded.Article,
             accentColor = EmeraldEco,
             testTag = TrainingSubSection.ARTICLES.testTag,
           ),
@@ -386,7 +386,7 @@ fun TrainingScreen(
             summary = "جستجوی سریع بین ۱۳۵ اصطلاح نیروگاهی و صنعتی به همراه مثال عملی هوش مصنوعی",
             badgeText = "۱۳۵ اصطلاح",
             imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
-            icon = Icons.Rounded.MenuBook,
+            icon = Icons.AutoMirrored.Rounded.MenuBook,
             accentColor = EmeraldEco,
             testTag = TrainingSubSection.GLOSSARY.testTag,
           ),

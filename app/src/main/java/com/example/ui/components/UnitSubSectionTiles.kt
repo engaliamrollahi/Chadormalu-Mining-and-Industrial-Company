@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -290,3 +291,111 @@ fun CompactSquareSectionCard(
     }
   }
 }
+
+/**
+ * Compact square menu tile used for Library quick tools, equipment-tree path breadcrumbs,
+ * and equipment-detail section selectors — replacing clipped horizontal scroll chip rows
+ * with a clean, symmetrical, tap-friendly 3D tile grid.
+ */
+@Composable
+fun MiniSquareMenuTile(
+  title: String,
+  icon: ImageVector,
+  accentColor: Color,
+  testTag: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  subtitle: String? = null,
+  selected: Boolean = false,
+) {
+  val visual = LocalAppVisualConfig.current
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
+  val interactionSource = remember { MutableInteractionSource() }
+  val baseContainer = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val container =
+    if (selected) accentColor.copy(alpha = 0.22f)
+    else baseContainer
+  val borderColor =
+    if (selected) accentColor
+    else visual.resolvedCardBorder(accentColor).copy(alpha = 0.55f)
+  val titleColor =
+    if (selected) MaterialTheme.colorScheme.onSurface
+    else visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+
+  Card(
+    onClick = onClick,
+    interactionSource = interactionSource,
+    modifier =
+      modifier
+        .minimumInteractiveComponentSize()
+        .springPressScale(interactionSource)
+        .testTag(testTag),
+    shape = RoundedCornerShape(16.dp),
+    colors = CardDefaults.cardColors(containerColor = container),
+    elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) (if (selected) 5.dp else 3.dp) else 1.dp),
+    border = BorderStroke(if (selected) 1.6.dp else 1.dp, borderColor),
+  ) {
+    Column(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .fillMaxHeight()
+          .then(
+            if (!is3d) Modifier
+            else
+              Modifier.drawBehind {
+                drawLine(
+                  color = if (selected) accentColor.copy(alpha = 0.65f) else visual.resolvedBottomLipColor(),
+                  start = Offset(10.dp.toPx(), size.height - 2.dp.toPx()),
+                  end = Offset(size.width - 10.dp.toPx(), size.height - 2.dp.toPx()),
+                  strokeWidth = 3.dp.toPx(),
+                )
+              },
+          )
+          .padding(horizontal = 6.dp, vertical = 10.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+    ) {
+      Surface(
+        shape = RoundedCornerShape(11.dp),
+        color = if (selected) accentColor.copy(alpha = 0.28f) else accentColor.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = if (selected) 0.7f else 0.35f)),
+        modifier = Modifier.size(34.dp),
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          Icon(
+            imageVector = icon,
+            contentDescription = title,
+            tint = accentColor,
+            modifier = Modifier.size(19.dp),
+          )
+        }
+      }
+
+      if (!subtitle.isNullOrBlank()) {
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
+          color = accentColor,
+          fontWeight = FontWeight.SemiBold,
+          textAlign = TextAlign.Center,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.fillMaxWidth(),
+        )
+      }
+
+      Text(
+        text = title,
+        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 15.sp),
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+        color = titleColor,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth(),
+      )
+    }
+  }
+}
+

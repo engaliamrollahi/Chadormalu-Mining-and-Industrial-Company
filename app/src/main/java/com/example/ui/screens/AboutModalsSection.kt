@@ -15,10 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpCenter
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.HelpCenter
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,7 +69,7 @@ internal fun AboutQuickActionRow(
     )
     QuizBlue3DQuickButton(
       title = "سوالات متداول",
-      icon = Icons.Rounded.HelpCenter,
+      icon = Icons.AutoMirrored.Rounded.HelpCenter,
       accent = Color(0xFF34D399),
       onClick = onOpenFaq,
       modifier = Modifier.weight(1f),
@@ -300,9 +300,9 @@ internal fun AboutFaqDialog(onDismiss: () -> Unit) {
       "بخش تب‌ها کجا رفته و چطور بین صفحات جابه‌جا شوم؟" to
         "نوار تب پایین حذف شده است و تمام بخش‌های اصلی (کتابخانه، سامانه‌ها، پروفایل، راهنما، تنظیمات و درباره) مستقیماً در صفحه اصلی به‌صورت منوی مربعی دوتایی قرار دارند؛ با دکمه بازگشت بالای صفحه نیز به خانه برمی‌گردید.",
       "صفحه اول هر واحد صنعتی یا نیروگاهی و کاشی‌های داخلی چگونه نمایش داده می‌شوند؟" to
-        "برای بارگذاری سریع‌تر، فقط دو بخش اصلی صفحه اول (مجتمع صنعتی و معدنی) کارت عکس‌دار دارند و تمامی کاشی‌های دیگر و صفحات داخلی با دو مربع کوچک آیکون و عنوان در کنار هم نمایش داده می‌شوند. صفحه اول هر واحد نیز فقط شامل معرفی و موقعیت مکانی گوگل‌مپ در پایین صفحه است.",
-      "بخش «نمای سه بعدی» سایت‌ها و نقشه‌های مهندسی (CAD 3D) کجا هستند؟" to
-        "در صفحه کتابخانه دکمه «نمای سه بعدی» را بزنید تا هر ۱۳ سایت چادرملو را با ماهواره زنده گوگل‌مپ (زوم تا ساختمان z=21 و زاویه مایل سه‌بعدی)، Google Earth 3D (زاویه ۶۰°) یا رندر هوایی سه‌بعدی آفلاین (زوم ۸×) ببینید. همچنین دکمه «نقشه‌های سه‌بعدی» و تب «۵. نقشه سه‌بعدی (CAD)» داخل هر تجهیز شامل ۱۲ نقشه ایزومتریک خطی مهندسی هستند.",
+        "برای دسترسی راحت‌تر و بدون اسکرول افقی، منوهای خانه، ابزارهای بالای کتابخانه (نمای سه بعدی، نقشه‌ها، آزمون، جستجو و AI)، مسیر درختواره تجهیزات و بخش‌های ۵‌گانه جزئیات هر تجهیز همگی به‌صورت کاشی‌های مربعی آیکون‌دار منظم طراحی شده‌اند. صفحه اول هر واحد نیز فقط شامل معرفی و لوکیشن گوگل‌مپ پایین صفحه است.",
+      "بخش «پیمایش زنده (جهان‌باز ۳بعدی)» و «نمای سه بعدی» کجا هستند؟" to
+        "در صفحه اصلی روی کارت «پیمایش زنده» بزنید تا با آدمک مهندس و جوی‌استیک در نیروگاه سرو، خورشیدی امید، معدن و فولاد قدم بزنید، سوار خودروی گشت شوید، چرخه روز/شب را عوض کنید یا روی «ماهواره زنده گوگل» پیمایش کنید. بخش «نمای سه بعدی» (۱۳ سایت) و ۱۲ نقشه خطی CAD 3D نیز در کتابخانه قرار دارند.",
       "تفاوت مدل‌های رایگان و پولی جمنای و بررسی اشتراک گوگل چگونه است؟" to
         "ChatGPT فعلاً حذف شده و برنامه به‌طور کامل از هوش مصنوعی گوگل (Firebase AI Logic + App Check) استفاده می‌کند. کنار هر مدل وضعیت رایگان یا پولی (پلاس، پرو، اولترا) درج شده است؛ مدل‌های رایگان همیشه فعال‌اند و با ورود با حساب گوگل می‌توانید سطح اشتراک ثبت‌شده روی سرور خود را بررسی کنید.",
       "چطور ظاهر کارت‌ها، فونت و آب‌وهوای پس‌زمینه را عوض کنم؟" to
@@ -318,7 +318,7 @@ internal fun AboutFaqDialog(onDismiss: () -> Unit) {
     textContentColor = Color(0xFFE2E8F0),
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.HelpCenter, contentDescription = null, tint = Color(0xFF34D399))
+        Icon(Icons.AutoMirrored.Rounded.HelpCenter, contentDescription = null, tint = Color(0xFF34D399))
         Text("سوالات متداول", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
       }
     },

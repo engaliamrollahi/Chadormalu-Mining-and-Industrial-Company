@@ -304,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "54.0",
+        appVersion = "57.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -340,21 +340,48 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion54AndGroup5() {
-    val v54 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 54 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 54", v54)
-    assertEquals("54.0", v54!!.versionLabel)
-    assertTrue(v54.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion57AndGroup5() {
+    val v57 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 57 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 57", v57)
+    assertEquals("57.0", v57!!.versionLabel)
+    assertTrue(v57.highlightsFa.isNotEmpty())
     val group5 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 5 }
     assertNotNull("Expected group 5 (versions 51..60)", group5)
-    assertTrue(group5!!.entries.any { it.versionNumber == 54 })
+    assertTrue(group5!!.entries.any { it.versionNumber == 57 })
   }
 
   @Test
-  fun siteView3d_coversAll13FacilitiesWithValidCoordsAndHotspots() {
+  fun liveWalkthrough_coversFourRealLayoutWorldsWithSafeSpawnsAndCollisions() {
+    val worlds = com.example.model.LiveWalkthroughRepository.allWorlds
+    assertEquals(4, worlds.size)
+    assertEquals(4, worlds.map { it.id }.toSet().size)
+    assertTrue(worlds.first { it.id == "walk_ccpp_sarv" }.hasExactAerialMatch)
+    assertTrue(worlds.first { it.id == "walk_solar_omid" }.hasExactAerialMatch)
+
+    worlds.forEach { w ->
+      assertTrue("Structures required for ${w.id}", w.structures.size >= 5)
+      assertTrue("Roads required for ${w.id}", w.roads.isNotEmpty())
+      assertTrue("POIs required for ${w.id}", w.pois.size >= 3)
+      val spawnRes = com.example.model.LiveWalkthroughRepository.resolveCollision(w, w.spawnX, w.spawnY, 7.5f)
+      assertFalse("Player spawn collides in ${w.id}", spawnRes.collided)
+      val vehRes = com.example.model.LiveWalkthroughRepository.resolveCollision(w, w.vehicleSpawnX, w.vehicleSpawnY, 14f)
+      assertFalse("Vehicle spawn collides in ${w.id}", vehRes.collided)
+      val (lat, lng) = com.example.model.LiveWalkthroughRepository.worldToLatLng(w, w.spawnX, w.spawnY)
+      assertTrue("Mapped lat valid in ${w.id}", lat in 25.0..40.0)
+      assertTrue("Mapped lng valid in ${w.id}", lng in 44.0..63.5)
+      val edge = com.example.model.LiveWalkthroughRepository.resolveCollision(w, w.worldHalfWidth + 100f, 0f, 7.5f)
+      assertTrue("Boundary clamp failed in ${w.id}", edge.collided && edge.x <= w.worldHalfWidth)
+    }
+  }
+
+  @Test
+  fun siteView3d_coversAll13FacilitiesWithValidCoordsAndExactRenders() {
     val sites = com.example.model.SiteView3dRepository.allSites
     assertEquals(13, sites.size)
     assertEquals(13, sites.map { it.id }.toSet().size)
+    assertEquals(2, sites.count { it.isExactSatelliteRender })
+    assertTrue(sites.first { it.id == "view3d_ccpp_sarv" }.isExactSatelliteRender)
+    assertTrue(sites.first { it.id == "view3d_solar_omid" }.isExactSatelliteRender)
     com.example.model.SiteView3dCategory.entries.forEach { cat ->
       assertTrue("Missing sites for $cat", sites.any { it.category == cat })
     }
@@ -369,9 +396,18 @@ class ExampleUnitTest {
         assertTrue("yNorm out of bounds on ${site.id}#${h.number}", h.yNorm in 0.05f..0.95f)
         assertTrue("Blank label on ${site.id}#${h.number}", h.labelFa.isNotBlank())
       }
-      val html = com.example.ui.components.SiteView3dHtmlBuilder.buildLiveSatelliteHtml(site, tilt3d = true, tileMode = "google_hybrid")
+      val html =
+        com.example.ui.components.SiteView3dHtmlBuilder.buildLiveSatelliteHtml(
+          site = site,
+          tilt3d = true,
+          tileMode = "google_hybrid",
+          tiltDegrees = 52,
+          bearingDegrees = 120,
+        )
       assertTrue("Leaflet HTML missing maxZoom 21 on ${site.id}", html.contains("maxZoom: 21"))
-      assertTrue("Leaflet HTML missing 3D tilt transform on ${site.id}", html.contains("rotateX(42deg)"))
+      assertTrue("Leaflet HTML missing 3D tilt transform on ${site.id}", html.contains("rotateX(52deg)"))
+      assertTrue("Leaflet HTML missing compass rotation on ${site.id}", html.contains("rotateZ(120deg)"))
+      assertFalse("Live satellite HTML must not render guessed equipment pin class", html.contains("ch-pin"))
     }
   }
 

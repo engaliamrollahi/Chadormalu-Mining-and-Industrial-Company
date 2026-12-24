@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 sealed interface AppRoute {
   @Serializable data object Home : AppRoute
+  @Serializable data object LiveWalkthrough : AppRoute
   @Serializable data object Library : AppRoute
   @Serializable data object Systems : AppRoute
   @Serializable data object Profile : AppRoute

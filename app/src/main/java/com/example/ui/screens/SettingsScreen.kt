@@ -455,7 +455,7 @@ private fun SettingsStudioHeaderCard(
         item {
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Tune,
-            text = if (isEn) "13 3D Views • 12 CAD (v54.0)" else "۱۳ نمای ۳بعدی • ۱۲ CAD (نسخه ۵۴.۰)",
+            text = if (isEn) "Live 3D Walkthrough • v57.0" else "پیمایش زنده ۳بعدی • نسخه ۵۷.۰",
             bgColor = Color(0xFF102A2E),
             borderColor = Color(0xFF14B8A6).copy(alpha = 0.45f),
             tint = Color(0xFF5EEAD4),

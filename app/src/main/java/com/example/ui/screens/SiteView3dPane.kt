@@ -11,7 +11,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,11 +31,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.SatelliteAlt
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material3.Button
@@ -72,7 +73,7 @@ import com.example.model.SiteView3dCategory
 import com.example.model.SiteView3dEntry
 import com.example.model.SiteView3dRepository
 import com.example.ui.components.SiteView3dAerialRenderViewer
-import com.example.ui.components.SiteView3dGoogleEarthWebView
+import com.example.ui.components.SiteView3dInteractiveOrbitView
 import com.example.ui.components.SiteView3dLiveSatelliteView
 import com.example.ui.components.SubSectionBackBar
 import com.example.ui.theme.ChadormaluAmber
@@ -83,7 +84,7 @@ import java.util.Locale
 private enum class View3dMode(val labelFa: String, val testTag: String) {
   SATELLITE_LIVE("ماهواره زنده", "view3d_mode_satellite"),
   AERIAL_RENDER("رندر ۳بعدی (۸×)", "view3d_mode_aerial"),
-  GOOGLE_EARTH("Google Earth 3D", "view3d_mode_earth"),
+  ORBIT_3D("مدار ۳بعدی زنده", "view3d_mode_earth"),
 }
 
 @Composable
@@ -133,7 +134,6 @@ private fun SiteView3dGallery(
     modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("view3d_gallery"),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    // Intro Card
     Surface(
       shape = RoundedCornerShape(18.dp),
       color = Color(0xFF0E2238),
@@ -162,7 +162,7 @@ private fun SiteView3dGallery(
             color = Color.White,
           )
           Text(
-            text = "ماهواره زنده گوگل‌مپ (زوم تا ساختمان z=21)، Google Earth 3D زاویه ۶۰° و رندر هوایی سه‌بعدی آفلاین با زوم ۸×",
+            text = "ماهواره زنده گوگل‌مپ (z=21)، مدار ۳بعدی با شیب و چرخش ۳۶۰° و رندر هوایی سه‌بعدی با زوم ۸×",
             style = MaterialTheme.typography.labelSmall,
             color = Color(0xFFCBD5E1),
           )
@@ -170,7 +170,6 @@ private fun SiteView3dGallery(
       }
     }
 
-    // Category filter chips
     Row(
       modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -195,7 +194,6 @@ private fun SiteView3dGallery(
       }
     }
 
-    // 2-column compact visual card grid
     filteredSites.chunked(2).forEach { rowItems ->
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -291,6 +289,22 @@ private fun SiteView3dGridCard(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
           )
         }
+        if (site.isExactSatelliteRender) {
+          Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = Color(0xFF065F46).copy(alpha = 0.92f),
+            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+              Icon(Icons.Rounded.Verified, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(10.dp))
+              Text("دقیق", style = MaterialTheme.typography.labelSmall, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+          }
+        }
         Row(
           modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 7.dp, vertical = 5.dp),
           verticalAlignment = Alignment.CenterVertically,
@@ -349,7 +363,6 @@ private fun SiteView3dDetail(
   var tileMode by rememberSaveable(site.id) { mutableStateOf("google_hybrid") }
   var tilt3d by rememberSaveable(site.id) { mutableStateOf(false) }
   var selectedHotspot by rememberSaveable(site.id) { mutableIntStateOf(site.hotspots.firstOrNull()?.number ?: 1) }
-  var focusCounter by rememberSaveable(site.id) { mutableIntStateOf(0) }
 
   val coordsText =
     remember(site.id) {
@@ -414,7 +427,7 @@ private fun SiteView3dDetail(
           when (mode) {
             View3dMode.SATELLITE_LIVE -> Icons.Rounded.SatelliteAlt
             View3dMode.AERIAL_RENDER -> Icons.Rounded.ViewInAr
-            View3dMode.GOOGLE_EARTH -> Icons.Rounded.Public
+            View3dMode.ORBIT_3D -> Icons.Rounded.Public
           }
         Surface(
           onClick = { activeModeName = mode.name },
@@ -496,9 +509,28 @@ private fun SiteView3dDetail(
           tileMode = tileMode,
           tilt3d = tilt3d,
           onToggleTilt3d = { tilt3d = !tilt3d },
-          focusRequest = if (focusCounter > 0) selectedHotspot to focusCounter else null,
           modifier = Modifier.height(340.dp),
         )
+
+        // Honest note about center marker accuracy
+        Surface(
+          shape = RoundedCornerShape(10.dp),
+          color = Color(0xFF10243A),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            Icon(Icons.Rounded.Info, contentDescription = null, tint = Color(0xFF7DD3FC), modifier = Modifier.size(15.dp))
+            Text(
+              text = "نقطه نارنجی مرکز ثبت‌شده سایت است؛ برای جلوگیری از خطای مکان‌یابی روی تجهیزات، نشانگرهای تخمینی حذف شده‌اند.",
+              style = MaterialTheme.typography.labelSmall,
+              color = Color(0xFFCBD5E1),
+            )
+          }
+        }
       }
 
       View3dMode.AERIAL_RENDER -> {
@@ -509,15 +541,12 @@ private fun SiteView3dDetail(
         )
       }
 
-      View3dMode.GOOGLE_EARTH -> {
-        SiteView3dGoogleEarthWebView(
-          site = site,
-          modifier = Modifier.height(340.dp),
-        )
+      View3dMode.ORBIT_3D -> {
+        SiteView3dInteractiveOrbitView(site = site)
       }
     }
 
-    // External Launch Buttons (Google Earth & Google Maps)
+    // External Launch Buttons (Short clean labels — zero truncation!)
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -530,7 +559,7 @@ private fun SiteView3dDetail(
       ) {
         Icon(Icons.Rounded.Public, contentDescription = null, modifier = Modifier.size(17.dp))
         Spacer(Modifier.width(5.dp))
-        Text("باز کردن در Google Earth", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("Google Earth", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
       }
       OutlinedButton(
         onClick = { openExternalUrl(context, site.googleMapsSatelliteUrl, "Google Maps") },
@@ -546,9 +575,12 @@ private fun SiteView3dDetail(
       }
     }
 
-    // Interactive Building / Zone Hotspots List
+    // Honest Landmarks / Technical Zones List
     Text(
-      text = "نقاط و ساختمان‌های کلیدی سایت (${site.hotspots.size})",
+      text =
+        if (site.isExactSatelliteRender && activeMode == View3dMode.AERIAL_RENDER)
+          "نشانه‌های واقعی روی رندر سه‌بعدی (${site.hotspots.size})"
+        else "بخش‌های اصلی سایت (${site.hotspots.size})",
       style = MaterialTheme.typography.titleSmall,
       fontWeight = FontWeight.Bold,
       color = Color.White,
@@ -557,11 +589,13 @@ private fun SiteView3dDetail(
 
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
       site.hotspots.forEach { h ->
-        val isSelected = h.number == selectedHotspot
+        val isSelected = site.isExactSatelliteRender && activeMode == View3dMode.AERIAL_RENDER && h.number == selectedHotspot
         Surface(
           onClick = {
             selectedHotspot = h.number
-            focusCounter++
+            if (site.isExactSatelliteRender && activeMode != View3dMode.AERIAL_RENDER) {
+              activeModeName = View3dMode.AERIAL_RENDER.name
+            }
           },
           shape = RoundedCornerShape(14.dp),
           color = if (isSelected) site.accentColor.copy(alpha = 0.18f) else Color(0xFF0E2034),
@@ -591,9 +625,6 @@ private fun SiteView3dDetail(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
               Text(h.labelFa, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
               Text(h.detail, style = MaterialTheme.typography.bodySmall, color = Color(0xFFCBD5E1))
-            }
-            if (activeMode == View3dMode.SATELLITE_LIVE) {
-              Icon(Icons.Rounded.ZoomIn, contentDescription = "پرواز به نقطه", tint = if (isSelected) site.accentColor else Color(0xFF64748B), modifier = Modifier.size(18.dp))
             }
           }
         }

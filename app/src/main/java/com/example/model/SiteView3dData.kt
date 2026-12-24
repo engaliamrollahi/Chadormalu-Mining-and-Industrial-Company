@@ -24,13 +24,16 @@ data class Site3dHotspot(
   val number: Int,
   val labelFa: String,
   val detail: String,
-  /** Normalized horizontal coordinate [0f..1f] on the 3D oblique aerial render. */
+  /**
+   * Normalized horizontal coordinate [0f..1f] on the exact satellite-matched 3D aerial render.
+   * Only rendered as a pin when [SiteView3dEntry.isExactSatelliteRender] is true.
+   */
   val xNorm: Float,
-  /** Normalized vertical coordinate [0f..1f] on the 3D oblique aerial render. */
+  /**
+   * Normalized vertical coordinate [0f..1f] on the exact satellite-matched 3D aerial render.
+   * Only rendered as a pin when [SiteView3dEntry.isExactSatelliteRender] is true.
+   */
   val yNorm: Float,
-  /** Real lat/lng offset in degrees relative to the site center for live satellite marker. */
-  val latOffset: Double = 0.0,
-  val lngOffset: Double = 0.0,
 )
 
 data class SiteView3dEntry(
@@ -41,9 +44,11 @@ data class SiteView3dEntry(
   val category: SiteView3dCategory,
   val mapPin: GoogleMapPin,
   @DrawableRes val aerialRenderRes: Int,
-  val defaultZoom: Int = 18,
+  val defaultZoom: Int = 17,
   val accentColor: Color,
   val hotspots: List<Site3dHotspot>,
+  /** True only when [aerialRenderRes] was generated directly from the real Google Maps satellite view. */
+  val isExactSatelliteRender: Boolean = false,
 ) {
   /** Close-up tilted 3D Google Earth Web URL centered on the site (~420m distance, 60° tilt). */
   val googleEarth3dUrl: String
@@ -55,12 +60,12 @@ data class SiteView3dEntry(
         mapPin.longitude,
       )
 
-  /** Deep close-up Google Maps satellite view URL (zoom 20, satellite layer). */
+  /** Deep close-up Google Maps satellite view URL (zoom 19, satellite layer). */
   val googleMapsSatelliteUrl: String
     get() =
       String.format(
         Locale.US,
-        "https://www.google.com/maps/@%.6f,%.6f,20z/data=!3m1!1e3",
+        "https://www.google.com/maps/@%.6f,%.6f,19z/data=!3m1!1e3",
         mapPin.latitude,
         mapPin.longitude,
       )
@@ -68,50 +73,60 @@ data class SiteView3dEntry(
 
 object SiteView3dRepository {
 
-  private val ccppHotspots =
+  // Measured directly against img_aerial3d_sarv_exact_1798137999654 (based on real Google Maps satellite view)
+  private val sarvExactHotspots =
     listOf(
-      Site3dHotspot(1, "سالن توربین‌های گاز و ژنراتور", "واحدهای گازی G11/G12 و G21/G22 زیمنس SGT5-2000E (V94.2)", 0.31f, 0.44f, 0.0005, -0.0004),
-      Site3dHotspot(2, "بویلرهای بازیاب حرارت (HRSG) و دودکش‌ها", "بازیابی گاز اگزوز ۵۴۱°C و تولید بخار دوفشاره HP/LP", 0.44f, 0.35f, 0.0003, 0.0001),
-      Site3dHotspot(3, "کندانسور هوایی (A-Frame ACC)", "تقطیر خشک بخار ۴ استریتی بدون مصرف آب برج تر در اقلیم کویر", 0.59f, 0.50f, -0.0003, 0.0004),
-      Site3dHotspot(4, "پست و کلیدخانه ۴۰۰/۲۳۰kV", "ترانس‌های افزاینده GSU، گانتری‌ها و بریکرهای SF6", 0.78f, 0.60f, -0.0007, 0.0008),
-      Site3dHotspot(5, "مخازن سوخت مایع (گازوئیل) و اسکید گاز", "پشتیبانی دوگانه‌سوز زمستانی و ایستگاه تقلیل فشار", 0.17f, 0.39f, 0.0008, -0.0009),
-      Site3dHotspot(6, "ساختمان اداری، کنترل مرکزی و کارگاه‌ها", "اتاق فرمان DCS، سالن آموزش و پایش شبانه‌روزی", 0.27f, 0.62f, -0.0005, -0.0006),
+      Site3dHotspot(1, "مخازن استوانه‌ای بزرگ ذخیره (سوخت/آب)", "دو مخزن دایره‌ای بزرگ داخل محوطه حوضچه حفاظتی جنوب‌غربی", 0.36f, 0.56f),
+      Site3dHotspot(2, "کریدور و جاده اصلی دسترسی نیروگاه", "محور ارتباطی مستقیم بین محوطه نیروگاه سرو و نیروگاه خورشیدی همجوار", 0.65f, 0.48f),
+      Site3dHotspot(3, "ساختمان‌های صنعتی و سوله آبی شمال‌غربی", "سوله‌ها، پایه‌های تجهیزات و بخش‌های تأسیساتی ضلع شمال‌غربی سایت", 0.25f, 0.16f),
+      Site3dHotspot(4, "محوطه کارگاه و تجهیزات جنوب‌شرقی", "انبار، پارکینگ ماشین‌آلات و ساختمان‌های پشتیبانی مجاور جاده", 0.80f, 0.72f),
+      Site3dHotspot(5, "آرایه نیروگاه خورشیدی همجوار (امید)", "ادامه ردیف پنل‌های فتوولتائیک در ضلع شمال‌شرقی آن سوی جاده", 0.88f, 0.15f),
     )
 
-  private val solarHotspots =
+  // Measured directly against img_aerial3d_omid_exact_1798137999026 (based on real Google Maps satellite view)
+  private val omidExactHotspots =
     listOf(
-      Site3dHotspot(1, "آرایه بلوک‌های فتوولتائیک (PV)", "چیدمان ردیفی پنل‌های خورشیدی با جاده‌های سرویس شستشو", 0.41f, 0.37f, 0.0004, -0.0004),
-      Site3dHotspot(2, "پست‌های کمپکت ۲۵۰۰kVA", "تبدیل ولتاژ ۴۰۰V خروجی ACCBها به شبکه ۲۰kV", 0.39f, 0.76f, -0.0005, -0.0003),
-      Site3dHotspot(3, "اتاق کنترل و ساختمان بهره‌برداری", "تابلوهای RTU، دیتالاگرهای Meteo و فیبرنوری", 0.72f, 0.46f, 0.0002, 0.0006),
-      Site3dHotspot(4, "دکل هواشناسی و پایش باد Lufft", "ثبت برخط سرعت باد (قفل ۵۵°)، تابش و بارش", 0.63f, 0.42f, 0.0003, 0.0004),
-      Site3dHotspot(5, "جاده محیطی، فنس حفاظتی و پست خروجی", "دسترسی ایمن ربات سولارواش و اتصال به شبکه", 0.85f, 0.44f, -0.0001, 0.0009),
+      Site3dHotspot(1, "آرایه بلوک‌های فتوولتائیک (PV)", "ردیف‌های متراکم پنل‌های خورشیدی با جهت شمالی-جنوبی در نیمه شرقی سایت", 0.62f, 0.31f),
+      Site3dHotspot(2, "ردیف تجهیزات برق و اینورتر/کمپکت", "مجموعه واحدهای سفیدرنگ تبدیل و توزیع در ضلع شمال‌غربی محوطه حصارکشی‌شده", 0.21f, 0.48f),
+      Site3dHotspot(3, "ساختمان‌های کنترل و بهره‌برداری", "ساختمان‌های بژرنگ اتاق فرمان، تابلوهای RTU و دیتالاگر هواشناسی", 0.39f, 0.48f),
+      Site3dHotspot(4, "سوله آبی‌رنگ کارگاه و پشتیبانی", "ساختمان پشتیبانی با سقف آبی در داخل حیاط عملیاتی ضلع غربی", 0.40f, 0.59f),
+      Site3dHotspot(5, "جاده خمیده دسترسی و سرویس پنل‌ها", "مسیر ارتباطی اصلی ورود به محوطه و تردد ربات سولارواش", 0.65f, 0.63f),
     )
 
-  private val miningHotspots =
+  private val solarOverviewItems =
     listOf(
-      Site3dHotspot(1, "پیت روباز معدن سنگ‌آهن", "استخراج پله‌ای مگنتیت و هماتیت با ناوگان ماشین‌آلات سنگین", 0.33f, 0.52f, -0.0005, -0.0010),
-      Site3dHotspot(2, "سنگ‌شکن اولیه و نوارنقاله اصلی", "خردایش اولیه سنگ معدن و انتقال پیوسته به کارخانه", 0.44f, 0.68f, -0.0009, 0.0001),
-      Site3dHotspot(3, "سالن‌های تغلیظ و آسیاب‌های SAG/Ball", "تولید بیش از ۱۰ میلیون تن کنسانتره در سال", 0.77f, 0.42f, 0.0005, 0.0008),
-      Site3dHotspot(4, "تیکنرهای دایره‌ای بازیافت آب", "ته‌نشینی باطله و بازگردانی حداکثری آب به مدار تولید", 0.78f, 0.64f, -0.0002, 0.0009),
-      Site3dHotspot(5, "گنبد ذخیره و سد باطله", "انبارش کنسانتره و مدیریت زیست‌محیطی باطله", 0.66f, 0.25f, 0.0010, 0.0004),
+      Site3dHotspot(1, "آرایه بلوک‌های فتوولتائیک (PV)", "چیدمان ردیفی پنل‌های خورشیدی با جاده‌های سرویس شستشو", 0.41f, 0.37f),
+      Site3dHotspot(2, "پست‌های کمپکت ۲۵۰۰kVA", "تبدیل ولتاژ ۴۰۰V خروجی ACCBها به شبکه ۲۰kV", 0.39f, 0.72f),
+      Site3dHotspot(3, "اتاق کنترل و ساختمان بهره‌برداری", "تابلوهای RTU، دیتالاگرهای Meteo و فیبرنوری", 0.72f, 0.46f),
+      Site3dHotspot(4, "دکل هواشناسی و پایش باد Lufft", "ثبت برخط سرعت باد (قفل ۵۵°)، تابش و بارش", 0.63f, 0.42f),
+      Site3dHotspot(5, "جاده محیطی، فنس حفاظتی و پست خروجی", "دسترسی ایمن ربات سولارواش و اتصال به شبکه", 0.85f, 0.44f),
     )
 
-  private val pelletDriHotspots =
+  private val miningOverviewItems =
     listOf(
-      Site3dHotspot(1, "برج کوره احیای مستقیم (MIDREX)", "کوره شفت تولید آهن اسفنجی با فلزشدگی بالای ۹۲٪", 0.50f, 0.44f, 0.0003, 0.0000),
-      Site3dHotspot(2, "سالن‌های پخت و گندله‌سازی اردکان", "دیسک‌های گندله‌ساز و کوره پخت تراولینگ گریت", 0.66f, 0.38f, 0.0006, 0.0005),
-      Site3dHotspot(3, "دپوهای کنسانتره و گندله پخته", "انبارش ماده اولیه با پل‌های نوارنقاله هوایی", 0.22f, 0.39f, 0.0004, -0.0008),
-      Site3dHotspot(4, "مخازن آب و تیکنرهای فرآیندی", "مدار بسته خنک‌کاری و صرفه‌جویی آب صنعتی", 0.80f, 0.56f, -0.0004, 0.0009),
-      Site3dHotspot(5, "ساختمان‌های پشتیبانی و راه دسترسی ریلی", "تخلیه واگن‌ها، آزمایشگاه کنترل کیفیت و ارسال محصول", 0.30f, 0.74f, -0.0007, -0.0005),
+      Site3dHotspot(1, "پیت روباز معدن سنگ‌آهن", "استخراج پله‌ای مگنتیت و هماتیت با ناوگان ماشین‌آلات سنگین", 0.33f, 0.52f),
+      Site3dHotspot(2, "سنگ‌شکن اولیه و نوارنقاله اصلی", "خردایش اولیه سنگ معدن و انتقال پیوسته به کارخانه", 0.44f, 0.68f),
+      Site3dHotspot(3, "سالن‌های تغلیظ و آسیاب‌های SAG/Ball", "تولید بیش از ۱۰ میلیون تن کنسانتره در سال", 0.77f, 0.42f),
+      Site3dHotspot(4, "تیکنرهای دایره‌ای بازیافت آب", "ته‌نشینی باطله و بازگردانی حداکثری آب به مدار تولید", 0.78f, 0.64f),
+      Site3dHotspot(5, "گنبد ذخیره و سد باطله", "انبارش کنسانتره و مدیریت زیست‌محیطی باطله", 0.66f, 0.25f),
     )
 
-  private val steelSubstationHotspots =
+  private val pelletDriOverviewItems =
     listOf(
-      Site3dHotspot(1, "سالن اصلی ذوب قوس الکتریکی (EAF) و ریخته‌گری", "تولید شمش بیلت و بلوم با کوره پاتیلی LF و CCM", 0.46f, 0.30f, 0.0006, -0.0002),
-      Site3dHotspot(2, "سیلوهای غبارگیر صنعتی (Baghouse)", "جمع‌آوری غبار و کنترل آلایندگی ذوب فولاد", 0.64f, 0.34f, 0.0004, 0.0003),
-      Site3dHotspot(3, "محوطه ذخیره قراضه و شارژ", "تغذیه مستقیم آهن اسفنجی و قراضه با جرثقیل‌های دروازه‌ای", 0.16f, 0.36f, 0.0005, -0.0009),
-      Site3dHotspot(4, "پست فشارقوی ۴۰۰/۲۳۰kV و ترانس‌ها", "تغذیه مطمئن کوره‌های قوس و تبادل توان با شبکه سراسری", 0.72f, 0.66f, -0.0006, 0.0006),
-      Site3dHotspot(5, "خطوط انتقال و دکل‌های خروج توان", "اتصال مستقیم بین نیروگاه سرو و شهرک فولادی اردکان", 0.36f, 0.78f, -0.0008, -0.0004),
+      Site3dHotspot(1, "برج کوره احیای مستقیم (MIDREX)", "کوره شفت تولید آهن اسفنجی با فلزشدگی بالای ۹۲٪", 0.50f, 0.44f),
+      Site3dHotspot(2, "سالن‌های پخت و گندله‌سازی اردکان", "دیسک‌های گندله‌ساز و کوره پخت تراولینگ گریت", 0.66f, 0.38f),
+      Site3dHotspot(3, "دپوهای کنسانتره و گندله پخته", "انبارش ماده اولیه با پل‌های نوارنقاله هوایی", 0.22f, 0.39f),
+      Site3dHotspot(4, "مخازن آب و تیکنرهای فرآیندی", "مدار بسته خنک‌کاری و صرفه‌جویی آب صنعتی", 0.80f, 0.56f),
+      Site3dHotspot(5, "ساختمان‌های پشتیبانی و راه دسترسی ریلی", "تخلیه واگن‌ها، آزمایشگاه کنترل کیفیت و ارسال محصول", 0.30f, 0.74f),
+    )
+
+  private val steelSubstationOverviewItems =
+    listOf(
+      Site3dHotspot(1, "سالن اصلی ذوب قوس الکتریکی (EAF) و ریخته‌گری", "تولید شمش بیلت و بلوم با کوره پاتیلی LF و CCM", 0.46f, 0.30f),
+      Site3dHotspot(2, "سیلوهای غبارگیر صنعتی (Baghouse)", "جمع‌آوری غبار و کنترل آلایندگی ذوب فولاد", 0.64f, 0.34f),
+      Site3dHotspot(3, "محوطه ذخیره قراضه و شارژ", "تغذیه مستقیم آهن اسفنجی و قراضه با جرثقیل‌های دروازه‌ای", 0.16f, 0.36f),
+      Site3dHotspot(4, "پست فشارقوی ۴۰۰/۲۳۰kV و ترانس‌ها", "تغذیه مطمئن کوره‌های قوس و تبادل توان با شبکه سراسری", 0.72f, 0.66f),
+      Site3dHotspot(5, "خطوط انتقال و دکل‌های خروج توان", "اتصال مستقیم بین نیروگاه سرو و شهرک فولادی اردکان", 0.36f, 0.78f),
     )
 
   val allSites: List<SiteView3dEntry> by lazy {
@@ -123,10 +138,11 @@ object SiteView3dRepository {
         badgeText = "۴۹۲ MW",
         category = SiteView3dCategory.POWER_PLANTS,
         mapPin = IndustrialCompaniesRepository.sarvCcppPin,
-        aerialRenderRes = R.drawable.img_aerial3d_ccpp_sarv_1798061712136,
-        defaultZoom = 18,
+        aerialRenderRes = R.drawable.img_aerial3d_sarv_exact_1798137999654,
+        defaultZoom = 17,
         accentColor = MapnaCyan,
-        hotspots = ccppHotspots,
+        hotspots = sarvExactHotspots,
+        isExactSatelliteRender = true,
       ),
       SiteView3dEntry(
         id = "view3d_solar_omid",
@@ -135,10 +151,11 @@ object SiteView3dRepository {
         badgeText = "۱۰ MW",
         category = SiteView3dCategory.POWER_PLANTS,
         mapPin = SolarPlantsPortfolioRepository.omidMapPin,
-        aerialRenderRes = R.drawable.img_aerial3d_solar_omid_1798061713119,
-        defaultZoom = 18,
+        aerialRenderRes = R.drawable.img_aerial3d_omid_exact_1798137999026,
+        defaultZoom = 17,
         accentColor = SolarSunGold,
-        hotspots = solarHotspots,
+        hotspots = omidExactHotspots,
+        isExactSatelliteRender = true,
       ),
       SiteView3dEntry(
         id = "view3d_solar_parto",
@@ -148,9 +165,10 @@ object SiteView3dRepository {
         category = SiteView3dCategory.POWER_PLANTS,
         mapPin = SolarPlantsPortfolioRepository.partoMapPin,
         aerialRenderRes = R.drawable.img_aerial3d_solar_omid_1798061713119,
-        defaultZoom = 18,
+        defaultZoom = 17,
         accentColor = MapnaCyan,
-        hotspots = solarHotspots,
+        hotspots = solarOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_solar_bahabad",
@@ -160,9 +178,10 @@ object SiteView3dRepository {
         category = SiteView3dCategory.POWER_PLANTS,
         mapPin = SolarPlantsPortfolioRepository.bahabadMapPin,
         aerialRenderRes = R.drawable.img_aerial3d_solar_omid_1798061713119,
-        defaultZoom = 18,
+        defaultZoom = 17,
         accentColor = EmeraldEco,
-        hotspots = solarHotspots,
+        hotspots = solarOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_solar_khezrabad",
@@ -172,9 +191,10 @@ object SiteView3dRepository {
         category = SiteView3dCategory.POWER_PLANTS,
         mapPin = SolarPlantsPortfolioRepository.khezrabadMapPin,
         aerialRenderRes = R.drawable.img_aerial3d_solar_omid_1798061713119,
-        defaultZoom = 17,
+        defaultZoom = 16,
         accentColor = IronTerracotta,
-        hotspots = solarHotspots,
+        hotspots = solarOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_arfa_substation",
@@ -191,9 +211,10 @@ object SiteView3dRepository {
             longitude = 53.7295,
           ),
         aerialRenderRes = R.drawable.img_aerial3d_steel_substation_1798061715806,
-        defaultZoom = 19,
+        defaultZoom = 18,
         accentColor = MapnaCyan,
-        hotspots = steelSubstationHotspots,
+        hotspots = steelSubstationOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_pelletizing",
@@ -210,9 +231,10 @@ object SiteView3dRepository {
             longitude = 53.7220,
           ),
         aerialRenderRes = R.drawable.img_aerial3d_pellet_dri_1798061715440,
-        defaultZoom = 18,
+        defaultZoom = 17,
         accentColor = EmeraldEco,
-        hotspots = pelletDriHotspots,
+        hotspots = pelletDriOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_chadormalu_steel",
@@ -229,9 +251,10 @@ object SiteView3dRepository {
             longitude = 53.7240,
           ),
         aerialRenderRes = R.drawable.img_aerial3d_steel_substation_1798061715806,
-        defaultZoom = 18,
+        defaultZoom = 17,
         accentColor = IronTerracotta,
-        hotspots = steelSubstationHotspots,
+        hotspots = steelSubstationOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_ghadir_dri",
@@ -248,9 +271,10 @@ object SiteView3dRepository {
             longitude = 53.7195,
           ),
         aerialRenderRes = R.drawable.img_aerial3d_pellet_dri_1798061715440,
-        defaultZoom = 18,
+        defaultZoom = 17,
         accentColor = EmeraldEco,
-        hotspots = pelletDriHotspots,
+        hotspots = pelletDriOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_arfa_steel",
@@ -267,9 +291,10 @@ object SiteView3dRepository {
             longitude = 53.7130,
           ),
         aerialRenderRes = R.drawable.img_aerial3d_steel_substation_1798061715806,
-        defaultZoom = 18,
+        defaultZoom = 17,
         accentColor = ChadormaluAmber,
-        hotspots = steelSubstationHotspots,
+        hotspots = steelSubstationOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_cpg_pars",
@@ -286,9 +311,10 @@ object SiteView3dRepository {
             longitude = 53.7280,
           ),
         aerialRenderRes = R.drawable.img_aerial3d_solar_omid_1798061713119,
-        defaultZoom = 19,
+        defaultZoom = 17,
         accentColor = SolarSunGold,
-        hotspots = solarHotspots,
+        hotspots = solarOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_mining_complex",
@@ -298,9 +324,10 @@ object SiteView3dRepository {
         category = SiteView3dCategory.MINING,
         mapPin = IndustrialCompaniesRepository.miningComplexPin,
         aerialRenderRes = R.drawable.img_aerial3d_mining_complex_1798061713306,
-        defaultZoom = 16,
+        defaultZoom = 15,
         accentColor = ChadormaluAmber,
-        hotspots = miningHotspots,
+        hotspots = miningOverviewItems,
+        isExactSatelliteRender = false,
       ),
       SiteView3dEntry(
         id = "view3d_sarmad_abarkuh",
@@ -317,9 +344,10 @@ object SiteView3dRepository {
             longitude = 53.2650,
           ),
         aerialRenderRes = R.drawable.img_aerial3d_steel_substation_1798061715806,
-        defaultZoom = 17,
+        defaultZoom = 16,
         accentColor = IronTerracotta,
-        hotspots = steelSubstationHotspots,
+        hotspots = steelSubstationOverviewItems,
+        isExactSatelliteRender = false,
       ),
     )
   }
