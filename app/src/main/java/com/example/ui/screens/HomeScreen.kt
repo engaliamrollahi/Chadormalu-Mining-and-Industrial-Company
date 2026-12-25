@@ -4,12 +4,14 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Factory
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Landscape
@@ -157,7 +158,7 @@ fun HomeScreen(
     ) {
       // Top Quick Menu: Profile, Guide, Settings & About
       Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         topBarTiles.forEach { tile ->
@@ -169,7 +170,7 @@ fun HomeScreen(
             testTag = tile.testTag,
             subtitle = if (tile.showLock) "قفل" else null,
             onClick = { triggerHaptic(); tile.onClick() },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
           )
         }
       }
@@ -248,14 +249,6 @@ fun HomeScreen(
             )
           }
         }
-      }
-
-      // Section 2: Portal (unlocked for everyone; Systems & 3D Walkthrough live inside Profile)
-      StaggeredEntrance(index = 2) {
-        PortalHomeBanner(
-          title = UiText.tabLibrary(localeCtx),
-          onClick = { triggerHaptic(); onLibraryClick() },
-        )
       }
     }
   }
@@ -360,86 +353,6 @@ private fun DivisionCard(
           Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = actionColor, modifier = Modifier.size(17.dp))
         }
       }
-    }
-  }
-}
-
-@Composable
-private fun PortalHomeBanner(
-  title: String,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val visual = LocalAppVisualConfig.current
-  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
-  val interactionSource = remember { MutableInteractionSource() }
-  val accent = Color(0xFFF59E0B)
-  Card(
-    onClick = onClick,
-    interactionSource = interactionSource,
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .springPressScale(interactionSource)
-        .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
-        .testTag("nav_tab_library"),
-    shape = RoundedCornerShape(visual.cornerRadius),
-    colors = CardDefaults.cardColors(containerColor = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)),
-    elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) 6.dp else 2.dp),
-    border = BorderStroke(if (is3d) 1.4.dp else 1.dp, accent.copy(alpha = 0.72f)),
-  ) {
-    Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .background(
-            Brush.horizontalGradient(
-              listOf(
-                Color(0xFFD97706).copy(alpha = 0.25f),
-                Color(0xFF0E7490).copy(alpha = 0.16f),
-                Color.Transparent,
-              ),
-            ),
-          )
-          .padding(horizontal = 14.dp, vertical = 14.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = accent.copy(alpha = 0.22f),
-        border = BorderStroke(1.2.dp, accent.copy(alpha = 0.65f)),
-        modifier = Modifier.size(52.dp),
-      ) {
-        Box(contentAlignment = Alignment.Center) {
-          Icon(
-            imageVector = Icons.Rounded.AutoStories,
-            contentDescription = title,
-            tint = Color(0xFFFBBF24),
-            modifier = Modifier.size(28.dp),
-          )
-        }
-      }
-      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-          text = title,
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
-          color = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface),
-        )
-        Text(
-          text = "درختواره تجهیزات CH/KKS، نمای سه‌بعدی ۱۳ سایت، نقشه‌های CAD 3D، آزمون، جستجو و AI",
-          style = MaterialTheme.typography.bodySmall,
-          color = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant),
-          maxLines = 2,
-        )
-      }
-      Icon(
-        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-        contentDescription = null,
-        tint = Color(0xFFFBBF24),
-        modifier = Modifier.size(20.dp),
-      )
     }
   }
 }

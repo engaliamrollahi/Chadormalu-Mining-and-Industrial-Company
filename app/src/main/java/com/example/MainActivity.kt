@@ -54,8 +54,11 @@ import com.example.ai.configureAppCheck
 import com.example.audio.SfxEventType
 import com.example.audio.SoundMusicEngine
 import com.example.data.AnimationLevel
+import com.example.data.AppLanguage
 import com.example.data.FirebaseSyncRepository
 import com.example.data.ThemeMode
+import com.example.ui.components.GlobalMenuOverlay
+import com.example.ui.components.GlobalSearchOverlay
 import com.example.i18n.AppLocaleContext
 import com.example.i18n.LocalAppLocale
 import com.example.i18n.UiText
@@ -225,8 +228,10 @@ class MainActivity : ComponentActivity() {
           val backStackEntry by navController.currentBackStackEntryAsState()
           val dest = backStackEntry?.destination
           val isHome = dest == null || dest.hasRoute<AppRoute.Home>()
+          var showGlobalMenu by rememberSaveable { mutableStateOf(false) }
+          var showGlobalSearch by rememberSaveable { mutableStateOf(false) }
 
-          BackHandler(enabled = isHome) {
+          BackHandler(enabled = isHome && !showGlobalMenu && !showGlobalSearch) {
             if (prefs.confirmBeforeExit) showExitConfirm = true else finish()
           }
 
@@ -256,11 +261,11 @@ class MainActivity : ComponentActivity() {
           val (topTitle, topSubtitle) =
             when {
               dest == null || dest.hasRoute<AppRoute.Home>() ->
-                "مجتمع صنعتی، معدنی و نیروگاهی چادرملو" to "کچاد • یزد، اردکان و ابرکوه"
+                "چادرملو" to "مجتمع معدنی و صنعتی • کچاد"
               dest.hasRoute<AppRoute.LiveWalkthrough>() ->
                 "پیمایش زنده (جهان‌باز ۳بعدی)" to "قدم زدن و رانندگی در نیروگاه‌ها و مجتمع‌های چادرملو"
               dest.hasRoute<AppRoute.Library>() ->
-                "پورتال و درختواره تجهیزات" to "کدگذاری دوگانه CH/KKS، آزمون تخصصی، جستجو/بارکد و دستیار AI"
+                "پورتال (کتابخانه)" to "درختواره CH/KKS، نمای ۳بعدی، CAD 3D، آزمون و AI"
               dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "رفاهی (تچاد، ورزش، بیمه) و سازمانی (ind.chadormalu.ir)"
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment
@@ -347,6 +352,13 @@ class MainActivity : ComponentActivity() {
                       isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
                       onToggleBookmark = activeUnitId?.let { unitId -> { appViewModel.toggleBookmark(unitId) } },
                       showAboutAccentBadge = dest?.hasRoute<AppRoute.About>() == true,
+                      isDarkTheme = isDarkTheme,
+                      versionName = BuildConfig.VERSION_NAME,
+                      onSearchClick = { showGlobalSearch = true },
+                      onToggleTheme = {
+                        appViewModel.setThemeMode(if (isDarkTheme) ThemeMode.LIGHT else ThemeMode.DARK)
+                      },
+                      onMenuClick = { showGlobalMenu = true },
                       hudContent = null,
                     )
                   }
@@ -453,6 +465,7 @@ class MainActivity : ComponentActivity() {
                         onOpenAchievementsHall = { navController.navigate(AppRoute.AchievementsHall) },
                         onOpenLiveWalkthrough = { navController.navigate(AppRoute.LiveWalkthrough) },
                         onOpenSystems = { navController.navigate(AppRoute.Systems) },
+                        onOpenLibrary = { navController.navigate(AppRoute.Library) },
                         isGuestLocked = prefs.isGuestMode,
                         initialNationalCode = prefs.personnelNationalCode,
                         initialPhoneNumber = prefs.personnelPhoneNumber,
@@ -637,6 +650,43 @@ class MainActivity : ComponentActivity() {
                   )
                   }
               }
+              GlobalMenuOverlay(
+                visible = showGlobalMenu && !isLiveWalkthrough,
+                isDarkTheme = isDarkTheme,
+                isEn = prefs.language == AppLanguage.ENGLISH,
+                isGuestMode = prefs.isGuestMode,
+                onDismiss = { showGlobalMenu = false },
+                onNavigate = { targetRoute ->
+                  when (targetRoute) {
+                    AppRoute.Home,
+                    AppRoute.Profile,
+                    AppRoute.Guide,
+                    AppRoute.Settings,
+                    AppRoute.About,
+                    AppRoute.AiStudio -> navigateToTab(targetRoute)
+                    else -> navController.navigate(targetRoute)
+                  }
+                },
+                onToggleTheme = {
+                  appViewModel.setThemeMode(if (isDarkTheme) ThemeMode.LIGHT else ThemeMode.DARK)
+                },
+                onToggleLanguage = {
+                  val nextLang =
+                    if (prefs.language == AppLanguage.ENGLISH) AppLanguage.PERSIAN_FORMAL
+                    else AppLanguage.ENGLISH
+                  appViewModel.setLanguage(nextLang)
+                },
+              )
+              GlobalSearchOverlay(
+                visible = showGlobalSearch && !isLiveWalkthrough,
+                isEn = prefs.language == AppLanguage.ENGLISH,
+                onDismiss = { showGlobalSearch = false },
+                onSelectRoute = { targetRoute ->
+                  if (targetRoute == AppRoute.Home) navigateToTab(AppRoute.Home)
+                  else navController.navigate(targetRoute)
+                },
+                onAskAi = { navController.navigate(AppRoute.AiStudio) },
+              )
             }
             CelebrationConfettiOverlay(
               event = activeCelebration,

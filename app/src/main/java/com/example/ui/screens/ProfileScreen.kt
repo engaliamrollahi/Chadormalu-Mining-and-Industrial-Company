@@ -8,9 +8,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CloudUpload
@@ -104,6 +107,7 @@ fun ProfileScreen(
   onOpenAchievementsHall: () -> Unit,
   onOpenLiveWalkthrough: () -> Unit = {},
   onOpenSystems: () -> Unit = {},
+  onOpenLibrary: () -> Unit = {},
   isGuestLocked: Boolean = false,
   initialNationalCode: String = "",
   initialPhoneNumber: String = "",
@@ -241,7 +245,7 @@ fun ProfileScreen(
             Text(
               text =
                 if (prefs.isGuestMode) {
-                  "بخش پروفایل (شامل سامانه‌ها و پیمایش سه‌بعدی) برای کاربر مهمان قفل است."
+                  "بخش پروفایل (شامل پورتال/کتابخانه، سامانه‌ها و پیمایش سه‌بعدی) برای کاربر مهمان قفل است."
                 } else {
                   "کد ملی: ${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)} • همراه: ${LoginValidationUtil.maskPhoneNumber(prefs.personnelPhoneNumber)}"
                 },
@@ -261,32 +265,43 @@ fun ProfileScreen(
         }
       }
 
-      // Dedicated Profile Hub Tools: Live 3D Walkthrough & Systems
+      // Dedicated Profile Hub Tools: Portal (Library), Live 3D Walkthrough & Systems
       SectionCrownHeader(
-        title = if (isEn) "Live 3D & Systems" else "پیمایش سه‌بعدی و سامانه‌های چادرملو",
-        subtitle = if (isEn) "Open-world walkthrough & auto-filled personnel portals" else "ورود مستقیم به پیمایش زنده ۳بعدی و سامانه‌های رفاهی/سازمانی با اتوفیل",
-        icon = Icons.Rounded.ViewInAr,
+        title = if (isEn) "Portal, 3D Walkthrough & Systems" else "پورتال (کتابخانه)، پیمایش ۳بعدی و سامانه‌ها",
+        subtitle = if (isEn) "Equipment portal, open-world walkthrough & auto-filled systems" else "دسترسی مستقیم به درختواره و نقشه‌های ۳بعدی، پیمایش زنده و سامانه‌های با اتوفیل",
+        icon = Icons.Rounded.AutoStories,
         accentColor = EmeraldEco,
       )
       Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        com.example.ui.components.CompactSquareSectionCard(
-          title = if (isEn) "3D Walkthrough" else "پیمایش زنده ۳بعدی",
+        com.example.ui.components.MiniSquareMenuTile(
+          title = if (isEn) "Portal" else "پورتال",
+          subtitle = if (isEn) "Library & 3D" else "کتابخانه فنی",
+          icon = Icons.Rounded.AutoStories,
+          accentColor = Color(0xFFF59E0B),
+          testTag = "profile_open_portal",
+          onClick = onOpenLibrary,
+          modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        com.example.ui.components.MiniSquareMenuTile(
+          title = if (isEn) "3D Walk" else "پیمایش ۳بعدی",
+          subtitle = if (isEn) "5 real maps" else "۵ نقشه واقعی",
           icon = Icons.Rounded.ViewInAr,
           accentColor = Color(0xFF10B981),
           testTag = "profile_open_live_walkthrough",
           onClick = onOpenLiveWalkthrough,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).fillMaxHeight(),
         )
-        com.example.ui.components.CompactSquareSectionCard(
+        com.example.ui.components.MiniSquareMenuTile(
           title = if (isEn) "Systems" else "سامانه‌ها",
+          subtitle = if (isEn) "Auto-fill" else "اتوفیل خودکار",
           icon = Icons.Rounded.Language,
           accentColor = Color(0xFF0EA5E9),
           testTag = "profile_open_systems",
           onClick = onOpenSystems,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).fillMaxHeight(),
         )
       }
 

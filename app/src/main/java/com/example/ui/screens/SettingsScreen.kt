@@ -455,7 +455,7 @@ private fun SettingsStudioHeaderCard(
         item {
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Tune,
-            text = if (isEn) "Portal • Profile Hub • Autofill • v59.0" else "پورتال • هاب پروفایل • اتوفیل • نسخه ۵۹.۰",
+            text = if (isEn) "Search • Theme • 3-Line Menu • v61.0" else "جستجو • تم سریع • منوی سه‌خطی • نسخه ۶۱.۰",
             bgColor = Color(0xFF102A2E),
             borderColor = Color(0xFF14B8A6).copy(alpha = 0.45f),
             tint = Color(0xFF5EEAD4),

@@ -304,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "59.0",
+        appVersion = "61.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -340,14 +340,35 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion59AndGroup5() {
-    val v59 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 59 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 59", v59)
-    assertEquals("59.0", v59!!.versionLabel)
-    assertTrue(v59.highlightsFa.isNotEmpty())
-    val group5 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 5 }
-    assertNotNull("Expected group 5 (versions 51..60)", group5)
-    assertTrue(group5!!.entries.any { it.versionNumber == 59 })
+  fun changelogRepository_containsVersion61AndGroup6() {
+    val v61 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 61 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 61", v61)
+    assertEquals("61.0", v61!!.versionLabel)
+    assertTrue(v61.highlightsFa.isNotEmpty())
+    val group6 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 6 }
+    assertNotNull("Expected group 6 (versions 61..70)", group6)
+    assertTrue(group6!!.entries.any { it.versionNumber == 61 })
+  }
+
+  @Test
+  fun globalSearchRepository_indexesSectionsPlantsCompaniesAnd3dSites() {
+    val all = com.example.ui.components.GlobalSearchRepository.allItems
+    assertTrue("Expected at least 25 searchable items", all.size >= 25)
+    assertEquals(all.size, all.map { it.id }.toSet().size)
+
+    val sarvMatches = com.example.ui.components.GlobalSearchRepository.filter("سرو")
+    assertTrue("Expected Sarv matches", sarvMatches.isNotEmpty())
+
+    val powerOnly =
+      com.example.ui.components.GlobalSearchRepository.filter(
+        query = "",
+        category = com.example.ui.components.GlobalSearchCategory.POWER,
+      )
+    assertTrue(powerOnly.all { it.category == com.example.ui.components.GlobalSearchCategory.POWER })
+    assertTrue(powerOnly.size >= 4)
+
+    val emptyMatches = com.example.ui.components.GlobalSearchRepository.filter("zzzz_nonexistent_xyz")
+    assertTrue(emptyMatches.isEmpty())
   }
 
   @Test
