@@ -304,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "62.0",
+        appVersion = "63.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -340,14 +340,22 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion62AndGroup6() {
-    val v62 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 62 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 62", v62)
-    assertEquals("62.0", v62!!.versionLabel)
-    assertTrue(v62.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion63AndGroup6() {
+    val v63 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 63 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 63", v63)
+    assertEquals("63.0", v63!!.versionLabel)
+    assertTrue(v63.highlightsFa.isNotEmpty())
     val group6 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 6 }
     assertNotNull("Expected group 6 (versions 61..70)", group6)
-    assertTrue(group6!!.entries.any { it.versionNumber == 62 })
+    assertTrue(group6!!.entries.any { it.versionNumber == 63 })
+  }
+
+  @Test
+  fun defaultPreferences_matchSystemThemeWeatherOffAndTurboSpeed() {
+    val defaults = com.example.data.UserPreferencesState()
+    assertEquals(com.example.data.ThemeMode.SYSTEM, defaults.themeMode)
+    assertEquals(com.example.data.WeatherEnvironmentMode.OFF, defaults.weatherMode)
+    assertEquals(com.example.data.AppSpeedPreset.TURBO, defaults.speedPreset)
   }
 
   @Test
@@ -504,8 +512,13 @@ class ExampleUnitTest {
     assertEquals(GoogleAiSubscriptionTier.ULTRA, GoogleAiSubscriptionHelper.parseTierFromServerValue("ULTRA"))
 
     val freeModel = GoogleAiSubscriptionHelper.findModel("gemini-4-hydrogen")
+    val heliumModel = GoogleAiSubscriptionHelper.findModel("gemini-4-helium")
+    assertEquals("gemini-4-helium", heliumModel.id)
+    assertEquals(GoogleAiSubscriptionTier.FREE, heliumModel.tier)
+    assertTrue(heliumModel.supportsChat)
     val proModel = GoogleAiSubscriptionHelper.findModel("gemini-4-argon")
     assertTrue(GoogleAiSubscriptionHelper.isModelUnlocked(freeModel, GoogleAiSubscriptionTier.FREE))
+    assertTrue(GoogleAiSubscriptionHelper.isModelUnlocked(heliumModel, GoogleAiSubscriptionTier.FREE))
     assertFalse(GoogleAiSubscriptionHelper.isModelUnlocked(proModel, GoogleAiSubscriptionTier.FREE))
     assertTrue(GoogleAiSubscriptionHelper.isModelUnlocked(proModel, GoogleAiSubscriptionTier.PRO))
   }

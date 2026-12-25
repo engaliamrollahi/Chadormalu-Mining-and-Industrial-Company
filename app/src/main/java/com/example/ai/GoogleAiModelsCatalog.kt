@@ -83,6 +83,15 @@ val GOOGLE_AI_ALL_MODELS: List<GoogleAiModelSpec> =
       supportsMinimalThinking = false,
     ),
     GoogleAiModelSpec(
+      id = "gemini-4-helium",
+      titleFa = "جمنای ۴ هلیوم",
+      descFa = "نسل جدید فوق سریع و سبک گوگل • ایده‌آل برای پاسخ‌های فوری، مکالمه روزمره و جستجوی مهندسی",
+      tier = GoogleAiSubscriptionTier.FREE,
+      capability = GoogleAiCapability.CHAT,
+      supportsChat = true,
+      supportsMinimalThinking = true,
+    ),
+    GoogleAiModelSpec(
       id = "gemini-3.5-flash-lite",
       titleFa = "جمنای ۳.۵ فلش لایت",
       descFa = "فوق سریع و کم‌مصرف • بهترین گزینه برای پاسخ فوری و پشتیبان (Fallback)",

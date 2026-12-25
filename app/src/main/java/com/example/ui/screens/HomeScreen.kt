@@ -4,14 +4,12 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,12 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Factory
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Landscape
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -52,8 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.UserPreferencesState
-import com.example.i18n.LocalAppLocale
-import com.example.i18n.UiText
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
@@ -62,7 +54,6 @@ import com.example.ui.theme.MapnaCyan
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import com.example.data.AnimationLevel
-import com.example.data.CardFrameStyle
 import com.example.data.GraphicsQuality
 import com.example.ui.components.shimmerSheen
 import com.example.ui.theme.LocalAppVisualConfig
@@ -91,51 +82,12 @@ fun HomeScreen(
 ) {
   val scrollState = rememberScrollState()
   val haptics = LocalHapticFeedback.current
-  val localeCtx = LocalAppLocale.current
 
   fun triggerHaptic() {
     if (hapticsEnabled) {
       haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
   }
-
-  val topBarTiles =
-    remember(localeCtx, isGuestMode, onProfileClick, onGuideClick, onSettingsClick, onAboutClick) {
-      listOf(
-        HomeMenuTileSpec(
-          title = UiText.tabProfile(localeCtx),
-          icon = Icons.Rounded.Person,
-          accentColor = Color(0xFFA78BFA),
-          testTag = "nav_tab_profile",
-          showLock = isGuestMode,
-          onClick = onProfileClick,
-        ),
-        HomeMenuTileSpec(
-          title = UiText.tabGuide(localeCtx),
-          icon = Icons.AutoMirrored.Rounded.MenuBook,
-          accentColor = Color(0xFF22D3EE),
-          testTag = "nav_tab_guide",
-          showLock = false,
-          onClick = onGuideClick,
-        ),
-        HomeMenuTileSpec(
-          title = UiText.tabSettings(localeCtx),
-          icon = Icons.Rounded.Settings,
-          accentColor = Color(0xFFF472B6),
-          testTag = "nav_tab_settings",
-          showLock = false,
-          onClick = onSettingsClick,
-        ),
-        HomeMenuTileSpec(
-          title = UiText.tabAbout(localeCtx),
-          icon = Icons.Rounded.Info,
-          accentColor = Color(0xFFFBBF24),
-          testTag = "nav_tab_about",
-          showLock = false,
-          onClick = onAboutClick,
-        ),
-      )
-    }
 
   BoxWithConstraints(modifier = modifier.fillMaxSize().testTag("home_screen"), contentAlignment = Alignment.TopCenter) {
     val isWide = maxWidth >= 600.dp
@@ -155,25 +107,6 @@ fun HomeScreen(
           .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      // Top Quick Menu: Profile, Guide, Settings & About
-      Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        topBarTiles.forEach { tile ->
-          com.example.ui.components.MiniSquareMenuTile(
-            title = tile.title,
-            icon = tile.icon,
-            accentColor = tile.accentColor,
-            selected = false,
-            testTag = tile.testTag,
-            subtitle = if (tile.showLock) "قفل" else null,
-            onClick = { triggerHaptic(); tile.onClick() },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-          )
-        }
-      }
-
       // Division Cards (Industrial & Companies + Mining Complex)
 
       if (isWide) {
@@ -246,15 +179,6 @@ fun HomeScreen(
     }
   }
 }
-
-private data class HomeMenuTileSpec(
-  val title: String,
-  val icon: ImageVector,
-  val accentColor: Color,
-  val testTag: String,
-  val showLock: Boolean,
-  val onClick: () -> Unit,
-)
 
 @Composable
 private fun DivisionCard(

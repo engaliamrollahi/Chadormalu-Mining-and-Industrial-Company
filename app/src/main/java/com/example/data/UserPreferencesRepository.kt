@@ -229,7 +229,7 @@ data class UserPreferencesState(
 
   // Appearance & Theme Engine
   val language: AppLanguage = AppLanguage.PERSIAN_FORMAL,
-  val themeMode: ThemeMode = ThemeMode.DARK,
+  val themeMode: ThemeMode = ThemeMode.SYSTEM,
   val colorPalette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
   val customPrimaryHex: String = "#0D9488",
   val customSecondaryHex: String = "#D97706",
@@ -239,11 +239,11 @@ data class UserPreferencesState(
   val fontScaleMode: FontScaleMode = FontScaleMode.NORMAL,
   val cardCornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
   val cardFrameStyle: CardFrameStyle = CardFrameStyle.QUIZ_BLUE,
-  val weatherMode: WeatherEnvironmentMode = WeatherEnvironmentMode.LEAF_FALL,
+  val weatherMode: WeatherEnvironmentMode = WeatherEnvironmentMode.OFF,
   val tiles3dEnabled: Boolean = true,
 
   // Performance & Battery
-  val speedPreset: AppSpeedPreset = AppSpeedPreset.NORMAL,
+  val speedPreset: AppSpeedPreset = AppSpeedPreset.TURBO,
   val animationLevel: AnimationLevel = AnimationLevel.FULL,
   val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
   val batterySaver: Boolean = false,
@@ -412,7 +412,7 @@ class UserPreferencesRepository(private val context: Context) {
         visitedUnits = prefs[Keys.VISITED_UNITS] ?: emptySet(),
         unlockedAchievements = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: setOf("ach_001", "ach_002"),
         language = enumOrDefault(prefs[Keys.LANGUAGE], AppLanguage.PERSIAN_FORMAL),
-        themeMode = enumOrDefault(prefs[Keys.THEME_MODE], ThemeMode.DARK),
+        themeMode = enumOrDefault(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
         colorPalette = enumOrDefault(prefs[Keys.COLOR_PALETTE], AppColorPalette.ROYAL_TURQUOISE),
         customPrimaryHex = prefs[Keys.CUSTOM_PRIMARY_HEX] ?: "#0D9488",
         customSecondaryHex = prefs[Keys.CUSTOM_SECONDARY_HEX] ?: "#D97706",
@@ -422,9 +422,9 @@ class UserPreferencesRepository(private val context: Context) {
         fontScaleMode = enumOrDefault(prefs[Keys.FONT_SCALE], FontScaleMode.NORMAL),
         cardCornerStyle = enumOrDefault(prefs[Keys.CORNER_STYLE], CardCornerStyle.STANDARD),
         cardFrameStyle = enumOrDefault(prefs[Keys.CARD_FRAME_STYLE], CardFrameStyle.QUIZ_BLUE),
-        weatherMode = enumOrDefault(prefs[Keys.WEATHER_MODE], WeatherEnvironmentMode.LEAF_FALL),
+        weatherMode = enumOrDefault(prefs[Keys.WEATHER_MODE], WeatherEnvironmentMode.OFF),
         tiles3dEnabled = prefs[Keys.TILES_3D_ENABLED] ?: true,
-        speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.NORMAL),
+        speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.TURBO),
         animationLevel = enumOrDefault(prefs[Keys.ANIMATION_LEVEL], AnimationLevel.FULL),
         graphicsQuality = enumOrDefault(prefs[Keys.GRAPHICS_QUALITY], GraphicsQuality.HIGH),
         batterySaver = prefs[Keys.BATTERY_SAVER] ?: false,

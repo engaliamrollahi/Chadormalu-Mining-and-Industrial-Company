@@ -15,23 +15,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatterySaver
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.FontDownload
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,7 +53,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -69,7 +63,6 @@ import com.example.ai.GoogleAiSubscriptionHelper
 import com.example.data.AppLanguage
 import com.example.data.UserPreferencesState
 import com.example.ui.components.CompactSquareSectionCard
-import com.example.ui.components.SectionCrownHeader
 import com.example.ui.components.SubSectionBackBar
 import com.example.util.AppShareExporter
 import com.example.util.AutofillHelper
@@ -165,17 +158,6 @@ fun SettingsScreen(
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       if (selectedSection == null) {
-        SettingsStudioHeaderCard(prefs = prefs, isEn = isEn)
-
-        SectionCrownHeader(
-          title = if (isEn) "Settings Categories" else "بخش‌های تنظیمات",
-          subtitle =
-            if (isEn) "Each setting is organized in its own dedicated screen"
-            else "هر تنظیم درون بخش اختصاصی خود برای دسترسی سریع و منظم قرار دارد",
-          icon = Icons.Rounded.Tune,
-          accentColor = SettingsStudioColors.CyanAccent,
-        )
-
         // Clean 2-column compact square grid of all 8 dedicated settings categories
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
           SettingsCategory.entries.chunked(2).forEach { rowCats ->
@@ -382,117 +364,6 @@ private fun SettingsDetailContainer(
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       content()
-    }
-  }
-}
-
-@Composable
-private fun SettingsStudioHeaderCard(
-  prefs: UserPreferencesState,
-  isEn: Boolean,
-) {
-  val activeSpec = GoogleAiSubscriptionHelper.findModel(prefs.geminiModel)
-
-  Surface(
-    shape = RoundedCornerShape(22.dp),
-    color = SettingsStudioColors.CardBg,
-    border = BorderStroke(1.dp, SettingsStudioColors.CardBorder),
-    shadowElevation = 5.dp,
-    modifier = Modifier.fillMaxWidth().testTag("settings_header_card"),
-  ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = RoundedCornerShape(14.dp), color = SettingsStudioColors.SelectedBlueBg, modifier = Modifier.size(46.dp)) {
-          Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Settings, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(25.dp))
-          }
-        }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(
-            text = if (isEn) "Settings & Personalization Studio" else "استودیو تنظیمات و شخصی‌سازی",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = SettingsStudioColors.TitleText,
-          )
-          Text(
-            text =
-              if (isEn) "8 organized sections: Gemini AI, theme, fonts, audio, speed, language, share & reset"
-              else "۸ بخش مجزا و منظم: هوش مصنوعی جمنای، ظاهر، فونت، صدا، سرعت، زبان، اشتراک و بازنشانی",
-            style = MaterialTheme.typography.labelSmall,
-            color = SettingsStudioColors.MutedText,
-          )
-        }
-      }
-
-      LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item {
-          HeaderStatusBadgeChip(
-            icon = Icons.Rounded.Key,
-            text = "${if (prefs.aiEnabled) "جمنای:" else "AI خاموش:"} ${activeSpec.id} (${activeSpec.tier.shortPaidBadgeFa})",
-            bgColor = SettingsStudioColors.SubCardBg,
-            borderColor = SettingsStudioColors.TealBorder.copy(alpha = 0.55f),
-            tint = SettingsStudioColors.TealBorder,
-          )
-        }
-        item {
-          HeaderStatusBadgeChip(
-            icon = Icons.Rounded.Palette,
-            text = if (isEn) prefs.colorPalette.titleEn else prefs.colorPalette.titleFa,
-            bgColor = SettingsStudioColors.SubCardBg,
-            borderColor = SettingsStudioColors.SubBorder,
-            tint = SettingsStudioColors.CyanAccent,
-          )
-        }
-        item {
-          HeaderStatusBadgeChip(
-            icon = Icons.Rounded.Bolt,
-            text = "${prefs.speedPreset.titleFa} • ${prefs.language.labelFa.substringBefore(" ")}",
-            bgColor = SettingsStudioColors.SubCardBg,
-            borderColor = SettingsStudioColors.SubBorder,
-            tint = SettingsStudioColors.CyanAccent,
-          )
-        }
-        item {
-          HeaderStatusBadgeChip(
-            icon = Icons.Rounded.Tune,
-            text = if (isEn) "Full Light/Dark Theme • v62.0" else "تم روشن/تاریک کامل • نسخه ۶۲.۰",
-            bgColor = SettingsStudioColors.SubCardBg,
-            borderColor = SettingsStudioColors.TealBorder.copy(alpha = 0.5f),
-            tint = SettingsStudioColors.TealBorder,
-          )
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun HeaderStatusBadgeChip(
-  icon: ImageVector,
-  text: String,
-  bgColor: Color,
-  borderColor: Color,
-  tint: Color,
-) {
-  Surface(
-    shape = RoundedCornerShape(10.dp),
-    color = bgColor,
-    border = BorderStroke(1.dp, borderColor),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-      Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-      Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = tint,
-        fontWeight = FontWeight.SemiBold,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
     }
   }
 }
