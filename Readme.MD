@@ -9,13 +9,89 @@
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=flat-square&logo=jetpackcompose)
 ![AI](https://img.shields.io/badge/AI-Google%20Gemini%20(Firebase%20AI%20Logic)-0E7490?style=flat-square)
 ![ABI](https://img.shields.io/badge/ABI-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-0284C7?style=flat-square)
-![Version](https://img.shields.io/badge/Version-63.0-D97706?style=flat-square)
+![Version](https://img.shields.io/badge/Version-64.0-D97706?style=flat-square)
 
 ---
 
 ## ✨ معرفی کلی
 
-**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. در نسخه **63.0**، صفحه اصلی و صفحه تنظیمات خلوت‌سازی شدند (حذف ردیف کاشی‌های پروفایل تا درباره از خانه و حذف کادر «استودیو تنظیمات» و تیتر «بخش‌های تنظیمات»)، مدل **جمنای ۴ هلیوم (`gemini-4-helium`)** اضافه شد و تنظیمات پیش‌فرض روی **تم مطابق سیستم**، **آب‌وهوای زنده خاموش** و **سرعت اجرای توربو** قرار گرفتند.
+**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. در نسخه **64.0**، گالری اسکرین‌شات بخش‌های اصلی برنامه و رندرهای سه‌بعدی و CAD 3D (در پوشه `docs/screenshots` بدون افزایش حجم APK) به مستندات گیت‌هاب اضافه شد؛ همچنین تنظیمات پیش‌فرض برنامه روی **تم مطابق سیستم**، **آب‌وهوای زنده خاموش** و **سرعت اجرای توربو** قرار دارند و مدل رایگان **جمنای ۴ هلیوم (`gemini-4-helium`)** فعال است.
+
+---
+
+## 📸 تصاویر و اسکرین‌شات بخش‌های اصلی برنامه
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/home_screen.jpg" width="240" alt="صفحه اصلی سوپر اپلیکیشن چادرملو" />
+      <br /><b>صفحه اصلی (نسخه ۶۴.۰)</b>
+      <br /><sub>مجتمع صنعتی و شرکت‌ها • مجتمع معدنی</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/menu_overlay.jpg" width="240" alt="منوی شیشه‌ای سه‌خطی" />
+      <br /><b>منوی شیشه‌ای سه‌خطی (۲×۳)</b>
+      <br /><sub>پروفایل • خانه • راهنما • AI • تنظیمات • درباره</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/live_walkthrough.jpg" width="240" alt="پیمایش زنده ۳بعدی جهان‌باز" />
+      <br /><b>پیمایش زنده ۳بعدی تمام‌صفحه</b>
+      <br /><sub>دنیای جهان‌باز ۵ نقشه واقعی چادرملو</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/profile_portal.jpg" width="240" alt="هاب پروفایل، پورتال و درختواره تجهیزات" />
+      <br /><b>پروفایل و پورتال (CH / KKS)</b>
+      <br /><sub>پیمایش ۳بعدی • کتابخانه فنی • سامانه‌ها</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/settings_grid.jpg" width="240" alt="صفحه تنظیمات ۸ مربعی" />
+      <br /><b>تنظیمات ۸ بخشی خلوت</b>
+      <br /><sub>AI • تم • فونت • صدا • سرعت • زبان • خروجی • بازنشانی</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/gemini_ai_studio.jpg" width="240" alt="استودیوی ۱۱ مدل گوگل جمنای" />
+      <br /><b>استودیوی هوش مصنوعی جمنای</b>
+      <br /><sub>۱۱ مدل Google Gemini شامل جمنای ۴ هلیوم</sub>
+    </td>
+  </tr>
+</table>
+
+<sub><i>تصاویر بالا پیش‌نمایش بخش‌های اصلی برنامه برای مستندات گیت‌هاب هستند و خارج از منابع نصبی (APK/AAB) نگهداری می‌شوند.</i></sub>
+
+</div>
+
+### 🌍 رندرهای سه‌بعدی هوایی و نقشه‌های مهندسی (CAD 3D) درون برنامه
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="app/src/main/res/drawable/img_aerial3d_sarv_exact_1798137999654.jpg" width="380" alt="رندر سه بعدی هوایی نیروگاه سیکل ترکیبی سرو" />
+      <br /><b>رندر ۳بعدی نیروگاه سیکل ترکیبی سرو (۴۹۲ MW)</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="app/src/main/res/drawable/img_aerial3d_omid_exact_1798137999026.jpg" width="380" alt="رندر سه بعدی هوایی نیروگاه خورشیدی امید" />
+      <br /><b>رندر ۳بعدی نیروگاه خورشیدی امید (۱۰ MW)</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="app/src/main/res/drawable/img_cad3d_gt_turbine_ccw_1798061034215.jpg" width="380" alt="نقشه ایزومتریک CAD 3D توربین گاز V94.2" />
+      <br /><b>نقشه CAD 3D • توربین گاز V94.2 + مدار CCW</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="app/src/main/res/drawable/img_cad3d_solar_pv_inverter_1798061056252.jpg" width="380" alt="نقشه ایزومتریک CAD 3D آرایه PV و اینورتر KACO" />
+      <br /><b>نقشه CAD 3D • آرایه خورشیدی و اینورتر KACO</b>
+    </td>
+  </tr>
+</table>
+
+</div>
 
 ---
 
@@ -61,7 +137,7 @@
 در نسخه **52.0** بخش OpenAI / ChatGPT حذف شده و تمامی قابلیت‌های هوشمند برنامه به‌صورت مستقیم از طریق **Firebase AI Logic + App Check** (بدون نیاز به کلید API) روی مدل‌های گوگل اجرا می‌شوند:
 
 - **مدل‌های رایگان (Free — فعال برای همه کاربران):**
-  - `gemini-4-hydrogen` (پیش‌فرض با Failover خودکار)، `gemini-4-helium` (فوق سریع و سبک • جدید در نسخه ۶۳.۰)، `gemini-3.5-flash-lite` (فوق سریع)، `gemini-3.8-flash` (پایدار) و `gemini-3.1-flash-tts-preview` (گوینده صوتی داخلی)
+  - `gemini-4-hydrogen` (پیش‌فرض با Failover خودکار)، `gemini-4-helium` (فوق سریع و سبک • افزوده‌شده در نسخه ۶۳.۰)، `gemini-3.5-flash-lite` (فوق سریع)، `gemini-3.8-flash` (پایدار) و `gemini-3.1-flash-tts-preview` (گوینده صوتی داخلی)
 - **مدل‌های پولی • پلاس (Google AI Plus):** `gemini-3.1-flash-lite-image` (Nano Banana 2 Lite)
 - **مدل‌های پولی • پرو (Google AI Pro):** `gemini-4-argon`، `gemini-4-neon`، `gemini-nano-banana-2.1` و `gemini-3-pro-image` (Nano Banana Pro)
 - **مدل‌های پولی • اولترا (Google AI Ultra):** `gemini-4-carbon`
