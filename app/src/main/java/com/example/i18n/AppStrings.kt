@@ -53,7 +53,7 @@ fun tr(
 
 object UiText {
   fun tabHome(c: AppLocaleContext) = tr(c, "خانه", "خونه", "Home")
-  fun tabLibrary(c: AppLocaleContext) = tr(c, "کتابخانه", "مرجع فنی", "Library")
+  fun tabLibrary(c: AppLocaleContext) = tr(c, "پورتال", "پورتال فنی", "Portal")
   fun tabSystems(c: AppLocaleContext) = tr(c, "سامانه‌ها", "سامانه‌ها", "Systems")
   fun tabProfile(c: AppLocaleContext) = tr(c, "پروفایل", "پروفایلم", "Profile")
   fun tabGuide(c: AppLocaleContext) = tr(c, "راهنما", "راهنمایی", "Guide")
@@ -77,11 +77,9 @@ object UiText {
   fun homeSectionsTitle(c: AppLocaleContext) =
     tr(
       c,
-      formal = "بخش‌های اصلی شرکت",
-      casualNeutral = "اینجا قلب چادرملوئه، کجا رو بگردیم؟",
-      casualYoungMale = "داش گلم بزن بریم تو دل مجتمع‌های اصلی!",
-      casualYoungFemale = "ببین کدوم بخش اصلی رو دوست داری اول ببینی!",
-      en = "Core Company Divisions",
+      formal = "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو",
+      casualNeutral = "سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو",
+      en = "Chadormalu Mining & Industrial Super App",
     )
 
   fun homeSectionsSubtitle(c: AppLocaleContext) =

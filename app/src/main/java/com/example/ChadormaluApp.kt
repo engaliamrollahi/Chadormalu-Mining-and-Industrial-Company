@@ -5,12 +5,10 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
-import com.example.data.IndGalleryRepository
 
 class ChadormaluApp : Application(), ImageLoaderFactory {
   override fun onCreate() {
     super.onCreate()
-    IndGalleryRepository.ensureLoadedFromCache(this)
   }
 
   override fun newImageLoader(): ImageLoader =

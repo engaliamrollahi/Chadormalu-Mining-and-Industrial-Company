@@ -62,11 +62,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.example.data.IndGalleryRepository
+import android.widget.Toast
 import com.example.model.ChadormaluSystemPortal
 import com.example.ui.theme.ChadormaluAmber
 import com.example.util.AutofillHelper
-import org.json.JSONArray
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -76,6 +75,8 @@ fun InAppPortalBrowser(
   modifier: Modifier = Modifier,
   preferHttpForPortals: Boolean = false,
   onSetPreferHttpForPortals: (Boolean) -> Unit = {},
+  personnelNationalCode: String = "",
+  personnelPhoneNumber: String = "",
 ) {
   val context = LocalContext.current
   val startUrl =
@@ -168,13 +169,31 @@ fun InAppPortalBrowser(
 
           IconButton(
             onClick = {
-              AutofillHelper.requestAutofillOnWebView(context, webViewRef)
+              val wv = webViewRef
+              val canDirectFill =
+                wv != null &&
+                  personnelPhoneNumber.isNotBlank() &&
+                  personnelNationalCode.isNotBlank() &&
+                  AutofillHelper.isTrustedChadormaluPortalUrl(currentUrl)
+              if (canDirectFill) {
+                val js = AutofillHelper.buildAutoFillPortalJs(personnelPhoneNumber, personnelNationalCode)
+                wv.evaluateJavascript(js) { res ->
+                  val clean = res?.trim('"').orEmpty()
+                  if (clean.startsWith("FILLED_")) {
+                    Toast.makeText(context, "شماره همراه و کد ملی به‌صورت خودکار وارد شد", Toast.LENGTH_SHORT).show()
+                  } else {
+                    AutofillHelper.requestAutofillOnWebView(context, wv)
+                  }
+                }
+              } else {
+                AutofillHelper.requestAutofillOnWebView(context, wv)
+              }
             },
             modifier = Modifier.minimumInteractiveComponentSize().testTag("browser_autofill_button"),
           ) {
             Icon(
               imageVector = Icons.Rounded.Key,
-              contentDescription = "تکمیل خودکار رمز گوگل و سامسونگ",
+              contentDescription = "تکمیل خودکار شماره همراه و کد ملی",
               tint = ChadormaluAmber,
             )
           }
@@ -366,32 +385,20 @@ fun InAppPortalBrowser(
                 canGoBack = view?.canGoBack() == true
                 canGoForward = view?.canGoForward() == true
                 CookieManager.getInstance().flush()
-                // Capture rendered gallery images when visiting ind.chadormalu.ir
-                if (view != null && url?.contains("ind.chadormalu.ir", ignoreCase = true) == true) {
-                  val js =
-                    "(function(){var imgs=[];document.querySelectorAll('img').forEach(function(i){" +
-                      "var s=i.currentSrc||i.src||i.getAttribute('data-src')||'';" +
-                      "if(s&&((i.naturalWidth||0)>=120||(i.width||0)>=120||s.indexOf('gallery')>=0)){" +
-                      "imgs.push({u:s,t:i.alt||i.title||''});}});return JSON.stringify(imgs);})();"
-                  view.evaluateJavascript(js) { rawJson ->
-                    runCatching {
-                      val unquoted =
-                        if (rawJson.startsWith("\"") && rawJson.endsWith("\"")) {
-                          JSONArray(org.json.JSONTokener(rawJson).nextValue().toString())
-                        } else {
-                          JSONArray(rawJson)
-                        }
-                      val pairs =
-                        buildList {
-                          for (idx in 0 until unquoted.length()) {
-                            val item = unquoted.optJSONObject(idx) ?: continue
-                            val u = item.optString("u")
-                            if (u.isNotBlank()) add(u to item.optString("t"))
-                          }
-                        }
-                      IndGalleryRepository.registerWebViewCapturedPhotos(ctx, pairs, url)
-                    }
+                // Auto-fill phone number & national code on trusted Chadormalu/welfare/insurance portals
+                if (
+                  view != null &&
+                  personnelPhoneNumber.isNotBlank() &&
+                  personnelNationalCode.isNotBlank() &&
+                  AutofillHelper.isTrustedChadormaluPortalUrl(url)
+                ) {
+                  val js = AutofillHelper.buildAutoFillPortalJs(personnelPhoneNumber, personnelNationalCode)
+                  val runFill = {
+                    view.evaluateJavascript(js, null)
                   }
+                  runFill()
+                  view.postDelayed({ runFill() }, 700L)
+                  view.postDelayed({ runFill() }, 1800L)
                 }
               }
 

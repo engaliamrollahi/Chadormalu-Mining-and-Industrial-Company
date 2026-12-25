@@ -36,11 +36,14 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -62,6 +65,8 @@ fun GuestLockedSectionGate(
   onGoToHome: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
   var nationalCode by rememberSaveable { mutableStateOf(initialNationalCode) }
   var phoneNumber by rememberSaveable { mutableStateOf(initialPhoneNumber) }
   var natError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -144,7 +149,10 @@ fun GuestLockedSectionGate(
           supportingText = natError?.let { err -> { Text(err) } },
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
-          modifier = Modifier.fillMaxWidth().testTag("${testTagPrefix}_unlock_national_code_input"),
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .testTag("${testTagPrefix}_unlock_national_code_input"),
         )
 
         OutlinedTextField(
@@ -160,7 +168,10 @@ fun GuestLockedSectionGate(
           supportingText = phoneError?.let { err -> { Text(err) } },
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
-          modifier = Modifier.fillMaxWidth().testTag("${testTagPrefix}_unlock_phone_input"),
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .testTag("${testTagPrefix}_unlock_phone_input"),
         )
 
         notPersonnelError?.let { msg ->
@@ -178,6 +189,13 @@ fun GuestLockedSectionGate(
             phoneError = res.phoneNumberError
             notPersonnelError = res.notPersonnelMessage
             if (res.isValid) {
+              scope.launch {
+                com.example.util.AutofillHelper.saveCredentialsToGooglePasswordManager(
+                  context = context,
+                  phoneNumber = res.normalizedPhoneNumber,
+                  nationalCode = res.normalizedNationalCode,
+                )
+              }
               onUnlockAsPersonnel(res.normalizedNationalCode, res.normalizedPhoneNumber)
             }
           },

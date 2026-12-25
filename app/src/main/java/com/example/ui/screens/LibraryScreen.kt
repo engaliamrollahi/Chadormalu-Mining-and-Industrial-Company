@@ -67,7 +67,7 @@ fun LibraryScreen(
 ) {
   if (isGuestLocked) {
     GuestLockedSectionGate(
-      sectionTitle = "کتابخانه",
+      sectionTitle = "پورتال",
       testTagPrefix = "library",
       initialNationalCode = initialNationalCode,
       initialPhoneNumber = initialPhoneNumber,

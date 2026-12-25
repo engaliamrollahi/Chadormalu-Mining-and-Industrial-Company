@@ -179,7 +179,7 @@ object GoogleAiSubscriptionHelper {
     listOf(
       "Firebase AI Logic + App Check" to "اتصال مستقیم و امن به مدل‌های گوگل بدون نیاز به کلید API",
       "Gemini Cloud TTS (gemini-3.1-flash-tts-preview)" to "گوینده ابری فارسی و انگلیسی داخلی در تمام پاسخ‌ها و راهنما",
-      "Google ML Kit Barcode Scanning" to "تشخیص زنده و هوشمند بارکدهای خطی و QR در کتابخانه تجهیزات",
+      "Google ML Kit Barcode Scanning" to "تشخیص زنده و هوشمند بارکدهای خطی و QR در پورتال تجهیزات",
     )
 
   fun findModel(modelId: String): GoogleAiModelSpec =

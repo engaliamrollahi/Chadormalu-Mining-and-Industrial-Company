@@ -455,7 +455,7 @@ private fun SettingsStudioHeaderCard(
         item {
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Tune,
-            text = if (isEn) "Live 3D Walkthrough • v57.0" else "پیمایش زنده ۳بعدی • نسخه ۵۷.۰",
+            text = if (isEn) "Portal • Profile Hub • Autofill • v59.0" else "پورتال • هاب پروفایل • اتوفیل • نسخه ۵۹.۰",
             bgColor = Color(0xFF102A2E),
             borderColor = Color(0xFF14B8A6).copy(alpha = 0.45f),
             tint = Color(0xFF5EEAD4),

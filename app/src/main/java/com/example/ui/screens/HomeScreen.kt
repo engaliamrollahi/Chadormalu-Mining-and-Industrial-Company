@@ -24,12 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Factory
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Landscape
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Card
@@ -102,28 +99,12 @@ fun HomeScreen(
     }
   }
 
-  val menuTiles =
-    remember(localeCtx, isGuestMode, onLibraryClick, onSystemsClick, onProfileClick, onGuideClick, onSettingsClick, onAboutClick) {
+  val topBarTiles =
+    remember(localeCtx, isGuestMode, onProfileClick, onGuideClick, onSettingsClick, onAboutClick) {
       listOf(
         HomeMenuTileSpec(
-          title = UiText.tabLibrary(localeCtx),
-          icon = androidx.compose.material.icons.Icons.Rounded.AutoStories,
-          accentColor = Color(0xFFF59E0B),
-          testTag = "nav_tab_library",
-          showLock = isGuestMode,
-          onClick = onLibraryClick,
-        ),
-        HomeMenuTileSpec(
-          title = UiText.tabSystems(localeCtx),
-          icon = androidx.compose.material.icons.Icons.Rounded.Language,
-          accentColor = Color(0xFF10B981),
-          testTag = "nav_tab_systems",
-          showLock = isGuestMode,
-          onClick = onSystemsClick,
-        ),
-        HomeMenuTileSpec(
           title = UiText.tabProfile(localeCtx),
-          icon = androidx.compose.material.icons.Icons.Rounded.Person,
+          icon = Icons.Rounded.Person,
           accentColor = Color(0xFFA78BFA),
           testTag = "nav_tab_profile",
           showLock = isGuestMode,
@@ -131,7 +112,7 @@ fun HomeScreen(
         ),
         HomeMenuTileSpec(
           title = UiText.tabGuide(localeCtx),
-          icon = androidx.compose.material.icons.Icons.AutoMirrored.Rounded.MenuBook,
+          icon = Icons.AutoMirrored.Rounded.MenuBook,
           accentColor = Color(0xFF22D3EE),
           testTag = "nav_tab_guide",
           showLock = false,
@@ -139,7 +120,7 @@ fun HomeScreen(
         ),
         HomeMenuTileSpec(
           title = UiText.tabSettings(localeCtx),
-          icon = androidx.compose.material.icons.Icons.Rounded.Settings,
+          icon = Icons.Rounded.Settings,
           accentColor = Color(0xFFF472B6),
           testTag = "nav_tab_settings",
           showLock = false,
@@ -147,7 +128,7 @@ fun HomeScreen(
         ),
         HomeMenuTileSpec(
           title = UiText.tabAbout(localeCtx),
-          icon = androidx.compose.material.icons.Icons.Rounded.Info,
+          icon = Icons.Rounded.Info,
           accentColor = Color(0xFFFBBF24),
           testTag = "nav_tab_about",
           showLock = false,
@@ -174,7 +155,26 @@ fun HomeScreen(
           .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      // Section 1: Main Company Complexes
+      // Top Quick Menu: Profile, Guide, Settings & About
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        topBarTiles.forEach { tile ->
+          com.example.ui.components.MiniSquareMenuTile(
+            title = tile.title,
+            icon = tile.icon,
+            accentColor = tile.accentColor,
+            selected = false,
+            testTag = tile.testTag,
+            subtitle = if (tile.showLock) "قفل" else null,
+            onClick = { triggerHaptic(); tile.onClick() },
+            modifier = Modifier.weight(1f),
+          )
+        }
+      }
+
+      // Section 1: Chadormalu Super App Header (replaces old «بخش‌های اصلی شرکت»)
       SectionCrownHeader(
         title = UiText.homeSectionsTitle(localeCtx),
         subtitle = UiText.homeSectionsSubtitle(localeCtx),
@@ -250,44 +250,12 @@ fun HomeScreen(
         }
       }
 
-      // Section 2: All Former Tabs Consolidated into Organized Home Menu + Live Open-World Walkthrough
-      SectionCrownHeader(
-        title = "منوی اصلی برنامه",
-        subtitle = "دسترسی یکپارچه به پیمایش زنده ۳بعدی، کتابخانه، سامانه‌ها، پروفایل، راهنما، تنظیمات و درباره",
-        icon = androidx.compose.material.icons.Icons.Rounded.GridView,
-        accentColor = ChadormaluAmber,
-      )
-
+      // Section 2: Portal (unlocked for everyone; Systems & 3D Walkthrough live inside Profile)
       StaggeredEntrance(index = 2) {
-        LiveWalkthroughHomeBanner(
-          onClick = { triggerHaptic(); onLiveWalkthroughClick() },
+        PortalHomeBanner(
+          title = UiText.tabLibrary(localeCtx),
+          onClick = { triggerHaptic(); onLibraryClick() },
         )
-      }
-
-      Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        menuTiles.chunked(2).forEachIndexed { rowIdx, rowTiles ->
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-          ) {
-            rowTiles.forEachIndexed { colIdx, tile ->
-              StaggeredEntrance(index = rowIdx * 2 + colIdx + 2, modifier = Modifier.weight(1f)) {
-                com.example.ui.components.CompactSquareSectionCard(
-                  title = tile.title,
-                  icon = tile.icon,
-                  accentColor = tile.accentColor,
-                  testTag = tile.testTag,
-                  showLockBadge = tile.showLock,
-                  onClick = { triggerHaptic(); tile.onClick() },
-                  modifier = Modifier.fillMaxWidth(),
-                )
-              }
-            }
-            if (rowTiles.size == 1) {
-              Spacer(modifier = Modifier.weight(1f))
-            }
-          }
-        }
       }
     }
   }
@@ -397,14 +365,15 @@ private fun DivisionCard(
 }
 
 @Composable
-private fun LiveWalkthroughHomeBanner(
+private fun PortalHomeBanner(
+  title: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val visual = LocalAppVisualConfig.current
   val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
   val interactionSource = remember { MutableInteractionSource() }
-  val accent = Color(0xFF10B981)
+  val accent = Color(0xFFF59E0B)
   Card(
     onClick = onClick,
     interactionSource = interactionSource,
@@ -413,7 +382,7 @@ private fun LiveWalkthroughHomeBanner(
         .fillMaxWidth()
         .springPressScale(interactionSource)
         .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
-        .testTag("nav_live_walkthrough"),
+        .testTag("nav_tab_library"),
     shape = RoundedCornerShape(visual.cornerRadius),
     colors = CardDefaults.cardColors(containerColor = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)),
     elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) 6.dp else 2.dp),
@@ -426,13 +395,13 @@ private fun LiveWalkthroughHomeBanner(
           .background(
             Brush.horizontalGradient(
               listOf(
-                Color(0xFF0E7490).copy(alpha = 0.28f),
-                Color(0xFF059669).copy(alpha = 0.20f),
+                Color(0xFFD97706).copy(alpha = 0.25f),
+                Color(0xFF0E7490).copy(alpha = 0.16f),
                 Color.Transparent,
               ),
             ),
           )
-          .padding(horizontal = 14.dp, vertical = 12.dp),
+          .padding(horizontal = 14.dp, vertical = 14.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -444,33 +413,22 @@ private fun LiveWalkthroughHomeBanner(
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(
-            imageVector = Icons.Rounded.DirectionsWalk,
-            contentDescription = "پیمایش زنده جهان‌باز",
-            tint = Color(0xFF34D399),
+            imageVector = Icons.Rounded.AutoStories,
+            contentDescription = title,
+            tint = Color(0xFFFBBF24),
             modifier = Modifier.size(28.dp),
           )
         }
       }
       Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          Text(
-            text = "پیمایش زنده",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface),
-          )
-          Surface(shape = RoundedCornerShape(50), color = Color(0xFF059669)) {
-            Text(
-              text = "جهان‌باز ۳بعدی",
-              style = MaterialTheme.typography.labelSmall,
-              fontWeight = FontWeight.Bold,
-              color = Color.White,
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            )
-          }
-        }
         Text(
-          text = "پیاده‌روی و رانندگی در نیروگاه سرو، خورشیدی امید، معدن و فولاد بر اساس نقشه گوگل",
+          text = title,
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+          color = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface),
+        )
+        Text(
+          text = "درختواره تجهیزات CH/KKS، نمای سه‌بعدی ۱۳ سایت، نقشه‌های CAD 3D، آزمون، جستجو و AI",
           style = MaterialTheme.typography.bodySmall,
           color = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant),
           maxLines = 2,
@@ -479,7 +437,7 @@ private fun LiveWalkthroughHomeBanner(
       Icon(
         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
         contentDescription = null,
-        tint = Color(0xFF34D399),
+        tint = Color(0xFFFBBF24),
         modifier = Modifier.size(20.dp),
       )
     }

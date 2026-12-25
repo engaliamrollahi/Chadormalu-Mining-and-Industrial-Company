@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -25,17 +24,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +41,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.IndGalleryRepository
 import com.example.model.ChadormaluSystemPortal
 import com.example.model.ChadormaluSystemsRepository
 import com.example.model.InsuranceCompany
@@ -72,7 +64,6 @@ private enum class SystemsSubView {
   PORTALS,
   INSURANCE_COMPANIES,
   INSURANCE_PORTALS,
-  LIVE_GALLERY,
   BROWSER,
 }
 
@@ -100,16 +91,10 @@ fun SystemsScreen(
     return
   }
 
-  val context = LocalContext.current
   var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
   var showInsuranceSection by rememberSaveable { mutableStateOf(false) }
   var selectedInsuranceName by rememberSaveable { mutableStateOf<String?>(null) }
   var selectedPortalId by rememberSaveable { mutableStateOf<String?>(null) }
-  var showLiveGallery by rememberSaveable { mutableStateOf(false) }
-
-  LaunchedEffect(Unit) {
-    IndGalleryRepository.ensureLoadedFromCache(context)
-  }
 
   val selectedCategory =
     remember(selectedCategoryName) {
@@ -124,7 +109,6 @@ fun SystemsScreen(
   val currentView =
     when {
       activePortal != null -> SystemsSubView.BROWSER
-      showLiveGallery -> SystemsSubView.LIVE_GALLERY
       selectedInsurance != null -> SystemsSubView.INSURANCE_PORTALS
       showInsuranceSection -> SystemsSubView.INSURANCE_COMPANIES
       selectedCategory != null -> SystemsSubView.PORTALS
@@ -134,7 +118,6 @@ fun SystemsScreen(
   BackHandler(enabled = currentView != SystemsSubView.CATEGORIES) {
     when (currentView) {
       SystemsSubView.BROWSER -> selectedPortalId = null
-      SystemsSubView.LIVE_GALLERY -> showLiveGallery = false
       SystemsSubView.INSURANCE_PORTALS -> selectedInsuranceName = null
       SystemsSubView.INSURANCE_COMPANIES -> showInsuranceSection = false
       SystemsSubView.PORTALS -> selectedCategoryName = null
@@ -154,19 +137,9 @@ fun SystemsScreen(
           portal = portal,
           preferHttpForPortals = preferHttpForPortals,
           onSetPreferHttpForPortals = onSetPreferHttpForPortals,
+          personnelNationalCode = initialNationalCode,
+          personnelPhoneNumber = initialPhoneNumber,
           onCloseBrowser = { selectedPortalId = null },
-          modifier = modifier,
-        )
-      }
-
-      SystemsSubView.LIVE_GALLERY -> {
-        LiveIndGalleryPane(
-          onBack = { showLiveGallery = false },
-          onOpenInWebView = {
-            showLiveGallery = false
-            selectedCategoryName = SystemPortalCategory.ORGANIZATIONAL.name
-            selectedPortalId = "ind_gallery"
-          },
           modifier = modifier,
         )
       }
@@ -196,7 +169,6 @@ fun SystemsScreen(
           onBack = { selectedCategoryName = null },
           onSelectPortal = { selectedPortalId = it.id },
           onOpenInsurance = { showInsuranceSection = true },
-          onOpenLiveGallery = { showLiveGallery = true },
           modifier = modifier,
         )
       }
@@ -204,7 +176,6 @@ fun SystemsScreen(
       SystemsSubView.CATEGORIES -> {
         SystemsCategoryHub(
           onSelectCategory = { selectedCategoryName = it.name },
-          onOpenLiveGallery = { showLiveGallery = true },
           modifier = modifier,
         )
       }
@@ -215,12 +186,10 @@ fun SystemsScreen(
 @Composable
 private fun SystemsCategoryHub(
   onSelectCategory: (SystemPortalCategory) -> Unit,
-  onOpenLiveGallery: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
   val autofillStatus = remember { AutofillHelper.getStatus(context) }
-  val galleryState by IndGalleryRepository.state.collectAsState()
 
   val categoryTiles =
     remember {
@@ -308,13 +277,6 @@ private fun SystemsCategoryHub(
           },
         )
       }
-
-      StaggeredEntrance(index = 2) {
-        LiveGalleryBannerCard(
-          photoCount = galleryState.photos.size,
-          onClick = onOpenLiveGallery,
-        )
-      }
     }
   }
 }
@@ -325,11 +287,9 @@ private fun SystemsCategoryPortalsList(
   onBack: () -> Unit,
   onSelectPortal: (ChadormaluSystemPortal) -> Unit,
   onOpenInsurance: () -> Unit,
-  onOpenLiveGallery: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val portals = remember(category) { ChadormaluSystemsRepository.portalsForCategory(category) }
-  val galleryState by IndGalleryRepository.state.collectAsState()
   val portalTiles =
     remember(category) {
       buildList {
@@ -399,13 +359,6 @@ private fun SystemsCategoryPortalsList(
           }
         },
       )
-
-      if (category == SystemPortalCategory.ORGANIZATIONAL) {
-        LiveGalleryBannerCard(
-          photoCount = galleryState.photos.size,
-          onClick = onOpenLiveGallery,
-        )
-      }
     }
   }
 }
@@ -520,64 +473,6 @@ private fun InsuranceCompanyPortalsList(
           portals.firstOrNull { it.id == tile.key }?.let(onSelectPortal)
         },
       )
-    }
-  }
-}
-
-@Composable
-private fun LiveGalleryBannerCard(
-  photoCount: Int,
-  onClick: () -> Unit,
-) {
-  Surface(
-    shape = RoundedCornerShape(18.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, EmeraldEco.copy(alpha = 0.4f)),
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(14.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Icon(
-          imageVector = Icons.Rounded.PhotoLibrary,
-          contentDescription = null,
-          tint = EmeraldEco,
-          modifier = Modifier.size(22.dp),
-        )
-        Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text = "گالری زنده تصاویر بخش‌های مجتمع صنعتی",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          Text(
-            text =
-              if (photoCount > 0) {
-                "$photoCount تصویر از ind.chadormalu.ir/gallery همگام‌سازی و در بخش‌های برنامه ذخیره شده است"
-              } else {
-                "دریافت و بروزرسانی مستقیم تصاویر بخش‌ها از نشانی ind.chadormalu.ir/gallery"
-              },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
-      Button(
-        onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = EmeraldEco),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("systems_open_live_gallery_btn"),
-      ) {
-        Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text("مشاهده و بروزرسانی تصاویر از ind.chadormalu.ir/gallery")
-      }
     }
   }
 }

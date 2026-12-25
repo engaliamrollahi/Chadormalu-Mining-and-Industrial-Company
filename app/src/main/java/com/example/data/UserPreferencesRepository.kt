@@ -540,7 +540,7 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       prefs[Keys.LOGIN_COMPLETED] = true
       prefs[Keys.IS_GUEST_MODE] = true
-      prefs[Keys.USER_ROLE] = "کاربر مهمان (کتابخانه، سامانه‌ها و پروفایل قفل)"
+      prefs[Keys.USER_ROLE] = "کاربر مهمان (پروفایل قفل)"
       val currentName = prefs[Keys.USER_NAME]
       if (currentName.isNullOrBlank() || currentName == "همکار پرسنل چادرملو" || currentName == "مهندس علی امراللهی") {
         prefs[Keys.USER_NAME] = "کاربر مهمان"

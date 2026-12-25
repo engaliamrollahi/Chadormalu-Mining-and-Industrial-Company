@@ -9,7 +9,6 @@ import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.LocalHospital
 import androidx.compose.material.icons.rounded.MedicalServices
-import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.ui.graphics.Color
@@ -41,9 +40,9 @@ enum class SystemPortalCategory(
   ),
   ORGANIZATIONAL(
     title = "سامانه‌های سازمانی",
-    subtitle = "پورتال مجتمع صنعتی (ind.chadormalu.ir) و گالری تصاویر",
-    summary = "درگاه رسمی مجتمع صنعتی چادرملو، گالری تصاویر بخش‌ها و پرتال شرکت معدنی و صنعتی چادرملو",
-    badgeText = "۳ سامانه سازمانی + گالری",
+    subtitle = "پورتال مجتمع صنعتی (ind.chadormalu.ir) و سایت رسمی کچاد",
+    summary = "درگاه رسمی مجتمع صنعتی چادرملو و پرتال شرکت معدنی و صنعتی چادرملو",
+    badgeText = "۲ سامانه سازمانی",
     imageRes = R.drawable.img_steel_plant,
     icon = Icons.Rounded.Business,
     accentColor = MapnaCyan,
@@ -253,24 +252,6 @@ object ChadormaluSystemsRepository {
         imageRes = R.drawable.img_steel_plant,
         icon = Icons.Rounded.Business,
         accentColor = MapnaCyan,
-      ),
-      ChadormaluSystemPortal(
-        id = "ind_gallery",
-        category = SystemPortalCategory.ORGANIZATIONAL,
-        title = "گالری تصاویر مجتمع صنعتی",
-        subtitle = "گالری رسمی تصاویر بخش‌های مختلف مجتمع چادرملو",
-        domainLabel = "ind.chadormalu.ir/gallery",
-        url = "https://ind.chadormalu.ir/gallery",
-        fallbackUrls =
-          listOf(
-            "http://ind.chadormalu.ir/gallery",
-            "https://www.ind.chadormalu.ir/gallery",
-            "https://ind.chadormalu.ir",
-          ),
-        description = "مشاهده صفحه رسمی گالری تصاویر مجتمع صنعتی چادرملو در مرورگر امن درون‌برنامه‌ای",
-        imageRes = R.drawable.img_combined_cycle_plant,
-        icon = Icons.Rounded.PhotoLibrary,
-        accentColor = EmeraldEco,
       ),
       ChadormaluSystemPortal(
         id = "chadormalu_portal",

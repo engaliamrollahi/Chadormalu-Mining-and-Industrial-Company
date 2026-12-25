@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Quiz
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -100,6 +102,8 @@ fun ProfileScreen(
   appViewModel: AppViewModel,
   onNavigateToUnit: (AppSectionRoute) -> Unit,
   onOpenAchievementsHall: () -> Unit,
+  onOpenLiveWalkthrough: () -> Unit = {},
+  onOpenSystems: () -> Unit = {},
   isGuestLocked: Boolean = false,
   initialNationalCode: String = "",
   initialPhoneNumber: String = "",
@@ -229,7 +233,7 @@ fun ProfileScreen(
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
               text =
-                if (prefs.isGuestMode) "وضعیت ورود: کاربر مهمان (کتابخانه، سامانه‌ها و پروفایل قفل)"
+                if (prefs.isGuestMode) "وضعیت ورود: کاربر مهمان (پروفایل قفل)"
                 else "وضعیت ورود: پرسنل چادرملو (دسترسی کامل)",
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
@@ -237,7 +241,7 @@ fun ProfileScreen(
             Text(
               text =
                 if (prefs.isGuestMode) {
-                  "بخش‌های کتابخانه، سامانه‌ها و پروفایل برای کاربر مهمان قفل هستند؛ با ورود پرسنل باز می‌شوند."
+                  "بخش پروفایل (شامل سامانه‌ها و پیمایش سه‌بعدی) برای کاربر مهمان قفل است."
                 } else {
                   "کد ملی: ${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)} • همراه: ${LoginValidationUtil.maskPhoneNumber(prefs.personnelPhoneNumber)}"
                 },
@@ -255,6 +259,35 @@ fun ProfileScreen(
           Spacer(Modifier.width(6.dp))
           Text("تغییر نوع ورود (پرسنل ⇄ مهمان) / خروج به صفحه ورود", style = MaterialTheme.typography.labelMedium)
         }
+      }
+
+      // Dedicated Profile Hub Tools: Live 3D Walkthrough & Systems
+      SectionCrownHeader(
+        title = if (isEn) "Live 3D & Systems" else "پیمایش سه‌بعدی و سامانه‌های چادرملو",
+        subtitle = if (isEn) "Open-world walkthrough & auto-filled personnel portals" else "ورود مستقیم به پیمایش زنده ۳بعدی و سامانه‌های رفاهی/سازمانی با اتوفیل",
+        icon = Icons.Rounded.ViewInAr,
+        accentColor = EmeraldEco,
+      )
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        com.example.ui.components.CompactSquareSectionCard(
+          title = if (isEn) "3D Walkthrough" else "پیمایش زنده ۳بعدی",
+          icon = Icons.Rounded.ViewInAr,
+          accentColor = Color(0xFF10B981),
+          testTag = "profile_open_live_walkthrough",
+          onClick = onOpenLiveWalkthrough,
+          modifier = Modifier.weight(1f),
+        )
+        com.example.ui.components.CompactSquareSectionCard(
+          title = if (isEn) "Systems" else "سامانه‌ها",
+          icon = Icons.Rounded.Language,
+          accentColor = Color(0xFF0EA5E9),
+          testTag = "profile_open_systems",
+          onClick = onOpenSystems,
+          modifier = Modifier.weight(1f),
+        )
       }
 
       // Multi-layer Auth & Cloud Sync (Google CredentialManager + Play Games Status + Custom Account OTP)

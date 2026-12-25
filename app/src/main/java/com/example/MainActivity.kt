@@ -217,7 +217,7 @@ class MainActivity : ComponentActivity() {
               },
               onGuestLogin = {
                 appViewModel.loginAsGuest()
-                Toast.makeText(context, "ورود به عنوان مهمان • کتابخانه، سامانه‌ها و پروفایل قفل است", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "ورود به عنوان مهمان • بخش پروفایل قفل است", Toast.LENGTH_SHORT).show()
               },
             )
           } else {
@@ -256,11 +256,11 @@ class MainActivity : ComponentActivity() {
           val (topTitle, topSubtitle) =
             when {
               dest == null || dest.hasRoute<AppRoute.Home>() ->
-                UiText.superAppTitle(localeCtx) to "مجتمع صنعتی، معدنی و نیروگاهی"
+                "مجتمع صنعتی، معدنی و نیروگاهی چادرملو" to "کچاد • یزد، اردکان و ابرکوه"
               dest.hasRoute<AppRoute.LiveWalkthrough>() ->
                 "پیمایش زنده (جهان‌باز ۳بعدی)" to "قدم زدن و رانندگی در نیروگاه‌ها و مجتمع‌های چادرملو"
               dest.hasRoute<AppRoute.Library>() ->
-                "کتابخانه و درختواره تجهیزات" to "کدگذاری دوگانه CH/KKS، آزمون تخصصی، جستجو/بارکد و دستیار AI"
+                "پورتال و درختواره تجهیزات" to "کدگذاری دوگانه CH/KKS، آزمون تخصصی، جستجو/بارکد و دستیار AI"
               dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "رفاهی (تچاد، ورزش، بیمه) و سازمانی (ind.chadormalu.ir)"
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment
@@ -330,25 +330,33 @@ class MainActivity : ComponentActivity() {
               else -> (220 * prefs.speedPreset.durationScale).toInt()
             }
 
+          val isLiveWalkthrough = dest?.hasRoute<AppRoute.LiveWalkthrough>() == true
+
           RoyalGeometricBackdrop {
             Box(modifier = Modifier.fillMaxSize()) {
               Scaffold(
                 modifier = Modifier.fillMaxSize(),
                 containerColor = Color.Transparent,
                 topBar = {
-                  AppTopBar(
-                    title = topTitle,
-                    subtitle = topSubtitle,
-                    showBackButton = !isHome,
-                    onBackClick = { navController.popBackStack() },
-                    isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
-                    onToggleBookmark = activeUnitId?.let { unitId -> { appViewModel.toggleBookmark(unitId) } },
-                    showAboutAccentBadge = dest?.hasRoute<AppRoute.About>() == true,
-                    hudContent = null,
-                  )
+                  if (!isLiveWalkthrough) {
+                    AppTopBar(
+                      title = topTitle,
+                      subtitle = topSubtitle,
+                      showBackButton = !isHome,
+                      onBackClick = { navController.popBackStack() },
+                      isBookmarked = activeUnitId?.let { it in prefs.bookmarkedUnits },
+                      onToggleBookmark = activeUnitId?.let { unitId -> { appViewModel.toggleBookmark(unitId) } },
+                      showAboutAccentBadge = dest?.hasRoute<AppRoute.About>() == true,
+                      hudContent = null,
+                    )
+                  }
                 },
               ) { innerPadding ->
-                  Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                  Box(
+                    modifier =
+                      if (isLiveWalkthrough) Modifier.fillMaxSize()
+                      else Modifier.fillMaxSize().padding(innerPadding),
+                  ) {
                   NavHost(
                     navController = navController,
                     startDestination = AppRoute.Home,
@@ -394,19 +402,19 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable<AppRoute.LiveWalkthrough> {
-                      LiveWalkthroughScreen()
+                      LiveWalkthroughScreen(onBack = { navController.popBackStack() })
                     }
 
                     composable<AppRoute.Library> {
                       LibraryScreen(
                         aiViewModel = aiViewModel,
                         appViewModel = appViewModel,
-                        isGuestLocked = prefs.isGuestMode,
+                        isGuestLocked = false,
                         initialNationalCode = prefs.personnelNationalCode,
                         initialPhoneNumber = prefs.personnelPhoneNumber,
                         onUnlockAsPersonnel = { natCode, phone ->
                           appViewModel.loginAsPersonnel(natCode, phone)
-                          Toast.makeText(context, "دسترسی پرسنل فعال شد • کتابخانه، سامانه‌ها و پروفایل باز شدند", Toast.LENGTH_SHORT).show()
+                          Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },
                       )
@@ -415,12 +423,12 @@ class MainActivity : ComponentActivity() {
                       SystemsScreen(
                         preferHttpForPortals = prefs.preferHttpForPortals,
                         onSetPreferHttpForPortals = appViewModel::setPreferHttpForPortals,
-                        isGuestLocked = prefs.isGuestMode,
+                        isGuestLocked = false,
                         initialNationalCode = prefs.personnelNationalCode,
                         initialPhoneNumber = prefs.personnelPhoneNumber,
                         onUnlockAsPersonnel = { natCode, phone ->
                           appViewModel.loginAsPersonnel(natCode, phone)
-                          Toast.makeText(context, "دسترسی پرسنل فعال شد • کتابخانه، سامانه‌ها و پروفایل باز شدند", Toast.LENGTH_SHORT).show()
+                          Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },
                       )
@@ -443,6 +451,8 @@ class MainActivity : ComponentActivity() {
                         appViewModel = appViewModel,
                         onNavigateToUnit = { secRoute -> navController.navigate(mapSectionRoute(secRoute)) },
                         onOpenAchievementsHall = { navController.navigate(AppRoute.AchievementsHall) },
+                        onOpenLiveWalkthrough = { navController.navigate(AppRoute.LiveWalkthrough) },
+                        onOpenSystems = { navController.navigate(AppRoute.Systems) },
                         isGuestLocked = prefs.isGuestMode,
                         initialNationalCode = prefs.personnelNationalCode,
                         initialPhoneNumber = prefs.personnelPhoneNumber,
@@ -450,8 +460,8 @@ class MainActivity : ComponentActivity() {
                           appViewModel.loginAsPersonnel(natCode, phone)
                           val verified = LoginValidationUtil.findVerifiedPersonnel(natCode, phone)
                           val msg =
-                            if (verified != null) "خوش آمدید ${verified.fullName} • پروفایل، کتابخانه و سامانه‌ها باز شدند"
-                            else "دسترسی پرسنل فعال شد • پروفایل، کتابخانه و سامانه‌ها باز شدند"
+                            if (verified != null) "خوش آمدید ${verified.fullName} • پروفایل باز شد"
+                            else "دسترسی پرسنل فعال شد • پروفایل باز شد"
                           Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },

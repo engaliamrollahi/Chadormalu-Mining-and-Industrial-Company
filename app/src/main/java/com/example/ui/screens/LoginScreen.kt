@@ -47,10 +47,13 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -86,6 +89,8 @@ fun LoginScreen(
   onGuestLogin: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
   var selectedMode by rememberSaveable { mutableStateOf(LoginAccessType.PERSONNEL) }
   var nationalCode by rememberSaveable { mutableStateOf(initialNationalCode) }
   var phoneNumber by rememberSaveable { mutableStateOf(initialPhoneNumber) }
@@ -239,7 +244,10 @@ fun LoginScreen(
                     focusedLabelColor = EmeraldEco,
                     unfocusedLabelColor = Color(0xFF93C5FD),
                   ),
-                modifier = Modifier.fillMaxWidth().testTag("login_national_code_input"),
+                modifier =
+                  Modifier
+                    .fillMaxWidth()
+                    .testTag("login_national_code_input"),
               )
 
               OutlinedTextField(
@@ -266,7 +274,10 @@ fun LoginScreen(
                     focusedLabelColor = EmeraldEco,
                     unfocusedLabelColor = Color(0xFF93C5FD),
                   ),
-                modifier = Modifier.fillMaxWidth().testTag("login_phone_input"),
+                modifier =
+                  Modifier
+                    .fillMaxWidth()
+                    .testTag("login_phone_input"),
               )
 
               notPersonnelError?.let { msg ->
@@ -284,6 +295,13 @@ fun LoginScreen(
                   phoneNumberError = res.phoneNumberError
                   notPersonnelError = res.notPersonnelMessage
                   if (res.isValid) {
+                    scope.launch {
+                      com.example.util.AutofillHelper.saveCredentialsToGooglePasswordManager(
+                        context = context,
+                        phoneNumber = res.normalizedPhoneNumber,
+                        nationalCode = res.normalizedNationalCode,
+                      )
+                    }
                     onPersonnelLogin(res.normalizedNationalCode, res.normalizedPhoneNumber)
                   }
                 },

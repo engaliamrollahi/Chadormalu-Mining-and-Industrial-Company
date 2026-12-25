@@ -304,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "57.0",
+        appVersion = "59.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -340,32 +340,67 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion57AndGroup5() {
-    val v57 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 57 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 57", v57)
-    assertEquals("57.0", v57!!.versionLabel)
-    assertTrue(v57.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion59AndGroup5() {
+    val v59 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 59 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 59", v59)
+    assertEquals("59.0", v59!!.versionLabel)
+    assertTrue(v59.highlightsFa.isNotEmpty())
     val group5 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 5 }
     assertNotNull("Expected group 5 (versions 51..60)", group5)
-    assertTrue(group5!!.entries.any { it.versionNumber == 57 })
+    assertTrue(group5!!.entries.any { it.versionNumber == 59 })
   }
 
   @Test
-  fun liveWalkthrough_coversFourRealLayoutWorldsWithSafeSpawnsAndCollisions() {
+  fun v59_portalRenameGalleryRemovedAndAutofillHostValidation() {
+    val locale = com.example.i18n.AppLocaleContext()
+    assertEquals("پورتال", com.example.i18n.UiText.tabLibrary(locale))
+    assertEquals("سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو", com.example.i18n.UiText.homeSectionsTitle(locale))
+
+    assertTrue(com.example.model.ChadormaluSystemsRepository.allPortals.none { it.id == "ind_gallery" })
+
+    assertTrue(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("https://vachad.com"))
+    assertTrue(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("https://tachad.app/login"))
+    assertTrue(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("https://ind.chadormalu.ir"))
+    assertTrue(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("http://my.mic.co.ir/portal"))
+    assertFalse(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("https://evil-vachad.com"))
+    assertFalse(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("https://vachad.com.evil.example"))
+    assertFalse(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("javascript:alert(1)"))
+    assertFalse(com.example.util.AutofillHelper.isTrustedChadormaluPortalUrl("https://google.com"))
+
+    val js = com.example.util.AutofillHelper.buildAutoFillPortalJs("۰۹۱۳۵۲۸۳۹۲۲", "۴۴۴۰۱۰۱۹۹۲\";alert(1)//")
+    assertTrue(js.contains("var phone = \"09135283922\";"))
+    assertTrue(js.contains("var nat = \"44401019921\";"))
+    assertFalse(js.contains("alert(1)"))
+    assertFalse(js.contains(".submit()"))
+  }
+
+  @Test
+  fun liveWalkthrough_coversFiveRealLayoutWorldsWithSafeSpawnsAndCollisions() {
     val worlds = com.example.model.LiveWalkthroughRepository.allWorlds
-    assertEquals(4, worlds.size)
-    assertEquals(4, worlds.map { it.id }.toSet().size)
+    assertEquals(5, worlds.size)
+    assertEquals(5, worlds.map { it.id }.toSet().size)
+    val expectedIds = setOf(
+      "walk_chadormalu_master",
+      "walk_ccpp_sarv",
+      "walk_solar_omid",
+      "walk_substation_sarv",
+      "walk_mining_chadormalu",
+    )
+    assertEquals(expectedIds, worlds.map { it.id }.toSet())
+    assertFalse(worlds.first { it.id == "walk_chadormalu_master" }.hasExactAerialMatch)
     assertTrue(worlds.first { it.id == "walk_ccpp_sarv" }.hasExactAerialMatch)
     assertTrue(worlds.first { it.id == "walk_solar_omid" }.hasExactAerialMatch)
+    assertFalse(worlds.first { it.id == "walk_substation_sarv" }.hasExactAerialMatch)
+    assertFalse(worlds.first { it.id == "walk_mining_chadormalu" }.hasExactAerialMatch)
 
     worlds.forEach { w ->
       assertTrue("Structures required for ${w.id}", w.structures.size >= 5)
       assertTrue("Roads required for ${w.id}", w.roads.isNotEmpty())
       assertTrue("POIs required for ${w.id}", w.pois.size >= 3)
       val spawnRes = com.example.model.LiveWalkthroughRepository.resolveCollision(w, w.spawnX, w.spawnY, 7.5f)
-      assertFalse("Player spawn collides in ${w.id}", spawnRes.collided)
+      assertFalse("Player spawn collides in ${w.id} at (${w.spawnX}, ${w.spawnY})", spawnRes.collided)
       val vehRes = com.example.model.LiveWalkthroughRepository.resolveCollision(w, w.vehicleSpawnX, w.vehicleSpawnY, 14f)
-      assertFalse("Vehicle spawn collides in ${w.id}", vehRes.collided)
+      assertFalse("Vehicle spawn collides in ${w.id} at (${w.vehicleSpawnX}, ${w.vehicleSpawnY})", vehRes.collided)
       val (lat, lng) = com.example.model.LiveWalkthroughRepository.worldToLatLng(w, w.spawnX, w.spawnY)
       assertTrue("Mapped lat valid in ${w.id}", lat in 25.0..40.0)
       assertTrue("Mapped lng valid in ${w.id}", lng in 44.0..63.5)
