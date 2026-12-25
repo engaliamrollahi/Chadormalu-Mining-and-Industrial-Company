@@ -120,7 +120,7 @@ internal fun SettingsAdvisorCard(
             text = if (isEn) "AI Settings Advisor" else "مشاور هوشمند استودیو تنظیمات",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = SettingsStudioColors.TitleText,
           )
           Text(
             text = if (isEn) "Recommends best model, voice, reading font & battery profile" else "پیشنهاد بهترین مدل AI، فونت مطالعه درختواره تجهیزات، سرعت، صدا و ظاهر برنامه",
@@ -173,12 +173,12 @@ internal fun SettingsAdvisorCard(
           shape = RoundedCornerShape(14.dp),
           colors =
             OutlinedTextFieldDefaults.colors(
-              focusedContainerColor = Color(0xFF0A1727),
-              unfocusedContainerColor = Color(0xFF0A1727),
+              focusedContainerColor = SettingsStudioColors.SubCardBg,
+              unfocusedContainerColor = SettingsStudioColors.SubCardBg,
               focusedBorderColor = SettingsStudioColors.CyanAccent,
               unfocusedBorderColor = SettingsStudioColors.CardBorder,
-              focusedTextColor = Color.White,
-              unfocusedTextColor = Color.White,
+              focusedTextColor = SettingsStudioColors.TitleText,
+              unfocusedTextColor = SettingsStudioColors.TitleText,
             ),
           modifier = Modifier.weight(1f),
         )
@@ -198,12 +198,12 @@ internal fun SettingsAdvisorCard(
       if (answer.isNotBlank()) {
         Surface(
           shape = RoundedCornerShape(14.dp),
-          color = Color(0xFF132C4A),
+          color = SettingsStudioColors.SelectedBlueBg,
           border = BorderStroke(1.dp, SettingsStudioColors.CyanAccent.copy(alpha = 0.45f)),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
-            Text(answer, style = MaterialTheme.typography.bodySmall, color = Color.White, modifier = Modifier.weight(1f))
+            Text(answer, style = MaterialTheme.typography.bodySmall, color = SettingsStudioColors.TitleText, modifier = Modifier.weight(1f))
             IconButton(onClick = { CloudTtsEngine.speak(context, answer, prefs) }, modifier = Modifier.size(30.dp)) {
               Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(18.dp))
             }
@@ -234,11 +234,12 @@ internal fun SettingsAiAccordionContent(
       vpnState.isVpnActive -> Color(0xFF10B981)
       else -> Color(0xFFF59E0B)
     }
+  val isDark = com.example.ui.theme.LocalAppVisualConfig.current.isDarkTheme
   val vpnBg =
     when {
-      !vpnState.hasBaseInternet && !vpnState.isVpnActive -> Color(0xFF33151B)
-      vpnState.isVpnActive -> Color(0xFF0D2E2B)
-      else -> Color(0xFF2D230E)
+      !vpnState.hasBaseInternet && !vpnState.isVpnActive -> if (isDark) Color(0xFF33151B) else Color(0xFFFEF2F2)
+      vpnState.isVpnActive -> if (isDark) Color(0xFF0D2E2B) else Color(0xFFECFDF5)
+      else -> if (isDark) Color(0xFF2D230E) else Color(0xFFFFFBEB)
     }
 
   Surface(
@@ -364,8 +365,8 @@ internal fun SettingsAiAccordionContent(
   }
   Surface(
     shape = RoundedCornerShape(14.dp),
-    color = Color(0xFF132C4A),
-    border = BorderStroke(1.dp, Color(0xFF285582)),
+    color = SettingsStudioColors.SubCardBg,
+    border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -413,15 +414,15 @@ internal fun SettingsAiAccordionContent(
   // Nested Built-in Cloud AI TTS Card (exact match to Screenshot 1!)
   Surface(
     shape = RoundedCornerShape(16.dp),
-    color = Color(0xFF122742),
-    border = BorderStroke(1.dp, Color(0xFF295683)),
+    color = SettingsStudioColors.SubCardBg,
+    border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Rounded.Translate, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(20.dp))
         Column {
-          Text("گوینده داخلی هوش مصنوعی (بدون نیاز به TTS گوشی)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF7DD3FC))
+          Text("گوینده داخلی هوش مصنوعی (بدون نیاز به TTS گوشی)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = SettingsStudioColors.CyanAccent)
           Text("پخش خودکار صدای فارسی و لهجه‌های انگلیسی مستقیماً با جمنای بدون وابستگی به تنظیمات TTS گوشی", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
         }
       }
@@ -449,13 +450,13 @@ internal fun SettingsAiAccordionContent(
           Surface(
             onClick = { appViewModel.setTtsVoiceGender(gender) },
             shape = RoundedCornerShape(14.dp),
-            color = if (selected) SettingsStudioColors.SelectedBlueBg else Color(0xFF0E1F34),
+            color = if (selected) SettingsStudioColors.SelectedBlueBg else SettingsStudioColors.CardBg,
             border = BorderStroke(1.dp, if (selected) SettingsStudioColors.CyanAccent else SettingsStudioColors.SubBorder),
             modifier = Modifier.weight(1f),
           ) {
             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(titleLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(titleLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = SettingsStudioColors.TitleText)
                 if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(16.dp))
               }
               Text(subLabel, style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
@@ -476,7 +477,7 @@ internal fun SettingsAiAccordionContent(
           SliderDefaults.colors(
             thumbColor = Color(0xFF93C5FD),
             activeTrackColor = SettingsStudioColors.TealActive,
-            inactiveTrackColor = Color(0xFF0B1829),
+            inactiveTrackColor = SettingsStudioColors.SwitchUncheckedTrack,
           ),
       )
 
@@ -509,16 +510,16 @@ internal fun SettingsAiAccordionContent(
           Surface(
             onClick = { appViewModel.setTtsPausePerLine(pauseFlag) },
             shape = RoundedCornerShape(14.dp),
-            color = if (selected) SettingsStudioColors.TealActive.copy(alpha = 0.72f) else Color(0xFF0E1F34),
+            color = if (selected) SettingsStudioColors.TealActive.copy(alpha = 0.85f) else SettingsStudioColors.CardBg,
             border = BorderStroke(1.dp, if (selected) SettingsStudioColors.TealBorder else SettingsStudioColors.SubBorder),
             modifier = Modifier.weight(1f).testTag(if (pauseFlag) "tts_pause_switch" else "tts_continuous_option"),
           ) {
             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = if (selected) Color.White else SettingsStudioColors.TitleText)
                 if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF6EE7B7), modifier = Modifier.size(16.dp))
               }
-              Text(desc, style = MaterialTheme.typography.labelSmall, color = Color(0xFFCBD5E1))
+              Text(desc, style = MaterialTheme.typography.labelSmall, color = if (selected) Color(0xFFE0F2FE) else SettingsStudioColors.MutedText)
             }
           }
         }
@@ -530,11 +531,11 @@ internal fun SettingsAiAccordionContent(
         OutlinedButton(
           onClick = { CloudTtsEngine.speak(context, prefs.aiPersona.previewFa, prefs) },
           shape = RoundedCornerShape(50),
-          colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF0F2C43), contentColor = SettingsStudioColors.BodyText),
+          colors = ButtonDefaults.outlinedButtonColors(containerColor = SettingsStudioColors.SubCardBg, contentColor = SettingsStudioColors.TitleText),
           border = BorderStroke(1.dp, SettingsStudioColors.CyanAccent.copy(alpha = 0.5f)),
           modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("tts_test_button"),
         ) {
-          Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
+          Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
           Text("تست صدای $activeVoiceLabel", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
@@ -547,7 +548,7 @@ internal fun SettingsAiAccordionContent(
           ) {
             Icon(Icons.Rounded.Stop, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text("توقف", style = MaterialTheme.typography.labelSmall, color = Color.White)
+            Text("توقف", style = MaterialTheme.typography.labelSmall, color = Color(0xFFEF4444))
           }
         }
       }

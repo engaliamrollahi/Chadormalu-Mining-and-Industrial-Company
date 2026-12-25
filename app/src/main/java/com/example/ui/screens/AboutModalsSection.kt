@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.GiftCodeCatalog
 import com.example.data.GiftCodeReward
 import com.example.data.UserPreferencesState
+import com.example.ui.theme.adaptiveColor
 
 @Composable
 internal fun AboutQuickActionRow(
@@ -90,8 +91,8 @@ private fun QuizBlue3DQuickButton(
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(16.dp),
-    color = Color(0xFF103774),
-    border = BorderStroke(1.3.dp, Color(0xFF3B82F6).copy(alpha = 0.85f)),
+    color = adaptiveColor(Color(0xFF103774), Color.White),
+    border = BorderStroke(1.3.dp, adaptiveColor(Color(0xFF3B82F6).copy(alpha = 0.85f), Color(0xFF2563EB).copy(alpha = 0.4f))),
     shadowElevation = 6.dp,
     modifier = modifier.minimumInteractiveComponentSize().testTag(testTag),
   ) {
@@ -107,7 +108,7 @@ private fun QuizBlue3DQuickButton(
               strokeWidth = 1.6.dp.toPx(),
             )
             drawLine(
-              color = Color(0xFF071F48),
+              color = Color(0xFF2563EB).copy(alpha = 0.25f),
               start = Offset(8.dp.toPx(), size.height - 2.dp.toPx()),
               end = Offset(size.width - 8.dp.toPx(), size.height - 2.dp.toPx()),
               strokeWidth = 4.dp.toPx(),
@@ -127,7 +128,7 @@ private fun QuizBlue3DQuickButton(
         text = title,
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
-        color = Color.White,
+        color = adaptiveColor(Color.White, Color(0xFF0F172A)),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
@@ -148,12 +149,12 @@ internal fun AboutRulesDialog(onDismiss: () -> Unit) {
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = Color(0xFF0F2136),
-    titleContentColor = Color.White,
-    textContentColor = Color(0xFFE2E8F0),
+    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
+    titleContentColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
+    textContentColor = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)),
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.Gavel, contentDescription = null, tint = Color(0xFF60A5FA))
+        Icon(Icons.Rounded.Gavel, contentDescription = null, tint = adaptiveColor(Color(0xFF60A5FA), Color(0xFF2563EB)))
         Text("قوانین و مقررات استفاده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
       }
     },
@@ -165,13 +166,13 @@ internal fun AboutRulesDialog(onDismiss: () -> Unit) {
         rules.forEach { rule ->
           Surface(
             shape = RoundedCornerShape(12.dp),
-            color = Color(0xFF142B47),
-            border = BorderStroke(1.dp, Color(0xFF284D76)),
+            color = adaptiveColor(Color(0xFF142B47), Color(0xFFF1F5F9)),
+            border = BorderStroke(1.dp, adaptiveColor(Color(0xFF284D76), Color(0xFFCBD5E1))),
           ) {
             Text(
               text = rule,
               style = MaterialTheme.typography.bodySmall,
-              color = Color(0xFFE2E8F0),
+              color = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)),
               modifier = Modifier.padding(11.dp),
             )
           }
@@ -180,7 +181,7 @@ internal fun AboutRulesDialog(onDismiss: () -> Unit) {
     },
     confirmButton = {
       TextButton(onClick = onDismiss, modifier = Modifier.testTag("rules_dialog_close")) {
-        Text("متوجه شدم", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
+        Text("متوجه شدم", color = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7)), fontWeight = FontWeight.Bold)
       }
     },
   )
@@ -198,12 +199,12 @@ internal fun AboutGiftCodeDialog(
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = Color(0xFF0F2136),
-    titleContentColor = Color.White,
-    textContentColor = Color(0xFFE2E8F0),
+    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
+    titleContentColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
+    textContentColor = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)),
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.CardGiftcard, contentDescription = null, tint = Color(0xFFFBBF24))
+        Icon(Icons.Rounded.CardGiftcard, contentDescription = null, tint = Color(0xFFF59E0B))
         Text("دریافت جایزه با کد هدیه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
       }
     },
@@ -212,17 +213,17 @@ internal fun AboutGiftCodeDialog(
         Text(
           text = "کد هدیه خود را وارد کنید تا سکه، قلب، انرژی قهوه و XP فوری دریافت کنید.",
           style = MaterialTheme.typography.bodySmall,
-          color = Color(0xFFCBD5E1),
+          color = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF475569)),
         )
         Surface(
           shape = RoundedCornerShape(10.dp),
-          color = Color(0xFF1A2E47),
-          border = BorderStroke(1.dp, Color(0xFFFBBF24).copy(alpha = 0.45f)),
+          color = adaptiveColor(Color(0xFF1A2E47), Color(0xFFFFFBEB)),
+          border = BorderStroke(1.dp, Color(0xFFFBBF24).copy(alpha = 0.55f)),
         ) {
           Text(
             text = GiftCodeCatalog.sampleHintText(),
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFFFDE68A),
+            color = adaptiveColor(Color(0xFFFDE68A), Color(0xFF92400E)),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
           )
         }
@@ -233,10 +234,10 @@ internal fun AboutGiftCodeDialog(
           singleLine = true,
           colors =
             OutlinedTextFieldDefaults.colors(
-              focusedTextColor = Color.White,
-              unfocusedTextColor = Color.White,
-              focusedBorderColor = Color(0xFFFBBF24),
-              unfocusedBorderColor = Color(0xFF335B85),
+              focusedTextColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
+              unfocusedTextColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
+              focusedBorderColor = Color(0xFFF59E0B),
+              unfocusedBorderColor = adaptiveColor(Color(0xFF335B85), Color(0xFFCBD5E1)),
             ),
           modifier = Modifier.fillMaxWidth().testTag("gift_code_input"),
         )
@@ -297,8 +298,8 @@ internal fun AboutFaqDialog(onDismiss: () -> Unit) {
     listOf(
       "تفاوت دسترسی پرسنل و مهمان و بخش «دستگاه های متصل» چیست؟" to
         "پرسنل تاییدشده با وارد کردن کد ملی و شماره همراه ثبت‌شده به کل بخش‌ها دسترسی دارند؛ در حالت مهمان تنها کاشی «پروفایل» (که پورتال/کتابخانه، پیمایش زنده ۳بعدی و سامانه‌ها داخل آن هستند) نشان قفل دارد. در صفحه درباره ← دستگاه های متصل، این بخش و کارت هر گوشی به‌صورت پیش‌فرض بسته است.",
-      "منوی سه‌خطی، جستجوی سراسری و تغییر سریع تم کجا هستند؟" to
-        "در نوار بالای تمامی صفحات، سه آیکون «جستجو»، «خورشید/ماه (تم روشن/تاریک)» و «منوی سه‌خطی» قرار دارد. با لمس منوی سه‌خطی، پنجره شیشه‌ای ۲×۳ (صفحه اصلی، پروفایل، راهنما، دستیار جمنای، تنظیمات و درباره ما) به‌همراه تغییر سریع زبان (EN/فا)، تم و اعلانات باز می‌شود.",
+      "منوی سه‌خطی، جستجوی سراسری و تم روشن/تاریک چطور کار می‌کنند؟" to
+        "در نوار بالای صفحه اصلی کنار نشان شرکت عبارت «سوپر اپلیکیشن چادرملو» نمایش داده می‌شود. سه آیکون جستجو، تغییر واقعی تم روشن/تاریک (تمامی پس‌زمینه‌ها، کادرها و متن‌ها) و منوی شیشه‌ای سه‌خطی ساده (۲×۳ بدون دکمه‌های اضافی) در بالا قرار دارند.",
       "پورتال (کتابخانه فنی) و کاشی‌های داخلی کجا هستند؟" to
         "بخش پورتال (نام جدید کتابخانه) به داخل «پروفایل» منتقل شده است. ابزارهای بالای پورتال (نمای سه بعدی، نقشه‌ها، آزمون، جستجو و AI)، مسیر درختواره تجهیزات و بخش‌های ۵‌گانه جزئیات هر تجهیز همگی به‌صورت کاشی‌های مربعی آیکون‌دار منظم طراحی شده‌اند.",
       "«پیمایش زنده (جهان‌باز ۳بعدی)» و «سامانه‌ها» کجا هستند؟" to
@@ -313,12 +314,12 @@ internal fun AboutFaqDialog(onDismiss: () -> Unit) {
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = Color(0xFF0F2136),
-    titleContentColor = Color.White,
-    textContentColor = Color(0xFFE2E8F0),
+    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
+    titleContentColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
+    textContentColor = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)),
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.AutoMirrored.Rounded.HelpCenter, contentDescription = null, tint = Color(0xFF34D399))
+        Icon(Icons.AutoMirrored.Rounded.HelpCenter, contentDescription = null, tint = Color(0xFF10B981))
         Text("سوالات متداول", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
       }
     },
@@ -330,12 +331,12 @@ internal fun AboutFaqDialog(onDismiss: () -> Unit) {
         faqs.forEach { (q, a) ->
           Surface(
             shape = RoundedCornerShape(12.dp),
-            color = Color(0xFF142B47),
-            border = BorderStroke(1.dp, Color(0xFF284D76)),
+            color = adaptiveColor(Color(0xFF142B47), Color(0xFFF1F5F9)),
+            border = BorderStroke(1.dp, adaptiveColor(Color(0xFF284D76), Color(0xFFCBD5E1))),
           ) {
             Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              Text(q, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF7DD3FC))
-              Text(a, style = MaterialTheme.typography.bodySmall, color = Color(0xFFE2E8F0))
+              Text(q, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = adaptiveColor(Color(0xFF7DD3FC), Color(0xFF0369A1)))
+              Text(a, style = MaterialTheme.typography.bodySmall, color = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)))
             }
           }
         }
@@ -343,7 +344,7 @@ internal fun AboutFaqDialog(onDismiss: () -> Unit) {
     },
     confirmButton = {
       TextButton(onClick = onDismiss, modifier = Modifier.testTag("faq_dialog_close")) {
-        Text("بستن", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
+        Text("بستن", color = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7)), fontWeight = FontWeight.Bold)
       }
     },
   )

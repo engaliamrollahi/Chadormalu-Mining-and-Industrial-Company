@@ -135,7 +135,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
   val (tierBg, tierBorder, tierText) = tierBadgeColors(entitlement.verifiedTier)
   Surface(
     shape = RoundedCornerShape(16.dp),
-    color = Color(0xFF10253F),
+    color = SettingsStudioColors.SubCardBg,
     border = BorderStroke(1.dp, tierBorder.copy(alpha = 0.55f)),
     modifier = Modifier.fillMaxWidth().testTag("google_ai_subscription_card"),
   ) {
@@ -163,7 +163,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
                 else if (isEn) "Google Account & AI Plan Check" else "بررسی اشتراک هوش مصنوعی گوگل",
               style = MaterialTheme.typography.labelLarge,
               fontWeight = FontWeight.Bold,
-              color = Color.White,
+              color = SettingsStudioColors.TitleText,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
@@ -171,7 +171,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
               Text(
                 text = entitlement.email,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF93C5FD),
+                color = SettingsStudioColors.CyanAccent,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
               )
@@ -196,7 +196,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
       Text(
         text = entitlement.sourceNoteFa,
         style = MaterialTheme.typography.labelSmall,
-        color = Color(0xFFCBD5E1),
+        color = SettingsStudioColors.BodyText,
       )
 
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -228,7 +228,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
             } else {
               Icon(Icons.Rounded.Refresh, contentDescription = null, tint = tierText, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(5.dp))
-              Text("بررسی مجدد", style = MaterialTheme.typography.labelSmall, color = Color.White)
+              Text("بررسی مجدد", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.TitleText)
             }
           }
           IconButton(
@@ -250,9 +250,9 @@ internal fun GoogleAiModelsAndSubscriptionSection(
           border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
           modifier = Modifier.minimumInteractiveComponentSize().testTag("ai_open_google_plans_btn"),
         ) {
-          Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(15.dp))
+          Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(15.dp))
           Spacer(Modifier.width(4.dp))
-          Text("طرح‌های گوگل", style = MaterialTheme.typography.labelSmall, color = Color(0xFF93C5FD))
+          Text("طرح‌های گوگل", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.CyanAccent)
         }
       }
     }
@@ -319,7 +319,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
               }
             },
             shape = RoundedCornerShape(14.dp),
-            color = if (selected) SettingsStudioColors.SelectedBlueBg else Color(0xFF0E1F34),
+            color = if (selected) SettingsStudioColors.SelectedBlueBg else SettingsStudioColors.CardBg,
             border = BorderStroke(1.dp, if (selected) SettingsStudioColors.CyanAccent else if (unlocked) SettingsStudioColors.SubBorder else gBorder.copy(alpha = 0.45f)),
             modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("ai_model_${model.id}"),
           ) {
@@ -343,7 +343,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
                     text = model.titleFa,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = SettingsStudioColors.TitleText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                   )
@@ -364,19 +364,19 @@ internal fun GoogleAiModelsAndSubscriptionSection(
               }
 
               FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFF173654)) {
+                Surface(shape = RoundedCornerShape(6.dp), color = SettingsStudioColors.SubCardBg) {
                   Text(
                     text = model.id,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF93C5FD),
+                    color = SettingsStudioColors.CyanAccent,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                   )
                 }
-                Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFF1A2D45)) {
+                Surface(shape = RoundedCornerShape(6.dp), color = SettingsStudioColors.SubCardBg) {
                   Text(
                     text = model.capability.labelFa,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFE2E8F0),
+                    color = SettingsStudioColors.BodyText,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                   )
                 }
@@ -397,7 +397,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
   // 3. Other Active Google AI Engines built into the app
   Surface(
     shape = RoundedCornerShape(14.dp),
-    color = Color(0xFF0E2238),
+    color = SettingsStudioColors.SubCardBg,
     border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
     modifier = Modifier.fillMaxWidth().testTag("other_google_ai_engines_card"),
   ) {
@@ -406,11 +406,11 @@ internal fun GoogleAiModelsAndSubscriptionSection(
         text = "سایر موتورهای فعال هوش مصنوعی گوگل در برنامه:",
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
-        color = Color(0xFF7DD3FC),
+        color = SettingsStudioColors.CyanAccent,
       )
       GoogleAiSubscriptionHelper.otherActiveGoogleAiEngines.forEach { (engine, desc) ->
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-          Text("• $engine", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = Color.White)
+          Text("• $engine", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = SettingsStudioColors.TitleText)
           Text(desc, style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText, modifier = Modifier.padding(start = 10.dp))
         }
       }
@@ -422,7 +422,7 @@ internal fun GoogleAiModelsAndSubscriptionSection(
     AlertDialog(
       onDismissRequest = { lockedPromptModel = null },
       containerColor = SettingsStudioColors.CardBg,
-      titleContentColor = Color.White,
+      titleContentColor = SettingsStudioColors.TitleText,
       textContentColor = SettingsStudioColors.BodyText,
       title = {
         Text(

@@ -53,27 +53,31 @@ data class AppVisualConfig(
 
   fun resolvedCardContainer(defaultSurface: Color): Color =
     when (frameStyle) {
-      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFF103774) else Color(0xFF164A96)
-      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF0E4466) else Color(0xFFDBEFFE)
-      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFF0A1931) else Color(0xFF14274E)
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFF103774) else Color.White
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF0E4466) else Color(0xFFF0F9FF)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFF0A1931) else Color(0xFFFFFBEB)
       CardFrameStyle.LIGHT_GLASS ->
-        if (isDarkTheme) Color(0xFF1D3554).copy(alpha = 0.78f) else Color.White.copy(alpha = 0.84f)
+        if (isDarkTheme) Color(0xFF1D3554).copy(alpha = 0.78f) else Color.White.copy(alpha = 0.92f)
       CardFrameStyle.THEME_MATCH -> defaultSurface
     }
 
   fun resolvedCardBorder(accentColor: Color): Color =
     when (frameStyle) {
-      CardFrameStyle.QUIZ_BLUE -> Color(0xFF3B82F6).copy(alpha = 0.72f)
-      CardFrameStyle.SKY_BLUE -> Color(0xFF38BDF8).copy(alpha = 0.72f)
-      CardFrameStyle.NAVY_GOLD -> Color(0xFFFBBF24).copy(alpha = 0.78f)
-      CardFrameStyle.LIGHT_GLASS -> Color.White.copy(alpha = if (isDarkTheme) 0.34f else 0.75f)
+      CardFrameStyle.QUIZ_BLUE ->
+        if (isDarkTheme) Color(0xFF3B82F6).copy(alpha = 0.72f) else Color(0xFF2563EB).copy(alpha = 0.35f)
+      CardFrameStyle.SKY_BLUE ->
+        if (isDarkTheme) Color(0xFF38BDF8).copy(alpha = 0.72f) else Color(0xFF0284C7).copy(alpha = 0.38f)
+      CardFrameStyle.NAVY_GOLD ->
+        if (isDarkTheme) Color(0xFFFBBF24).copy(alpha = 0.78f) else Color(0xFFD97706).copy(alpha = 0.45f)
+      CardFrameStyle.LIGHT_GLASS ->
+        if (isDarkTheme) Color.White.copy(alpha = 0.34f) else Color(0xFFCBD5E1)
       CardFrameStyle.THEME_MATCH -> accentColor.copy(alpha = 0.42f)
     }
 
   fun resolvedCardContentColor(defaultOnSurface: Color): Color =
     when (frameStyle) {
-      CardFrameStyle.QUIZ_BLUE -> Color.White
-      CardFrameStyle.NAVY_GOLD -> Color.White
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color.White else Color(0xFF0F172A)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color.White else Color(0xFF0F172A)
       CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color.White else Color(0xFF0B2545)
       CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color.White else Color(0xFF0F172A)
       CardFrameStyle.THEME_MATCH -> defaultOnSurface
@@ -81,8 +85,8 @@ data class AppVisualConfig(
 
   fun resolvedCardSubtextColor(defaultVariant: Color): Color =
     when (frameStyle) {
-      CardFrameStyle.QUIZ_BLUE -> Color(0xFFE0ECFF)
-      CardFrameStyle.NAVY_GOLD -> Color(0xFFFDE68A)
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFFE0ECFF) else Color(0xFF475569)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFFFDE68A) else Color(0xFF5C4012)
       CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFFE0F2FE) else Color(0xFF1E3A5F)
       CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF334155)
       CardFrameStyle.THEME_MATCH -> defaultVariant
@@ -90,15 +94,30 @@ data class AppVisualConfig(
 
   fun resolvedBottomLipColor(): Color =
     when (frameStyle) {
-      CardFrameStyle.QUIZ_BLUE -> Color(0xFF071F48)
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFF071F48) else Color(0xFFBFDBFE)
       CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF06263B) else Color(0xFF7DD3FC)
-      CardFrameStyle.NAVY_GOLD -> Color(0xFFB45309)
-      CardFrameStyle.LIGHT_GLASS -> Color(0xFF0F172A).copy(alpha = 0.35f)
-      CardFrameStyle.THEME_MATCH -> RoyalWood.copy(alpha = 0.48f)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFFB45309) else Color(0xFFFCD34D)
+      CardFrameStyle.LIGHT_GLASS ->
+        if (isDarkTheme) Color(0xFF0F172A).copy(alpha = 0.35f) else Color(0xFFCBD5E1).copy(alpha = 0.7f)
+      CardFrameStyle.THEME_MATCH ->
+        if (isDarkTheme) RoyalWood.copy(alpha = 0.48f) else Color(0xFFCBD5E1).copy(alpha = 0.65f)
+    }
+
+  fun resolvedActionColor(accentColor: Color): Color =
+    when {
+      isDarkTheme && (frameStyle == CardFrameStyle.QUIZ_BLUE || frameStyle == CardFrameStyle.NAVY_GOLD) ->
+        Color(0xFFFBBF24)
+      !isDarkTheme && frameStyle == CardFrameStyle.QUIZ_BLUE -> Color(0xFF1D4ED8)
+      !isDarkTheme && frameStyle == CardFrameStyle.NAVY_GOLD -> Color(0xFFB45309)
+      else -> accentColor
     }
 }
 
 val LocalAppVisualConfig = compositionLocalOf { AppVisualConfig() }
+
+@Composable
+fun adaptiveColor(dark: Color, light: Color): Color =
+  if (LocalAppVisualConfig.current.isDarkTheme) dark else light
 
 fun buildShapes(style: CardCornerStyle): Shapes {
   val base = style.cornerDp.dp

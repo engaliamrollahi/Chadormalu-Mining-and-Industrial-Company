@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Logout
@@ -86,7 +85,6 @@ import com.example.data.FirebaseSyncRepository
 import com.example.data.UserGender
 import com.example.data.UserPreferencesState
 import com.example.model.AppSectionRoute
-import com.example.model.AvatarPortraitBadge
 import com.example.model.ChadormaluRepository
 import com.example.model.UnitDetailContent
 import com.example.ui.components.Elevated3DBevelCard
@@ -135,7 +133,6 @@ fun ProfileScreen(
   val scrollState = rememberScrollState()
 
   var showEditDialog by remember { mutableStateOf(false) }
-  var showAvatarDialog by remember { mutableStateOf(false) }
   var showOtpDialog by remember { mutableStateOf(false) }
   var googleProfile by remember { mutableStateOf(FirebaseSyncRepository.extractProfileFromCurrentUser()) }
   var authBusy by remember { mutableStateOf(false) }
@@ -166,13 +163,9 @@ fun ProfileScreen(
           .padding(horizontal = 16.dp, vertical = 14.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      // Compact Profile Card with Pencil Edit & 3-part Avatar Picker
+      // Compact Profile Card with Pencil Edit (avatar section removed)
       Elevated3DBevelCard(accentColor = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("profile_header_card")) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-          Box(modifier = Modifier.clip(CircleShape).clickable { showAvatarDialog = true }) {
-            AvatarPortraitBadge(prefs = prefs, size = 72.dp)
-          }
-
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(text = prefs.userName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(text = prefs.userDepartment, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
@@ -193,27 +186,16 @@ fun ProfileScreen(
           }
         }
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          OutlinedButton(
-            onClick = { showAvatarDialog = true },
-            modifier = Modifier.weight(1f).testTag("open_avatar_picker_button"),
-          ) {
-            Icon(Icons.Rounded.Face, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(if (isEn) "93 Heroes & Gallery" else "آواتار (۹۳ قهرمان + گالری)", style = MaterialTheme.typography.labelSmall)
-          }
-
-          OutlinedButton(
-            onClick = {
-              SmartGreetingHelper.speakGreeting(context, prefs.copy(voiceGreetingEnabled = true))
-              appViewModel.unlockAchievement("ach_009", 15)
-            },
-            modifier = Modifier.weight(1f).testTag("replay_voice_greeting_button"),
-          ) {
-            Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(if (isEn) "Voice Greeting" else "بازپخش خوش‌آمد صوتی", style = MaterialTheme.typography.labelSmall)
-          }
+        OutlinedButton(
+          onClick = {
+            SmartGreetingHelper.speakGreeting(context, prefs.copy(voiceGreetingEnabled = true))
+            appViewModel.unlockAchievement("ach_009", 15)
+          },
+          modifier = Modifier.fillMaxWidth().testTag("replay_voice_greeting_button"),
+        ) {
+          Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(if (isEn) "Voice Greeting" else "بازپخش خوش‌آمد صوتی", style = MaterialTheme.typography.labelSmall)
         }
       }
 
@@ -538,19 +520,6 @@ fun ProfileScreen(
         if (jb.isNotBlank()) appViewModel.unlockAchievement("ach_006", 20)
         showEditDialog = false
       },
-    )
-  }
-
-  if (showAvatarDialog) {
-    ThreePartAvatarPickerDialog(
-      prefs = prefs,
-      onSelectPreset = { cat, id -> appViewModel.updateAvatar(cat, id) },
-      onPickGalleryPhoto = { uri ->
-        appViewModel.importGalleryAvatar(uri) { ok ->
-          Toast.makeText(context, if (ok) "تصویر اختصاصی اعمال شد" else "خطا در بارگذاری تصویر", Toast.LENGTH_SHORT).show()
-        }
-      },
-      onDismiss = { showAvatarDialog = false },
     )
   }
 

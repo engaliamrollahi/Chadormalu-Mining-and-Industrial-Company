@@ -52,6 +52,7 @@ import com.example.BuildConfig
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.adaptiveColor
 import com.example.util.LoginValidationUtil
 
 @Composable
@@ -63,8 +64,8 @@ fun NotPersonnelErrorBanner(
 ) {
   Surface(
     shape = RoundedCornerShape(14.dp),
-    color = Color(0xFF3F1D2B),
-    border = BorderStroke(1.2.dp, Color(0xFFF87171).copy(alpha = 0.75f)),
+    color = adaptiveColor(Color(0xFF3F1D2B), Color(0xFFFEF2F2)),
+    border = BorderStroke(1.2.dp, adaptiveColor(Color(0xFFF87171).copy(alpha = 0.75f), Color(0xFFDC2626).copy(alpha = 0.5f))),
     modifier = modifier.fillMaxWidth().testTag("${testTagPrefix}_not_personnel_error_box"),
   ) {
     Column(
@@ -79,14 +80,14 @@ fun NotPersonnelErrorBanner(
         Icon(
           imageVector = Icons.Rounded.ReportProblem,
           contentDescription = null,
-          tint = Color(0xFFFCA5A5),
+          tint = adaptiveColor(Color(0xFFFCA5A5), Color(0xFFDC2626)),
           modifier = Modifier.size(18.dp),
         )
         Text(
           text = message,
           style = MaterialTheme.typography.labelLarge,
           fontWeight = FontWeight.Bold,
-          color = Color(0xFFFEE2E2),
+          color = adaptiveColor(Color(0xFFFEE2E2), Color(0xFF991B1B)),
           modifier = Modifier.testTag("${testTagPrefix}_not_personnel_message"),
         )
       }
@@ -99,7 +100,7 @@ fun NotPersonnelErrorBanner(
           text = "گزارش خطا",
           style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.SemiBold,
-          color = Color(0xFFFDE68A),
+          color = adaptiveColor(Color(0xFFFDE68A), Color(0xFFB45309)),
         )
       }
     }
@@ -117,11 +118,16 @@ fun PersonnelErrorReportDialog(
   var phoneNumber by rememberSaveable(enteredPhoneNumber) { mutableStateOf(enteredPhoneNumber) }
   var description by rememberSaveable { mutableStateOf("") }
 
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val bodyInk = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF334155))
+  val borderInk = adaptiveColor(Color(0xFF335B85), Color(0xFFCBD5E1))
+  val labelInk = adaptiveColor(Color(0xFF93C5FD), Color(0xFF475569))
+
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = Color(0xFF0F2136),
-    titleContentColor = Color.White,
-    textContentColor = Color(0xFFE2E8F0),
+    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
+    titleContentColor = titleInk,
+    textContentColor = bodyInk,
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Rounded.ReportProblem, contentDescription = null, tint = ChadormaluAmber)
@@ -141,12 +147,12 @@ fun PersonnelErrorReportDialog(
           singleLine = true,
           colors =
             OutlinedTextFieldDefaults.colors(
-              focusedTextColor = Color.White,
-              unfocusedTextColor = Color.White,
+              focusedTextColor = titleInk,
+              unfocusedTextColor = titleInk,
               focusedBorderColor = MapnaCyan,
-              unfocusedBorderColor = Color(0xFF335B85),
+              unfocusedBorderColor = borderInk,
               focusedLabelColor = MapnaCyan,
-              unfocusedLabelColor = Color(0xFF93C5FD),
+              unfocusedLabelColor = labelInk,
             ),
           modifier = Modifier.fillMaxWidth().testTag("report_error_national_code_input"),
         )
@@ -159,12 +165,12 @@ fun PersonnelErrorReportDialog(
           singleLine = true,
           colors =
             OutlinedTextFieldDefaults.colors(
-              focusedTextColor = Color.White,
-              unfocusedTextColor = Color.White,
+              focusedTextColor = titleInk,
+              unfocusedTextColor = titleInk,
               focusedBorderColor = MapnaCyan,
-              unfocusedBorderColor = Color(0xFF335B85),
+              unfocusedBorderColor = borderInk,
               focusedLabelColor = MapnaCyan,
-              unfocusedLabelColor = Color(0xFF93C5FD),
+              unfocusedLabelColor = labelInk,
             ),
           modifier = Modifier.fillMaxWidth().testTag("report_error_phone_input"),
         )
@@ -179,12 +185,12 @@ fun PersonnelErrorReportDialog(
           maxLines = 5,
           colors =
             OutlinedTextFieldDefaults.colors(
-              focusedTextColor = Color.White,
-              unfocusedTextColor = Color.White,
+              focusedTextColor = titleInk,
+              unfocusedTextColor = titleInk,
               focusedBorderColor = ChadormaluAmber,
-              unfocusedBorderColor = Color(0xFF335B85),
+              unfocusedBorderColor = borderInk,
               focusedLabelColor = ChadormaluAmber,
-              unfocusedLabelColor = Color(0xFF93C5FD),
+              unfocusedLabelColor = labelInk,
             ),
           modifier = Modifier.fillMaxWidth().testTag("report_error_description_input"),
         )
@@ -217,7 +223,7 @@ fun PersonnelErrorReportDialog(
         onClick = onDismiss,
         modifier = Modifier.minimumInteractiveComponentSize().testTag("report_error_cancel_btn"),
       ) {
-        Text("بستن", color = Color(0xFF93C5FD))
+        Text("بستن", color = labelInk)
       }
     },
   )

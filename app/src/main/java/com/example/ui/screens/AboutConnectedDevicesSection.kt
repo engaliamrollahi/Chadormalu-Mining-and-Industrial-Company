@@ -64,6 +64,7 @@ import coil.request.ImageRequest
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.adaptiveColor
 import com.example.util.ConnectedDeviceRecord
 import com.example.util.DeviceTelemetryHelper
 import java.text.SimpleDateFormat
@@ -86,10 +87,20 @@ internal fun AboutConnectedDevicesAccordion(
   onRemoveDevice: (String) -> Unit,
   onCopyValue: (String, String) -> Unit,
 ) {
+  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
+  val cardBorder = adaptiveColor(Color(0xFF234A6E), Color(0xFFCBD5E1))
+  val pillBg = adaptiveColor(Color(0xFF1A3550), Color(0xFFE0F2FE))
+  val syncBg = adaptiveColor(Color(0xFF132944), Color(0xFFF8FAFC))
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
+  val greenInk = adaptiveColor(Color(0xFF34D399), Color(0xFF047857))
+  val cyanInk = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7))
+
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = Color(0xFF0F2136),
-    border = BorderStroke(1.dp, Color(0xFF234A6E)),
+    color = cardBg,
+    border = BorderStroke(1.dp, cardBorder),
     modifier = Modifier.fillMaxWidth().testTag("accordion_connected_devices"),
   ) {
     Column(
@@ -108,14 +119,14 @@ internal fun AboutConnectedDevicesAccordion(
         ) {
           Surface(
             shape = RoundedCornerShape(12.dp),
-            color = EmeraldEco.copy(alpha = 0.22f),
+            color = adaptiveColor(EmeraldEco.copy(alpha = 0.22f), Color(0xFFD1FAE5)),
             modifier = Modifier.size(40.dp),
           ) {
             Box(contentAlignment = Alignment.Center) {
               Icon(
                 imageVector = Icons.Rounded.Devices,
                 contentDescription = "دستگاه های متصل",
-                tint = Color(0xFF34D399),
+                tint = greenInk,
                 modifier = Modifier.size(21.dp),
               )
             }
@@ -125,14 +136,14 @@ internal fun AboutConnectedDevicesAccordion(
               text = "دستگاه های متصل",
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
-              color = Color.White,
+              color = titleInk,
             )
             Text(
               text =
                 if (expanded) "برای بستن لمس کنید"
                 else "برای باز کردن لمس کنید",
               style = MaterialTheme.typography.labelSmall,
-              color = Color(0xFF94A3B8),
+              color = mutedInk,
             )
           }
         }
@@ -141,19 +152,19 @@ internal fun AboutConnectedDevicesAccordion(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Surface(shape = RoundedCornerShape(50), color = Color(0xFF1A3550)) {
+          Surface(shape = RoundedCornerShape(50), color = pillBg) {
             Text(
               text = "${devices.size}",
               style = MaterialTheme.typography.labelSmall,
               fontWeight = FontWeight.Bold,
-              color = Color(0xFF34D399),
+              color = greenInk,
               modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
             )
           }
           Surface(
             onClick = { if (!refreshing) onRefresh() },
             shape = RoundedCornerShape(50),
-            color = Color(0xFF1A3550),
+            color = pillBg,
             border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.55f)),
             modifier = Modifier.testTag("connected_devices_refresh_btn"),
           ) {
@@ -166,13 +177,13 @@ internal fun AboutConnectedDevicesAccordion(
                 CircularProgressIndicator(
                   modifier = Modifier.size(13.dp),
                   strokeWidth = 2.dp,
-                  color = Color(0xFF38BDF8),
+                  color = cyanInk,
                 )
               } else {
                 Icon(
                   imageVector = Icons.Rounded.Refresh,
                   contentDescription = "بروزرسانی دستگاه های متصل",
-                  tint = Color(0xFF38BDF8),
+                  tint = cyanInk,
                   modifier = Modifier.size(14.dp),
                 )
               }
@@ -180,31 +191,30 @@ internal fun AboutConnectedDevicesAccordion(
                 text = "بروزرسانی",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = titleInk,
               )
             }
           }
           Icon(
             imageVector = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
             contentDescription = if (expanded) "بستن دستگاه های متصل" else "باز کردن دستگاه های متصل",
-            tint = Color(0xFF94A3B8),
+            tint = mutedInk,
           )
         }
       }
 
       AnimatedVisibility(visible = expanded) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          HorizontalDivider(color = Color(0xFF234A6E).copy(alpha = 0.5f))
+          HorizontalDivider(color = cardBorder.copy(alpha = 0.5f))
 
-          // Account & Multi-Device Sync Status Pill
           Surface(
             shape = RoundedCornerShape(14.dp),
-            color = Color(0xFF132944),
+            color = syncBg,
             border =
               BorderStroke(
                 1.dp,
                 if (isCloudSyncActive) EmeraldEco.copy(alpha = 0.45f)
-                else ChadormaluAmber.copy(alpha = 0.4f),
+                else ChadormaluAmber.copy(alpha = 0.45f),
               ),
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -216,7 +226,7 @@ internal fun AboutConnectedDevicesAccordion(
               Icon(
                 imageVector = if (isCloudSyncActive) Icons.Rounded.CloudDone else Icons.Rounded.CloudOff,
                 contentDescription = null,
-                tint = if (isCloudSyncActive) Color(0xFF34D399) else Color(0xFFFBBF24),
+                tint = if (isCloudSyncActive) greenInk else adaptiveColor(Color(0xFFFBBF24), Color(0xFFB45309)),
                 modifier = Modifier.size(18.dp),
               )
               Text(
@@ -227,7 +237,7 @@ internal fun AboutConnectedDevicesAccordion(
                     "حساب فعال: $accountLabel • دستگاه فعلی ثبت شد (برای همگام‌سازی خودکار بین دو گوشی، ورود گوگل در پروفایل را متصل کنید)"
                   },
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFFCBD5E1),
+                color = bodyInk,
               )
             }
           }
@@ -265,9 +275,20 @@ private fun ConnectedDeviceDetailCard(
   var candidateIndex by remember(candidateUrls) { mutableIntStateOf(0) }
   val activeImageUrl = candidateUrls.getOrNull(candidateIndex).orEmpty()
 
+  val gradTop = adaptiveColor(Color(0xFF16243A), Color(0xFFF8FAFC))
+  val gradBottom = adaptiveColor(Color(0xFF0E1726), Color.White)
+  val thumbBg = adaptiveColor(Color(0xFF0A1320), Color(0xFFF1F5F9))
+  val thumbBorder = adaptiveColor(Color(0xFF284768), Color(0xFFCBD5E1))
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
+  val hintInk = adaptiveColor(Color(0xFF7DD3FC), Color(0xFF0284C7))
+  val brandBg = adaptiveColor(Color(0xFF1A3550), Color(0xFFE0F2FE))
+  val brandInk = adaptiveColor(Color(0xFF93C5FD), Color(0xFF0369A1))
+  val badgeInk = adaptiveColor(Color(0xFF6EE7B7), Color(0xFF047857))
+
   Surface(
     shape = RoundedCornerShape(22.dp),
-    color = Color(0xFF111B2B),
+    color = adaptiveColor(Color(0xFF111B2B), Color.White),
     border = BorderStroke(1.2.dp, accent.copy(alpha = if (isCurrentDevice) 0.6f else 0.35f)),
     shadowElevation = 4.dp,
     modifier = Modifier.fillMaxWidth().testTag("connected_device_card_${device.deviceId}"),
@@ -276,7 +297,7 @@ private fun ConnectedDeviceDetailCard(
       modifier =
         Modifier
           .fillMaxWidth()
-          .background(Brush.verticalGradient(listOf(Color(0xFF16243A), Color(0xFF0E1726)))),
+          .background(Brush.verticalGradient(listOf(gradTop, gradBottom))),
     ) {
       // Hero Device Header Row — clickable to toggle specs (collapsed by default)
       Row(
@@ -291,8 +312,8 @@ private fun ConnectedDeviceDetailCard(
       ) {
         Surface(
           shape = RoundedCornerShape(16.dp),
-          color = Color(0xFF0A1320),
-          border = BorderStroke(1.dp, Color(0xFF284768)),
+          color = thumbBg,
+          border = BorderStroke(1.dp, thumbBorder),
           modifier = Modifier.size(width = 72.dp, height = 90.dp),
         ) {
           if (activeImageUrl.isNotBlank()) {
@@ -320,7 +341,7 @@ private fun ConnectedDeviceDetailCard(
                   CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
                     strokeWidth = 2.dp,
-                    color = Color(0xFF38BDF8),
+                    color = hintInk,
                   )
                 }
               },
@@ -329,7 +350,7 @@ private fun ConnectedDeviceDetailCard(
                   Icon(
                     imageVector = Icons.Rounded.Smartphone,
                     contentDescription = device.deviceFullName,
-                    tint = Color(0xFF60A5FA),
+                    tint = Color(0xFF3B82F6),
                     modifier = Modifier.size(38.dp),
                   )
                 }
@@ -340,7 +361,7 @@ private fun ConnectedDeviceDetailCard(
               Icon(
                 imageVector = Icons.Rounded.Smartphone,
                 contentDescription = device.deviceFullName,
-                tint = Color(0xFF60A5FA),
+                tint = Color(0xFF3B82F6),
                 modifier = Modifier.size(38.dp),
               )
             }
@@ -360,7 +381,7 @@ private fun ConnectedDeviceDetailCard(
               text = device.deviceFullName,
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.ExtraBold,
-              color = Color.White,
+              color = titleInk,
               maxLines = 2,
               overflow = TextOverflow.Ellipsis,
               modifier = Modifier.weight(1f, fill = false),
@@ -376,7 +397,7 @@ private fun ConnectedDeviceDetailCard(
                   text = "این دستگاه",
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = FontWeight.Bold,
-                  color = Color(0xFF6EE7B7),
+                  color = badgeInk,
                   modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                 )
               }
@@ -389,12 +410,12 @@ private fun ConnectedDeviceDetailCard(
           ) {
             Surface(
               shape = RoundedCornerShape(8.dp),
-              color = Color(0xFF1A3550),
+              color = brandBg,
             ) {
               Text(
                 text = device.brandName,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF93C5FD),
+                color = brandInk,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
               )
@@ -404,7 +425,7 @@ private fun ConnectedDeviceDetailCard(
                 if (isCurrentDevice) "هم‌اکنون فعال"
                 else "آخرین ورود: ${formatDeviceTimestamp(device.lastSeenMillis)}",
               style = MaterialTheme.typography.labelSmall,
-              color = Color(0xFF94A3B8),
+              color = mutedInk,
             )
           }
 
@@ -413,7 +434,7 @@ private fun ConnectedDeviceDetailCard(
               if (detailsExpanded) "بستن مشخصات دستگاه"
               else "برای مشاهده مشخصات دستگاه لمس کنید",
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFF7DD3FC),
+            color = hintInk,
           )
         }
 
@@ -429,14 +450,14 @@ private fun ConnectedDeviceDetailCard(
               Icon(
                 imageVector = Icons.Rounded.DeleteOutline,
                 contentDescription = "حذف این دستگاه",
-                tint = Color(0xFFF87171),
+                tint = Color(0xFFEF4444),
               )
             }
           }
           Icon(
             imageVector = if (detailsExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
             contentDescription = if (detailsExpanded) "بستن مشخصات" else "باز کردن مشخصات",
-            tint = Color(0xFF94A3B8),
+            tint = mutedInk,
           )
         }
       }
@@ -446,7 +467,7 @@ private fun ConnectedDeviceDetailCard(
           modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          HorizontalDivider(color = Color(0xFF243B55).copy(alpha = 0.7f))
+          HorizontalDivider(color = adaptiveColor(Color(0xFF243B55).copy(alpha = 0.7f), Color(0xFFE2E8F0)))
           Spacer(modifier = Modifier.height(2.dp))
 
           DeviceSpecRow(
@@ -457,39 +478,39 @@ private fun ConnectedDeviceDetailCard(
           )
           DeviceSpecRow(
             icon = Icons.Rounded.Tag,
-            iconColor = Color(0xFF38BDF8),
+            iconColor = Color(0xFF0284C7),
             label = "سریال نامبر",
             value = device.serialNumber,
             onCopy = { onCopyValue("سریال نامبر", device.serialNumber) },
           )
           DeviceSpecRow(
             icon = Icons.Rounded.Smartphone,
-            iconColor = Color(0xFF60A5FA),
+            iconColor = Color(0xFF3B82F6),
             label = "مدل نیم گوشی",
             value = device.modelName,
           )
           DeviceSpecRow(
             icon = Icons.Rounded.Android,
-            iconColor = Color(0xFF34D399),
+            iconColor = Color(0xFF10B981),
             label = "نسخه اندروید",
             value = device.androidVersion,
           )
           DeviceSpecRow(
             icon = Icons.Rounded.LocationOn,
-            iconColor = Color(0xFFFB7185),
+            iconColor = Color(0xFFE11D48),
             label = "لوکیشن دستگاه",
             value = device.deviceLocation,
           )
           DeviceSpecRow(
             icon = Icons.Rounded.Public,
-            iconColor = Color(0xFF818CF8),
+            iconColor = Color(0xFF6366F1),
             label = "ای پی دستگاه",
             value = device.deviceIp,
             onCopy = { onCopyValue("ای پی دستگاه", device.deviceIp) },
           )
           DeviceSpecRow(
             icon = Icons.Rounded.SimCard,
-            iconColor = Color(0xFFFBBF24),
+            iconColor = Color(0xFFD97706),
             label = "شبکه سیمکارت",
             value = device.simNetwork,
           )
@@ -509,8 +530,8 @@ private fun DeviceSpecRow(
 ) {
   Surface(
     shape = RoundedCornerShape(12.dp),
-    color = Color(0xFF152338).copy(alpha = 0.75f),
-    border = BorderStroke(0.8.dp, Color(0xFF233B59)),
+    color = adaptiveColor(Color(0xFF152338).copy(alpha = 0.75f), Color(0xFFF8FAFC)),
+    border = BorderStroke(0.8.dp, adaptiveColor(Color(0xFF233B59), Color(0xFFCBD5E1))),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Row(
@@ -535,14 +556,14 @@ private fun DeviceSpecRow(
       Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
-        color = Color(0xFF94A3B8),
+        color = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569)),
         modifier = Modifier.width(96.dp),
       )
       Text(
         text = value.ifBlank { "نامشخص" },
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.SemiBold,
-        color = Color.White,
+        color = adaptiveColor(Color.White, Color(0xFF0F172A)),
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),
@@ -555,7 +576,7 @@ private fun DeviceSpecRow(
           Icon(
             imageVector = Icons.Rounded.ContentCopy,
             contentDescription = "کپی $label",
-            tint = Color(0xFF7DD3FC),
+            tint = adaptiveColor(Color(0xFF7DD3FC), Color(0xFF0284C7)),
             modifier = Modifier.size(16.dp),
           )
         }

@@ -83,14 +83,15 @@ fun RoyalGeometricBackdrop(
           if (!drawBackdrop) Modifier
           else
             Modifier.drawWithCache {
+              val isDark = visual.isDarkTheme
               val tileStep = if (visual.graphicsQuality == GraphicsQuality.HIGH) 92.dp.toPx() else 136.dp.toPx()
-              val lineColor = primary.copy(alpha = 0.055f)
-              val accentColor = secondary.copy(alpha = 0.045f)
-              val woodColor = RoyalWood.copy(alpha = 0.08f)
+              val lineColor = primary.copy(alpha = if (isDark) 0.055f else 0.045f)
+              val accentColor = secondary.copy(alpha = if (isDark) 0.045f else 0.035f)
+              val woodColor = RoyalWood.copy(alpha = if (isDark) 0.08f else 0.025f)
 
               val topGlow =
                 Brush.radialGradient(
-                  colors = listOf(primary.copy(alpha = 0.13f), Color.Transparent),
+                  colors = listOf(primary.copy(alpha = if (isDark) 0.13f else 0.06f), Color.Transparent),
                   center = Offset(size.width * 0.82f, size.height * 0.08f),
                   radius = (size.maxDimension * 0.55f).coerceAtLeast(1f),
                 )
@@ -168,13 +169,15 @@ fun Elevated3DBevelCard(
   val resolvedBg = containerColor ?: visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
   val resolvedBorder = visual.resolvedCardBorder(accentColor)
   val resolvedContent =
-    if (containerColor != null && visual.frameStyle != CardFrameStyle.QUIZ_BLUE) {
+    if (containerColor != null) {
       MaterialTheme.colorScheme.onSurface
     } else {
       visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
     }
 
-  val topRim = Color.White.copy(alpha = if (is3d) 0.28f else 0.10f)
+  val topRim =
+    if (visual.isDarkTheme) Color.White.copy(alpha = if (is3d) 0.28f else 0.10f)
+    else Color.White.copy(alpha = if (is3d) 0.72f else 0.25f)
   val bottomBevel = visual.resolvedBottomLipColor()
   val pressOffsetY = if (isPressed && is3d && visual.effectiveDurationScale > 0f) 2.5f else 0f
 

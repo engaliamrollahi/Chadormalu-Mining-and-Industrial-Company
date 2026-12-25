@@ -461,19 +461,31 @@ fun GlobalMenuOverlay(
         )
       }
 
+    val scrimBrush =
+      if (isDarkTheme) {
+        Brush.verticalGradient(
+          listOf(
+            Color(0xFF061121).copy(alpha = 0.94f),
+            Color(0xFF0B1F38).copy(alpha = 0.93f),
+            Color(0xFF040D1A).copy(alpha = 0.96f),
+          ),
+        )
+      } else {
+        Brush.verticalGradient(
+          listOf(
+            Color(0xFFF8FAFC).copy(alpha = 0.96f),
+            Color(0xFFEFF4FA).copy(alpha = 0.96f),
+            Color(0xFFE2E8F0).copy(alpha = 0.97f),
+          ),
+        )
+      }
+    val onOverlay = if (isDarkTheme) Color.White else Color(0xFF0F172A)
+
     Box(
       modifier =
         Modifier
           .fillMaxSize()
-          .background(
-            Brush.verticalGradient(
-              listOf(
-                Color(0xFF061121).copy(alpha = 0.94f),
-                Color(0xFF0B1F38).copy(alpha = 0.93f),
-                Color(0xFF040D1A).copy(alpha = 0.96f),
-              ),
-            ),
-          )
+          .background(scrimBrush)
           .clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
@@ -491,48 +503,13 @@ fun GlobalMenuOverlay(
             .align(Alignment.Center)
             .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
       ) {
-        // Header Row: App Identity Pill + Close X Button
+        // Header Row: Close X Button only
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
+          horizontalArrangement = Arrangement.End,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Surface(
-            shape = RoundedCornerShape(50),
-            color = Color.White.copy(alpha = 0.10f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
-            modifier = Modifier.clickable(enabled = false) {},
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = Color.White,
-                modifier = Modifier.size(26.dp),
-              ) {
-                Image(
-                  painter = painterResource(id = R.drawable.ic_chadormalu_emblem),
-                  contentDescription = null,
-                  contentScale = ContentScale.Fit,
-                  modifier = Modifier.fillMaxSize().padding(2.dp),
-                )
-              }
-              Text(
-                text =
-                  if (isEn) "Chadormalu • v${BuildConfig.VERSION_NAME}"
-                  else "چادرملو • نسخه ${BuildConfig.VERSION_NAME}",
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-              )
-            }
-          }
-
           IconButton(
             onClick = onDismiss,
             modifier = Modifier.minimumInteractiveComponentSize().testTag("global_menu_close_button"),
@@ -540,65 +517,40 @@ fun GlobalMenuOverlay(
             Icon(
               imageVector = Icons.Rounded.Close,
               contentDescription = if (isEn) "Close menu" else "بستن منو",
-              tint = Color.White,
+              tint = onOverlay,
               modifier = Modifier.size(28.dp),
             )
           }
         }
 
-        // Center 2×3 Glassmorphic Icon Tile Grid
-        Column(
-          modifier = Modifier.fillMaxWidth(),
-          verticalArrangement = Arrangement.spacedBy(16.dp),
+        // Centered 2×3 Glassmorphic Icon Tile Grid
+        Box(
+          modifier = Modifier.fillMaxWidth().weight(1f),
+          contentAlignment = Alignment.Center,
         ) {
-          tiles.chunked(2).forEach { pair ->
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-              pair.forEach { spec ->
-                GlassMenuSquareTile(
-                  spec = spec,
-                  onClick = {
-                    onDismiss()
-                    spec.onClick()
-                  },
-                  modifier = Modifier.weight(1f),
-                )
+          Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            tiles.chunked(2).forEach { pair ->
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+              ) {
+                pair.forEach { spec ->
+                  GlassMenuSquareTile(
+                    spec = spec,
+                    isDarkTheme = isDarkTheme,
+                    onClick = {
+                      onDismiss()
+                      spec.onClick()
+                    },
+                    modifier = Modifier.weight(1f),
+                  )
+                }
               }
             }
           }
-        }
-
-        // Bottom 3 Pill Actions: Theme Toggle, Language Toggle, Notifications/Updates
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-          horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          GlassBottomPill(
-            label =
-              if (isDarkTheme) (if (isEn) "Light" else "روشن")
-              else (if (isEn) "Dark" else "تاریک"),
-            icon = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-            testTag = "global_menu_theme_pill",
-            onClick = onToggleTheme,
-          )
-          GlassBottomPill(
-            label = if (isEn) "فا" else "EN",
-            icon = Icons.Rounded.Translate,
-            testTag = "global_menu_lang_pill",
-            onClick = onToggleLanguage,
-          )
-          GlassBottomPill(
-            label = if (isEn) "Updates" else "اعلانات",
-            icon = Icons.Rounded.Notifications,
-            testTag = "global_menu_notifications_pill",
-            onClick = {
-              onDismiss()
-              onNavigate(AppRoute.ChangelogGroup(groupIndex = 5))
-            },
-          )
         }
       }
     }
@@ -608,14 +560,20 @@ fun GlobalMenuOverlay(
 @Composable
 private fun GlassMenuSquareTile(
   spec: OverlayMenuTileSpec,
+  isDarkTheme: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val tileBg = if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color.White
+  val tileBorder = if (isDarkTheme) Color.White.copy(alpha = 0.16f) else Color(0xFFCBD5E1)
+  val titleColor = if (isDarkTheme) Color.White else Color(0xFF0F172A)
+
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(26.dp),
-    color = Color.White.copy(alpha = 0.08f),
-    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+    color = tileBg,
+    border = BorderStroke(1.dp, tileBorder),
+    shadowElevation = if (isDarkTheme) 0.dp else 4.dp,
     modifier = modifier.aspectRatio(1.06f).minimumInteractiveComponentSize().testTag(spec.testTag),
   ) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -660,7 +618,7 @@ private fun GlassMenuSquareTile(
           text = spec.title,
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.SemiBold,
-          color = Color.White,
+          color = titleColor,
           textAlign = TextAlign.Center,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
@@ -671,44 +629,9 @@ private fun GlassMenuSquareTile(
 }
 
 @Composable
-private fun GlassBottomPill(
-  label: String,
-  icon: ImageVector,
-  testTag: String,
-  onClick: () -> Unit,
-) {
-  Surface(
-    onClick = onClick,
-    shape = RoundedCornerShape(50),
-    color = Color.White.copy(alpha = 0.11f),
-    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-    modifier = Modifier.minimumInteractiveComponentSize().testTag(testTag),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      Icon(
-        imageVector = icon,
-        contentDescription = label,
-        tint = Color.White,
-        modifier = Modifier.size(18.dp),
-      )
-      Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Medium,
-        color = Color.White,
-        maxLines = 1,
-      )
-    }
-  }
-}
-
-@Composable
 fun GlobalSearchOverlay(
   visible: Boolean,
+  isDarkTheme: Boolean = true,
   isEn: Boolean,
   onDismiss: () -> Unit,
   onSelectRoute: (AppRoute) -> Unit,
@@ -735,11 +658,18 @@ fun GlobalSearchOverlay(
       GlobalSearchRepository.filter(query, selectedCategory)
     }
 
+    val overlayBg = if (isDarkTheme) Color(0xFF061121).copy(alpha = 0.95f) else Color(0xFFF8FAFC).copy(alpha = 0.97f)
+    val cardBg = if (isDarkTheme) Color.White.copy(alpha = 0.07f) else Color.White
+    val cardBorder = if (isDarkTheme) Color.White.copy(alpha = 0.12f) else Color(0xFFCBD5E1)
+    val titleInk = if (isDarkTheme) Color.White else Color(0xFF0F172A)
+    val mutedInk = if (isDarkTheme) Color(0xFF94A3B8) else Color(0xFF475569)
+    val accentBlue = if (isDarkTheme) Color(0xFF38BDF8) else Color(0xFF0284C7)
+
     Box(
       modifier =
         Modifier
           .fillMaxSize()
-          .background(Color(0xFF061121).copy(alpha = 0.95f))
+          .background(overlayBg)
           .statusBarsPadding()
           .navigationBarsPadding()
           .imePadding()
@@ -766,18 +696,18 @@ fun GlobalSearchOverlay(
             placeholder = {
               Text(
                 text = if (isEn) "Search plants, units, 3D maps, tools..." else "جستجو در نیروگاه‌ها، شرکت‌ها، ۳بعدی و ابزارها...",
-                color = Color(0xFF94A3B8),
+                color = mutedInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
               )
             },
             leadingIcon = {
-              Icon(Icons.Rounded.Search, contentDescription = null, tint = Color(0xFF38BDF8))
+              Icon(Icons.Rounded.Search, contentDescription = null, tint = accentBlue)
             },
             trailingIcon = {
               if (query.isNotEmpty()) {
                 IconButton(onClick = { query = "" }) {
-                  Icon(Icons.Rounded.Close, contentDescription = "پاک کردن", tint = Color(0xFFCBD5E1))
+                  Icon(Icons.Rounded.Close, contentDescription = "پاک کردن", tint = mutedInk)
                 }
               }
             },
@@ -785,13 +715,13 @@ fun GlobalSearchOverlay(
             shape = RoundedCornerShape(50),
             colors =
               OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White.copy(alpha = 0.08f),
-                unfocusedContainerColor = Color.White.copy(alpha = 0.06f),
-                focusedBorderColor = Color(0xFF38BDF8),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.18f),
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
-                cursorColor = Color(0xFF38BDF8),
+                focusedContainerColor = if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color.White,
+                unfocusedContainerColor = if (isDarkTheme) Color.White.copy(alpha = 0.06f) else Color.White,
+                focusedBorderColor = accentBlue,
+                unfocusedBorderColor = cardBorder,
+                focusedTextColor = titleInk,
+                unfocusedTextColor = titleInk,
+                cursorColor = accentBlue,
               ),
             modifier = Modifier.weight(1f).focusRequester(focusRequester).testTag("global_search_input"),
           )
@@ -803,7 +733,7 @@ fun GlobalSearchOverlay(
             Icon(
               imageVector = Icons.Rounded.Close,
               contentDescription = if (isEn) "Close search" else "بستن جستجو",
-              tint = Color.White,
+              tint = titleInk,
             )
           }
         }
@@ -818,17 +748,17 @@ fun GlobalSearchOverlay(
               label = { Text(cat.labelFa, maxLines = 1) },
               colors =
                 FilterChipDefaults.filterChipColors(
-                  containerColor = Color.White.copy(alpha = 0.07f),
-                  labelColor = Color(0xFFCBD5E1),
-                  selectedContainerColor = Color(0xFF0EA5E9).copy(alpha = 0.28f),
-                  selectedLabelColor = Color.White,
+                  containerColor = cardBg,
+                  labelColor = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF334155),
+                  selectedContainerColor = accentBlue.copy(alpha = if (isDarkTheme) 0.28f else 0.18f),
+                  selectedLabelColor = titleInk,
                 ),
               border =
                 FilterChipDefaults.filterChipBorder(
                   enabled = true,
                   selected = selected,
-                  borderColor = Color.White.copy(alpha = 0.15f),
-                  selectedBorderColor = Color(0xFF38BDF8),
+                  borderColor = cardBorder,
+                  selectedBorderColor = accentBlue,
                 ),
             )
           }
@@ -837,8 +767,8 @@ fun GlobalSearchOverlay(
         if (results.isEmpty()) {
           Surface(
             shape = RoundedCornerShape(20.dp),
-            color = Color.White.copy(alpha = 0.06f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+            color = cardBg,
+            border = BorderStroke(1.dp, cardBorder),
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
           ) {
             Column(
@@ -846,11 +776,11 @@ fun GlobalSearchOverlay(
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-              Icon(Icons.Rounded.Search, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(36.dp))
+              Icon(Icons.Rounded.Search, contentDescription = null, tint = mutedInk, modifier = Modifier.size(36.dp))
               Text(
                 text = if (isEn) "No matching results found" else "نتیجه‌ای با این عبارت پیدا نشد",
                 style = MaterialTheme.typography.titleSmall,
-                color = Color.White,
+                color = titleInk,
                 fontWeight = FontWeight.Bold,
               )
               Button(
@@ -880,8 +810,9 @@ fun GlobalSearchOverlay(
                   onSelectRoute(item.route)
                 },
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White.copy(alpha = 0.07f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+                color = cardBg,
+                border = BorderStroke(1.dp, cardBorder),
+                shadowElevation = if (isDarkTheme) 0.dp else 2.dp,
                 modifier = Modifier.fillMaxWidth().testTag("search_result_${item.id}"),
               ) {
                 Row(
@@ -891,7 +822,7 @@ fun GlobalSearchOverlay(
                 ) {
                   Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = item.accentColor.copy(alpha = 0.22f),
+                    color = item.accentColor.copy(alpha = if (isDarkTheme) 0.22f else 0.14f),
                     border = BorderStroke(1.dp, item.accentColor.copy(alpha = 0.5f)),
                     modifier = Modifier.size(42.dp),
                   ) {
@@ -903,7 +834,7 @@ fun GlobalSearchOverlay(
                     Text(
                       text = item.title,
                       style = MaterialTheme.typography.titleSmall,
-                      color = Color.White,
+                      color = titleInk,
                       fontWeight = FontWeight.SemiBold,
                       maxLines = 1,
                       overflow = TextOverflow.Ellipsis,
@@ -911,7 +842,7 @@ fun GlobalSearchOverlay(
                     Text(
                       text = item.subtitle,
                       style = MaterialTheme.typography.labelSmall,
-                      color = Color(0xFF94A3B8),
+                      color = mutedInk,
                       maxLines = 1,
                       overflow = TextOverflow.Ellipsis,
                     )
@@ -919,7 +850,7 @@ fun GlobalSearchOverlay(
                   Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = null,
-                    tint = Color(0xFF64748B),
+                    tint = mutedInk,
                     modifier = Modifier.size(18.dp),
                   )
                 }

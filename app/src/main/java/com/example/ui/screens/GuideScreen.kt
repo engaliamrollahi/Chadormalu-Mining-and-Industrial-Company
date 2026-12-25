@@ -74,6 +74,7 @@ import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.LocalAppVisualConfig
 import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.adaptiveColor
 import com.example.util.TextConvertersUtil
 import kotlinx.coroutines.launch
 
@@ -101,12 +102,12 @@ private val guideUsageSteps =
     ),
     GuideStep(
       stepNumber = "۲",
-      title = "نوار بالای هوشمند: جستجو، تغییر تم و منوی سه‌خطی",
-      summary = "از هر صفحه برنامه می‌توانید با یک لمس جستجو کنید، تم روشن/تاریک را عوض کنید یا منوی تمام‌صفحه شیشه‌ای را باز کنید.",
+      title = "نوار بالای «سوپر اپلیکیشن چادرملو»، تم کامل و منوی سه‌خطی",
+      summary = "از هر صفحه برنامه می‌توانید جستجو کنید، تم روشن/تاریک کامل را عوض کنید یا منوی شیشه‌ای ۲×۳ را باز کنید.",
       tips =
         listOf(
-          "آیکون ذره‌بین، جستجوی سراسری زنده با فیلتر (بخش‌ها، نیروگاه‌ها، شرکت‌ها و سه‌بعدی) را باز می‌کند؛ در صورت نبود نتیجه می‌توانید مستقیم از دستیار AI بپرسید.",
-          "آیکون منوی سه‌خطی، شبکه ۲×۳ (صفحه اصلی، پروفایل، راهنما، دستیار جمنای، تنظیمات، درباره ما) و سه دکمه پایین (روشن/تاریک، تغییر زبان EN/فا و اعلانات) را نمایش می‌دهد.",
+          "عنوان کنار نشان شرکت در صفحه اصلی به «سوپر اپلیکیشن چادرملو» به‌روزرسانی شده و تم روشن/تاریک اکنون تمام کادرها، منوها و کنتراست متن‌ها را تغییر می‌دهد.",
+          "آیکون منوی سه‌خطی به‌صورت ساده و خلوت فقط شبکه ۲×۳ (پروفایل، صفحه اصلی، راهنما، دستیار جمنای، درباره ما و تنظیمات) و دکمه بستن را نمایش می‌دهد.",
         ),
       icon = Icons.Rounded.Factory,
     ),
@@ -117,7 +118,7 @@ private val guideUsageSteps =
       tips =
         listOf(
           "کاشی «پورتال (کتابخانه فنی)»: درختواره CH/KKS، نمای سه‌بعدی ۱۳ سایت، نقشه‌های CAD 3D، آزمون تخصصی، جستجو/بارکد و دستیار AI.",
-          "کاشی‌های «پیمایش ۳بعدی» (۵ نقشه واقعی چادرملو) و «سامانه‌ها» (ورزش چادرملو، تچاد، آسان خرید، بیمه و سازمانی با پرشدن خودکار شماره همراه و کد ملی در دامنه‌های معتبر).",
+          "کاشی‌های «پیمایش ۳بعدی» (۵ نقشه واقعی چادرملو) و «سامانه‌ها» (ورزش چادرملو، تچاد، آسان خرید، بیمه و سازمانی با اتوفیل). بخش آواتار در نسخه ۶۲.۰ برای سادگی بیشتر حذف شده است.",
         ),
       icon = Icons.Rounded.QrCodeScanner,
     ),
@@ -238,9 +239,14 @@ fun GuideScreen(
               }
             }
             if (quickAnswer.isNotBlank()) {
-              Surface(shape = RoundedCornerShape(14.dp), color = Color.Black.copy(alpha = 0.22f), modifier = Modifier.fillMaxWidth()) {
+              Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = adaptiveColor(Color.Black.copy(alpha = 0.25f), Color(0xFFF1F5F9)),
+                border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth(),
+              ) {
                 Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                  Text(quickAnswer, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                  Text(quickAnswer, style = MaterialTheme.typography.bodySmall, color = adaptiveColor(Color.White, Color(0xFF0F172A)), modifier = Modifier.weight(1f))
                   IconButton(onClick = { CloudTtsEngine.speak(context, quickAnswer, prefs) }, modifier = Modifier.size(32.dp)) {
                     Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "خواندن صوتی", tint = MapnaCyan, modifier = Modifier.size(18.dp))
                   }
@@ -398,7 +404,7 @@ private fun GuideConvertersTabContent(context: Context) {
 
     Surface(
       shape = RoundedCornerShape(14.dp),
-      color = Color.Black.copy(alpha = 0.25f),
+      color = adaptiveColor(Color.Black.copy(alpha = 0.25f), Color(0xFFF8FAFC)),
       border = BorderStroke(1.dp, EmeraldEco.copy(alpha = 0.45f)),
       modifier = Modifier.fillMaxWidth(),
     ) {
@@ -412,6 +418,7 @@ private fun GuideConvertersTabContent(context: Context) {
         Text(
           text = outputText.ifBlank { "نتیجه بلافاصله اینجا نمایش داده می‌شود..." },
           style = MaterialTheme.typography.bodyMedium,
+          color = adaptiveColor(Color.White, Color(0xFF0F172A)),
           modifier = Modifier.testTag("converter_output"),
         )
       }

@@ -50,6 +50,7 @@ import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
 import com.example.ui.theme.SolarSunGold
+import com.example.ui.theme.adaptiveColor
 
 private data class AboutSourceReference(
   val number: Int,
@@ -97,9 +98,17 @@ internal fun AboutSpecialThanksCard() {
       "۲" to "جناب آقای مهندس حسین قانعی",
     )
 
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val bodyInk = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B))
+  val subAccent = adaptiveColor(Color(0xFF5EEAD4), Color(0xFF0F766E))
+  val gradTop = adaptiveColor(Color(0xFF122C42), Color(0xFFF0FDFA))
+  val gradBottom = adaptiveColor(Color(0xFF0E1F33), Color.White)
+  val itemBg = adaptiveColor(Color(0xFF152E49), Color.White)
+  val itemBorder = adaptiveColor(Color(0xFF26537A), Color(0xFF99F6E4))
+
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = Color(0xFF10253A),
+    color = adaptiveColor(Color(0xFF10253A), Color.White),
     border = BorderStroke(1.2.dp, Color(0xFF14B8A6).copy(alpha = 0.55f)),
     modifier = Modifier.fillMaxWidth().testTag("about_special_thanks_card"),
   ) {
@@ -107,7 +116,7 @@ internal fun AboutSpecialThanksCard() {
       modifier =
         Modifier
           .fillMaxWidth()
-          .background(Brush.verticalGradient(listOf(Color(0xFF122C42), Color(0xFF0E1F33))))
+          .background(Brush.verticalGradient(listOf(gradTop, gradBottom)))
           .padding(14.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -117,14 +126,14 @@ internal fun AboutSpecialThanksCard() {
       ) {
         Surface(
           shape = RoundedCornerShape(12.dp),
-          color = Color(0xFF0F766E).copy(alpha = 0.35f),
+          color = adaptiveColor(Color(0xFF0F766E).copy(alpha = 0.35f), Color(0xFFCCFBF1)),
           modifier = Modifier.size(40.dp),
         ) {
           Box(contentAlignment = Alignment.Center) {
             Icon(
               imageVector = Icons.Rounded.Favorite,
               contentDescription = null,
-              tint = Color(0xFF2DD4BF),
+              tint = adaptiveColor(Color(0xFF2DD4BF), Color(0xFF0F766E)),
               modifier = Modifier.size(20.dp),
             )
           }
@@ -134,12 +143,12 @@ internal fun AboutSpecialThanksCard() {
             text = "تشکر ویژه",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = titleInk,
           )
           Text(
             text = "سپاس از همراهی و حمایت همکاران گرامی",
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFF5EEAD4),
+            color = subAccent,
           )
         }
       }
@@ -147,15 +156,15 @@ internal fun AboutSpecialThanksCard() {
       Text(
         text = "از تمامی دوستان و همکاران عزیز که در این راه مرا یاری کردید قدردانی می کنم.",
         style = MaterialTheme.typography.bodySmall,
-        color = Color(0xFFE2E8F0),
+        color = bodyInk,
       )
 
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         honorees.forEach { (num, name) ->
           Surface(
             shape = RoundedCornerShape(12.dp),
-            color = Color(0xFF152E49),
-            border = BorderStroke(1.dp, Color(0xFF26537A)),
+            color = itemBg,
+            border = BorderStroke(1.dp, itemBorder),
             modifier = Modifier.fillMaxWidth(),
           ) {
             Row(
@@ -172,7 +181,7 @@ internal fun AboutSpecialThanksCard() {
                 text = name,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = titleInk,
               )
             }
           }
@@ -189,9 +198,18 @@ internal fun AboutCompanyAccordion(
   onOpenCompanyAbout: () -> Unit,
   onOpenUrl: (String) -> Unit,
 ) {
+  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
+  val dividerColor = adaptiveColor(Color(0xFF234A6E).copy(alpha = 0.5f), Color(0xFFE2E8F0))
+  val amberInk = adaptiveColor(SolarSunGold, Color(0xFFB45309))
+  val blueInk = adaptiveColor(Color(0xFF93C5FD), Color(0xFF1D4ED8))
+  val blueIcon = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7))
+
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = Color(0xFF0F2136),
+    color = cardBg,
     border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.5f)),
     modifier = Modifier.fillMaxWidth().testTag("accordion_company"),
   ) {
@@ -211,25 +229,25 @@ internal fun AboutCompanyAccordion(
             )
           }
           Column {
-            Text("درباره شرکت معدنی و صنعتی چادرملو", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-            Text(if (expanded) "سهامی عام (کچاد) • برای بستن لمس کنید" else "سهامی عام (کچاد) • برای باز کردن لمس کنید", style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
+            Text("درباره شرکت معدنی و صنعتی چادرملو", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = titleInk)
+            Text(if (expanded) "سهامی عام (کچاد) • برای بستن لمس کنید" else "سهامی عام (کچاد) • برای باز کردن لمس کنید", style = MaterialTheme.typography.labelSmall, color = mutedInk)
           }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          Surface(shape = RoundedCornerShape(50), color = ChadormaluAmber.copy(alpha = 0.22f)) {
-            Text("کچاد", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = SolarSunGold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+          Surface(shape = RoundedCornerShape(50), color = adaptiveColor(ChadormaluAmber.copy(alpha = 0.22f), Color(0xFFFEF3C7))) {
+            Text("کچاد", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = amberInk, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
           }
-          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Color(0xFF94A3B8))
+          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = mutedInk)
         }
       }
 
       AnimatedVisibility(visible = expanded) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          HorizontalDivider(color = Color(0xFF234A6E).copy(alpha = 0.5f))
+          HorizontalDivider(color = dividerColor)
           Text(
             text = "یکی از بزرگ‌ترین هلدینگ‌های زنجیره ارزش سنگ‌آهن تا فولاد و تولید انرژی پاک و سیکل ترکیبی در ایران؛ تأسیس خرداد ۱۳۷۱ با بهره‌برداری از معدن ساغند (ذخیره حدود ۳۲۰ میلیون تن) و مجتمع ۷۸۰ هکتاری صنعتی اردکان.",
             style = MaterialTheme.typography.bodySmall,
-            color = Color(0xFFCBD5E1),
+            color = bodyInk,
           )
           CompanyAccordionItem(Icons.Rounded.Landscape, "مجتمع معدنی ساغند و کنسانتره", "بیش از ۱۰ میلیون تن کنسانتره، ۱.۲ میلیون تن سنگ‌آهن دانه‌بندی و محصول جانبی آپاتیت.", MapnaCyan)
           CompanyAccordionItem(Icons.Rounded.Factory, "صنایع فولاد و گندله اردکان", "۳.۴ میلیون تن گندله، ۱.۵۵ میلیون تن آهن اسفنجی و ۱ میلیون تن شمش فولادی بیلت و بلوم.", ChadormaluAmber)
@@ -239,12 +257,12 @@ internal fun AboutCompanyAccordion(
             OutlinedButton(
               onClick = onOpenCompanyAbout,
               shape = RoundedCornerShape(12.dp),
-              border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.55f)),
+              border = BorderStroke(1.dp, blueIcon.copy(alpha = 0.55f)),
               modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("about_company_shortcut_button"),
             ) {
-              Icon(Icons.Rounded.Business, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
+              Icon(Icons.Rounded.Business, contentDescription = null, tint = blueIcon, modifier = Modifier.size(15.dp))
               Spacer(Modifier.width(5.dp))
-              Text("صفحه کامل شرکت", style = MaterialTheme.typography.labelSmall, color = Color(0xFF93C5FD))
+              Text("صفحه کامل شرکت", style = MaterialTheme.typography.labelSmall, color = blueInk)
             }
             OutlinedButton(
               onClick = { onOpenUrl("https://www.chadormalu.com/") },
@@ -252,9 +270,9 @@ internal fun AboutCompanyAccordion(
               border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.55f)),
               modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("about_company_website_btn"),
             ) {
-              Icon(Icons.Rounded.Language, contentDescription = null, tint = SolarSunGold, modifier = Modifier.size(15.dp))
+              Icon(Icons.Rounded.Language, contentDescription = null, tint = amberInk, modifier = Modifier.size(15.dp))
               Spacer(Modifier.width(5.dp))
-              Text("سایت چادرملو", style = MaterialTheme.typography.labelSmall, color = SolarSunGold)
+              Text("سایت چادرملو", style = MaterialTheme.typography.labelSmall, color = amberInk)
             }
           }
         }
@@ -277,8 +295,8 @@ private fun CompanyAccordionItem(
       }
     }
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
-      Text(detail, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+      Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = adaptiveColor(Color.White, Color(0xFF0F172A)))
+      Text(detail, style = MaterialTheme.typography.bodySmall, color = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569)))
     }
   }
 }
@@ -288,9 +306,20 @@ internal fun AboutSourcesAccordion(
   expanded: Boolean,
   onToggleExpand: () -> Unit,
 ) {
+  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
+  val subCardBg = adaptiveColor(Color(0xFF142740), Color(0xFFF8FAFC))
+  val subCardBorder = adaptiveColor(Color(0xFF25456B), Color(0xFFCBD5E1))
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
+  val badgeBg = adaptiveColor(Color(0xFF1E3A5F), Color(0xFFE0E7FF))
+  val badgeInk = adaptiveColor(Color(0xFF93C5FD), Color(0xFF3730A3))
+  val numBg = adaptiveColor(Color(0xFF4338CA).copy(alpha = 0.45f), Color(0xFFE0E7FF))
+  val numInk = adaptiveColor(Color(0xFFE0E7FF), Color(0xFF312E81))
+
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = Color(0xFF0F2136),
+    color = cardBg,
     border = BorderStroke(1.dp, Color(0xFF6366F1).copy(alpha = 0.45f)),
     modifier = Modifier.fillMaxWidth().testTag("accordion_sources"),
   ) {
@@ -301,41 +330,41 @@ internal fun AboutSourcesAccordion(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-          Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF4F46E5).copy(alpha = 0.25f), modifier = Modifier.size(40.dp)) {
+          Surface(shape = RoundedCornerShape(12.dp), color = adaptiveColor(Color(0xFF4F46E5).copy(alpha = 0.25f), Color(0xFFE0E7FF)), modifier = Modifier.size(40.dp)) {
             Box(contentAlignment = Alignment.Center) {
-              Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = Color(0xFFA5B4FC), modifier = Modifier.size(21.dp))
+              Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = adaptiveColor(Color(0xFFA5B4FC), Color(0xFF4338CA)), modifier = Modifier.size(21.dp))
             }
           }
           Column {
-            Text("منابع", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("منابع", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = titleInk)
             Text(
               text = if (expanded) "فهرست کامل منابع فنی و مهندسی مرجع مجموعه چادرملو • برای بستن لمس کنید" else "فهرست منابع مرجع مجموعه و معرفی شرکت چادرملو • برای باز کردن لمس کنید",
               style = MaterialTheme.typography.labelSmall,
-              color = Color(0xFF94A3B8),
+              color = mutedInk,
             )
           }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          Surface(shape = RoundedCornerShape(50), color = Color(0xFF312E81).copy(alpha = 0.65f)) {
-            Text("${appSourceReferences.size}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFFC7D2FE), modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+          Surface(shape = RoundedCornerShape(50), color = adaptiveColor(Color(0xFF312E81).copy(alpha = 0.65f), Color(0xFFE0E7FF))) {
+            Text("${appSourceReferences.size}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = numInk, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
           }
-          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Color(0xFF94A3B8))
+          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = mutedInk)
         }
       }
 
       AnimatedVisibility(visible = expanded) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          HorizontalDivider(color = Color(0xFF234A6E).copy(alpha = 0.5f))
+          HorizontalDivider(color = adaptiveColor(Color(0xFF234A6E).copy(alpha = 0.5f), Color(0xFFE2E8F0)))
           Text(
             text = "تمامی مستندات مهندسی، کتابچه‌های بهره‌برداری و نقشه‌های ارسالی زیر به عنوان منبع علمی و فنی در ساخت محتوای آموزشی، درختواره تجهیزات و واژه‌نامه استفاده شده‌اند:",
             style = MaterialTheme.typography.bodySmall,
-            color = Color(0xFFCBD5E1),
+            color = bodyInk,
           )
           appSourceReferences.forEach { src ->
             Surface(
               shape = RoundedCornerShape(12.dp),
-              color = Color(0xFF142740),
-              border = BorderStroke(1.dp, Color(0xFF25456B)),
+              color = subCardBg,
+              border = BorderStroke(1.dp, subCardBorder),
               modifier = Modifier.fillMaxWidth(),
             ) {
               Row(
@@ -343,9 +372,9 @@ internal fun AboutSourcesAccordion(
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
               ) {
-                Surface(shape = RoundedCornerShape(8.dp), color = Color(0xFF4338CA).copy(alpha = 0.45f), modifier = Modifier.size(28.dp)) {
+                Surface(shape = RoundedCornerShape(8.dp), color = numBg, modifier = Modifier.size(28.dp)) {
                   Box(contentAlignment = Alignment.Center) {
-                    Text("${src.number}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFFE0E7FF))
+                    Text("${src.number}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = numInk)
                   }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -358,19 +387,19 @@ internal fun AboutSourcesAccordion(
                       text = src.title,
                       style = MaterialTheme.typography.labelLarge,
                       fontWeight = FontWeight.Bold,
-                      color = Color.White,
+                      color = titleInk,
                       modifier = Modifier.weight(1f),
                     )
-                    Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFF1E3A5F)) {
+                    Surface(shape = RoundedCornerShape(6.dp), color = badgeBg) {
                       Text(
                         text = src.badge,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF93C5FD),
+                        color = badgeInk,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                       )
                     }
                   }
-                  Text(src.detail, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                  Text(src.detail, style = MaterialTheme.typography.bodySmall, color = mutedInk)
                 }
               }
             }

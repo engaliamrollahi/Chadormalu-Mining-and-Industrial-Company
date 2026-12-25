@@ -69,6 +69,7 @@ import com.example.util.AutofillProviderStatus
 import com.example.util.ExportPackageFormat
 import com.example.util.LoginValidationUtil
 import com.example.util.PackageDiagnostics
+import com.example.ui.theme.adaptiveColor
 import com.example.viewmodel.AppViewModel
 
 @Composable
@@ -264,7 +265,7 @@ internal fun SettingsLanguageAndBehaviorContent(
           modifier = Modifier.size(20.dp),
         )
         Column {
-          Text("اتوفیل گذرواژه (گوگل و سامسونگ)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+          Text("اتوفیل گذرواژه (گوگل و سامسونگ)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = SettingsStudioColors.TitleText)
           Text(autofillStatus.providerLabel, style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
         }
       }
@@ -301,7 +302,7 @@ internal fun SettingsLanguageAndBehaviorContent(
               else "حساب فعلی: ${prefs.userName} (${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)})",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = SettingsStudioColors.TitleText,
           )
           Text(
             text =
@@ -312,7 +313,7 @@ internal fun SettingsLanguageAndBehaviorContent(
           )
         }
       }
-      Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "تغییر حساب", tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
+      Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "تغییر حساب", tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(18.dp))
     }
   }
 }
@@ -328,23 +329,23 @@ internal fun SettingsShareAndExportContent(
   // Amber Package Status Info Box (matches Screenshot 1!)
   Surface(
     shape = RoundedCornerShape(14.dp),
-    color = Color(0xFF282010),
+    color = adaptiveColor(Color(0xFF282010), Color(0xFFFFFBEB)),
     border = BorderStroke(1.dp, Color(0xFFD97706).copy(alpha = 0.65f)),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Text(
       text = "${if (packageDiag.zipHealthValid) "✓" else "•"} ${packageDiag.summaryFa}",
       style = MaterialTheme.typography.labelSmall,
-      color = Color(0xFFFDE68A),
+      color = adaptiveColor(Color(0xFFFDE68A), Color(0xFF78350F)),
       modifier = Modifier.padding(12.dp),
     )
   }
 
-  // Green Direct Share Card (matches Screenshot 1!)
+  // Green Direct Share Card
   Surface(
     onClick = onDirectShare,
     shape = RoundedCornerShape(16.dp),
-    color = Color(0xFF0E2C2C),
+    color = adaptiveColor(Color(0xFF0E2C2C), Color(0xFFECFDF5)),
     border = BorderStroke(1.2.dp, Color(0xFF10B981).copy(alpha = 0.65f)),
     modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("share_apk_direct_button"),
   ) {
@@ -353,14 +354,14 @@ internal fun SettingsShareAndExportContent(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF065F46), modifier = Modifier.size(40.dp)) {
+      Surface(shape = RoundedCornerShape(12.dp), color = adaptiveColor(Color(0xFF065F46), Color(0xFF059669)), modifier = Modifier.size(40.dp)) {
         Box(contentAlignment = Alignment.Center) {
-          Icon(Icons.Rounded.Share, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(20.dp))
+          Icon(Icons.Rounded.Share, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
       }
       Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("ارسال مستقیم", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFF6EE7B7))
-        Text("باز کردن برنامه‌های ارسال مثل SHAREit، Quick Share، تلگرام، بلوتوث و...", style = MaterialTheme.typography.labelSmall, color = Color(0xFFA7F3D0))
+        Text("ارسال مستقیم", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = adaptiveColor(Color(0xFF6EE7B7), Color(0xFF065F46)))
+        Text("باز کردن برنامه‌های ارسال مثل SHAREit، Quick Share، تلگرام، بلوتوث و...", style = MaterialTheme.typography.labelSmall, color = adaptiveColor(Color(0xFFA7F3D0), Color(0xFF047857)))
       }
     }
   }
@@ -381,7 +382,7 @@ internal fun SettingsShareAndExportContent(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
           Icon(Icons.Rounded.SaveAlt, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(22.dp))
           Column {
-            Text("ذخیره فایل", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("ذخیره فایل", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = SettingsStudioColors.TitleText)
             Text("انتخاب فرمت APK، XAPK یا AAB و ذخیره خودکار در پوشه Download", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
           }
         }
@@ -443,7 +444,7 @@ private fun ExportFormatTile(
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(14.dp),
-    color = Color(0xFF0D1D31),
+    color = SettingsStudioColors.CardBg,
     border = BorderStroke(1.dp, tint.copy(alpha = 0.55f)),
     modifier = modifier.minimumInteractiveComponentSize(),
   ) {
@@ -453,7 +454,7 @@ private fun ExportFormatTile(
       verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
       Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-      Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+      Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = SettingsStudioColors.TitleText)
       Text(subtitle, style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText, textAlign = TextAlign.Center)
     }
   }
@@ -480,7 +481,7 @@ internal fun SettingsResetDataCard(
           }
         }
         Column {
-          Text("بازنشانی تنظیمات و داده‌ها", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+          Text("بازنشانی تنظیمات و داده‌ها", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = SettingsStudioColors.TitleText)
           Text("بازگردانی ظاهر، فونت و صدا یا پاک‌سازی آمار و کارنامه پیشرفت", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
         }
       }
@@ -488,8 +489,8 @@ internal fun SettingsResetDataCard(
       OutlinedButton(
         onClick = onResetAppearanceAndSound,
         shape = RoundedCornerShape(50),
-        border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = SettingsStudioColors.SubCardBg, contentColor = Color(0xFF93C5FD)),
+        border = BorderStroke(1.dp, SettingsStudioColors.CyanAccent.copy(alpha = 0.55f)),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = SettingsStudioColors.SubCardBg, contentColor = SettingsStudioColors.CyanAccent),
         contentPadding = PaddingValues(vertical = 10.dp),
         modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("reset_appearance_sound_button"),
       ) {
@@ -502,7 +503,7 @@ internal fun SettingsResetDataCard(
         onClick = onResetStatsAndReport,
         shape = RoundedCornerShape(50),
         border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.55f)),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF281620), contentColor = Color(0xFFFCA5A5)),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = adaptiveColor(Color(0xFF281620), Color(0xFFFEF2F2)), contentColor = adaptiveColor(Color(0xFFFCA5A5), Color(0xFFB91C1C))),
         contentPadding = PaddingValues(vertical = 10.dp),
         modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("reset_stats_button"),
       ) {

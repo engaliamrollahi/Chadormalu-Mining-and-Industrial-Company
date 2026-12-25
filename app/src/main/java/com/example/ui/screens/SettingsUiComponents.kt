@@ -37,20 +37,50 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
+import com.example.ui.theme.LocalAppVisualConfig
+
 internal object SettingsStudioColors {
-  val CardBg = Color(0xFF0F2136)
-  val SubCardBg = Color(0xFF132741)
-  val ElevatedTileBg = Color(0xFF162D4B)
-  val CardBorder = Color(0xFF23476D)
-  val SubBorder = Color(0xFF2B537E)
-  val TealActive = Color(0xFF0E6E66)
-  val TealBorder = Color(0xFF14B8A6)
-  val AmberActiveBg = Color(0xFF473715)
-  val AmberBorder = Color(0xFFD97706)
-  val SelectedBlueBg = Color(0xFF143456)
-  val CyanAccent = Color(0xFF38BDF8)
-  val MutedText = Color(0xFF94A3B8)
-  val BodyText = Color(0xFFE2E8F0)
+  private val isDark: Boolean
+    @Composable get() = LocalAppVisualConfig.current.isDarkTheme
+
+  val CardBg: Color
+    @Composable get() = if (isDark) Color(0xFF0F2136) else Color(0xFFFFFFFF)
+  val SubCardBg: Color
+    @Composable get() = if (isDark) Color(0xFF132741) else Color(0xFFF1F5F9)
+  val ElevatedTileBg: Color
+    @Composable get() = if (isDark) Color(0xFF162D4B) else Color(0xFFE2E8F0)
+  val CardBorder: Color
+    @Composable get() = if (isDark) Color(0xFF23476D) else Color(0xFFCBD5E1)
+  val SubBorder: Color
+    @Composable get() = if (isDark) Color(0xFF2B537E) else Color(0xFFCBD5E1)
+  val TealActive: Color
+    @Composable get() = if (isDark) Color(0xFF0E6E66) else Color(0xFF0D9488)
+  val TealBorder: Color
+    @Composable get() = if (isDark) Color(0xFF14B8A6) else Color(0xFF0F766E)
+  val AmberActiveBg: Color
+    @Composable get() = if (isDark) Color(0xFF473715) else Color(0xFFFEF3C7)
+  val AmberBorder: Color
+    @Composable get() = Color(0xFFD97706)
+  val SelectedBlueBg: Color
+    @Composable get() = if (isDark) Color(0xFF143456) else Color(0xFFE0F2FE)
+  val CyanAccent: Color
+    @Composable get() = if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+  val MutedText: Color
+    @Composable get() = if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+  val BodyText: Color
+    @Composable get() = if (isDark) Color(0xFFE2E8F0) else Color(0xFF1E293B)
+  val TitleText: Color
+    @Composable get() = if (isDark) Color.White else Color(0xFF0F172A)
+  val BadgeBg: Color
+    @Composable get() = if (isDark) Color(0xFF0A1626) else Color(0xFFE2E8F0)
+  val SwitchUncheckedTrack: Color
+    @Composable get() = if (isDark) Color(0xFF1E293B) else Color(0xFFCBD5E1)
+  val SwitchCheckedThumb: Color
+    @Composable get() = if (isDark) Color(0xFF082F49) else Color.White
+  val SwitchCheckedTrack: Color
+    @Composable get() = if (isDark) Color(0xFF93C5FD) else Color(0xFF0284C7)
+  val SwitchUncheckedThumb: Color
+    @Composable get() = if (isDark) Color(0xFF64748B) else Color(0xFFFFFFFF)
 }
 
 @Composable
@@ -103,7 +133,7 @@ internal fun StudioAccordionCard(
               text = title,
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
-              color = Color.White,
+              color = SettingsStudioColors.TitleText,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
@@ -124,10 +154,10 @@ internal fun StudioAccordionCard(
               onCheckedChange = onHeaderSwitchChanged,
               colors =
                 SwitchDefaults.colors(
-                  checkedThumbColor = Color(0xFF082F49),
-                  checkedTrackColor = Color(0xFF93C5FD),
-                  uncheckedThumbColor = Color(0xFF64748B),
-                  uncheckedTrackColor = Color(0xFF1E293B),
+                  checkedThumbColor = SettingsStudioColors.SwitchCheckedThumb,
+                  checkedTrackColor = SettingsStudioColors.SwitchCheckedTrack,
+                  uncheckedThumbColor = SettingsStudioColors.SwitchUncheckedThumb,
+                  uncheckedTrackColor = SettingsStudioColors.SwitchUncheckedTrack,
                 ),
               modifier = Modifier.testTag("${testTag}_header_switch"),
             )
@@ -230,10 +260,10 @@ internal fun StudioRadioChoiceCard(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = SettingsStudioColors.TitleText,
           )
           if (!badgeTag.isNullOrBlank()) {
-            Surface(shape = RoundedCornerShape(8.dp), color = Color(0xFF0A1626)) {
+            Surface(shape = RoundedCornerShape(8.dp), color = SettingsStudioColors.BadgeBg) {
               Text(
                 text = badgeTag,
                 style = MaterialTheme.typography.labelSmall,
@@ -293,7 +323,7 @@ internal fun StudioToggleRow(
           text = title,
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.SemiBold,
-          color = Color.White,
+          color = SettingsStudioColors.TitleText,
         )
         Text(
           text = subtitle,
@@ -307,10 +337,10 @@ internal fun StudioToggleRow(
       onCheckedChange = onCheckedChange,
       colors =
         SwitchDefaults.colors(
-          checkedThumbColor = Color(0xFF082F49),
-          checkedTrackColor = Color(0xFF93C5FD),
-          uncheckedThumbColor = Color(0xFF64748B),
-          uncheckedTrackColor = Color(0xFF1E293B),
+          checkedThumbColor = SettingsStudioColors.SwitchCheckedThumb,
+          checkedTrackColor = SettingsStudioColors.SwitchCheckedTrack,
+          uncheckedThumbColor = SettingsStudioColors.SwitchUncheckedThumb,
+          uncheckedTrackColor = SettingsStudioColors.SwitchUncheckedTrack,
         ),
       modifier = Modifier.testTag(testTag),
     )

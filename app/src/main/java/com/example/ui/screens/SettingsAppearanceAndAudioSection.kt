@@ -78,6 +78,7 @@ import com.example.data.CardCornerStyle
 import com.example.data.FontScaleMode
 import com.example.data.ThemeMode
 import com.example.data.UserPreferencesState
+import com.example.ui.theme.adaptiveColor
 import com.example.ui.theme.parseHexColorOrDefault
 import com.example.ui.theme.resolveFontFamily
 import com.example.viewmodel.AppViewModel
@@ -145,8 +146,8 @@ internal fun SettingsThemePaletteContent(
         singleLine = true,
         colors =
           OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
+            focusedTextColor = SettingsStudioColors.TitleText,
+            unfocusedTextColor = SettingsStudioColors.TitleText,
             focusedBorderColor = SettingsStudioColors.CyanAccent,
             unfocusedBorderColor = SettingsStudioColors.SubBorder,
           ),
@@ -159,8 +160,8 @@ internal fun SettingsThemePaletteContent(
         singleLine = true,
         colors =
           OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
+            focusedTextColor = SettingsStudioColors.TitleText,
+            unfocusedTextColor = SettingsStudioColors.TitleText,
             focusedBorderColor = SettingsStudioColors.CyanAccent,
             unfocusedBorderColor = SettingsStudioColors.SubBorder,
           ),
@@ -240,7 +241,7 @@ private fun PaletteChoicePill(
           text = if (isEn) palette.titleEn else palette.titleFa,
           style = MaterialTheme.typography.labelMedium,
           fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-          color = Color.White,
+          color = SettingsStudioColors.TitleText,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
@@ -279,7 +280,7 @@ internal fun SettingsFontsAndScaleContent(
   // Live Font Preview Card (exact match to Screenshot 1!)
   Surface(
     shape = RoundedCornerShape(16.dp),
-    color = Color(0xFF132944),
+    color = SettingsStudioColors.SubCardBg,
     border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -360,7 +361,7 @@ internal fun SettingsFontsAndScaleContent(
   StudioSubLabel(text = if (isEn) "Custom Font from Storage:" else "فونت دلخواه از فایل‌منیجر گوشی:")
   Button(
     onClick = { fontLauncher.launch(arrayOf("*/*")) },
-    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF173654), contentColor = Color.White),
+    colors = ButtonDefaults.buttonColors(containerColor = SettingsStudioColors.TealActive, contentColor = Color.White),
     border = BorderStroke(1.2.dp, SettingsStudioColors.CyanAccent),
     shape = RoundedCornerShape(14.dp),
     contentPadding = PaddingValues(vertical = 12.dp),
@@ -490,7 +491,7 @@ internal fun SettingsAudioAndHapticsContent(
           }
         },
         shape = RoundedCornerShape(50),
-        color = if (musicMuted) Color(0xFF281620) else Color(0xFF0E2D2C),
+        color = if (musicMuted) adaptiveColor(Color(0xFF281620), Color(0xFFFEF2F2)) else adaptiveColor(Color(0xFF0E2D2C), Color(0xFFECFDF5)),
         border = BorderStroke(1.dp, if (musicMuted) Color(0xFFF87171) else Color(0xFF34D399)),
         modifier = Modifier.minimumInteractiveComponentSize().testTag("music_mute_pill"),
       ) {
@@ -555,7 +556,7 @@ internal fun SettingsAudioAndHapticsContent(
 
   Surface(
     shape = RoundedCornerShape(16.dp),
-    color = Color(0xFF0A1727),
+    color = SettingsStudioColors.SubCardBg,
     border = BorderStroke(1.dp, SettingsStudioColors.CardBorder),
     modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
   ) {
@@ -585,7 +586,7 @@ internal fun SettingsAudioAndHapticsContent(
                 text = if (isEn) track.titleEn else track.titleFa,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = SettingsStudioColors.TitleText,
               )
               Text(
                 text = "${if (isEn) track.genre.titleEn else track.genre.titleFa} • ${track.tempoBpm} BPM",
@@ -633,7 +634,7 @@ internal fun SettingsAudioAndHapticsContent(
           }
         },
         shape = RoundedCornerShape(50),
-        color = if (sfxMuted) Color(0xFF281620) else Color(0xFF0E2D2C),
+        color = if (sfxMuted) adaptiveColor(Color(0xFF281620), Color(0xFFFEF2F2)) else adaptiveColor(Color(0xFF0E2D2C), Color(0xFFECFDF5)),
         border = BorderStroke(1.dp, if (sfxMuted) Color(0xFFF87171) else Color(0xFF34D399)),
         modifier = Modifier.minimumInteractiveComponentSize().testTag("sfx_mute_pill"),
       ) {
@@ -695,7 +696,7 @@ internal fun SettingsAudioAndHapticsContent(
         onClick = { SoundMusicEngine.playSfx(sfxEvent, prefs.selectedSfxPackIndex, true, prefs.sfxVolume) },
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF10233A), contentColor = Color.White),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = SettingsStudioColors.SubCardBg, contentColor = SettingsStudioColors.TitleText),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
       ) {
         Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(14.dp))

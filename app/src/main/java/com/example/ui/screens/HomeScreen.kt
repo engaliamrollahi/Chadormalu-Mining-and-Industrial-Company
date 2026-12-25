@@ -54,7 +54,6 @@ import com.example.R
 import com.example.data.UserPreferencesState
 import com.example.i18n.LocalAppLocale
 import com.example.i18n.UiText
-import com.example.ui.components.SectionCrownHeader
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
@@ -175,13 +174,7 @@ fun HomeScreen(
         }
       }
 
-      // Section 1: Chadormalu Super App Header (replaces old «بخش‌های اصلی شرکت»)
-      SectionCrownHeader(
-        title = UiText.homeSectionsTitle(localeCtx),
-        subtitle = UiText.homeSectionsSubtitle(localeCtx),
-        icon = Icons.Rounded.Factory,
-        accentColor = MaterialTheme.colorScheme.primary,
-      )
+      // Division Cards (Industrial & Companies + Mining Complex)
 
       if (isWide) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -283,12 +276,7 @@ private fun DivisionCard(
   val container = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
   val borderColor = visual.resolvedCardBorder(accentColor)
   val subtextColor = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
-  val actionColor =
-    if (visual.frameStyle == CardFrameStyle.QUIZ_BLUE || visual.frameStyle == CardFrameStyle.NAVY_GOLD) {
-      Color(0xFFFBBF24)
-    } else {
-      accentColor
-    }
+  val actionColor = visual.resolvedActionColor(accentColor)
 
   Card(
     onClick = onClick,

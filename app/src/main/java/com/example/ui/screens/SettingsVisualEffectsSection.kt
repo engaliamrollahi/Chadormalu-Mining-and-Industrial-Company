@@ -96,7 +96,7 @@ internal fun SettingsFrameStylePicker(
               text = if (isEn) style.titleEn else style.titleFa,
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.Bold,
-              color = Color.White,
+              color = SettingsStudioColors.TitleText,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )

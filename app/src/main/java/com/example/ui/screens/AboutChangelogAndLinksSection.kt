@@ -73,6 +73,7 @@ import com.example.ui.components.PlayDeltaUpdateCard
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.adaptiveColor
 import com.example.util.PlayInAppUpdateController
 
 private data class PrivacyItemSpec(
@@ -115,10 +116,27 @@ internal fun AboutChangelogAccordion(
     if (sortNewestFirst) ChangelogRepository.groupedTenByTen
     else ChangelogRepository.groupedTenByTen.reversed()
 
+  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
+  val cardBorder = adaptiveColor(Color(0xFFD97706).copy(alpha = 0.45f), Color(0xFFD97706).copy(alpha = 0.35f))
+  val subCardBg = adaptiveColor(Color(0xFF142740), Color(0xFFF8FAFC))
+  val subCardBorder = adaptiveColor(Color(0xFF23476D), Color(0xFFCBD5E1))
+  val innerCardBg = adaptiveColor(Color(0xFF132C4A), Color.White)
+  val pillBg = adaptiveColor(Color(0xFF1B314D), Color(0xFFE2E8F0))
+  val aiPillBg = adaptiveColor(Color(0xFF1A3550), Color(0xFFE0F2FE))
+  val aiPillText = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7))
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val bodyInk = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B))
+  val subBodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
+  val dividerColor = adaptiveColor(Color(0xFF234A6E).copy(alpha = 0.5f), Color(0xFFE2E8F0))
+  val amberText = adaptiveColor(Color(0xFFFBBF24), Color(0xFFB45309))
+  val greenText = adaptiveColor(Color(0xFF34D399), Color(0xFF047857))
+  val linkBlue = adaptiveColor(Color(0xFF93C5FD), Color(0xFF1D4ED8))
+
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = Color(0xFF0F2136),
-    border = BorderStroke(1.dp, Color(0xFFD97706).copy(alpha = 0.45f)),
+    color = cardBg,
+    border = BorderStroke(1.dp, cardBorder),
     modifier = Modifier.fillMaxWidth().testTag("accordion_changelog"),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -129,53 +147,53 @@ internal fun AboutChangelogAccordion(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-          Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFD97706).copy(alpha = 0.2f), modifier = Modifier.size(40.dp)) {
+          Surface(shape = RoundedCornerShape(12.dp), color = adaptiveColor(Color(0xFFD97706).copy(alpha = 0.2f), Color(0xFFFEF3C7)), modifier = Modifier.size(40.dp)) {
             Box(contentAlignment = Alignment.Center) {
-              Icon(Icons.Rounded.History, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(21.dp))
+              Icon(Icons.Rounded.History, contentDescription = null, tint = adaptiveColor(Color(0xFFF59E0B), Color(0xFFD97706)), modifier = Modifier.size(21.dp))
             }
           }
           Column {
-            Text("تغییرات اخیر (نسخه ۱ تا ${BuildConfig.VERSION_NAME})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-            Text(if (expanded) "تاریخچه کامل به‌روزرسانی‌ها با تاریخ • برای بستن لمس کنید" else "تاریخچه کامل به‌روزرسانی‌ها با تاریخ • برای باز کردن لمس کنید", style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
+            Text("تغییرات اخیر (نسخه ۱ تا ${BuildConfig.VERSION_NAME})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = titleInk)
+            Text(if (expanded) "تاریخچه کامل به‌روزرسانی‌ها با تاریخ • برای بستن لمس کنید" else "تاریخچه کامل به‌روزرسانی‌ها با تاریخ • برای باز کردن لمس کنید", style = MaterialTheme.typography.labelSmall, color = mutedInk)
           }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          Surface(shape = RoundedCornerShape(50), color = Color(0xFFD97706).copy(alpha = 0.22f)) {
-            Text("ن ${BuildConfig.VERSION_CODE}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFFFBBF24), modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+          Surface(shape = RoundedCornerShape(50), color = adaptiveColor(Color(0xFFD97706).copy(alpha = 0.22f), Color(0xFFFEF3C7))) {
+            Text("ن ${BuildConfig.VERSION_CODE}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = amberText, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
           }
           Surface(
             onClick = onSummarizeAll,
             shape = RoundedCornerShape(50),
-            color = Color(0xFF1A3550),
-            border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.65f)),
+            color = aiPillBg,
+            border = BorderStroke(1.dp, aiPillText.copy(alpha = 0.65f)),
           ) {
             Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-              Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(13.dp))
-              Text("AI", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+              Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = aiPillText, modifier = Modifier.size(13.dp))
+              Text("AI", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = titleInk)
             }
           }
-          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Color(0xFF94A3B8))
+          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = mutedInk)
         }
       }
 
       AnimatedVisibility(visible = expanded) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          HorizontalDivider(color = Color(0xFF234A6E).copy(alpha = 0.5f))
+          HorizontalDivider(color = dividerColor)
 
-          // 2 Global AI Buttons Side-by-Side (Exact match to Screenshot 1)
+          // 2 Global AI Buttons Side-by-Side
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
               onClick = onSummarizeAll,
               enabled = !aiSummaryLoading,
               shape = RoundedCornerShape(50),
-              border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.65f)),
+              border = BorderStroke(1.dp, aiPillText.copy(alpha = 0.65f)),
               modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("ai_summarize_all_changes_btn"),
             ) {
               if (aiSummaryLoading) CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
               else {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = aiPillText, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("AI • خلاصه کل تغییرات", style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1)
+                Text("AI • خلاصه کل تغییرات", style = MaterialTheme.typography.labelSmall, color = titleInk, maxLines = 1)
               }
             }
             OutlinedButton(
@@ -187,17 +205,17 @@ internal fun AboutChangelogAccordion(
             ) {
               if (aiPredictionLoading) CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
               else {
-                Icon(Icons.Rounded.Verified, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(15.dp))
+                Icon(Icons.Rounded.Verified, contentDescription = null, tint = greenText, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("AI • نسخه بعدی", style = MaterialTheme.typography.labelSmall, color = Color(0xFF34D399), maxLines = 1)
+                Text("AI • نسخه بعدی", style = MaterialTheme.typography.labelSmall, color = greenText, maxLines = 1)
               }
             }
           }
 
           if (changelogAiOutput.isNotBlank()) {
-            Surface(shape = RoundedCornerShape(14.dp), color = MapnaCyan.copy(alpha = 0.16f), border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(14.dp), color = MapnaCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
               Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
-                Text(changelogAiOutput, style = MaterialTheme.typography.bodySmall, color = Color.White, modifier = Modifier.weight(1f))
+                Text(changelogAiOutput, style = MaterialTheme.typography.bodySmall, color = titleInk, modifier = Modifier.weight(1f))
                 IconButton(onClick = { CloudTtsEngine.speak(context, changelogAiOutput, prefs) }, modifier = Modifier.size(30.dp)) {
                   Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = MapnaCyan, modifier = Modifier.size(18.dp))
                 }
@@ -207,25 +225,25 @@ internal fun AboutChangelogAccordion(
 
           // Group Label + Sort Order Pill
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("دسته‌بندی ۱۰ تایی (${groups.size} مجموعه):", style = MaterialTheme.typography.labelMedium, color = Color(0xFF94A3B8))
+            Text("دسته‌بندی ۱۰ تایی (${groups.size} مجموعه):", style = MaterialTheme.typography.labelMedium, color = mutedInk)
             Surface(
               onClick = { sortNewestFirst = !sortNewestFirst },
               shape = RoundedCornerShape(10.dp),
-              color = Color(0xFF162C46),
-              border = BorderStroke(1.dp, Color(0xFF2B527A)),
+              color = adaptiveColor(Color(0xFF162C46), Color(0xFFF1F5F9)),
+              border = BorderStroke(1.dp, adaptiveColor(Color(0xFF2B527A), Color(0xFFCBD5E1))),
             ) {
               Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(Icons.Rounded.SwapVert, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.SwapVert, contentDescription = null, tint = linkBlue, modifier = Modifier.size(14.dp))
                 Text(
                   text = if (sortNewestFirst) "از ${BuildConfig.VERSION_CODE} به ۱" else "از ۱ به ${BuildConfig.VERSION_CODE}",
                   style = MaterialTheme.typography.labelSmall,
-                  color = Color.White,
+                  color = titleInk,
                 )
               }
             }
           }
 
-          // 10-by-10 Grouped Changelog Cards (Matching Screenshot 1 & Screenshot 2 inline expansion!)
+          // 10-by-10 Grouped Changelog Cards
           groups.forEach { group ->
             val firstEntry = group.entries.firstOrNull()
             val lastEntry = group.entries.lastOrNull()
@@ -239,12 +257,11 @@ internal fun AboutChangelogAccordion(
 
             Surface(
               shape = RoundedCornerShape(18.dp),
-              color = Color(0xFF142740),
-              border = BorderStroke(1.dp, Color(0xFF23476D)),
+              color = subCardBg,
+              border = BorderStroke(1.dp, subCardBorder),
               modifier = Modifier.fillMaxWidth(),
             ) {
               Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                // Header Row: Right Teal Range Pill, Middle Count Pill, Left Jalali Date Pill
                 Row(
                   modifier = Modifier.fillMaxWidth(),
                   horizontalArrangement = Arrangement.SpaceBetween,
@@ -260,63 +277,61 @@ internal fun AboutChangelogAccordion(
                     )
                   }
                   Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF1B314D)) {
+                    Surface(shape = RoundedCornerShape(10.dp), color = pillBg) {
                       Text(
                         text = "${group.entries.size} نسخه",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFCBD5E1),
+                        color = subBodyInk,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                       )
                     }
-                    Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF1B314D)) {
+                    Surface(shape = RoundedCornerShape(10.dp), color = pillBg) {
                       Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(dateRangeLabel, style = MaterialTheme.typography.labelSmall, color = Color(0xFFCBD5E1))
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(13.dp))
+                        Text(dateRangeLabel, style = MaterialTheme.typography.labelSmall, color = subBodyInk)
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = mutedInk, modifier = Modifier.size(13.dp))
                       }
                     }
                   }
                 }
 
-                Text(group.shortSummaryFa, style = MaterialTheme.typography.bodySmall, color = Color(0xFFE2E8F0))
+                Text(group.shortSummaryFa, style = MaterialTheme.typography.bodySmall, color = bodyInk)
 
-                // Bottom Action Buttons Row: Right AI Summarize, Left Full Details Toggle
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                   OutlinedButton(
                     onClick = { onSummarizeGroup(group.groupIndex) },
                     enabled = groupSummaryLoadingId == -1,
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.55f)),
+                    border = BorderStroke(1.dp, aiPillText.copy(alpha = 0.55f)),
                     modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("changelog_ai_sum_${group.groupIndex}"),
                   ) {
                     if (groupSummaryLoadingId == group.groupIndex) {
                       CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                     } else {
-                      Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
+                      Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = aiPillText, modifier = Modifier.size(15.dp))
                       Spacer(Modifier.width(4.dp))
-                      Text("هوش مصنوعی خلاصه", style = MaterialTheme.typography.labelSmall, color = Color(0xFF38BDF8))
+                      Text("هوش مصنوعی خلاصه", style = MaterialTheme.typography.labelSmall, color = aiPillText)
                     }
                   }
                   OutlinedButton(
                     onClick = { expandedGroupId = if (isGroupExpanded) null else group.groupIndex },
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF33577F)),
+                    border = BorderStroke(1.dp, adaptiveColor(Color(0xFF33577F), Color(0xFFCBD5E1))),
                     modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("changelog_detail_${group.groupIndex}"),
                   ) {
-                    Icon(if (isGroupExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(16.dp))
+                    Icon(if (isGroupExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = mutedInk, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("جزئیات کامل", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                    Text("جزئیات کامل", style = MaterialTheme.typography.labelSmall, color = titleInk)
                   }
                 }
 
-                // Inline Expanded Release Cards (EXACT match to Screenshot 2!)
                 AnimatedVisibility(visible = isGroupExpanded) {
                   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     group.entries.forEach { release ->
                       val isLatest = release.versionNumber == BuildConfig.VERSION_CODE
                       Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFF132C4A),
-                        border = BorderStroke(1.dp, (if (isLatest) Color(0xFF14B8A6) else Color(0xFF28537E)).copy(alpha = 0.55f)),
+                        color = innerCardBg,
+                        border = BorderStroke(1.dp, (if (isLatest) Color(0xFF14B8A6) else adaptiveColor(Color(0xFF28537E), Color(0xFFCBD5E1))).copy(alpha = 0.7f)),
                         modifier = Modifier.fillMaxWidth(),
                       ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -331,18 +346,18 @@ internal fun AboutChangelogAccordion(
                                   modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                                 )
                               }
-                              Text(release.jalaliDate, style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
+                              Text(release.jalaliDate, style = MaterialTheme.typography.labelSmall, color = mutedInk)
                             }
                             Text(
                               text = release.headlineFa,
                               style = MaterialTheme.typography.titleSmall,
                               fontWeight = FontWeight.Bold,
-                              color = Color.White,
+                              color = titleInk,
                               modifier = Modifier.weight(1f),
                             )
                           }
                           release.highlightsFa.forEach { bullet ->
-                            Text("• $bullet", style = MaterialTheme.typography.bodySmall, color = Color(0xFFCBD5E1))
+                            Text("• $bullet", style = MaterialTheme.typography.bodySmall, color = subBodyInk)
                           }
                         }
                       }
@@ -350,12 +365,12 @@ internal fun AboutChangelogAccordion(
                     OutlinedButton(
                       onClick = { onOpenFullGroupScreen(group.groupIndex) },
                       shape = RoundedCornerShape(10.dp),
-                      border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
+                      border = BorderStroke(1.dp, aiPillText.copy(alpha = 0.45f)),
                       modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
                     ) {
-                      Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
+                      Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = aiPillText, modifier = Modifier.size(15.dp))
                       Spacer(Modifier.width(5.dp))
-                      Text("باز کردن صفحه مستقل این مجموعه (تاریخ شمسی و میلادی)", style = MaterialTheme.typography.labelSmall, color = Color(0xFF93C5FD))
+                      Text("باز کردن صفحه مستقل این مجموعه (تاریخ شمسی و میلادی)", style = MaterialTheme.typography.labelSmall, color = linkBlue)
                     }
                   }
                 }
@@ -378,10 +393,19 @@ internal fun AboutPrivacyAccordion(
   context: Context,
   prefs: UserPreferencesState,
 ) {
+  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
+  val cardBorder = adaptiveColor(Color(0xFF234A6E), Color(0xFFCBD5E1))
+  val pillBg = adaptiveColor(Color(0xFF1A3550), Color(0xFFE0F2FE))
+  val aiAccent = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7))
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
+  val countInk = adaptiveColor(Color(0xFF93C5FD), Color(0xFF0369A1))
+
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = Color(0xFF0F2136),
-    border = BorderStroke(1.dp, Color(0xFF234A6E)),
+    color = cardBg,
+    border = BorderStroke(1.dp, cardBorder),
     modifier = Modifier.fillMaxWidth().testTag("accordion_permissions"),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -391,59 +415,59 @@ internal fun AboutPrivacyAccordion(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-          Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF1D4ED8).copy(alpha = 0.25f), modifier = Modifier.size(40.dp)) {
+          Surface(shape = RoundedCornerShape(12.dp), color = adaptiveColor(Color(0xFF1D4ED8).copy(alpha = 0.25f), Color(0xFFDBEAFE)), modifier = Modifier.size(40.dp)) {
             Box(contentAlignment = Alignment.Center) {
-              Icon(Icons.Rounded.Security, contentDescription = null, tint = Color(0xFF60A5FA), modifier = Modifier.size(21.dp))
+              Icon(Icons.Rounded.Security, contentDescription = null, tint = adaptiveColor(Color(0xFF60A5FA), Color(0xFF1D4ED8)), modifier = Modifier.size(21.dp))
             }
           }
           Column {
-            Text("دسترسی‌ها و حریم خصوصی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-            Text(if (expanded) "توضیح شفاف دسترسی‌ها • برای بستن لمس کنید" else "توضیح شفاف دسترسی‌ها • برای باز کردن لمس کنید", style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
+            Text("دسترسی‌ها و حریم خصوصی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = titleInk)
+            Text(if (expanded) "توضیح شفاف دسترسی‌ها • برای بستن لمس کنید" else "توضیح شفاف دسترسی‌ها • برای باز کردن لمس کنید", style = MaterialTheme.typography.labelSmall, color = mutedInk)
           }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          Surface(shape = RoundedCornerShape(50), color = Color(0xFF1A3550)) {
-            Text("${privacyItems.size}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF93C5FD), modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+          Surface(shape = RoundedCornerShape(50), color = pillBg) {
+            Text("${privacyItems.size}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = countInk, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
           }
           Surface(
             onClick = onRunAiSummary,
             shape = RoundedCornerShape(50),
-            color = Color(0xFF1A3550),
-            border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.65f)),
+            color = pillBg,
+            border = BorderStroke(1.dp, aiAccent.copy(alpha = 0.65f)),
           ) {
             Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-              Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(13.dp))
-              Text("AI", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+              Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = aiAccent, modifier = Modifier.size(13.dp))
+              Text("AI", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = titleInk)
             }
           }
-          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Color(0xFF94A3B8))
+          Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = mutedInk)
         }
       }
 
       AnimatedVisibility(visible = expanded) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          HorizontalDivider(color = Color(0xFF234A6E).copy(alpha = 0.5f))
+          HorizontalDivider(color = cardBorder.copy(alpha = 0.6f))
 
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("خلاصه حریم خصوصی با جمنای:", style = MaterialTheme.typography.labelMedium, color = Color(0xFFCBD5E1))
+            Text("خلاصه حریم خصوصی با جمنای:", style = MaterialTheme.typography.labelMedium, color = bodyInk)
             Surface(
               onClick = { if (!aiLoading) onRunAiSummary() },
               shape = RoundedCornerShape(50),
-              color = Color(0xFF132E4A),
-              border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.65f)),
+              color = adaptiveColor(Color(0xFF132E4A), Color(0xFFE0F2FE)),
+              border = BorderStroke(1.dp, aiAccent.copy(alpha = 0.65f)),
             ) {
               Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                if (aiLoading) CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp, color = Color(0xFF38BDF8))
-                else Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(14.dp))
-                Text("AI • خلاصه دسترسی‌ها", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                if (aiLoading) CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp, color = aiAccent)
+                else Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = aiAccent, modifier = Modifier.size(14.dp))
+                Text("AI • خلاصه دسترسی‌ها", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = titleInk)
               }
             }
           }
 
           if (aiSummaryText.isNotBlank()) {
-            Surface(shape = RoundedCornerShape(14.dp), color = MapnaCyan.copy(alpha = 0.16f), border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(14.dp), color = MapnaCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
               Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
-                Text(aiSummaryText, style = MaterialTheme.typography.bodySmall, color = Color.White, modifier = Modifier.weight(1f))
+                Text(aiSummaryText, style = MaterialTheme.typography.bodySmall, color = titleInk, modifier = Modifier.weight(1f))
                 IconButton(onClick = { CloudTtsEngine.speak(context, aiSummaryText, prefs) }, modifier = Modifier.size(30.dp)) {
                   Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = MapnaCyan, modifier = Modifier.size(18.dp))
                 }
@@ -453,14 +477,14 @@ internal fun AboutPrivacyAccordion(
 
           privacyItems.forEach { item ->
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-              Surface(shape = RoundedCornerShape(10.dp), color = item.color.copy(alpha = 0.18f), border = BorderStroke(1.dp, item.color.copy(alpha = 0.35f)), modifier = Modifier.size(34.dp)) {
+              Surface(shape = RoundedCornerShape(10.dp), color = item.color.copy(alpha = 0.16f), border = BorderStroke(1.dp, item.color.copy(alpha = 0.35f)), modifier = Modifier.size(34.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                   Icon(item.icon, contentDescription = null, tint = item.color, modifier = Modifier.size(18.dp))
                 }
               }
               Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(item.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
-                Text(item.desc, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                Text(item.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = titleInk)
+                Text(item.desc, style = MaterialTheme.typography.bodySmall, color = mutedInk)
               }
             }
           }
@@ -479,10 +503,25 @@ internal fun AboutOfficialLinksSection(
   onCopyText: (String, String) -> Unit,
   playUpdateController: PlayInAppUpdateController? = null,
 ) {
+  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
+  val cardBorder = adaptiveColor(Color(0xFF234A6E), Color(0xFFCBD5E1))
+  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
+  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
+  val tealBtnBg = adaptiveColor(Color(0xFF0F353A), Color(0xFFCCFBF1))
+  val tealBtnInk = adaptiveColor(Color(0xFF2DD4BF), Color(0xFF0F766E))
+  val amberBtnBg = adaptiveColor(Color(0xFF3A2711), Color(0xFFFEF3C7))
+  val amberBtnInk = adaptiveColor(Color(0xFFFBBF24), Color(0xFFB45309))
+  val githubCardBg = adaptiveColor(Color(0xFF0E2C2C), Color(0xFFECFDF5))
+  val githubBadgeBg = adaptiveColor(Color(0xFF065F46), Color(0xFFD1FAE5))
+  val githubInk = adaptiveColor(Color(0xFF6EE7B7), Color(0xFF047857))
+  val footerBg = adaptiveColor(Color(0xFF102B38), Color(0xFFF1F5F9))
+  val footerBorder = adaptiveColor(Color(0xFF1F5468), Color(0xFFCBD5E1))
+  val footerInk = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B))
+
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Icon(Icons.Rounded.Public, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(20.dp))
-      Text("لینک‌های رسمی، امتیاز و بروزرسانی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+      Icon(Icons.Rounded.Public, contentDescription = null, tint = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7)), modifier = Modifier.size(20.dp))
+      Text("لینک‌های رسمی، امتیاز و بروزرسانی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = titleInk)
     }
     Text(
       text = "برای دریافت آخرین نسخه، ثبت امتیاز ستاره‌ای و بررسی آپدیت از پیوندهای رسمی زیر استفاده کنید:",
@@ -492,17 +531,17 @@ internal fun AboutOfficialLinksSection(
 
     val stores =
       listOf(
-        Triple("صفحه برنامه در گوگل پلی", "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}", Icons.Rounded.Shop to Color(0xFF34D399)),
-        Triple("صفحه برنامه در کافه بازار", "https://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}", Icons.Rounded.Storefront to Color(0xFF10B981)),
-        Triple("صفحه برنامه در مایکت", "https://myket.ir/app/${BuildConfig.APPLICATION_ID}", Icons.Rounded.Storefront to Color(0xFF38BDF8)),
-        Triple("گیتهاب توسعه‌دهنده و بروزرسانی", "https://github.com/EngAliAmrollahi/ChadormaluApp", Icons.Rounded.Code to Color(0xFFE2E8F0)),
+        Triple("صفحه برنامه در گوگل پلی", "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}", Icons.Rounded.Shop to Color(0xFF10B981)),
+        Triple("صفحه برنامه در کافه بازار", "https://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}", Icons.Rounded.Storefront to Color(0xFF059669)),
+        Triple("صفحه برنامه در مایکت", "https://myket.ir/app/${BuildConfig.APPLICATION_ID}", Icons.Rounded.Storefront to Color(0xFF0284C7)),
+        Triple("گیتهاب توسعه‌دهنده و بروزرسانی", "https://github.com/EngAliAmrollahi/ChadormaluApp", Icons.Rounded.Code to adaptiveColor(Color(0xFFE2E8F0), Color(0xFF334155))),
       )
 
     stores.forEach { (title, url, iconPair) ->
       Surface(
         shape = RoundedCornerShape(18.dp),
-        color = Color(0xFF0F2136),
-        border = BorderStroke(1.dp, Color(0xFF234A6E)),
+        color = cardBg,
+        border = BorderStroke(1.dp, cardBorder),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -513,8 +552,8 @@ internal fun AboutOfficialLinksSection(
               }
             }
             Column(modifier = Modifier.weight(1f)) {
-              Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-              Text(url, style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8), maxLines = 1, overflow = TextOverflow.Ellipsis)
+              Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = titleInk)
+              Text(url, style = MaterialTheme.typography.labelSmall, color = mutedInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
               SquareActionIconButton(Icons.AutoMirrored.Rounded.OpenInNew, "باز کردن $title") { onOpenUrl(url) }
@@ -522,12 +561,11 @@ internal fun AboutOfficialLinksSection(
             }
           }
 
-          // RTL: First item on RIGHT (Check Updates), second item on LEFT (Rate & Review)
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
               onClick = { onOpenUrl(url) },
               shape = RoundedCornerShape(12.dp),
-              colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF0F353A), contentColor = Color(0xFF2DD4BF)),
+              colors = ButtonDefaults.outlinedButtonColors(containerColor = tealBtnBg, contentColor = tealBtnInk),
               border = BorderStroke(1.dp, Color(0xFF14B8A6).copy(alpha = 0.55f)),
               modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
             ) {
@@ -538,7 +576,7 @@ internal fun AboutOfficialLinksSection(
             OutlinedButton(
               onClick = { onOpenUrl(url) },
               shape = RoundedCornerShape(12.dp),
-              colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF3A2711), contentColor = Color(0xFFFBBF24)),
+              colors = ButtonDefaults.outlinedButtonColors(containerColor = amberBtnBg, contentColor = amberBtnInk),
               border = BorderStroke(1.dp, Color(0xFFD97706).copy(alpha = 0.65f)),
               modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
             ) {
@@ -555,28 +593,28 @@ internal fun AboutOfficialLinksSection(
       PlayDeltaUpdateCard(controller = playUpdateController)
     }
 
-    // Live GitHub Update Card (Green border matching Screenshot 1 bottom!)
+    // Live GitHub Update Card
     Surface(
       shape = RoundedCornerShape(18.dp),
-      color = Color(0xFF0E2C2C),
+      color = githubCardBg,
       border = BorderStroke(1.2.dp, Color(0xFF10B981).copy(alpha = 0.6f)),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Rounded.Code, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(20.dp))
-            Text("بخش بروزرسانی گیت‌هاب", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+            Icon(Icons.Rounded.Code, contentDescription = null, tint = githubInk, modifier = Modifier.size(20.dp))
+            Text("بخش بروزرسانی گیت‌هاب", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = titleInk)
           }
-          Surface(shape = RoundedCornerShape(50), color = Color(0xFF065F46)) {
-            Text("نسخه ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF6EE7B7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+          Surface(shape = RoundedCornerShape(50), color = githubBadgeBg) {
+            Text("نسخه ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = githubInk, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
           }
         }
 
         Text(
           text = githubResult.ifBlank { "برنامه آماده بررسی زنده مخزن گیتهاب است! نسخه فعلی: ${BuildConfig.VERSION_NAME}" },
           style = MaterialTheme.typography.bodySmall,
-          color = Color(0xFF6EE7B7),
+          color = githubInk,
         )
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -598,12 +636,12 @@ internal fun AboutOfficialLinksSection(
           OutlinedButton(
             onClick = { onOpenUrl("https://github.com/EngAliAmrollahi/ChadormaluApp/releases") },
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, Color(0xFF34D399).copy(alpha = 0.55f)),
+            border = BorderStroke(1.dp, githubInk.copy(alpha = 0.55f)),
             modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
           ) {
-            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = titleInk, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(4.dp))
-            Text("صفحه انتشار گیت‌هاب", style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1)
+            Text("صفحه انتشار گیت‌هاب", style = MaterialTheme.typography.labelSmall, color = titleInk, maxLines = 1)
           }
         }
       }
@@ -612,8 +650,8 @@ internal fun AboutOfficialLinksSection(
     // Bottom Heart Footer
     Surface(
       shape = RoundedCornerShape(18.dp),
-      color = Color(0xFF102B38),
-      border = BorderStroke(1.dp, Color(0xFF1F5468)),
+      color = footerBg,
+      border = BorderStroke(1.dp, footerBorder),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Row(
@@ -623,7 +661,7 @@ internal fun AboutOfficialLinksSection(
       ) {
         Icon(Icons.Rounded.Favorite, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("با آرزوی بهترین‌ها برای خانواده بزرگ چادرملو • علی امراللهی", style = MaterialTheme.typography.bodySmall, color = Color(0xFFE2E8F0))
+        Text("با آرزوی بهترین‌ها برای خانواده بزرگ چادرملو • علی امراللهی", style = MaterialTheme.typography.bodySmall, color = footerInk)
       }
     }
   }

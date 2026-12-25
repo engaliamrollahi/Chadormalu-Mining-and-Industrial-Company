@@ -5,9 +5,11 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import android.graphics.Color as AndroidColor
 import android.widget.Toast
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -120,6 +122,17 @@ class MainActivity : ComponentActivity() {
           ThemeMode.DARK -> true
           ThemeMode.LIGHT -> false
         }
+
+      LaunchedEffect(isDarkTheme) {
+        enableEdgeToEdge(
+          statusBarStyle =
+            if (isDarkTheme) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+            else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+          navigationBarStyle =
+            if (isDarkTheme) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+            else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+        )
+      }
 
       // Dynamic Keep Screen On
       LaunchedEffect(prefs.keepScreenOn) {
@@ -261,7 +274,7 @@ class MainActivity : ComponentActivity() {
           val (topTitle, topSubtitle) =
             when {
               dest == null || dest.hasRoute<AppRoute.Home>() ->
-                "چادرملو" to "مجتمع معدنی و صنعتی • کچاد"
+                "سوپر اپلیکیشن چادرملو" to "کچاد • مجتمع معدنی و صنعتی"
               dest.hasRoute<AppRoute.LiveWalkthrough>() ->
                 "پیمایش زنده (جهان‌باز ۳بعدی)" to "قدم زدن و رانندگی در نیروگاه‌ها و مجتمع‌های چادرملو"
               dest.hasRoute<AppRoute.Library>() ->
@@ -679,6 +692,7 @@ class MainActivity : ComponentActivity() {
               )
               GlobalSearchOverlay(
                 visible = showGlobalSearch && !isLiveWalkthrough,
+                isDarkTheme = isDarkTheme,
                 isEn = prefs.language == AppLanguage.ENGLISH,
                 onDismiss = { showGlobalSearch = false },
                 onSelectRoute = { targetRoute ->

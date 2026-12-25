@@ -222,7 +222,7 @@ fun SettingsScreen(
                     text = if (isEn) "Google Gemini AI Studio" else "هوش مصنوعی گوگل جمنای (Gemini)",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = SettingsStudioColors.TitleText,
                   )
                   Text(
                     text = "${if (prefs.aiEnabled) "فعال" else "خاموش"} • ${activeSpec.titleFa} (${activeSpec.tier.shortPaidBadgeFa})",
@@ -337,7 +337,7 @@ fun SettingsScreen(
     AlertDialog(
       onDismissRequest = { pendingReset = PendingResetType.NONE },
       containerColor = SettingsStudioColors.CardBg,
-      titleContentColor = Color.White,
+      titleContentColor = SettingsStudioColors.TitleText,
       textContentColor = SettingsStudioColors.BodyText,
       title = { Text(title, fontWeight = FontWeight.Bold) },
       text = { Text(body) },
@@ -359,7 +359,7 @@ fun SettingsScreen(
       },
       dismissButton = {
         TextButton(onClick = { pendingReset = PendingResetType.NONE }) {
-          Text("انصراف", color = Color(0xFF93C5FD))
+          Text("انصراف", color = SettingsStudioColors.CyanAccent)
         }
       },
     )
@@ -402,9 +402,9 @@ private fun SettingsStudioHeaderCard(
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFF173654), modifier = Modifier.size(46.dp)) {
+        Surface(shape = RoundedCornerShape(14.dp), color = SettingsStudioColors.SelectedBlueBg, modifier = Modifier.size(46.dp)) {
           Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Settings, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(25.dp))
+            Icon(Icons.Rounded.Settings, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(25.dp))
           }
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -412,7 +412,7 @@ private fun SettingsStudioHeaderCard(
             text = if (isEn) "Settings & Personalization Studio" else "استودیو تنظیمات و شخصی‌سازی",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = SettingsStudioColors.TitleText,
           )
           Text(
             text =
@@ -429,36 +429,36 @@ private fun SettingsStudioHeaderCard(
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Key,
             text = "${if (prefs.aiEnabled) "جمنای:" else "AI خاموش:"} ${activeSpec.id} (${activeSpec.tier.shortPaidBadgeFa})",
-            bgColor = Color(0xFF0E2D2C),
-            borderColor = Color(0xFF14B8A6).copy(alpha = 0.55f),
-            tint = Color(0xFF5EEAD4),
+            bgColor = SettingsStudioColors.SubCardBg,
+            borderColor = SettingsStudioColors.TealBorder.copy(alpha = 0.55f),
+            tint = SettingsStudioColors.TealBorder,
           )
         }
         item {
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Palette,
             text = if (isEn) prefs.colorPalette.titleEn else prefs.colorPalette.titleFa,
-            bgColor = Color(0xFF142A48),
+            bgColor = SettingsStudioColors.SubCardBg,
             borderColor = SettingsStudioColors.SubBorder,
-            tint = Color(0xFF93C5FD),
+            tint = SettingsStudioColors.CyanAccent,
           )
         }
         item {
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Bolt,
             text = "${prefs.speedPreset.titleFa} • ${prefs.language.labelFa.substringBefore(" ")}",
-            bgColor = Color(0xFF142A48),
+            bgColor = SettingsStudioColors.SubCardBg,
             borderColor = SettingsStudioColors.SubBorder,
-            tint = Color(0xFF38BDF8),
+            tint = SettingsStudioColors.CyanAccent,
           )
         }
         item {
           HeaderStatusBadgeChip(
             icon = Icons.Rounded.Tune,
-            text = if (isEn) "Search • Theme • 3-Line Menu • v61.0" else "جستجو • تم سریع • منوی سه‌خطی • نسخه ۶۱.۰",
-            bgColor = Color(0xFF102A2E),
-            borderColor = Color(0xFF14B8A6).copy(alpha = 0.45f),
-            tint = Color(0xFF5EEAD4),
+            text = if (isEn) "Full Light/Dark Theme • v62.0" else "تم روشن/تاریک کامل • نسخه ۶۲.۰",
+            bgColor = SettingsStudioColors.SubCardBg,
+            borderColor = SettingsStudioColors.TealBorder.copy(alpha = 0.5f),
+            tint = SettingsStudioColors.TealBorder,
           )
         }
       }
