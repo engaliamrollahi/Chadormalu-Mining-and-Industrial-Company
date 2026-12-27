@@ -220,7 +220,7 @@ object LiveWalkthroughRepository {
           latitude = 32.3932,
           longitude = 53.7248,
         ),
-      aerialRenderRes = R.drawable.img_aerial3d_steel_substation_1798061715806,
+      aerialRenderRes = R.drawable.img_aerial3d_pellet_dri_1798061715440,
       hasExactAerialMatch = false,
       worldHalfWidth = 580f,
       worldHalfDepth = 520f,

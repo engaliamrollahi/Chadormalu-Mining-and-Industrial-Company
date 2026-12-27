@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.Label
-import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Map
@@ -67,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.model.LiveWalkthroughRepository
 import com.example.model.WalkthroughDayPhase
 import com.example.model.WalkthroughPoi
@@ -86,6 +87,7 @@ import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private enum class WalkthroughMode(val titleFa: String) {
@@ -106,7 +108,6 @@ fun LiveWalkthroughScreen(
   val activeMode = WalkthroughMode.entries.firstOrNull { it.name == modeName } ?: WalkthroughMode.OPEN_WORLD_3D
   val world = remember(selectedWorldId) { LiveWalkthroughRepository.findById(selectedWorldId) }
 
-  // TRUE FULL-SCREEN EDGE-TO-EDGE OPEN-WORLD VIEWPORT!
   Box(modifier = modifier.fillMaxSize().testTag("live_walkthrough_screen")) {
     when (activeMode) {
       WalkthroughMode.OPEN_WORLD_3D ->
@@ -125,64 +126,69 @@ fun LiveWalkthroughScreen(
             world = world,
             modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
           )
-          // Sleek floating top bar over satellite view
-          Row(
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            WalkthroughBackCircle(onClick = onBack)
-            WalkthroughWorldPill(world = world, onClick = { showWorldPicker = true }, modifier = Modifier.weight(1f))
-            WalkthroughModePill(
-              activeMode = activeMode,
-              accent = world.accentColor,
-              onClick = { modeName = WalkthroughMode.OPEN_WORLD_3D.name },
-            )
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+              modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              WalkthroughBackCircle(onClick = onBack)
+              WalkthroughWorldPill(world = world, onClick = { showWorldPicker = true }, modifier = Modifier.weight(1f))
+              WalkthroughModePill(
+                activeMode = activeMode,
+                accent = world.accentColor,
+                onClick = { modeName = WalkthroughMode.OPEN_WORLD_3D.name },
+              )
+            }
           }
         }
       }
     }
   }
 
-  // World Selector Modal Sheet / Dialog (5 real Google Maps sites!)
+  // World Selector Dialog (5 photorealistic Chadormalu sites!)
   if (showWorldPicker) {
     AlertDialog(
       onDismissRequest = { showWorldPicker = false },
       containerColor = Color(0xFF0B1C30),
       titleContentColor = Color.White,
       title = {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Icon(Icons.Rounded.Map, contentDescription = null, tint = EmeraldEco)
-          Text("انتخاب نقشه پیمایش زنده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Rounded.Map, contentDescription = null, tint = EmeraldEco)
+            Text("انتخاب نقشه پیمایش زنده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+          }
         }
       },
       text = {
-        Column(modifier = Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          LiveWalkthroughRepository.allWorlds.forEach { w ->
-            val isCur = w.id == world.id
-            Surface(
-              onClick = {
-                selectedWorldId = w.id
-                showWorldPicker = false
-              },
-              shape = RoundedCornerShape(14.dp),
-              color = if (isCur) w.accentColor.copy(alpha = 0.22f) else Color(0xFF132A45),
-              border = BorderStroke(if (isCur) 1.6.dp else 1.dp, if (isCur) w.accentColor else Color(0xFF284D76)),
-              modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("walkthrough_world_${w.id}"),
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+          Column(modifier = Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LiveWalkthroughRepository.allWorlds.forEach { w ->
+              val isCur = w.id == world.id
+              Surface(
+                onClick = {
+                  selectedWorldId = w.id
+                  showWorldPicker = false
+                },
+                shape = RoundedCornerShape(14.dp),
+                color = if (isCur) w.accentColor.copy(alpha = 0.22f) else Color(0xFF132A45),
+                border = BorderStroke(if (isCur) 1.6.dp else 1.dp, if (isCur) w.accentColor else Color(0xFF284D76)),
+                modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("walkthrough_world_${w.id}"),
               ) {
-                Surface(shape = RoundedCornerShape(10.dp), color = w.accentColor.copy(alpha = 0.2f), modifier = Modifier.size(38.dp)) {
-                  Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.ViewInAr, contentDescription = null, tint = w.accentColor, modifier = Modifier.size(20.dp))
+                Row(
+                  modifier = Modifier.fillMaxWidth().padding(12.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                  Surface(shape = RoundedCornerShape(10.dp), color = w.accentColor.copy(alpha = 0.2f), modifier = Modifier.size(38.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                      Icon(Icons.Rounded.ViewInAr, contentDescription = null, tint = w.accentColor, modifier = Modifier.size(20.dp))
+                    }
                   }
-                }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                  Text(w.titleFa, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
-                  Text(w.subtitleFa, style = MaterialTheme.typography.labelSmall, color = Color(0xFF93C5FD), maxLines = 2)
+                  Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(w.titleFa, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(w.subtitleFa, style = MaterialTheme.typography.labelSmall, color = Color(0xFF93C5FD), maxLines = 2)
+                  }
                 }
               }
             }
@@ -224,8 +230,10 @@ private fun OpenWorld3dViewport(
   var joyVec by remember(world.id) { mutableStateOf(Offset.Zero) }
   var isSprinting by remember(world.id) { mutableStateOf(false) }
   var isMoving by remember(world.id) { mutableStateOf(false) }
+  var currentSpeedKmh by remember(world.id) { mutableFloatStateOf(0f) }
   var dayPhase by remember { mutableStateOf(WalkthroughDayPhase.DAY) }
-  var showAerialOverlay by remember(world.id) { mutableStateOf(world.hasExactAerialMatch) }
+  // Default to TRUE so ALL 5 worlds open immediately in crisp photorealistic 3D aerial view!
+  var showAerialOverlay by remember(world.id) { mutableStateOf(true) }
   var dust by remember(world.id) { mutableStateOf<List<WalkthroughDustParticle>>(emptyList()) }
   var dustTimer by remember(world.id) { mutableFloatStateOf(0f) }
 
@@ -254,6 +262,8 @@ private fun OpenWorld3dViewport(
           val baseSpeed = if (inVehicle) 162f else 82f
           val boost = if (isSprinting) (if (inVehicle) 1.55f else 1.65f) else 1f
           val speed = baseSpeed * boost * clampedMag
+          val targetKmh = (if (inVehicle) 34f else 5.5f) * boost * clampedMag
+          currentSpeedKmh += (targetKmh - currentSpeedKmh) * (dt * 8f).coerceIn(0f, 1f)
 
           val radius = if (inVehicle) 14f else 7.5f
           val curX = if (inVehicle) vehicleX else playerX
@@ -284,7 +294,9 @@ private fun OpenWorld3dViewport(
           }
         } else {
           isMoving = false
-          walkCycle += dt * 0.65f // gentle idle breathing cycle!
+          currentSpeedKmh += (0f - currentSpeedKmh) * (dt * 9f).coerceIn(0f, 1f)
+          if (currentSpeedKmh < 0.25f) currentSpeedKmh = 0f
+          walkCycle += dt * 0.65f
         }
 
         if (dust.isNotEmpty() && !isMoving) {
@@ -319,7 +331,6 @@ private fun OpenWorld3dViewport(
           }
         },
   ) {
-    // Full-screen continuous 3D world canvas!
     LiveWalkthroughCanvas(
       world = world,
       state =
@@ -347,74 +358,86 @@ private fun OpenWorld3dViewport(
         ),
     )
 
-    // Minimal floating edge-to-edge HUD overlay
-    Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {
-      // TOP HUD: Back, World Picker, Mode Pill, Labels Toggle (RTL-safe)
-      Row(
-        modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(end = 112.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        WalkthroughBackCircle(onClick = onBack)
-        WalkthroughWorldPill(world = world, onClick = onOpenWorldPicker, modifier = Modifier.weight(1f))
-      }
-
-      // Second tiny floating strip under world pill: Mode switch + Labels toggle + coords
-      Column(
-        modifier = Modifier.align(Alignment.TopStart).padding(top = 50.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-      ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-          WalkthroughModePill(activeMode = WalkthroughMode.OPEN_WORLD_3D, accent = world.accentColor, onClick = onToggleMode)
-          Surface(
-            onClick = onToggleLabels,
-            shape = CircleShape,
-            color = if (showLabels) Color(0xCC0E7490) else Color(0xAA061322),
-            border = BorderStroke(1.dp, if (showLabels) MapnaCyan else Color(0xFF475569)),
-            modifier = Modifier.minimumInteractiveComponentSize().size(40.dp).testTag("walkthrough_labels_toggle"),
+    // Unified LTR HUD container guarantees ZERO RTL/LTR corner collision between Top Bar & Minimap Radar!
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+      Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {
+        // TOP-LEFT CLUSTER: Back + World Picker + Mode/Labels Strip + Active POI Chip
+        Column(
+          modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(end = 104.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
           ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(Icons.AutoMirrored.Rounded.Label, contentDescription = "نمایش نام‌ها", tint = Color.White, modifier = Modifier.size(18.dp))
+            WalkthroughBackCircle(onClick = onBack)
+            WalkthroughWorldPill(world = world, onClick = onOpenWorldPicker, modifier = Modifier.weight(1f))
+          }
+
+          Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            WalkthroughModePill(activeMode = WalkthroughMode.OPEN_WORLD_3D, accent = world.accentColor, onClick = onToggleMode)
+            Surface(
+              onClick = onToggleLabels,
+              shape = CircleShape,
+              color = if (showLabels) Color(0xDC0E7490) else Color(0xB8061322),
+              border = BorderStroke(1.dp, if (showLabels) MapnaCyan else Color(0xFF475569)),
+              modifier = Modifier.minimumInteractiveComponentSize().size(40.dp).testTag("walkthrough_labels_toggle"),
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Rounded.Label, contentDescription = "نمایش نام‌ها", tint = Color.White, modifier = Modifier.size(18.dp))
+              }
+            }
+            Surface(
+              shape = RoundedCornerShape(50),
+              color = Color(0xCC061322),
+              border = BorderStroke(1.dp, if (showAerialOverlay) EmeraldEco.copy(alpha = 0.65f) else Color(0xFF475569)),
+            ) {
+              Text(
+                text = if (showAerialOverlay) "رندر واقعی" else "شماتیک",
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (showAerialOverlay) EmeraldEco else Color(0xFFCBD5E1),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+              )
             }
           }
-        }
-        Surface(
-          shape = RoundedCornerShape(10.dp),
-          color = Color(0xB8061322),
-          border = BorderStroke(1.dp, world.accentColor.copy(alpha = 0.45f)),
-        ) {
-          Text(
-            text = String.format(Locale.US, "%.4f°N  %.4f°E", lat, lng),
-            style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFFBAE6FD),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-          )
-        }
-        AnimatedVisibility(visible = nearPoi != null, enter = fadeIn(), exit = fadeOut()) {
-          nearPoi?.let { poi ->
-            Surface(
-              onClick = { inspectedPoi = poi },
-              shape = RoundedCornerShape(12.dp),
-              color = Color(0xE00C2338),
-              border = BorderStroke(1.2.dp, poi.accentColor),
-              modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_poi_banner"),
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+
+          AnimatedVisibility(visible = nearPoi != null, enter = fadeIn(), exit = fadeOut()) {
+            nearPoi?.let { poi ->
+              Surface(
+                onClick = { inspectedPoi = poi },
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xE00C2338),
+                border = BorderStroke(1.2.dp, poi.accentColor),
+                modifier = Modifier.minimumInteractiveComponentSize().widthIn(max = 220.dp).testTag("walkthrough_poi_banner"),
               ) {
-                Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = poi.accentColor, modifier = Modifier.size(15.dp))
-                Text(poi.titleFa, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(
+                  modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                  Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = poi.accentColor, modifier = Modifier.size(15.dp))
+                  Text(
+                    poi.titleFa,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
               }
             }
           }
         }
-      }
 
-      // LTR game controls: Minimap top-right, Camera rail left, Joystick bottom-left, Actions bottom-right
-      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        // TOP-RIGHT CLUSTER: Sleek Minimap Radar + GPS Coords cleanly stacked underneath
+        Column(
+          modifier = Modifier.align(Alignment.TopEnd),
+          horizontalAlignment = Alignment.End,
+          verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
           WalkthroughMinimapRadar(
             world = world,
             playerX = playerX,
@@ -424,50 +447,68 @@ private fun OpenWorld3dViewport(
             vehicleY = vehicleY,
             cameraYawDeg = cameraYawDeg,
             activePoiId = nearPoi?.id,
-            modifier = Modifier.align(Alignment.TopEnd),
           )
-
-          WalkthroughCameraControlsColumn(
-            dayPhase = dayPhase,
-            aerialOverlayEnabled = showAerialOverlay,
-            onCycleDayPhase = {
-              val all = WalkthroughDayPhase.entries
-              dayPhase = all[(all.indexOf(dayPhase) + 1) % all.size]
-            },
-            onToggleAerialOverlay = { showAerialOverlay = !showAerialOverlay },
-            onRotateLeft = { cameraYawDeg = (cameraYawDeg - 22.5f) % 360f },
-            onRotateRight = { cameraYawDeg = (cameraYawDeg + 22.5f) % 360f },
-            onZoomIn = { zoom = (zoom + 0.22f).coerceAtMost(2.55f) },
-            onZoomOut = { zoom = (zoom - 0.22f).coerceAtLeast(0.65f) },
-            modifier = Modifier.align(Alignment.CenterStart),
-          )
-
-          VirtualWalkJoystick(
-            onVectorChanged = { joyVec = it },
-            modifier = Modifier.align(Alignment.BottomStart),
-          )
-
-          WalkthroughActionButtonsCluster(
-            isSprinting = isSprinting,
-            nearVehicle = nearVehicle,
-            inVehicle = inVehicle,
-            nearPoiTitle = nearPoi?.titleFa,
-            onToggleSprint = { isSprinting = !isSprinting },
-            onToggleVehicle = {
-              if (inVehicle) {
-                inVehicle = false
-                val exit = LiveWalkthroughRepository.resolveCollision(world, vehicleX + 20f, vehicleY + 12f, 7.5f)
-                playerX = exit.x
-                playerY = exit.y
-              } else if (nearVehicle) {
-                inVehicle = true
-              }
-            },
-            onInspectPoi = { inspectedPoi = nearPoi },
-            onOpenFastTravel = { showFastTravel = true },
-            modifier = Modifier.align(Alignment.BottomEnd),
-          )
+          Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = Color(0xCC061322),
+            border = BorderStroke(1.dp, world.accentColor.copy(alpha = 0.5f)),
+          ) {
+            Text(
+              text = String.format(Locale.US, "%.4f°N\n%.4f°E", lat, lng),
+              style = MaterialTheme.typography.labelSmall,
+              fontSize = 9.sp,
+              lineHeight = 11.sp,
+              color = Color(0xFFBAE6FD),
+              modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+            )
+          }
         }
+
+        // LEFT CENTER: Frosted Camera Rail
+        WalkthroughCameraControlsColumn(
+          dayPhase = dayPhase,
+          aerialOverlayEnabled = showAerialOverlay,
+          onCycleDayPhase = {
+            val all = WalkthroughDayPhase.entries
+            dayPhase = all[(all.indexOf(dayPhase) + 1) % all.size]
+          },
+          onToggleAerialOverlay = { showAerialOverlay = !showAerialOverlay },
+          onRotateLeft = { cameraYawDeg = (cameraYawDeg - 22.5f) % 360f },
+          onRotateRight = { cameraYawDeg = (cameraYawDeg + 22.5f) % 360f },
+          onZoomIn = { zoom = (zoom + 0.22f).coerceAtMost(2.55f) },
+          onZoomOut = { zoom = (zoom - 0.22f).coerceAtLeast(0.65f) },
+          modifier = Modifier.align(Alignment.CenterStart),
+        )
+
+        // BOTTOM-LEFT: Virtual Joystick
+        VirtualWalkJoystick(
+          onVectorChanged = { joyVec = it },
+          modifier = Modifier.align(Alignment.BottomStart),
+        )
+
+        // BOTTOM-RIGHT: Speedometer Dial + Action Buttons Cluster
+        WalkthroughActionButtonsCluster(
+          speedKmh = currentSpeedKmh.roundToInt(),
+          accent = world.accentColor,
+          isSprinting = isSprinting,
+          nearVehicle = nearVehicle,
+          inVehicle = inVehicle,
+          nearPoiTitle = nearPoi?.titleFa,
+          onToggleSprint = { isSprinting = !isSprinting },
+          onToggleVehicle = {
+            if (inVehicle) {
+              inVehicle = false
+              val exit = LiveWalkthroughRepository.resolveCollision(world, vehicleX + 20f, vehicleY + 12f, 7.5f)
+              playerX = exit.x
+              playerY = exit.y
+            } else if (nearVehicle) {
+              inVehicle = true
+            }
+          },
+          onInspectPoi = { inspectedPoi = nearPoi },
+          onOpenFastTravel = { showFastTravel = true },
+          modifier = Modifier.align(Alignment.BottomEnd),
+        )
       }
     }
   }
@@ -480,28 +521,32 @@ private fun OpenWorld3dViewport(
       titleContentColor = Color.White,
       textContentColor = Color(0xFFE2E8F0),
       title = {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = poi.accentColor)
-          Column {
-            Text(poi.titleFa, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("${poi.categoryFa} • ${poi.kksCode}", style = MaterialTheme.typography.labelSmall, color = poi.accentColor)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = poi.accentColor)
+            Column {
+              Text(poi.titleFa, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+              Text("${poi.categoryFa} • ${poi.kksCode}", style = MaterialTheme.typography.labelSmall, color = poi.accentColor)
+            }
           }
         }
       },
       text = {
-        Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Text(poi.summaryFa, style = MaterialTheme.typography.bodySmall)
-          HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
-          poi.specs.forEach { (k, v) ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-              Text(k, style = MaterialTheme.typography.labelMedium, color = Color(0xFF94A3B8))
-              Text(v, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+          Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(poi.summaryFa, style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
+            poi.specs.forEach { (k, v) ->
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(k, style = MaterialTheme.typography.labelMedium, color = Color(0xFF94A3B8))
+                Text(v, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
+              }
             }
-          }
-          Surface(shape = RoundedCornerShape(12.dp), color = ChadormaluAmber.copy(alpha = 0.14f), border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.5f))) {
-            Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              Icon(Icons.Rounded.Security, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(18.dp))
-              Text(poi.safetyTipFa, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFEF3C7))
+            Surface(shape = RoundedCornerShape(12.dp), color = ChadormaluAmber.copy(alpha = 0.14f), border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.5f))) {
+              Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.Security, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(18.dp))
+                Text(poi.safetyTipFa, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFEF3C7))
+              }
             }
           }
         }
@@ -531,39 +576,43 @@ private fun OpenWorld3dViewport(
       containerColor = Color(0xFF0C2036),
       titleContentColor = Color.White,
       title = {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Icon(Icons.Rounded.NearMe, contentDescription = null, tint = MapnaCyan)
-          Text("پرش سریع در ${world.shortTitleFa}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Rounded.NearMe, contentDescription = null, tint = MapnaCyan)
+            Text("پرش سریع در ${world.shortTitleFa}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+          }
         }
       },
       text = {
-        Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          world.pois.forEach { poi ->
-            val dist = LiveWalkthroughRepository.distanceMeters(playerX, playerY, poi.x, poi.y)
-            Surface(
-              onClick = {
-                val safe = LiveWalkthroughRepository.resolveCollision(world, poi.x, poi.y, 14f)
-                playerX = safe.x
-                playerY = safe.y
-                if (inVehicle) {
-                  vehicleX = safe.x
-                  vehicleY = safe.y
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+          Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            world.pois.forEach { poi ->
+              val dist = LiveWalkthroughRepository.distanceMeters(playerX, playerY, poi.x, poi.y)
+              Surface(
+                onClick = {
+                  val safe = LiveWalkthroughRepository.resolveCollision(world, poi.x, poi.y, 14f)
+                  playerX = safe.x
+                  playerY = safe.y
+                  if (inVehicle) {
+                    vehicleX = safe.x
+                    vehicleY = safe.y
+                  }
+                  camX = safe.x
+                  camY = safe.y
+                  showFastTravel = false
+                },
+                shape = RoundedCornerShape(14.dp),
+                color = Color(0xFF132C47),
+                border = BorderStroke(1.dp, poi.accentColor.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+              ) {
+                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(poi.titleFa, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("${poi.categoryFa} • ${poi.kksCode}", style = MaterialTheme.typography.labelSmall, color = poi.accentColor)
+                  }
+                  Text("$dist m", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = EmeraldEco)
                 }
-                camX = safe.x
-                camY = safe.y
-                showFastTravel = false
-              },
-              shape = RoundedCornerShape(14.dp),
-              color = Color(0xFF132C47),
-              border = BorderStroke(1.dp, poi.accentColor.copy(alpha = 0.55f)),
-              modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
-            ) {
-              Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(modifier = Modifier.weight(1f)) {
-                  Text(poi.titleFa, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
-                  Text("${poi.categoryFa} • ${poi.kksCode}", style = MaterialTheme.typography.labelSmall, color = poi.accentColor)
-                }
-                Text("$dist m", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = EmeraldEco)
               }
             }
           }
@@ -580,8 +629,9 @@ private fun OpenWorld3dViewport(
 private fun WalkthroughBackCircle(onClick: () -> Unit) {
   Surface(
     shape = CircleShape,
-    color = Color(0xCC061322),
-    border = BorderStroke(1.dp, Color(0xFF60A5FA).copy(alpha = 0.55f)),
+    color = Color(0xDC061322),
+    border = BorderStroke(1.dp, Color(0xFF60A5FA).copy(alpha = 0.6f)),
+    shadowElevation = 6.dp,
     modifier = Modifier.size(44.dp),
   ) {
     IconButton(onClick = onClick, modifier = Modifier.testTag("walkthrough_back_button")) {
@@ -599,17 +649,26 @@ private fun WalkthroughWorldPill(
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(50),
-    color = Color(0xCC061322),
-    border = BorderStroke(1.2.dp, world.accentColor.copy(alpha = 0.72f)),
+    color = Color(0xDC061322),
+    border = BorderStroke(1.2.dp, world.accentColor.copy(alpha = 0.78f)),
+    shadowElevation = 6.dp,
     modifier = modifier.minimumInteractiveComponentSize().testTag("walkthrough_world_picker_pill"),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+      modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
       Icon(Icons.Rounded.Map, contentDescription = null, tint = world.accentColor, modifier = Modifier.size(16.dp))
-      Text(world.shortTitleFa, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+      Text(
+        world.shortTitleFa,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = Color.White,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+      )
       Icon(Icons.Rounded.ExpandMore, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
     }
   }
@@ -626,12 +685,13 @@ private fun WalkthroughModePill(
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(50),
-    color = Color(0xCC061322),
-    border = BorderStroke(1.2.dp, accent.copy(alpha = 0.7f)),
+    color = Color(0xDC061322),
+    border = BorderStroke(1.2.dp, accent.copy(alpha = 0.75f)),
+    shadowElevation = 6.dp,
     modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_mode_toggle_pill"),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -13,11 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.DirectionsRun
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.NearMe
@@ -40,15 +42,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.model.WalkthroughDayPhase
 import com.example.model.WalkthroughWorldSpec
 import com.example.ui.theme.ChadormaluAmber
@@ -70,18 +78,27 @@ fun WalkthroughMinimapRadar(
   activePoiId: String?,
   modifier: Modifier = Modifier,
 ) {
+  val northPaint =
+    remember {
+      Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+      }
+    }
+
   Surface(
     shape = CircleShape,
-    color = Color(0xCC061322),
-    border = BorderStroke(2.dp, world.accentColor.copy(alpha = 0.72f)),
-    shadowElevation = 6.dp,
-    modifier = modifier.size(104.dp).testTag("walkthrough_minimap"),
+    color = Color(0xDC061322),
+    border = BorderStroke(1.8.dp, world.accentColor.copy(alpha = 0.8f)),
+    shadowElevation = 8.dp,
+    modifier = modifier.size(88.dp).testTag("walkthrough_minimap"),
   ) {
-    Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+    Canvas(modifier = Modifier.fillMaxSize().padding(5.dp)) {
       val cx = size.width * 0.5f
       val cy = size.height * 0.5f
       val radarR = size.minDimension * 0.5f
-      val scale = radarR / 280f
+      val scale = radarR / 290f
       val yawRad = Math.toRadians(cameraYawDeg.toDouble())
       val cosY = cos(yawRad).toFloat()
       val sinY = sin(yawRad).toFloat()
@@ -99,9 +116,16 @@ fun WalkthroughMinimapRadar(
         }
       }
 
-      // Subtle radar rings
-      drawCircle(Color.White.copy(alpha = 0.08f), radius = radarR * 0.5f, center = Offset(cx, cy), style = Stroke(1f))
-      drawCircle(Color.White.copy(alpha = 0.14f), radius = radarR, center = Offset(cx, cy), style = Stroke(1f))
+      // Soft radar glass concentric rings & crosshair
+      drawCircle(
+        brush = Brush.radialGradient(listOf(world.accentColor.copy(alpha = 0.14f), Color.Transparent), Offset(cx, cy), radarR),
+        radius = radarR,
+        center = Offset(cx, cy),
+      )
+      drawCircle(Color.White.copy(alpha = 0.10f), radius = radarR * 0.52f, center = Offset(cx, cy), style = Stroke(1f))
+      drawCircle(Color.White.copy(alpha = 0.18f), radius = radarR, center = Offset(cx, cy), style = Stroke(1f))
+      drawLine(Color.White.copy(alpha = 0.08f), Offset(cx - radarR, cy), Offset(cx + radarR, cy), 1f)
+      drawLine(Color.White.copy(alpha = 0.08f), Offset(cx, cy - radarR), Offset(cx, cy + radarR), 1f)
 
       // Roads
       for (road in world.roads) {
@@ -115,44 +139,48 @@ fun WalkthroughMinimapRadar(
               lineTo(p.x, p.y)
             }
           }
-        drawPath(path, Color(0xFF94A3B8).copy(alpha = 0.55f), style = Stroke(width = 3.2f))
+        drawPath(path, Color(0xFF94A3B8).copy(alpha = 0.55f), style = Stroke(width = 2.6f))
       }
 
-      // Structure dots
+      // Structure footprints
       for (s in world.structures) {
         if (!s.collidable) continue
         val sp = mapPt(s.x, s.y)
-        drawCircle(s.roofColor.copy(alpha = 0.72f), radius = 2.6f, center = sp)
+        drawCircle(s.roofColor.copy(alpha = 0.65f), radius = 2.2f, center = sp)
       }
 
       // POI diamonds
       for (poi in world.pois) {
         val pp = mapPt(poi.x, poi.y)
         val isAct = poi.id == activePoiId
-        drawCircle(poi.accentColor, radius = if (isAct) 5f else 3.4f, center = pp)
+        drawCircle(poi.accentColor, radius = if (isAct) 4.6f else 3.1f, center = pp)
         if (isAct) {
-          drawCircle(Color.White, radius = 5f, center = pp, style = Stroke(1.3f))
+          drawCircle(Color.White, radius = 4.6f, center = pp, style = Stroke(1.3f))
         }
       }
 
       // Vehicle dot
       val vp = mapPt(vehicleX, vehicleY)
-      drawCircle(Color(0xFFF8FAFC), radius = 3.6f, center = vp)
-      drawCircle(ChadormaluAmber, radius = 3.6f, center = vp, style = Stroke(1.3f))
+      drawCircle(Color(0xFFF8FAFC), radius = 3.2f, center = vp)
+      drawCircle(ChadormaluAmber, radius = 3.2f, center = vp, style = Stroke(1.4f))
 
-      // North indicator dot on rim
-      val northPos = Offset(cx + (-sinY) * (radarR - 4f), cy + (-cosY) * (radarR - 4f))
-      drawCircle(Color(0xFFEF4444), radius = 3.8f, center = northPos)
+      // Rotating North pill badge on rim
+      val northPos = Offset(cx + (-sinY) * (radarR - 6f), cy + (-cosY) * (radarR - 6f))
+      drawCircle(Color(0xFFEF4444), radius = 6.2f, center = northPos)
+      northPaint.textSize = 8.5f * density
+      drawIntoCanvas { canvas ->
+        canvas.nativeCanvas.drawText("N", northPos.x, northPos.y + northPaint.textSize * 0.34f, northPaint)
+      }
 
       // Player heading arrow at center
       val deg = Math.toDegrees(playerHeadingRad.toDouble()).toFloat() + cameraYawDeg + 90f
       rotate(degrees = deg, pivot = Offset(cx, cy)) {
         val arrow =
           Path().apply {
-            moveTo(cx, cy - 7f)
-            lineTo(cx + 5f, cy + 5f)
+            moveTo(cx, cy - 6.8f)
+            lineTo(cx + 4.8f, cy + 4.8f)
             lineTo(cx, cy + 2f)
-            lineTo(cx - 5f, cy + 5f)
+            lineTo(cx - 4.8f, cy + 4.8f)
             close()
           }
         drawPath(arrow, Color(0xFF22D3EE))
@@ -167,14 +195,15 @@ fun VirtualWalkJoystick(
   onVectorChanged: (Offset) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val sizeDp = 128.dp
-  val maxOffsetPx = with(LocalDensity.current) { 40.dp.toPx() }
+  val sizeDp = 112.dp
+  val maxOffsetPx = with(LocalDensity.current) { 35.dp.toPx() }
   var thumb by remember { mutableStateOf(Offset.Zero) }
 
   Surface(
     shape = CircleShape,
     color = Color(0x88061322),
-    border = BorderStroke(1.8.dp, Color(0xFF38BDF8).copy(alpha = 0.52f)),
+    border = BorderStroke(1.6.dp, Color(0xFF38BDF8).copy(alpha = 0.58f)),
+    shadowElevation = 6.dp,
     modifier =
       modifier
         .size(sizeDp)
@@ -209,26 +238,119 @@ fun VirtualWalkJoystick(
       val cx = size.width * 0.5f
       val cy = size.height * 0.5f
       val ringR = size.minDimension * 0.36f
-      drawCircle(Color.White.copy(alpha = 0.10f), radius = ringR, center = Offset(cx, cy), style = Stroke(1.5f))
-      // Directional ticks
-      drawLine(Color.White.copy(alpha = 0.25f), Offset(cx, cy - ringR - 6f), Offset(cx, cy - ringR + 4f), 2f)
-      drawLine(Color.White.copy(alpha = 0.25f), Offset(cx, cy + ringR - 4f), Offset(cx, cy + ringR + 6f), 2f)
-      drawLine(Color.White.copy(alpha = 0.25f), Offset(cx - ringR - 6f, cy), Offset(cx - ringR + 4f, cy), 2f)
-      drawLine(Color.White.copy(alpha = 0.25f), Offset(cx + ringR - 4f, cy), Offset(cx + ringR + 6f, cy), 2f)
+      drawCircle(Color.White.copy(alpha = 0.12f), radius = ringR, center = Offset(cx, cy), style = Stroke(1.5f))
+
+      // Directional chevron hints
+      val chevColor = Color(0xFFBAE6FD).copy(alpha = 0.55f)
+      val cOff = ringR + 2f
+      val chSz = 4.5f * density
+      drawPath(Path().apply { moveTo(cx - chSz, cy - cOff + chSz * 0.5f); lineTo(cx, cy - cOff - chSz * 0.5f); lineTo(cx + chSz, cy - cOff + chSz * 0.5f) }, chevColor, style = Stroke(2f, cap = StrokeCap.Round))
+      drawPath(Path().apply { moveTo(cx - chSz, cy + cOff - chSz * 0.5f); lineTo(cx, cy + cOff + chSz * 0.5f); lineTo(cx + chSz, cy + cOff - chSz * 0.5f) }, chevColor, style = Stroke(2f, cap = StrokeCap.Round))
+      drawPath(Path().apply { moveTo(cx - cOff + chSz * 0.5f, cy - chSz); lineTo(cx - cOff - chSz * 0.5f, cy); lineTo(cx - cOff + chSz * 0.5f, cy + chSz) }, chevColor, style = Stroke(2f, cap = StrokeCap.Round))
+      drawPath(Path().apply { moveTo(cx + cOff - chSz * 0.5f, cy - chSz); lineTo(cx + cOff + chSz * 0.5f, cy); lineTo(cx + cOff - chSz * 0.5f, cy + chSz) }, chevColor, style = Stroke(2f, cap = StrokeCap.Round))
 
       val knobCenter = Offset(cx + thumb.x, cy + thumb.y)
       val active = hypot(thumb.x, thumb.y) > 4f
+      val knobR = 20.dp.toPx()
+      if (active) {
+        drawCircle(Color(0xFF0EA5E9).copy(alpha = 0.28f), radius = knobR * 1.35f, center = knobCenter)
+      }
       drawCircle(
-        color = if (active) Color(0xFF0EA5E9).copy(alpha = 0.92f) else Color(0xFF1E3A5F).copy(alpha = 0.92f),
-        radius = 22.dp.toPx(),
+        color = if (active) Color(0xFF0EA5E9).copy(alpha = 0.94f) else Color(0xFF1E3A5F).copy(alpha = 0.92f),
+        radius = knobR,
         center = knobCenter,
       )
       drawCircle(
-        color = Color.White.copy(alpha = if (active) 0.9f else 0.5f),
-        radius = 22.dp.toPx(),
+        color = Color.White.copy(alpha = if (active) 0.95f else 0.55f),
+        radius = knobR,
         center = knobCenter,
         style = Stroke(2.2.dp.toPx()),
       )
+    }
+  }
+}
+
+@Composable
+fun WalkthroughSpeedometerDial(
+  speedKmh: Int,
+  inVehicle: Boolean,
+  isSprinting: Boolean,
+  accent: Color,
+  modifier: Modifier = Modifier,
+) {
+  val maxSpeed = if (inVehicle) 60f else 14f
+  val fraction = (speedKmh.toFloat() / maxSpeed).coerceIn(0f, 1f)
+  val modeLabel =
+    when {
+      speedKmh == 0 -> "ایستاده"
+      inVehicle && isSprinting -> "توربو"
+      inVehicle -> "پیکاپ"
+      isSprinting -> "دویدن"
+      else -> "پیاده"
+    }
+  val gaugeColor =
+    when {
+      inVehicle && isSprinting -> ChadormaluAmber
+      inVehicle -> EmeraldEco
+      isSprinting -> Color(0xFFFACC15)
+      else -> accent
+    }
+
+  Surface(
+    shape = CircleShape,
+    color = Color(0xD8061322),
+    border = BorderStroke(1.2.dp, gaugeColor.copy(alpha = 0.65f)),
+    shadowElevation = 6.dp,
+    modifier = modifier.size(72.dp).testTag("walkthrough_speedometer"),
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+        val stroke = 4.5.dp.toPx()
+        val arcSize = Size(size.width - stroke, size.height - stroke)
+        val topLeft = Offset(stroke * 0.5f, stroke * 0.5f)
+        drawArc(
+          color = Color.White.copy(alpha = 0.14f),
+          startAngle = 140f,
+          sweepAngle = 260f,
+          useCenter = false,
+          topLeft = topLeft,
+          size = arcSize,
+          style = Stroke(width = stroke, cap = StrokeCap.Round),
+        )
+        drawArc(
+          color = gaugeColor,
+          startAngle = 140f,
+          sweepAngle = 260f * fraction.coerceAtLeast(0.03f),
+          useCenter = false,
+          topLeft = topLeft,
+          size = arcSize,
+          style = Stroke(width = stroke, cap = StrokeCap.Round),
+        )
+      }
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+          text = speedKmh.toString(),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.ExtraBold,
+          color = Color.White,
+          lineHeight = 16.sp,
+        )
+        Text(
+          text = "km/h",
+          style = MaterialTheme.typography.labelSmall,
+          fontSize = 8.sp,
+          color = Color(0xFF93C5FD),
+          lineHeight = 9.sp,
+        )
+        Text(
+          text = modeLabel,
+          style = MaterialTheme.typography.labelSmall,
+          fontSize = 8.5.sp,
+          fontWeight = FontWeight.Bold,
+          color = gaugeColor,
+          lineHeight = 10.sp,
+        )
+      }
     }
   }
 }
@@ -259,9 +381,10 @@ fun WalkthroughCameraControlsColumn(
     }
 
   Surface(
-    shape = RoundedCornerShape(22.dp),
-    color = Color(0xB8061322),
-    border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.35f)),
+    shape = RoundedCornerShape(24.dp),
+    color = Color(0xCC061322),
+    border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.42f)),
+    shadowElevation = 6.dp,
     modifier = modifier,
   ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -271,7 +394,7 @@ fun WalkthroughCameraControlsColumn(
       IconButton(onClick = onToggleAerialOverlay, modifier = Modifier.testTag("walkthrough_aerial_overlay_button")) {
         Icon(
           Icons.Rounded.Layers,
-          contentDescription = "لایه هوایی گوگل",
+          contentDescription = if (aerialOverlayEnabled) "حالت رندر واقعی سه‌بعدی (فعال)" else "حالت نقشه مهندسی شماتیک",
           tint = if (aerialOverlayEnabled) EmeraldEco else Color(0xFF94A3B8),
           modifier = Modifier.size(20.dp),
         )
@@ -294,6 +417,8 @@ fun WalkthroughCameraControlsColumn(
 
 @Composable
 fun WalkthroughActionButtonsCluster(
+  speedKmh: Int,
+  accent: Color,
   isSprinting: Boolean,
   nearVehicle: Boolean,
   inVehicle: Boolean,
@@ -313,12 +438,13 @@ fun WalkthroughActionButtonsCluster(
       Surface(
         onClick = onInspectPoi,
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xE60E7490),
+        color = Color(0xE80E7490),
         border = BorderStroke(1.2.dp, Color(0xFF67E8F9)),
+        shadowElevation = 6.dp,
         modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_inspect_poi_button"),
       ) {
         Row(
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+          modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -332,17 +458,18 @@ fun WalkthroughActionButtonsCluster(
       Surface(
         onClick = onToggleVehicle,
         shape = RoundedCornerShape(16.dp),
-        color = if (inVehicle) Color(0xE6B45309) else Color(0xE6065F46),
+        color = if (inVehicle) Color(0xE8B45309) else Color(0xE8065F46),
         border = BorderStroke(1.2.dp, if (inVehicle) ChadormaluAmber else EmeraldEco),
+        shadowElevation = 6.dp,
         modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_vehicle_button"),
       ) {
         Row(
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+          modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           Icon(
-            if (inVehicle) Icons.Rounded.DirectionsWalk else Icons.Rounded.DirectionsCar,
+            if (inVehicle) Icons.AutoMirrored.Rounded.DirectionsWalk else Icons.Rounded.DirectionsCar,
             contentDescription = if (inVehicle) "پیاده شدن" else "سوار شدن به خودرو",
             tint = Color.White,
             modifier = Modifier.size(18.dp),
@@ -357,33 +484,47 @@ fun WalkthroughActionButtonsCluster(
       }
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Surface(
-        onClick = onOpenFastTravel,
-        shape = CircleShape,
-        color = Color(0xD60F2136),
-        border = BorderStroke(1.2.dp, MapnaCyan.copy(alpha = 0.72f)),
-        modifier = Modifier.size(50.dp).testTag("walkthrough_teleport_button"),
-      ) {
-        Box(contentAlignment = Alignment.Center) {
-          Icon(Icons.Rounded.NearMe, contentDescription = "پرش سریع به بخش‌ها", tint = MapnaCyan, modifier = Modifier.size(22.dp))
-        }
-      }
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      WalkthroughSpeedometerDial(
+        speedKmh = speedKmh,
+        inVehicle = inVehicle,
+        isSprinting = isSprinting,
+        accent = accent,
+      )
 
-      Surface(
-        onClick = onToggleSprint,
-        shape = CircleShape,
-        color = if (isSprinting) Color(0xE6D97706) else Color(0xD60F2136),
-        border = BorderStroke(1.4.dp, if (isSprinting) Color(0xFFFDE047) else Color(0xFF94A3B8).copy(alpha = 0.65f)),
-        modifier = Modifier.size(50.dp).testTag("walkthrough_sprint_button"),
-      ) {
-        Box(contentAlignment = Alignment.Center) {
-          Icon(
-            if (inVehicle) Icons.Rounded.DirectionsCar else Icons.Rounded.DirectionsRun,
-            contentDescription = if (isSprinting) "توقف دویدن سریع" else "حرکت سریع",
-            tint = Color.White,
-            modifier = Modifier.size(22.dp),
-          )
+      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Surface(
+          onClick = onOpenFastTravel,
+          shape = CircleShape,
+          color = Color(0xDC0F2136),
+          border = BorderStroke(1.2.dp, MapnaCyan.copy(alpha = 0.78f)),
+          shadowElevation = 6.dp,
+          modifier = Modifier.size(48.dp).testTag("walkthrough_teleport_button"),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.NearMe, contentDescription = "پرش سریع به بخش‌ها", tint = MapnaCyan, modifier = Modifier.size(21.dp))
+          }
+        }
+
+        Surface(
+          onClick = onToggleSprint,
+          shape = CircleShape,
+          color = if (isSprinting) Color(0xEAD97706) else Color(0xDC0F2136),
+          border = BorderStroke(1.4.dp, if (isSprinting) Color(0xFFFDE047) else Color(0xFF94A3B8).copy(alpha = 0.65f)),
+          shadowElevation = 6.dp,
+          modifier = Modifier.size(48.dp).testTag("walkthrough_sprint_button"),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              if (inVehicle) Icons.Rounded.DirectionsCar else Icons.Rounded.DirectionsRun,
+              contentDescription = if (isSprinting) "توقف حرکت سریع" else "حرکت سریع",
+              tint = Color.White,
+              modifier = Modifier.size(21.dp),
+            )
+          }
         }
       }
     }
