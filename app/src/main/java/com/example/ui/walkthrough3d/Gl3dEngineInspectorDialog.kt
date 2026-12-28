@@ -1,0 +1,260 @@
+package com.example.ui.walkthrough3d
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.SatelliteAlt
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.UploadFile
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.ui.theme.ChadormaluAmber
+import com.example.ui.theme.EmeraldEco
+import com.example.ui.theme.MapnaCyan
+import java.util.Locale
+
+@Composable
+fun Gl3dEngineInspectorDialog(
+  stats: Gl3dPerformanceStats,
+  elevationMeters: Int,
+  qualityPreset: Gl3dQualityPreset,
+  satelliteEnabled: Boolean,
+  loadedGlbName: String?,
+  glbStatusMessage: String?,
+  onSelectQuality: (Gl3dQualityPreset) -> Unit,
+  onToggleSatellite: (Boolean) -> Unit,
+  onImportGlb: () -> Unit,
+  onClearGlb: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    containerColor = Color(0xFF0A1B2E),
+    titleContentColor = Color.White,
+    textContentColor = Color(0xFFE2E8F0),
+    title = {
+      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          Icon(Icons.Rounded.Tune, contentDescription = null, tint = MapnaCyan)
+          Column {
+            Text("موتور ۳D، عملکرد و دارایی‌های GLB", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Cook-Torrance PBR • ACES • LOD • Geo-DEM", style = MaterialTheme.typography.labelSmall, color = MapnaCyan)
+          }
+        }
+      }
+    },
+    text = {
+      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Column(
+          modifier = Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState()),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          // 1. Live GPU & Performance Telemetry Grid
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatPill("FPS", "${stats.fps}", if (stats.fps >= 45) EmeraldEco else ChadormaluAmber, Modifier.weight(1f))
+            StatPill("LOD", stats.activeLod.labelFa, MapnaCyan, Modifier.weight(1f))
+            StatPill("VRAM", String.format(Locale.US, "%.1fMB", stats.estimatedVramMb), Color(0xFFA78BFA), Modifier.weight(1f))
+          }
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatPill("رئوس", "${stats.totalVertices / 1000}K", Color(0xFF38BDF8), Modifier.weight(1f))
+            StatPill("Draw Calls", "${stats.drawCalls}", Color(0xFFFBBF24), Modifier.weight(1f))
+            StatPill("ارتفاع DEM", "${elevationMeters}m", EmeraldEco, Modifier.weight(1f))
+          }
+
+          HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+
+          // 2. Quality / LOD Preset Selector
+          Text("سطح جزئیات و کنترل حافظه (LOD):", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Gl3dQualityPreset.entries.forEach { preset ->
+              val sel = preset == qualityPreset
+              Surface(
+                onClick = { onSelectQuality(preset) },
+                shape = RoundedCornerShape(12.dp),
+                color = if (sel) MapnaCyan.copy(alpha = 0.28f) else Color(0xFF132A45),
+                border = BorderStroke(1.2.dp, if (sel) MapnaCyan else Color(0xFF284D76)),
+                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("gl3d_quality_${preset.name.lowercase()}"),
+              ) {
+                Text(
+                  text = preset.titleFa,
+                  style = MaterialTheme.typography.labelSmall,
+                  fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                  color = Color.White,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                )
+              }
+            }
+          }
+
+          // 3. Real Geo-Referenced Satellite Terrain Overlay Toggle
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF12263E),
+            border = BorderStroke(1.dp, if (satelliteEnabled) EmeraldEco.copy(alpha = 0.65f) else Color(0xFF284D76)),
+          ) {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                Icon(Icons.Rounded.SatelliteAlt, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(20.dp))
+                Column {
+                  Text("بافت ماهواره‌ای زمین واقعی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                  Text(
+                    if (stats.satelliteActive) "تطبیق Web Mercator فعال است" else "آفلاین/آماده دانلود با کش محلی",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF94A3B8),
+                    fontSize = 10.sp,
+                  )
+                }
+              }
+              Switch(
+                checked = satelliteEnabled,
+                onCheckedChange = onToggleSatellite,
+                colors = SwitchDefaults.colors(checkedTrackColor = EmeraldEco),
+                modifier = Modifier.testTag("gl3d_satellite_toggle"),
+              )
+            }
+          }
+
+          // 4. Standard glTF 2.0 / GLB Asset Importer (zero-permission SAF)
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF12263E),
+            border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.45f)),
+          ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.UploadFile, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(18.dp))
+                Text("بارگذاری مدل استاندارد GLB / glTF 2.0", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+              }
+              Text(
+                loadedGlbName?.let { "مدل فعال در صحنه: $it" }
+                  ?: "می‌توانید فایل .glb دلخواه (تا ۲۴ مگابایت) را بدون مجوز حافظه وارد صحنه کنید.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFFCBD5E1),
+              )
+              if (!glbStatusMessage.isNullOrBlank()) {
+                Text(glbStatusMessage, style = MaterialTheme.typography.labelSmall, color = ChadormaluAmber)
+              }
+              Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                  onClick = onImportGlb,
+                  colors = ButtonDefaults.buttonColors(containerColor = ChadormaluAmber, contentColor = Color(0xFF0F172A)),
+                  modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("gl3d_import_glb_button"),
+                ) {
+                  Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(Modifier.width(4.dp))
+                  Text("انتخاب GLB", fontWeight = FontWeight.Bold)
+                }
+                if (loadedGlbName != null) {
+                  OutlinedButton(
+                    onClick = onClearGlb,
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                  ) {
+                    Icon(Icons.Rounded.Close, contentDescription = "حذف مدل", tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
+                  }
+                }
+              }
+            }
+          }
+
+          // 5. Concise Google Filament 1.82.0 Migration Evaluation Card
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF0F253D),
+            border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)),
+          ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.Verified, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(17.dp))
+                Text("ارزیابی مهاجرت به Google Filament 1.82.0", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+              }
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Icon(Icons.Rounded.Memory, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(14.dp))
+                Text(
+                  "تأیید‌شده در گوگل‌پلی (allowed: true) • حجم بومی ~۱۰MB به ازای هر ABI",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = EmeraldEco,
+                )
+              }
+              Text(
+                "• هسته فعلی از سایه‌زن Cook-Torrance PBR، ACES، سایه خورشیدی جهت‌دار، انیمیشن اسکلتی و پارسر واقعی GLB استفاده می‌کند تا بدون کرش بومی و با حجم سبک اجرا شود.\n• برای فاز بعد با افزودن فایل‌های .glb صنعتی در assets/models3d و IBL KTX، می‌توان به UbershaderProvider در Filament مهاجرت کرد.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFFCBD5E1),
+                lineHeight = 18.sp,
+              )
+            }
+          }
+        }
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = onDismiss, modifier = Modifier.testTag("gl3d_inspector_close")) {
+        Text("بستن", color = MapnaCyan, fontWeight = FontWeight.Bold)
+      }
+    },
+  )
+}
+
+@Composable
+private fun StatPill(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+  Surface(
+    shape = RoundedCornerShape(12.dp),
+    color = Color(0xFF132A45),
+    border = BorderStroke(1.dp, color.copy(alpha = 0.45f)),
+    modifier = modifier,
+  ) {
+    Column(
+      modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
+      Text(label, style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8), fontSize = 9.sp, maxLines = 1)
+    }
+  }
+}

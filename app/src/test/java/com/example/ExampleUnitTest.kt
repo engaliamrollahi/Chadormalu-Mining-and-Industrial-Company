@@ -304,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "66.0",
+        appVersion = "67.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -340,14 +340,14 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion66AndGroup6() {
-    val v66 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 66 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 66", v66)
-    assertEquals("66.0", v66!!.versionLabel)
-    assertTrue(v66.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion67AndGroup6() {
+    val v67 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 67 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 67", v67)
+    assertEquals("67.0", v67!!.versionLabel)
+    assertTrue(v67.highlightsFa.isNotEmpty())
     val group6 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 6 }
     assertNotNull("Expected group 6 (versions 61..70)", group6)
-    assertTrue(group6!!.entries.any { it.versionNumber == 66 })
+    assertTrue(group6!!.entries.any { it.versionNumber == 67 })
   }
 
   @Test
@@ -547,5 +547,83 @@ class ExampleUnitTest {
         assertFalse("Stale wrong KKS '$bad' in Desc ${q.id}", q.question.contains(bad) || q.sampleModelAnswer.contains(bad))
       }
     }
+  }
+
+  @Test
+  fun walkthrough3d_glbParser_parsesMinimalValidGlbAndRejectsCorruptData() {
+    val invalid = com.example.ui.walkthrough3d.GlbGltfLoader.parseGlbBytes(ByteArray(8))
+    assertTrue(invalid.isFailure)
+
+    // Construct a minimal valid binary glTF 2.0 triangle (.glb)
+    val json =
+      """{"asset":{"version":"2.0"},"buffers":[{"byteLength":36}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[0.2,0.6,0.9,1.0],"metallicFactor":0.5,"roughnessFactor":0.3}}],"meshes":[{"name":"TestTri","primitives":[{"attributes":{"POSITION":0},"material":0}]}]}"""
+    val rawJson = json.toByteArray(Charsets.UTF_8)
+    val paddedJsonLen = (rawJson.size + 3) and 3.inv()
+    val jsonChunk = java.util.Arrays.copyOf(rawJson, paddedJsonLen)
+    for (i in rawJson.size until paddedJsonLen) jsonChunk[i] = ' '.code.toByte()
+
+    val binBytes = java.nio.ByteBuffer.allocate(36).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+      putFloat(0f); putFloat(0f); putFloat(0f)
+      putFloat(1f); putFloat(0f); putFloat(0f)
+      putFloat(0f); putFloat(1f); putFloat(0f)
+    }.array()
+
+    val totalLen = 12 + 8 + jsonChunk.size + 8 + binBytes.size
+    val glb =
+      java.nio.ByteBuffer.allocate(totalLen).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.GLB_MAGIC)
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.GLB_VERSION)
+        putInt(totalLen)
+        putInt(jsonChunk.size)
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.CHUNK_JSON)
+        put(jsonChunk)
+        putInt(binBytes.size)
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.CHUNK_BIN)
+        put(binBytes)
+      }.array()
+
+    val parsed = com.example.ui.walkthrough3d.GlbGltfLoader.parseGlbBytes(glb).getOrThrow()
+    assertEquals("TestTri", parsed.name)
+    assertEquals(3, parsed.totalVertices)
+    assertEquals(1, parsed.primitives.size)
+    assertEquals(0.5f, parsed.primitives.first().material.metallic, 0.01f)
+    assertEquals(0.3f, parsed.primitives.first().material.roughness, 0.01f)
+  }
+
+  @Test
+  fun walkthrough3d_geoTerrainLodSkeletalRigAndWallSlide_workAccurately() {
+    val world = com.example.model.LiveWalkthroughRepository.allWorlds.first()
+    val tile = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.latLngToTile(world.mapPin.latitude, world.mapPin.longitude, 16)
+    val (latNw, lngNw) = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.tileToLatLngNorthWest(tile)
+    assertTrue("Expected realistic Yazd lat", latNw in 28.0..36.0)
+    assertTrue("Expected realistic Yazd lng", lngNw in 50.0..58.0)
+
+    val padElev = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.sampleElevationMeters(world, 0f, 0f)
+    val mountainElev = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.sampleElevationMeters(world, world.worldHalfWidth + 600f, 0f)
+    assertTrue("Mountain ring should rise above industrial pad", mountainElev > padElev + 50f)
+
+    assertEquals(
+      com.example.ui.walkthrough3d.Gl3dLodTier.HIGH,
+      com.example.ui.walkthrough3d.Gl3dLodAndMemoryManager.selectLod(120f, com.example.ui.walkthrough3d.Gl3dQualityPreset.AUTO),
+    )
+    assertEquals(
+      com.example.ui.walkthrough3d.Gl3dLodTier.LOW,
+      com.example.ui.walkthrough3d.Gl3dLodAndMemoryManager.selectLod(650f, com.example.ui.walkthrough3d.Gl3dQualityPreset.TURBO),
+    )
+
+    val walkPose = com.example.ui.walkthrough3d.EngineerSkeletonRig.samplePose(walkCycle = 0.2f, isMoving = true, isSprinting = false)
+    val sprintPose = com.example.ui.walkthrough3d.EngineerSkeletonRig.samplePose(walkCycle = 0.2f, isMoving = true, isSprinting = true)
+    assertTrue("Sprint lean should exceed walk lean", sprintPose.spineLeanDeg > walkPose.spineLeanDeg)
+
+    val slid =
+      com.example.model.LiveWalkthroughRepository.resolveCollisionWithSlide(
+        world = world,
+        fromX = world.spawnX,
+        fromY = world.spawnY,
+        toX = world.worldHalfWidth + 50f,
+        toY = world.spawnY + 12f,
+        radius = 7.5f,
+      )
+    assertTrue("Boundary slide should preserve Y movement", slid.collided && slid.y > world.spawnY)
   }
 }

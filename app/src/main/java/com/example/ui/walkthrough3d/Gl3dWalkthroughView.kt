@@ -1,14 +1,18 @@
 package com.example.ui.walkthrough3d
 
+import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.opengl.GLSurfaceView
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -28,25 +33,57 @@ fun Gl3dWalkthroughViewport(
   world: WalkthroughWorldSpec,
   state: WalkthroughEntityState,
   highAerialCamera: Boolean,
+  qualityPreset: Gl3dQualityPreset = Gl3dQualityPreset.AUTO,
+  satelliteEnabled: Boolean = false,
+  steerAngleDeg: Float = 0f,
+  speedPullbackFactor: Float = 0f,
+  customGlbModel: ParsedGlbModel? = null,
+  onStatsUpdated: (Gl3dPerformanceStats) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
+  val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
+  val isLowRam = remember(context) { Gl3dLodAndMemoryManager.detectLowRamDevice(context) }
+
   var projectedLabels by remember(world.id) { mutableStateOf<List<ProjectedLabel3d>>(emptyList()) }
   var glViewRef by remember { mutableStateOf<GLSurfaceView?>(null) }
+  var loadedSatelliteBmp by remember(world.id) { mutableStateOf<Bitmap?>(null) }
+  val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
-  val mainHandler = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
   val renderer =
     remember {
       Gl3dWalkthroughRenderer(
-        onLabelsProjected = { list ->
-          mainHandler.post { projectedLabels = list }
-        },
+        onLabelsProjected = { list -> mainHandler.post { projectedLabels = list } },
+        onStatsUpdated = { stats -> mainHandler.post { onStatsUpdated(stats) } },
       )
     }
+
+  // Background IO fetch for real geo-referenced satellite mosaic (cached on disk, seamless offline fallback)
+  LaunchedEffect(world.id, satelliteEnabled) {
+    if (satelliteEnabled && loadedSatelliteBmp == null) {
+      val bmp = Gl3dTerrainGeoProvider.loadSatelliteMosaic(context, world, zoom = 16)
+      loadedSatelliteBmp = bmp
+      renderer.pendingSatelliteBitmap = bmp
+      renderer.satelliteBitmapDirty = true
+    } else if (!satelliteEnabled) {
+      renderer.satelliteEnabled = false
+    }
+  }
+
+  // Update imported/bundled GLB model cleanly when changed
+  LaunchedEffect(customGlbModel) {
+    renderer.pendingGlbModel = customGlbModel
+    renderer.glbModelDirty = true
+  }
 
   renderer.activeWorld = world
   renderer.activeState = state
   renderer.highAerialCamera = highAerialCamera
+  renderer.qualityPreset = qualityPreset
+  renderer.isLowRamDevice = isLowRam
+  renderer.satelliteEnabled = satelliteEnabled && loadedSatelliteBmp != null
+  renderer.steerAngleDeg = steerAngleDeg
+  renderer.speedPullbackFactor = speedPullbackFactor
 
   DisposableEffect(lifecycleOwner, glViewRef) {
     val obs = LifecycleEventObserver { _, event ->
@@ -103,6 +140,10 @@ fun Gl3dWalkthroughViewport(
         renderer.activeWorld = world
         renderer.activeState = state
         renderer.highAerialCamera = highAerialCamera
+        renderer.qualityPreset = qualityPreset
+        renderer.satelliteEnabled = satelliteEnabled && loadedSatelliteBmp != null
+        renderer.steerAngleDeg = steerAngleDeg
+        renderer.speedPullbackFactor = speedPullbackFactor
       },
     )
 
@@ -116,10 +157,10 @@ fun Gl3dWalkthroughViewport(
 
         val placedRects =
           mutableListOf(
-            RectF(0f, 0f, size.width, 138f * density), // Top bar + radar
-            RectF(0f, 138f * density, 62f * density, size.height - 170f * density), // Left camera rail
-            RectF(0f, size.height - 180f * density, 165f * density, size.height), // Bottom-left joystick
-            RectF(size.width - 175f * density, size.height - 220f * density, size.width, size.height), // Bottom-right speedometer
+            RectF(0f, 0f, size.width, 138f * density),
+            RectF(0f, 138f * density, 62f * density, size.height - 170f * density),
+            RectF(0f, size.height - 180f * density, 165f * density, size.height),
+            RectF(size.width - 175f * density, size.height - 220f * density, size.width, size.height),
           )
         var drawn = 0
         val maxLabels = 5

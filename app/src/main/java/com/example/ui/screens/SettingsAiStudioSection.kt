@@ -93,7 +93,7 @@ internal fun SettingsAdvisorCard(
       val res =
         DualAiRepository.generateOneShot(
           prompt =
-            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۶۶.۰) است. وضعیت فعلی: هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=موتور سه‌بعدی واقعی OpenGL ES 2.0 با بافت‌های رویه‌ای میپ‌مپ‌شده و دوربین تعقیبی/هوایی، پروفایل=طرح ساده با آکاردئون‌های پیش‌فرض‌بسته، مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
+            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۶۷.۰) است. وضعیت فعلی: هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=Cook-Torrance PBR + GLB/glTF 2.0 + زمین ماهواره‌ای DEM + LOD/VRAM + انیمیشن اسکلتی + ارزیابی Google Filament 1.82.0، مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
           prefs = prefs,
         )
       answer = res.getOrElse { it.localizedMessage ?: "خطا در دریافت راهنمایی" }

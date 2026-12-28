@@ -23,9 +23,18 @@ internal class GpuMesh(
   val shininess: Float = 16f,
   val specStrength: Float = 0.2f,
   val emissive: Float = 0f,
+  val metallic: Float = 0.05f,
+  val roughness: Float = 0.72f,
 )
 
-internal class MeshAccumulator(val texture: GlMatTex, val shininess: Float = 16f, val specStrength: Float = 0.2f, val emissive: Float = 0f) {
+internal class MeshAccumulator(
+  val texture: GlMatTex,
+  val shininess: Float = 16f,
+  val specStrength: Float = 0.2f,
+  val emissive: Float = 0f,
+  val metallic: Float = 0.05f,
+  val roughness: Float = 0.72f,
+) {
   private var data = FloatArray(1024)
   var floatCount = 0
     private set
@@ -252,29 +261,22 @@ internal class MeshAccumulator(val texture: GlMatTex, val shininess: Float = 16f
     GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, ids[0])
     GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, floatCount * 4, fb, GLES20.GL_STATIC_DRAW)
     GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
-    return GpuMesh(ids[0], floatCount / STRIDE_FLOATS, texture, shininess, specStrength, emissive)
+    return GpuMesh(ids[0], floatCount / STRIDE_FLOATS, texture, shininess, specStrength, emissive, metallic, roughness)
   }
 }
 
 internal object Gl3dWorldBuilder {
 
-  fun buildWorldBatches(world: WalkthroughWorldSpec): List<GpuMesh> {
-    val desert = MeshAccumulator(GlMatTex.DESERT, shininess = 4f, specStrength = 0.04f)
-    val asphalt = MeshAccumulator(GlMatTex.ASPHALT, shininess = 18f, specStrength = 0.14f)
-    val concrete = MeshAccumulator(GlMatTex.CONCRETE, shininess = 10f, specStrength = 0.10f)
-    val roof = MeshAccumulator(GlMatTex.METAL_ROOF, shininess = 40f, specStrength = 0.42f)
-    val wall = MeshAccumulator(GlMatTex.BUILDING_WALL, shininess = 16f, specStrength = 0.22f)
-    val glass = MeshAccumulator(GlMatTex.GLASS_OFFICE, shininess = 90f, specStrength = 0.85f, emissive = 0.22f)
-    val solar = MeshAccumulator(GlMatTex.SOLAR_PV, shininess = 110f, specStrength = 0.90f)
-    val stack = MeshAccumulator(GlMatTex.STACK_STRIPED, shininess = 22f, specStrength = 0.24f)
-    val tank = MeshAccumulator(GlMatTex.TANK_WHITE, shininess = 44f, specStrength = 0.42f)
-    val water = MeshAccumulator(GlMatTex.WATER_POND, shininess = 120f, specStrength = 0.95f)
-    val canopy = MeshAccumulator(GlMatTex.CANOPY_BLUE, shininess = 50f, specStrength = 0.48f)
-    val foliage = MeshAccumulator(GlMatTex.FOLIAGE, shininess = 6f, specStrength = 0.05f)
-    val steel = MeshAccumulator(GlMatTex.STEEL_DARK, shininess = 64f, specStrength = 0.55f)
-    val solid = MeshAccumulator(GlMatTex.SOLID_WHITE, shininess = 32f, specStrength = 0.35f, emissive = 0.35f)
+  /**
+   * Stage 1 (immediate frame-1 load): geo-referenced terrain + raised asphalt roads & industrial pads.
+   */
+  fun buildTerrainAndRoadsStage(world: WalkthroughWorldSpec): List<GpuMesh> {
+    val desert = MeshAccumulator(GlMatTex.DESERT, shininess = 4f, specStrength = 0.04f, metallic = 0.0f, roughness = 0.94f)
+    val asphalt = MeshAccumulator(GlMatTex.ASPHALT, shininess = 18f, specStrength = 0.14f, metallic = 0.02f, roughness = 0.80f)
+    val concrete = MeshAccumulator(GlMatTex.CONCRETE, shininess = 10f, specStrength = 0.10f, metallic = 0.02f, roughness = 0.86f)
+    val solid = MeshAccumulator(GlMatTex.SOLID_WHITE, shininess = 32f, specStrength = 0.35f, emissive = 0.30f, metallic = 0.05f, roughness = 0.45f)
 
-    // 1. REAL 3D TERRAIN with vast Yazd desert floor rising into rolling dunes & mountain peaks around the complex!
+    // 1. REAL 3D TERRAIN synced with Gl3dTerrainGeoProvider.sampleTerrainLocalY()
     buildDesertMountainsTerrain(desert, world.worldHalfWidth, world.worldHalfDepth)
 
     // 2. Concrete aprons & fenced industrial pads
@@ -334,7 +336,33 @@ internal object Gl3dWorldBuilder {
       }
     }
 
-    // 4. Lush 3D Cypress pine trees lining the entrance boulevard & gardens
+    return listOfNotNull(
+      desert.uploadToGpu(),
+      asphalt.uploadToGpu(),
+      concrete.uploadToGpu(),
+      solid.uploadToGpu(),
+    )
+  }
+
+  /**
+   * Stage 2 (streamed right after Stage 1): LOD-aware buildings, towers, solar arrays, tanks & cypress trees.
+   */
+  fun buildStructuresAndPropsStage(world: WalkthroughWorldSpec, lod: Gl3dLodTier): List<GpuMesh> {
+    val concrete = MeshAccumulator(GlMatTex.CONCRETE, shininess = 10f, specStrength = 0.10f, metallic = 0.02f, roughness = 0.86f)
+    val roof = MeshAccumulator(GlMatTex.METAL_ROOF, shininess = 46f, specStrength = 0.52f, metallic = 0.62f, roughness = 0.42f)
+    val wall = MeshAccumulator(GlMatTex.BUILDING_WALL, shininess = 16f, specStrength = 0.22f, metallic = 0.06f, roughness = 0.78f)
+    val glass = MeshAccumulator(GlMatTex.GLASS_OFFICE, shininess = 110f, specStrength = 0.90f, emissive = 0.16f, metallic = 0.20f, roughness = 0.12f)
+    val solar = MeshAccumulator(GlMatTex.SOLAR_PV, shininess = 120f, specStrength = 0.94f, metallic = 0.35f, roughness = 0.10f)
+    val stack = MeshAccumulator(GlMatTex.STACK_STRIPED, shininess = 26f, specStrength = 0.28f, metallic = 0.32f, roughness = 0.55f)
+    val tank = MeshAccumulator(GlMatTex.TANK_WHITE, shininess = 52f, specStrength = 0.48f, metallic = 0.42f, roughness = 0.36f)
+    val water = MeshAccumulator(GlMatTex.WATER_POND, shininess = 128f, specStrength = 0.96f, metallic = 0.08f, roughness = 0.07f)
+    val canopy = MeshAccumulator(GlMatTex.CANOPY_BLUE, shininess = 54f, specStrength = 0.50f, metallic = 0.45f, roughness = 0.34f)
+    val foliage = MeshAccumulator(GlMatTex.FOLIAGE, shininess = 6f, specStrength = 0.06f, metallic = 0.0f, roughness = 0.90f)
+    val steel = MeshAccumulator(GlMatTex.STEEL_DARK, shininess = 78f, specStrength = 0.68f, metallic = 0.78f, roughness = 0.32f)
+    val solid = MeshAccumulator(GlMatTex.SOLID_WHITE, shininess = 32f, specStrength = 0.35f, emissive = 0.32f, metallic = 0.05f, roughness = 0.42f)
+
+    // 4. LOD-aware 3D Cypress pine trees lining the entrance boulevard & gardens
+    val treeSegs = lod.cylinderSegments.coerceIn(6, 10)
     for (tr in world.treeRows) {
       for (i in 0 until tr.points.lastIndex) {
         val (x1, z1) = tr.points[i]
@@ -345,23 +373,28 @@ internal object Gl3dWorldBuilder {
           val t = k.toFloat() / count
           val tx = x1 + (x2 - x1) * t
           val tz = z1 + (z2 - z1) * t
-          // Wooden trunk + 3 layered conical cypress crowns!
-          steel.addCylinder(tx, 0f, tz, tr.radius * 0.18f, tr.radius * 0.12f, 10f, 7, Color(0xFF6B4F35))
-          foliage.addCylinder(tx, 6f, tz, tr.radius * 0.85f, tr.radius * 0.32f, 16f, 9, Color(0xFFDDEFD8), coneTopH = 6f)
-          foliage.addCylinder(tx, 16f, tz, tr.radius * 0.65f, tr.radius * 0.18f, 15f, 9, Color(0xFFEAF7E4), coneTopH = 7f)
-          foliage.addCylinder(tx, 25f, tz, tr.radius * 0.42f, 0.4f, 11f, 8, Color(0xFFF3FCEE), coneTopH = 5f)
+          val baseY = Gl3dTerrainGeoProvider.sampleTerrainLocalY(tx, tz, world.worldHalfWidth, world.worldHalfDepth)
+          steel.addCylinder(tx, baseY, tz, tr.radius * 0.18f, tr.radius * 0.12f, 10f, 6, Color(0xFF6B4F35))
+          foliage.addCylinder(tx, baseY + 6f, tz, tr.radius * 0.85f, tr.radius * 0.32f, 16f, treeSegs, Color(0xFFDDEFD8), coneTopH = 6f)
+          if (lod.treeCrownTiers >= 2) {
+            foliage.addCylinder(tx, baseY + 16f, tz, tr.radius * 0.65f, tr.radius * 0.18f, 15f, treeSegs, Color(0xFFEAF7E4), coneTopH = 7f)
+          }
+          if (lod.treeCrownTiers >= 3) {
+            foliage.addCylinder(tx, baseY + 25f, tz, tr.radius * 0.42f, 0.4f, 11f, (treeSegs - 1).coerceAtLeast(6), Color(0xFFF3FCEE), coneTopH = 5f)
+          }
         }
       }
     }
 
-    // 5. All Industrial 3D Structures built with rich architectural detail!
+    // 5. All Industrial 3D Structures built with LOD detail scaling
     for (s in world.structures) {
+      if (!lod.includeSmallProps && (s.kind == WalkthroughStructureKind.LAMP || s.kind == WalkthroughStructureKind.WEATHER_MAST)) {
+        continue
+      }
       buildStructure3d(s, wall, roof, glass, solar, stack, tank, water, canopy, concrete, steel, solid)
     }
 
     return listOfNotNull(
-      desert.uploadToGpu(),
-      asphalt.uploadToGpu(),
       concrete.uploadToGpu(),
       roof.uploadToGpu(),
       wall.uploadToGpu(),
@@ -377,23 +410,31 @@ internal object Gl3dWorldBuilder {
     )
   }
 
+  /**
+   * Builds a flat geo-referenced quad directly over the real industrial pad so satellite tiles align accurately.
+   */
+  fun buildGeoSatellitePadOverlay(world: WalkthroughWorldSpec): GpuMesh? {
+    val sat = MeshAccumulator(GlMatTex.DESERT, shininess = 8f, specStrength = 0.08f, metallic = 0.0f, roughness = 0.88f)
+    val hw = world.worldHalfWidth
+    val hd = world.worldHalfDepth
+    sat.addQuad(
+      -hw, 0.14f, hd, 0f, 1f,
+      hw, 0.14f, hd, 1f, 1f,
+      hw, 0.14f, -hd, 1f, 0f,
+      -hw, 0.14f, -hd, 0f, 0f,
+      0f, 1f, 0f,
+      Color.White,
+      a = 0.94f,
+    )
+    return sat.uploadToGpu()
+  }
+
   private fun buildDesertMountainsTerrain(acc: MeshAccumulator, hw: Float, hd: Float) {
     val span = (hw.coerceAtLeast(hd) + 1250f)
     val grid = 46
     val step = (span * 2f) / grid
-    val safeRadius = hw.coerceAtLeast(hd) + 65f
-
-    fun hAt(x: Float, z: Float): Float {
-      val d = hypot(x, z)
-      if (d < safeRadius) return 0f
-      val t = ((d - safeRadius) / 420f).coerceIn(0f, 1f)
-      val smooth = t * t * (3f - 2f * t)
-      // Dramatic Yazd arid mountain ring rising on the horizon!
-      val ridge1 = sin(x * 0.0055f) * cos(z * 0.0048f) * 95f
-      val ridge2 = sin(x * 0.011f + z * 0.008f) * 48f
-      val baseRise = (d - safeRadius) * 0.22f
-      return smooth * (baseRise + kotlin.math.abs(ridge1) + kotlin.math.abs(ridge2) * 0.8f)
-    }
+    fun hAt(x: Float, z: Float): Float =
+      Gl3dTerrainGeoProvider.sampleTerrainLocalY(x, z, hw, hd)
 
     for (gz in 0 until grid) {
       for (gx in 0 until grid) {

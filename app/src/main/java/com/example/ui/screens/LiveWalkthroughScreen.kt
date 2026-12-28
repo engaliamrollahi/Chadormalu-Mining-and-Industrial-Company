@@ -2,6 +2,8 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,10 +81,21 @@ import com.example.ui.components.WalkthroughCameraControlsColumn
 import com.example.ui.components.WalkthroughDustParticle
 import com.example.ui.components.WalkthroughEntityState
 import com.example.ui.components.WalkthroughMinimapRadar
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.ui.walkthrough3d.Gl3dEngineInspectorDialog
+import com.example.ui.walkthrough3d.Gl3dPerformanceStats
+import com.example.ui.walkthrough3d.Gl3dQualityPreset
+import com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider
 import com.example.ui.walkthrough3d.Gl3dWalkthroughViewport
+import com.example.ui.walkthrough3d.GlbGltfLoader
+import com.example.ui.walkthrough3d.ParsedGlbModel
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -212,16 +225,20 @@ private fun OpenWorld3dViewport(
   onToggleLabels: () -> Unit,
 ) {
   val context = LocalContext.current
+  val scope = rememberCoroutineScope()
   var playerX by remember(world.id) { mutableFloatStateOf(world.spawnX) }
   var playerY by remember(world.id) { mutableFloatStateOf(world.spawnY) }
   var playerHeading by remember(world.id) { mutableFloatStateOf(-1.57f) }
   var vehicleX by remember(world.id) { mutableFloatStateOf(world.vehicleSpawnX) }
   var vehicleY by remember(world.id) { mutableFloatStateOf(world.vehicleSpawnY) }
   var vehicleHeading by remember(world.id) { mutableFloatStateOf(-1.57f) }
+  var steerAngleDeg by remember(world.id) { mutableFloatStateOf(0f) }
   var inVehicle by remember(world.id) { mutableStateOf(false) }
 
   var camX by remember(world.id) { mutableFloatStateOf(world.spawnX) }
   var camY by remember(world.id) { mutableFloatStateOf(world.spawnY) }
+  var camVelX by remember(world.id) { mutableFloatStateOf(0f) }
+  var camVelY by remember(world.id) { mutableFloatStateOf(0f) }
   var cameraYawDeg by remember(world.id) { mutableFloatStateOf(0f) }
   var zoom by remember(world.id) { mutableFloatStateOf(world.defaultZoom) }
 
@@ -232,15 +249,39 @@ private fun OpenWorld3dViewport(
   var isMoving by remember(world.id) { mutableStateOf(false) }
   var currentSpeedKmh by remember(world.id) { mutableFloatStateOf(0f) }
   var dayPhase by remember { mutableStateOf(WalkthroughDayPhase.DAY) }
-  // Switches between cinematic 3rd-person 3D chase view (false) and high aerial 3D drone overview (true)
   var highAerialCamera by remember(world.id) { mutableStateOf(false) }
   var dust by remember(world.id) { mutableStateOf<List<WalkthroughDustParticle>>(emptyList()) }
   var dustTimer by remember(world.id) { mutableFloatStateOf(0f) }
 
+  var qualityPreset by rememberSaveable { mutableStateOf(Gl3dQualityPreset.AUTO) }
+  var satelliteEnabled by rememberSaveable { mutableStateOf(false) }
+  var showEngineInspector by rememberSaveable { mutableStateOf(false) }
+  var gpuStats by remember { mutableStateOf(Gl3dPerformanceStats()) }
+  var customGlbModel by remember { mutableStateOf<ParsedGlbModel?>(null) }
+  var glbStatusMessage by remember { mutableStateOf<String?>(null) }
+
+  val glbPickerLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+      if (uri != null) {
+        glbStatusMessage = "در حال پردازش فایل GLB..."
+        scope.launch {
+          val parsed = withContext(Dispatchers.IO) { GlbGltfLoader.loadFromDocumentUri(context, uri) }
+          parsed
+            .onSuccess { model ->
+              customGlbModel = model
+              glbStatusMessage = "بارگذاری موفق (${model.totalVertices} رأس)"
+            }
+            .onFailure { err ->
+              glbStatusMessage = "خطا: ${err.localizedMessage ?: "فایل نامعتبر"}"
+            }
+        }
+      }
+    }
+
   var inspectedPoi by remember(world.id) { mutableStateOf<WalkthroughPoi?>(null) }
   var showFastTravel by remember(world.id) { mutableStateOf(false) }
 
-  // 60 FPS open-world game loop
+  // 60 FPS open-world physics + critically-damped spring follow camera + wall-slide collision
   LaunchedEffect(world.id) {
     var prev = 0L
     while (true) {
@@ -268,8 +309,20 @@ private fun OpenWorld3dViewport(
           val radius = if (inVehicle) 14f else 7.5f
           val curX = if (inVehicle) vehicleX else playerX
           val curY = if (inVehicle) vehicleY else playerY
-          val resolved = LiveWalkthroughRepository.resolveCollision(world, curX + wxDir * speed * dt, curY + wyDir * speed * dt, radius)
+          // Smooth wall-sliding collision instead of sticking to corners
+          val resolved =
+            LiveWalkthroughRepository.resolveCollisionWithSlide(
+              world = world,
+              fromX = curX,
+              fromY = curY,
+              toX = curX + wxDir * speed * dt,
+              toY = curY + wyDir * speed * dt,
+              radius = radius,
+            )
           val heading = atan2(wyDir, wxDir)
+          val deltaHeading = LiveWalkthroughRepository.normalizeAngleRad(heading - (if (inVehicle) vehicleHeading else playerHeading))
+          val targetSteer = Math.toDegrees(deltaHeading.toDouble()).toFloat().coerceIn(-28f, 28f)
+          steerAngleDeg += (targetSteer - steerAngleDeg) * (dt * 12f).coerceIn(0f, 1f)
 
           if (inVehicle) {
             vehicleX = resolved.x
@@ -294,6 +347,7 @@ private fun OpenWorld3dViewport(
           }
         } else {
           isMoving = false
+          steerAngleDeg += (0f - steerAngleDeg) * (dt * 10f).coerceIn(0f, 1f)
           currentSpeedKmh += (0f - currentSpeedKmh) * (dt * 9f).coerceIn(0f, 1f)
           if (currentSpeedKmh < 0.25f) currentSpeedKmh = 0f
           walkCycle += dt * 0.65f
@@ -303,11 +357,19 @@ private fun OpenWorld3dViewport(
           dust = dust.map { it.copy(life = it.life - dt * 1.5f, size = it.size + dt * 4f) }.filter { it.life > 0f }
         }
 
-        val targetX = if (inVehicle) vehicleX else playerX
-        val targetY = if (inVehicle) vehicleY else playerY
-        val lerp = (dt * 7.5f).coerceIn(0f, 1f)
-        camX += (targetX - camX) * lerp
-        camY += (targetY - camY) * lerp
+        // Critically-damped spring follow camera with subtle forward look-ahead
+        val activeHeading = if (inVehicle) vehicleHeading else playerHeading
+        val lookAheadDist = if (isMoving) (if (inVehicle) 18f else 9f) * (currentSpeedKmh / 35f).coerceIn(0.2f, 1.2f) else 0f
+        val targetX = (if (inVehicle) vehicleX else playerX) + cos(activeHeading) * lookAheadDist
+        val targetY = (if (inVehicle) vehicleY else playerY) + sin(activeHeading) * lookAheadDist
+        val stiffness = 36f
+        val damping = 12f
+        val accX = (targetX - camX) * stiffness - camVelX * damping
+        val accY = (targetY - camY) * stiffness - camVelY * damping
+        camVelX += accX * dt
+        camVelY += accY * dt
+        camX += camVelX * dt
+        camY += camVelY * dt
       }
     }
   }
@@ -315,6 +377,7 @@ private fun OpenWorld3dViewport(
   val nearPoi = remember(world.id, playerX, playerY) { LiveWalkthroughRepository.nearestPoi(world, playerX, playerY) }
   val nearVehicle = hypot(playerX - vehicleX, playerY - vehicleY) < 48f
   val (lat, lng) = LiveWalkthroughRepository.worldToLatLng(world, playerX, playerY)
+  val elevationM = Gl3dTerrainGeoProvider.sampleElevationMeters(world, playerX, playerY).roundToInt()
 
   Box(
     modifier =
@@ -334,6 +397,12 @@ private fun OpenWorld3dViewport(
     Gl3dWalkthroughViewport(
       world = world,
       highAerialCamera = highAerialCamera,
+      qualityPreset = qualityPreset,
+      satelliteEnabled = satelliteEnabled,
+      steerAngleDeg = steerAngleDeg,
+      speedPullbackFactor = (currentSpeedKmh / 50f).coerceIn(0f, 1f),
+      customGlbModel = customGlbModel,
+      onStatsUpdated = { gpuStats = it },
       state =
         WalkthroughEntityState(
           playerX = playerX,
@@ -396,13 +465,24 @@ private fun OpenWorld3dViewport(
               modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
               Text(
-                text = if (highAerialCamera) "نمای هوایی ۳D" else "نمای تعقیبی ۳D",
+                text = if (highAerialCamera) "هوایی ۳D" else "تعقیبی ۳D",
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (highAerialCamera) EmeraldEco else MapnaCyan,
                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
               )
+            }
+            Surface(
+              onClick = { showEngineInspector = true },
+              shape = CircleShape,
+              color = Color(0xDC061322),
+              border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.72f)),
+              modifier = Modifier.minimumInteractiveComponentSize().size(40.dp).testTag("walkthrough_engine_inspector_button"),
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Tune, contentDescription = "تنظیمات موتور ۳D و عملکرد", tint = ChadormaluAmber, modifier = Modifier.size(18.dp))
+              }
             }
           }
 
@@ -457,10 +537,10 @@ private fun OpenWorld3dViewport(
             border = BorderStroke(1.dp, world.accentColor.copy(alpha = 0.5f)),
           ) {
             Text(
-              text = String.format(Locale.US, "%.4f°N\n%.4f°E", lat, lng),
+              text = String.format(Locale.US, "%.4f°N\n%.4f°E\n%d FPS • %dm", lat, lng, gpuStats.fps, elevationM),
               style = MaterialTheme.typography.labelSmall,
-              fontSize = 9.sp,
-              lineHeight = 11.sp,
+              fontSize = 8.5.sp,
+              lineHeight = 10.5.sp,
               color = Color(0xFFBAE6FD),
               modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
             )
@@ -514,6 +594,26 @@ private fun OpenWorld3dViewport(
         )
       }
     }
+  }
+
+  // 3D Engine, PBR, LOD, Satellite & GLB Inspector Dialog
+  if (showEngineInspector) {
+    Gl3dEngineInspectorDialog(
+      stats = gpuStats,
+      elevationMeters = elevationM,
+      qualityPreset = qualityPreset,
+      satelliteEnabled = satelliteEnabled,
+      loadedGlbName = customGlbModel?.name,
+      glbStatusMessage = glbStatusMessage,
+      onSelectQuality = { qualityPreset = it },
+      onToggleSatellite = { satelliteEnabled = it },
+      onImportGlb = { glbPickerLauncher.launch(arrayOf("*/*")) },
+      onClearGlb = {
+        customGlbModel = null
+        glbStatusMessage = null
+      },
+      onDismiss = { showEngineInspector = false },
+    )
   }
 
   // POI Engineering Detail Dialog

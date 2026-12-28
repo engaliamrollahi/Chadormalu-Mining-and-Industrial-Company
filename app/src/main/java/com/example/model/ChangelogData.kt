@@ -60,16 +60,31 @@ object ChangelogRepository {
       headlineEn = "Official Release $versionName of Chadormalu Super App",
       highlightsFa =
         listOf(
-          "بازنویسی کامل موتور «پیمایش زنده ۳بعدی» با OpenGL ES 2.0 سخت‌افزاری، ۱۵ بافت رویه‌ای میپ‌مپ‌شده، کوهستان‌های یزد، آسمان‌نمای دینامیک، مه افق و نورپردازی Blinn-Phong (بدون هیچ تصویر تخت چسبانده‌شده)",
-          "مدل‌سازی کامل سه‌بعدی ساختمان‌ها، دودکش‌های راه‌راه HRSG با بخار زنده، مخازن سفید، پنل‌های خورشیدی مایل، برج‌های انتقال قدرت، آدمک مهندس HSE مفصل‌دار و خودروی گشت ۴×۴",
-          "بازطراحی کامل و ساده صفحه پروفایل با کارت هویت یکپارچه، ردیف ۳ کاشی اصلی در بالا، خلاصه عملکرد ۲×۲ و بخش‌های بازشوی پیش‌فرض‌بسته",
-          "افزودن کلید «نمای تعقیبی ۳D / نمای هوایی ۳D»، حفظ رادار چرخان N، برچسب‌های هوشمند بدون تداخل و سرعت‌سنج زنده (KM/H) در نسخه ۶۶.۰",
+          "ارتقای موتور ۳D به سایه‌زن Cook-Torrance PBR + ACES Tone Mapping + سایه خورشیدی جهت‌دار و ارزیابی کامل سازگاری Google Filament 1.82.0 (allowed: true)",
+          "افزودن پارسر و بارگذار واقعی مدل‌های استاندارد GLB / glTF 2.0 (از assets یا فایل گوشی بدون مجوز حافظه)",
+          "افزودن لایه زمین ماهواره‌ای واقعی Web Mercator با کش محلی، داده ارتفاعی DEM یزد و کنترل‌های LOD / VRAM / FPS زنده",
+          "بازنویسی انیمیشن اسکلتی مفصل‌دار مهندس HSE، چرخش فرمان‌پذیر چرخ‌های جلوی خودرو ۴×۴، برخورد سرشی با دیوارها و دوربین تعقیبی فنری نرم در نسخه ۶۷.۰",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 67,
+        versionLabel = "67.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-27",
+        headlineFa = "نورپردازی فیزیکی PBR، پارسر GLB/glTF 2.0، زمین ماهواره‌ای DEM، مدیریت LOD/VRAM و انیمیشن اسکلتی",
+        headlineEn = "Cook-Torrance PBR, GLB/glTF 2.0 Loader, Geo-Satellite DEM Terrain, LOD Streaming & Skeletal Rig",
+        highlightsFa =
+          listOf(
+            "موتور گرافیکی و ارزیابی Filament: پیاده‌سازی Cook-Torrance Microfacet PBR (GGX + Schlick Fresnel + Smith G) با نگاشت ACES و سایه جهت‌دار خورشیدی، به همراه ماتریس ارزیابی فنی Google Filament 1.82.0 (تأیید‌شده در گوگل‌پلی)",
+            "مدل‌های سه‌بعدی GLB/glTF 2.0: پیاده‌سازی پارسر مستقل و سبک با پشتیبانی از POSITION/NORMAL/TEXCOORD_0 و PBR Metallic-Roughness و امکان واردکردن فایل .glb دلخواه از طریق SAF بدون مجوز حافظه",
+            "زمین واقعی و ارتفاع DEM: تطبیق مختصات Web Mercator برای هر ۵ دنیای چادرملو، دانلود و کش محلی موزاییک ماهواره‌ای ۳×۳ با بازگشت ایمن آفلاین و نمونه‌برداری ارتفاع یکپارچه برای قرارگیری دقیق ساختمان‌ها و شخصیت‌ها",
+            "عملکرد و حرکت شخصیت: بارگذاری تدریجی دومرحله‌ای، سیستم LOD سه‌سطحی خودکار/بالا/توربو با پایش زنده FPS/VRAM/Draw Calls، انیمیشن اسکلتی مفصل‌دار (لگن، زانو، آرنج، چرخش سر و تنه)، برخورد سرشی با دیوار و دوربین تعقیبی فنری نرم در نسخه ۶۷.۰",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 66,
         versionLabel = "66.0",

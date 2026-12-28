@@ -754,6 +754,37 @@ object LiveWalkthroughRepository {
     return WalkthroughCollisionResult(x = x, y = y, collided = collided)
   }
 
+  /**
+   * Axis-separated smooth wall-sliding collision: when moving diagonally into a wall,
+   * picks the resolved position that preserves the greatest valid forward displacement
+   * so players and vehicles slide cleanly along boundaries and obstacle edges.
+   */
+  fun resolveCollisionWithSlide(
+    world: WalkthroughWorldSpec,
+    fromX: Float,
+    fromY: Float,
+    toX: Float,
+    toY: Float,
+    radius: Float,
+  ): WalkthroughCollisionResult {
+    val full = resolveCollision(world, toX, toY, radius)
+    if (!full.collided) return full
+    val slideX = resolveCollision(world, toX, fromY, radius)
+    val slideY = resolveCollision(world, fromX, toY, radius)
+
+    val distFull = hypot(full.x - fromX, full.y - fromY)
+    val distX = hypot(slideX.x - fromX, slideX.y - fromY)
+    val distY = hypot(slideY.x - fromX, slideY.y - fromY)
+
+    val best =
+      when {
+        distFull >= distX && distFull >= distY -> full
+        distX >= distY -> slideX
+        else -> slideY
+      }
+    return WalkthroughCollisionResult(best.x, best.y, collided = true)
+  }
+
   fun worldToLatLng(world: WalkthroughWorldSpec, wx: Float, wy: Float): Pair<Double, Double> {
     val lat = world.mapPin.latitude - wy * world.defaultLatSpanPerUnit
     val lng = world.mapPin.longitude + wx * world.defaultLngSpanPerUnit
