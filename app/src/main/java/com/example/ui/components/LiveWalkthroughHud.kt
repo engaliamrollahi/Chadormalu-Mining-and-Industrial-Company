@@ -15,17 +15,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import androidx.compose.material.icons.automirrored.rounded.RotateLeft
+import androidx.compose.material.icons.automirrored.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.NearMe
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.RotateLeft
-import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Icon
@@ -400,10 +401,10 @@ fun WalkthroughCameraControlsColumn(
         )
       }
       IconButton(onClick = onRotateLeft, modifier = Modifier.testTag("walkthrough_rotate_left_button")) {
-        Icon(Icons.Rounded.RotateLeft, contentDescription = "چرخش دوربین به چپ", tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(Icons.AutoMirrored.Rounded.RotateLeft, contentDescription = "چرخش دوربین به چپ", tint = Color.White, modifier = Modifier.size(20.dp))
       }
       IconButton(onClick = onRotateRight, modifier = Modifier.testTag("walkthrough_rotate_right_button")) {
-        Icon(Icons.Rounded.RotateRight, contentDescription = "چرخش دوربین به راست", tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(Icons.AutoMirrored.Rounded.RotateRight, contentDescription = "چرخش دوربین به راست", tint = Color.White, modifier = Modifier.size(20.dp))
       }
       IconButton(onClick = onZoomIn, modifier = Modifier.testTag("walkthrough_zoom_in_button")) {
         Icon(Icons.Rounded.Add, contentDescription = "بزرگ‌نمایی", tint = MapnaCyan, modifier = Modifier.size(20.dp))
@@ -424,6 +425,7 @@ fun WalkthroughActionButtonsCluster(
   inVehicle: Boolean,
   nearPoiTitle: String?,
   onToggleSprint: () -> Unit,
+  onJump: () -> Unit = {},
   onToggleVehicle: () -> Unit,
   onInspectPoi: () -> Unit,
   onOpenFastTravel: () -> Unit,
@@ -509,6 +511,21 @@ fun WalkthroughActionButtonsCluster(
           }
         }
 
+        if (!inVehicle) {
+          Surface(
+            onClick = onJump,
+            shape = CircleShape,
+            color = Color(0xDC0E7490),
+            border = BorderStroke(1.3.dp, Color(0xFF67E8F9)),
+            shadowElevation = 6.dp,
+            modifier = Modifier.size(48.dp).testTag("walkthrough_jump_button"),
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Icon(Icons.Rounded.ArrowUpward, contentDescription = "پرش", tint = Color.White, modifier = Modifier.size(21.dp))
+            }
+          }
+        }
+
         Surface(
           onClick = onToggleSprint,
           shape = CircleShape,
@@ -519,8 +536,8 @@ fun WalkthroughActionButtonsCluster(
         ) {
           Box(contentAlignment = Alignment.Center) {
             Icon(
-              if (inVehicle) Icons.Rounded.DirectionsCar else Icons.Rounded.DirectionsRun,
-              contentDescription = if (isSprinting) "توقف حرکت سریع" else "حرکت سریع",
+              if (inVehicle) Icons.Rounded.DirectionsCar else if (isSprinting) Icons.AutoMirrored.Rounded.DirectionsRun else Icons.AutoMirrored.Rounded.DirectionsWalk,
+              contentDescription = if (isSprinting) "تغییر به پیاده‌روی" else "تغییر به دویدن",
               tint = Color.White,
               modifier = Modifier.size(21.dp),
             )

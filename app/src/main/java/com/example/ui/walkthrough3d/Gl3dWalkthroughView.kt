@@ -35,9 +35,17 @@ fun Gl3dWalkthroughViewport(
   highAerialCamera: Boolean,
   qualityPreset: Gl3dQualityPreset = Gl3dQualityPreset.AUTO,
   satelliteEnabled: Boolean = false,
+  shadowsEnabled: Boolean = true,
+  cameraPitchDeg: Float = 26f,
+  cameraDistanceScale: Float = 1.0f,
   steerAngleDeg: Float = 0f,
+  wheelSpinDeg: Float = 0f,
+  playerJumpHeight: Float = 0f,
+  playerVerticalVel: Float = 0f,
+  playerLandingSquash: Float = 0f,
   speedPullbackFactor: Float = 0f,
   customGlbModel: ParsedGlbModel? = null,
+  onSatelliteStatusChanged: (Gl3dTerrainGeoProvider.SatelliteLoadStatus, String) -> Unit = { _, _ -> },
   onStatsUpdated: (Gl3dPerformanceStats) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
@@ -58,19 +66,21 @@ fun Gl3dWalkthroughViewport(
       )
     }
 
-  // Background IO fetch for real geo-referenced satellite mosaic (cached on disk, seamless offline fallback)
   LaunchedEffect(world.id, satelliteEnabled) {
     if (satelliteEnabled && loadedSatelliteBmp == null) {
-      val bmp = Gl3dTerrainGeoProvider.loadSatelliteMosaic(context, world, zoom = 16)
-      loadedSatelliteBmp = bmp
-      renderer.pendingSatelliteBitmap = bmp
+      onSatelliteStatusChanged(Gl3dTerrainGeoProvider.SatelliteLoadStatus.LOADING, "")
+      val res = Gl3dTerrainGeoProvider.loadSatelliteMosaic(context, world, zoom = 16)
+      loadedSatelliteBmp = res.bitmap
+      renderer.pendingSatelliteBitmap = res.bitmap
+      renderer.pendingSatelliteUvRect = res.uvRect
       renderer.satelliteBitmapDirty = true
+      onSatelliteStatusChanged(res.status, res.attribution)
     } else if (!satelliteEnabled) {
       renderer.satelliteEnabled = false
+      onSatelliteStatusChanged(Gl3dTerrainGeoProvider.SatelliteLoadStatus.IDLE, "")
     }
   }
 
-  // Update imported/bundled GLB model cleanly when changed
   LaunchedEffect(customGlbModel) {
     renderer.pendingGlbModel = customGlbModel
     renderer.glbModelDirty = true
@@ -82,7 +92,14 @@ fun Gl3dWalkthroughViewport(
   renderer.qualityPreset = qualityPreset
   renderer.isLowRamDevice = isLowRam
   renderer.satelliteEnabled = satelliteEnabled && loadedSatelliteBmp != null
+  renderer.shadowsEnabled = shadowsEnabled
+  renderer.cameraPitchDeg = cameraPitchDeg
+  renderer.cameraDistanceScale = cameraDistanceScale
   renderer.steerAngleDeg = steerAngleDeg
+  renderer.wheelSpinDeg = wheelSpinDeg
+  renderer.playerJumpHeight = playerJumpHeight
+  renderer.playerVerticalVel = playerVerticalVel
+  renderer.playerLandingSquash = playerLandingSquash
   renderer.speedPullbackFactor = speedPullbackFactor
 
   DisposableEffect(lifecycleOwner, glViewRef) {
@@ -97,6 +114,7 @@ fun Gl3dWalkthroughViewport(
     onDispose {
       lifecycleOwner.lifecycle.removeObserver(obs)
       mainHandler.removeCallbacksAndMessages(null)
+      glViewRef?.queueEvent { renderer.releaseGlResources() }
     }
   }
 
@@ -142,12 +160,18 @@ fun Gl3dWalkthroughViewport(
         renderer.highAerialCamera = highAerialCamera
         renderer.qualityPreset = qualityPreset
         renderer.satelliteEnabled = satelliteEnabled && loadedSatelliteBmp != null
+        renderer.shadowsEnabled = shadowsEnabled
+        renderer.cameraPitchDeg = cameraPitchDeg
+        renderer.cameraDistanceScale = cameraDistanceScale
         renderer.steerAngleDeg = steerAngleDeg
+        renderer.wheelSpinDeg = wheelSpinDeg
+        renderer.playerJumpHeight = playerJumpHeight
+        renderer.playerVerticalVel = playerVerticalVel
+        renderer.playerLandingSquash = playerLandingSquash
         renderer.speedPullbackFactor = speedPullbackFactor
       },
     )
 
-    // Crisp HUD-safe non-overlapping Persian floating labels projected directly from 3D world space
     if (state.showLabels && projectedLabels.isNotEmpty()) {
       Canvas(modifier = Modifier.fillMaxSize()) {
         textPaint.textSize = (10.5f * density).coerceIn(24f, 36f)

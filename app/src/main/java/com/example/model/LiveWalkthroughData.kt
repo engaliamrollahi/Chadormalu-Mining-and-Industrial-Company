@@ -808,4 +808,70 @@ object LiveWalkthroughRepository {
     while (a < -PI) a += twoPi
     return a
   }
+
+  /**
+   * Pulls the camera smoothly in front of any collidable building/tank blocking line-of-sight
+   * between `(targetX, targetZ)` and desired `(camX, camZ)`, and clamps camera height safely
+   * above `minTerrainY + 8f` to eliminate clipping into walls or terrain.
+   */
+  fun resolveCameraCollision(
+    world: WalkthroughWorldSpec,
+    targetX: Float,
+    targetZ: Float,
+    desiredCamX: Float,
+    desiredCamY: Float,
+    desiredCamZ: Float,
+    minTerrainY: Float = 0f,
+    clearance: Float = 8f,
+  ): Triple<Float, Float, Float> {
+    var bestT = 1f
+    val dx = desiredCamX - targetX
+    val dz = desiredCamZ - targetZ
+    val segLen = hypot(dx, dz)
+
+    if (segLen > 1f) {
+      // Sample 10 ray steps from target outward to detect first obstacle intersection
+      val steps = 10
+      for (i in 1..steps) {
+        val t = i.toFloat() / steps
+        val sx = targetX + dx * t
+        val sz = targetZ + dz * t
+        val hit =
+          world.structures.any { s ->
+            if (!s.collidable) return@any false
+            if (desiredCamY > s.height + clearance) return@any false
+            when (s.kind) {
+              WalkthroughStructureKind.PARKING_CANOPY,
+              WalkthroughStructureKind.WATER_POND,
+              WalkthroughStructureKind.TRANSMISSION_TOWER,
+              WalkthroughStructureKind.SUBSTATION_BAY,
+              -> false
+              WalkthroughStructureKind.CYLINDRICAL_TANK,
+              WalkthroughStructureKind.THICKENER,
+              WalkthroughStructureKind.DOME,
+              -> hypot(sx - s.x, sz - s.y) < (s.width * 0.5f + clearance)
+              else -> {
+                val rad = Math.toRadians((-s.angleDeg).toDouble())
+                val cs = cos(rad).toFloat()
+                val sn = sin(rad).toFloat()
+                val ox = sx - s.x
+                val oz = sz - s.y
+                val lx = ox * cs - oz * sn
+                val lz = ox * sn + oz * cs
+                abs(lx) < (s.width * 0.5f + clearance) && abs(lz) < (s.depth * 0.5f + clearance)
+              }
+            }
+          }
+        if (hit) {
+          bestT = ((i - 1).toFloat() / steps).coerceAtLeast(0.28f)
+          break
+        }
+      }
+    }
+
+    val safeX = targetX + dx * bestT
+    val safeZ = targetZ + dz * bestT
+    val safeY = desiredCamY.coerceAtLeast(minTerrainY + clearance)
+    return Triple(safeX, safeY, safeZ)
+  }
 }

@@ -304,7 +304,7 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "67.0",
+        appVersion = "68.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
@@ -340,14 +340,14 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion67AndGroup6() {
-    val v67 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 67 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 67", v67)
-    assertEquals("67.0", v67!!.versionLabel)
-    assertTrue(v67.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion68AndGroup6() {
+    val v68 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 68 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 68", v68)
+    assertEquals("68.0", v68!!.versionLabel)
+    assertTrue(v68.highlightsFa.isNotEmpty())
     val group6 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 6 }
     assertNotNull("Expected group 6 (versions 61..70)", group6)
-    assertTrue(group6!!.entries.any { it.versionNumber == 67 })
+    assertTrue(group6!!.entries.any { it.versionNumber == 68 })
   }
 
   @Test
@@ -625,5 +625,73 @@ class ExampleUnitTest {
         radius = 7.5f,
       )
     assertTrue("Boundary slide should preserve Y movement", slid.collided && slid.y > world.spawnY)
+  }
+
+  @Test
+  fun walkthrough3d_v68_mercatorUvAlignment_cameraCollision_wheelSpin_jumpPose_andGlbNodesWarnings() {
+    val world = com.example.model.LiveWalkthroughRepository.allWorlds.first()
+    val bounds = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.computeWorldGeoBounds(world)
+    val centerTile = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.latLngToTile(world.mapPin.latitude, world.mapPin.longitude, 16)
+    val uv = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.computeMosaicUvRect(bounds, centerTile, gridRadiusTiles = 1)
+    assertTrue("UV u0 must be in [0,1) and < u1", uv.u0 >= 0f && uv.u0 < uv.u1 && uv.u1 <= 1f)
+    assertTrue("UV v0 must be in [0,1) and < v1", uv.v0 >= 0f && uv.v0 < uv.v1 && uv.v1 <= 1f)
+
+    // Camera collision clamps height above terrain and pulls inside obstacle LOS
+    val (_, safeY, _) =
+      com.example.model.LiveWalkthroughRepository.resolveCameraCollision(
+        world = world,
+        targetX = world.spawnX,
+        targetZ = world.spawnY,
+        desiredCamX = world.spawnX,
+        desiredCamY = -5f,
+        desiredCamZ = world.spawnY + 80f,
+        minTerrainY = 12f,
+        clearance = 8f,
+      )
+    assertTrue("Camera height must stay >= minTerrainY + clearance", safeY >= 20f)
+
+    // Wheel spin angle strictly proportional to linear speed & dt
+    val spinSlow = com.example.ui.walkthrough3d.EngineerSkeletonRig.computeWheelSpinDeltaDeg(10f, 2.7f, 0.1f)
+    val spinFast = com.example.ui.walkthrough3d.EngineerSkeletonRig.computeWheelSpinDeltaDeg(20f, 2.7f, 0.1f)
+    assertEquals(spinSlow * 2f, spinFast, 0.05f)
+
+    // Airborne jump & landing squash poses differ from grounded idle
+    val airPose = com.example.ui.walkthrough3d.EngineerSkeletonRig.samplePose(0f, isMoving = false, isSprinting = false, isAirborne = true, verticalVel = 50f)
+    val landPose = com.example.ui.walkthrough3d.EngineerSkeletonRig.samplePose(0f, isMoving = false, isSprinting = false, isAirborne = false, landingSquash = 1f)
+    assertTrue("Airborne rising pose should raise hip/knee tuck", airPose.leftKneeBend > 30f)
+    assertTrue("Landing squash should dip pelvis below idle", landPose.pelvisBob < 0f)
+
+    // GLB node hierarchy TRS translation + warning reporting for skins/animations
+    val json =
+      """{"asset":{"version":"2.0"},"skins":[{}],"animations":[{}],"buffers":[{"byteLength":36}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"}],"nodes":[{"mesh":0,"translation":[10.0,5.0,-2.0]}],"scenes":[{"nodes":[0]}],"scene":0,"meshes":[{"name":"TranslatedTri","primitives":[{"attributes":{"POSITION":0}}]}]}"""
+    val rawJson = json.toByteArray(Charsets.UTF_8)
+    val paddedJsonLen = (rawJson.size + 3) and 3.inv()
+    val jsonChunk = java.util.Arrays.copyOf(rawJson, paddedJsonLen)
+    for (i in rawJson.size until paddedJsonLen) jsonChunk[i] = ' '.code.toByte()
+    val binBytes = java.nio.ByteBuffer.allocate(36).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+      putFloat(0f); putFloat(0f); putFloat(0f)
+      putFloat(1f); putFloat(0f); putFloat(0f)
+      putFloat(0f); putFloat(1f); putFloat(0f)
+    }.array()
+    val totalLen = 12 + 8 + jsonChunk.size + 8 + binBytes.size
+    val glb =
+      java.nio.ByteBuffer.allocate(totalLen).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.GLB_MAGIC)
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.GLB_VERSION)
+        putInt(totalLen)
+        putInt(jsonChunk.size)
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.CHUNK_JSON)
+        put(jsonChunk)
+        putInt(binBytes.size)
+        putInt(com.example.ui.walkthrough3d.GlbGltfLoader.CHUNK_BIN)
+        put(binBytes)
+      }.array()
+
+    val parsed = com.example.ui.walkthrough3d.GlbGltfLoader.parseGlbBytes(glb).getOrThrow()
+    val verts = parsed.primitives.first().vertices
+    assertEquals(10f, verts[0], 0.01f)
+    assertEquals(5f, verts[1], 0.01f)
+    assertEquals(-2f, verts[2], 0.01f)
+    assertTrue("GLB should report explicit skins/animations warnings", parsed.warnings.size >= 2)
   }
 }

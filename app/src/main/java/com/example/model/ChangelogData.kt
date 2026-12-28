@@ -60,16 +60,31 @@ object ChangelogRepository {
       headlineEn = "Official Release $versionName of Chadormalu Super App",
       highlightsFa =
         listOf(
-          "ارتقای موتور ۳D به سایه‌زن Cook-Torrance PBR + ACES Tone Mapping + سایه خورشیدی جهت‌دار و ارزیابی کامل سازگاری Google Filament 1.82.0 (allowed: true)",
-          "افزودن پارسر و بارگذار واقعی مدل‌های استاندارد GLB / glTF 2.0 (از assets یا فایل گوشی بدون مجوز حافظه)",
-          "افزودن لایه زمین ماهواره‌ای واقعی Web Mercator با کش محلی، داده ارتفاعی DEM یزد و کنترل‌های LOD / VRAM / FPS زنده",
-          "بازنویسی انیمیشن اسکلتی مفصل‌دار مهندس HSE، چرخش فرمان‌پذیر چرخ‌های جلوی خودرو ۴×۴، برخورد سرشی با دیوارها و دوربین تعقیبی فنری نرم در نسخه ۶۷.۰",
+          "اصلاح تطبیق دقیق مختصات Web Mercator برای موزاییک ماهواره‌ای ۳×۳ (جلوگیری از کشیدگی تصویر روی سایت) و اعلام شفاف وضعیت دریافت/کش/منبع و ارتفاع تقریبی",
+          "سخت‌سازی سایه‌زن‌های GLSL (بررسی خطای Compile/Link، حذف Shader بعد از Link، جلوگیری از سرریز FP16 و صفرشدن نرمال)، سایه تماس ساختمان‌ها و آزادسازی کامل حافظه GPU",
+          "تکمیل پارسر GLB/glTF 2.0 با پیمایش سلسله‌مراتبی nodes (matrix/TRS)، استخراج بافت‌های embedded و گزارش شفاف هشدارها (skins/animations/Draco)",
+          "افزودن پرش/فرود با Squash، چرخش واقعی چرخ خودروی ۴×۴ متناسب با سرعت خطی، زاویه عمودی دوربین (Pitch)، جلوگیری از عبور دوربین از دیوار/زمین و کنترل‌های جدید بازرس ۳D در نسخه ۶۸.۰",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 68,
+        versionLabel = "68.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "ممیزی مهندسی موتور ۳D: تطبیق دقیق UV ماهواره‌ای، سخت‌سازی Shader/GPU، سلسله‌مراتب GLB، پرش، چرخش چرخ و دوربین Pitch",
+        headlineEn = "3D Engine Audit & Upgrade: Mercator UV Alignment, Hardened GLSL/GPU Lifecycle, GLB Nodes & Textures, Jump/Wheel Spin & Camera Collision",
+        highlightsFa =
+          listOf(
+            "مختصات جغرافیایی و رفع فرورفتگی سایه: محاسبه دقیق زیرمستطیل UV برای موزاییک ۳×۳ Web Mercator، رفع افتادن سایه مهندس/خودرو زیر جاده آسفالتی و سکوی بتنی با sampleWalkableSurfaceY و شفاف‌سازی تقریبی‌بودن ارتفاع زمین (نه SRTM خام)",
+            "Shader و مدیریت منابع GPU: بررسی GL_COMPILE_STATUS و GL_LINK_STATUS، حذف Shader پس از Link، محافظت از سرریز FP16 GGX (roughness ≥ 0.14)، سایه تماس زیر ساختمان‌ها/مخازن با کلید خاموش/روشن و آزادسازی کامل VBO/Texture/Program هنگام خروج",
+            "تکمیل پارسر GLB/glTF 2.0: پشتیبانی از سلسله‌مراتب nodes و ماتریس‌های TRS، استخراج بافت‌های baseColorTexture داخلی (bufferView / data URI) و نمایش هشدارهای واقعی برای skins/animations/Draco بدون ادعای نادرست",
+            "فیزیک حرکت، دوربین و HUD: افزودن انیمیشن و فیزیک پرش/فرود، دکمه مجزای پرش، چرخش واقعی چرخ‌های SUV همگام با سرعت خطی همراه با پره قابل‌مشاهده، کنترل عمودی دوربین (Pitch)، جلوگیری از عبور دوربین از دیوار/زمین و تنظیمات فاصله/حساسیت/سایه در نسخه ۶۸.۰",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 67,
         versionLabel = "67.0",

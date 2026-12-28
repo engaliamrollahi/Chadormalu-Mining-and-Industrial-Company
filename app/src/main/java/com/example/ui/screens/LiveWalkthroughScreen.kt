@@ -83,6 +83,7 @@ import com.example.ui.components.WalkthroughEntityState
 import com.example.ui.components.WalkthroughMinimapRadar
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.rememberCoroutineScope
+import com.example.ui.walkthrough3d.EngineerSkeletonRig
 import com.example.ui.walkthrough3d.Gl3dEngineInspectorDialog
 import com.example.ui.walkthrough3d.Gl3dPerformanceStats
 import com.example.ui.walkthrough3d.Gl3dQualityPreset
@@ -233,6 +234,10 @@ private fun OpenWorld3dViewport(
   var vehicleY by remember(world.id) { mutableFloatStateOf(world.vehicleSpawnY) }
   var vehicleHeading by remember(world.id) { mutableFloatStateOf(-1.57f) }
   var steerAngleDeg by remember(world.id) { mutableFloatStateOf(0f) }
+  var wheelSpinDeg by remember(world.id) { mutableFloatStateOf(0f) }
+  var playerJumpHeight by remember(world.id) { mutableFloatStateOf(0f) }
+  var playerVy by remember(world.id) { mutableFloatStateOf(0f) }
+  var landingSquash by remember(world.id) { mutableFloatStateOf(0f) }
   var inVehicle by remember(world.id) { mutableStateOf(false) }
 
   var camX by remember(world.id) { mutableFloatStateOf(world.spawnX) }
@@ -240,6 +245,7 @@ private fun OpenWorld3dViewport(
   var camVelX by remember(world.id) { mutableFloatStateOf(0f) }
   var camVelY by remember(world.id) { mutableFloatStateOf(0f) }
   var cameraYawDeg by remember(world.id) { mutableFloatStateOf(0f) }
+  var cameraPitchDeg by remember(world.id) { mutableFloatStateOf(26f) }
   var zoom by remember(world.id) { mutableFloatStateOf(world.defaultZoom) }
 
   var walkCycle by remember(world.id) { mutableFloatStateOf(0f) }
@@ -255,24 +261,34 @@ private fun OpenWorld3dViewport(
 
   var qualityPreset by rememberSaveable { mutableStateOf(Gl3dQualityPreset.AUTO) }
   var satelliteEnabled by rememberSaveable { mutableStateOf(false) }
+  var satelliteStatus by remember(world.id) { mutableStateOf(Gl3dTerrainGeoProvider.SatelliteLoadStatus.IDLE) }
+  var satelliteAttribution by remember(world.id) { mutableStateOf("") }
+  var shadowsEnabled by rememberSaveable { mutableStateOf(true) }
+  var cameraDistanceScale by rememberSaveable { mutableFloatStateOf(1.0f) }
+  var lookSensitivity by rememberSaveable { mutableFloatStateOf(1.0f) }
   var showEngineInspector by rememberSaveable { mutableStateOf(false) }
   var gpuStats by remember { mutableStateOf(Gl3dPerformanceStats()) }
   var customGlbModel by remember { mutableStateOf<ParsedGlbModel?>(null) }
   var glbStatusMessage by remember { mutableStateOf<String?>(null) }
+  var glbWarnings by remember { mutableStateOf<List<String>>(emptyList()) }
 
   val glbPickerLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
       if (uri != null) {
         glbStatusMessage = "در حال پردازش فایل GLB..."
+        glbWarnings = emptyList()
         scope.launch {
           val parsed = withContext(Dispatchers.IO) { GlbGltfLoader.loadFromDocumentUri(context, uri) }
           parsed
             .onSuccess { model ->
               customGlbModel = model
-              glbStatusMessage = "بارگذاری موفق (${model.totalVertices} رأس)"
+              val texInfo = if (model.hasEmbeddedTextures) " • بافت همراه فعال" else ""
+              glbStatusMessage = "بارگذاری موفق (${model.totalVertices} رأس$texInfo)"
+              glbWarnings = model.warnings
             }
             .onFailure { err ->
               glbStatusMessage = "خطا: ${err.localizedMessage ?: "فایل نامعتبر"}"
+              glbWarnings = emptyList()
             }
         }
       }
@@ -325,6 +341,8 @@ private fun OpenWorld3dViewport(
           steerAngleDeg += (targetSteer - steerAngleDeg) * (dt * 12f).coerceIn(0f, 1f)
 
           if (inVehicle) {
+            val movedDist = hypot(resolved.x - vehicleX, resolved.y - vehicleY)
+            wheelSpinDeg = (wheelSpinDeg + EngineerSkeletonRig.computeWheelSpinDeltaDeg(movedDist / dt.coerceAtLeast(0.001f), 2.7f, dt)) % 360f
             vehicleX = resolved.x
             vehicleY = resolved.y
             vehicleHeading = heading
@@ -351,6 +369,19 @@ private fun OpenWorld3dViewport(
           currentSpeedKmh += (0f - currentSpeedKmh) * (dt * 9f).coerceIn(0f, 1f)
           if (currentSpeedKmh < 0.25f) currentSpeedKmh = 0f
           walkCycle += dt * 0.65f
+        }
+
+        // Jump / gravity / landing squash physics (on foot)
+        if (playerJumpHeight > 0f || playerVy > 0f) {
+          playerJumpHeight += playerVy * dt
+          playerVy -= 185f * dt
+          if (playerJumpHeight <= 0f) {
+            playerJumpHeight = 0f
+            playerVy = 0f
+            landingSquash = 1f
+          }
+        } else if (landingSquash > 0f) {
+          landingSquash = (landingSquash - dt * 4.5f).coerceAtLeast(0f)
         }
 
         if (dust.isNotEmpty() && !isMoving) {
@@ -383,13 +414,14 @@ private fun OpenWorld3dViewport(
     modifier =
       Modifier
         .fillMaxSize()
-        .pointerInput(world.id) {
+        .pointerInput(world.id, lookSensitivity) {
           detectTransformGestures { _, pan, gestureZoom, rotation ->
             if (gestureZoom != 1f) zoom = (zoom * gestureZoom).coerceIn(0.65f, 2.55f)
             if (rotation != 0f) {
               cameraYawDeg = (cameraYawDeg + rotation) % 360f
             } else if (hypot(pan.x, pan.y) > 3f && hypot(joyVec.x, joyVec.y) < 0.08f) {
-              cameraYawDeg = (cameraYawDeg + pan.x * 0.22f) % 360f
+              cameraYawDeg = (cameraYawDeg + pan.x * 0.22f * lookSensitivity) % 360f
+              cameraPitchDeg = (cameraPitchDeg + pan.y * 0.16f * lookSensitivity).coerceIn(14f, 76f)
             }
           }
         },
@@ -399,9 +431,20 @@ private fun OpenWorld3dViewport(
       highAerialCamera = highAerialCamera,
       qualityPreset = qualityPreset,
       satelliteEnabled = satelliteEnabled,
+      shadowsEnabled = shadowsEnabled,
+      cameraPitchDeg = cameraPitchDeg,
+      cameraDistanceScale = cameraDistanceScale,
       steerAngleDeg = steerAngleDeg,
+      wheelSpinDeg = wheelSpinDeg,
+      playerJumpHeight = playerJumpHeight,
+      playerVerticalVel = playerVy,
+      playerLandingSquash = landingSquash,
       speedPullbackFactor = (currentSpeedKmh / 50f).coerceIn(0f, 1f),
       customGlbModel = customGlbModel,
+      onSatelliteStatusChanged = { status, attribution ->
+        satelliteStatus = status
+        satelliteAttribution = attribution
+      },
       onStatsUpdated = { gpuStats = it },
       state =
         WalkthroughEntityState(
@@ -578,6 +621,12 @@ private fun OpenWorld3dViewport(
           inVehicle = inVehicle,
           nearPoiTitle = nearPoi?.titleFa,
           onToggleSprint = { isSprinting = !isSprinting },
+          onJump = {
+            if (!inVehicle && playerJumpHeight <= 0.05f) {
+              playerVy = 68f
+              landingSquash = 0f
+            }
+          },
           onToggleVehicle = {
             if (inVehicle) {
               inVehicle = false
@@ -586,6 +635,8 @@ private fun OpenWorld3dViewport(
               playerY = exit.y
             } else if (nearVehicle) {
               inVehicle = true
+              playerJumpHeight = 0f
+              playerVy = 0f
             }
           },
           onInspectPoi = { inspectedPoi = nearPoi },
@@ -596,21 +647,31 @@ private fun OpenWorld3dViewport(
     }
   }
 
-  // 3D Engine, PBR, LOD, Satellite & GLB Inspector Dialog
+  // 3D Engine, PBR, LOD, Shadows, Camera, Satellite & GLB Inspector Dialog
   if (showEngineInspector) {
     Gl3dEngineInspectorDialog(
       stats = gpuStats,
       elevationMeters = elevationM,
       qualityPreset = qualityPreset,
       satelliteEnabled = satelliteEnabled,
+      satelliteStatus = satelliteStatus,
+      satelliteAttribution = satelliteAttribution,
+      shadowsEnabled = shadowsEnabled,
+      cameraDistanceScale = cameraDistanceScale,
+      lookSensitivity = lookSensitivity,
       loadedGlbName = customGlbModel?.name,
       glbStatusMessage = glbStatusMessage,
+      glbWarnings = glbWarnings,
       onSelectQuality = { qualityPreset = it },
       onToggleSatellite = { satelliteEnabled = it },
+      onToggleShadows = { shadowsEnabled = it },
+      onCameraDistanceChanged = { cameraDistanceScale = it },
+      onLookSensitivityChanged = { lookSensitivity = it },
       onImportGlb = { glbPickerLauncher.launch(arrayOf("*/*")) },
       onClearGlb = {
         customGlbModel = null
         glbStatusMessage = null
+        glbWarnings = emptyList()
       },
       onDismiss = { showEngineInspector = false },
     )

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.SatelliteAlt
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.WbShade
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,6 +28,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -56,10 +59,19 @@ fun Gl3dEngineInspectorDialog(
   elevationMeters: Int,
   qualityPreset: Gl3dQualityPreset,
   satelliteEnabled: Boolean,
+  satelliteStatus: Gl3dTerrainGeoProvider.SatelliteLoadStatus,
+  satelliteAttribution: String,
+  shadowsEnabled: Boolean,
+  cameraDistanceScale: Float,
+  lookSensitivity: Float,
   loadedGlbName: String?,
   glbStatusMessage: String?,
+  glbWarnings: List<String>,
   onSelectQuality: (Gl3dQualityPreset) -> Unit,
   onToggleSatellite: (Boolean) -> Unit,
+  onToggleShadows: (Boolean) -> Unit,
+  onCameraDistanceChanged: (Float) -> Unit,
+  onLookSensitivityChanged: (Float) -> Unit,
   onImportGlb: () -> Unit,
   onClearGlb: () -> Unit,
   onDismiss: () -> Unit,
@@ -74,8 +86,8 @@ fun Gl3dEngineInspectorDialog(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           Icon(Icons.Rounded.Tune, contentDescription = null, tint = MapnaCyan)
           Column {
-            Text("موتور ۳D، عملکرد و دارایی‌های GLB", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Cook-Torrance PBR • ACES • LOD • Geo-DEM", style = MaterialTheme.typography.labelSmall, color = MapnaCyan)
+            Text("موتور ۳D، دوربین و دارایی‌های GLB", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("OpenGL ES 2.0 • Cook-Torrance PBR • ACES • LOD", style = MaterialTheme.typography.labelSmall, color = MapnaCyan)
           }
         }
       }
@@ -83,19 +95,19 @@ fun Gl3dEngineInspectorDialog(
     text = {
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Column(
-          modifier = Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState()),
+          modifier = Modifier.heightIn(max = 450.dp).verticalScroll(rememberScrollState()),
           verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           // 1. Live GPU & Performance Telemetry Grid
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatPill("FPS", "${stats.fps}", if (stats.fps >= 45) EmeraldEco else ChadormaluAmber, Modifier.weight(1f))
+            StatPill("FPS تخمینی", "${stats.fps}", if (stats.fps >= 45) EmeraldEco else ChadormaluAmber, Modifier.weight(1f))
             StatPill("LOD", stats.activeLod.labelFa, MapnaCyan, Modifier.weight(1f))
-            StatPill("VRAM", String.format(Locale.US, "%.1fMB", stats.estimatedVramMb), Color(0xFFA78BFA), Modifier.weight(1f))
+            StatPill("VRAM برآورد", String.format(Locale.US, "%.1fMB", stats.estimatedVramMb), Color(0xFFA78BFA), Modifier.weight(1f))
           }
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             StatPill("رئوس", "${stats.totalVertices / 1000}K", Color(0xFF38BDF8), Modifier.weight(1f))
             StatPill("Draw Calls", "${stats.drawCalls}", Color(0xFFFBBF24), Modifier.weight(1f))
-            StatPill("ارتفاع DEM", "${elevationMeters}m", EmeraldEco, Modifier.weight(1f))
+            StatPill("ارتفاع تقریبی", "${elevationMeters}m", EmeraldEco, Modifier.weight(1f))
           }
 
           HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
@@ -125,43 +137,105 @@ fun Gl3dEngineInspectorDialog(
             }
           }
 
-          // 3. Real Geo-Referenced Satellite Terrain Overlay Toggle
+          // 3. Shadows Toggle
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF12263E),
+            border = BorderStroke(1.dp, if (shadowsEnabled) ChadormaluAmber.copy(alpha = 0.6f) else Color(0xFF284D76)),
+          ) {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.WbShade, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(20.dp))
+                Column {
+                  Text("سایه‌های تماس و خورشیدی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                  Text("خاموش کردن روی گوشی‌های ضعیف‌تر سرعت را بالا می‌برد", style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8), fontSize = 10.sp)
+                }
+              }
+              Switch(
+                checked = shadowsEnabled,
+                onCheckedChange = onToggleShadows,
+                colors = SwitchDefaults.colors(checkedTrackColor = ChadormaluAmber),
+                modifier = Modifier.testTag("gl3d_shadows_toggle"),
+              )
+            }
+          }
+
+          // 4. Camera Distance & Look Sensitivity Sliders
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF12263E),
+            border = BorderStroke(1.dp, Color(0xFF284D76)),
+          ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("فاصله دوربین تعقیبی", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                Text(String.format(Locale.US, "%.2fx", cameraDistanceScale), style = MaterialTheme.typography.labelSmall, color = MapnaCyan, fontWeight = FontWeight.Bold)
+              }
+              Slider(
+                value = cameraDistanceScale,
+                onValueChange = onCameraDistanceChanged,
+                valueRange = 0.65f..1.55f,
+                colors = SliderDefaults.colors(thumbColor = MapnaCyan, activeTrackColor = MapnaCyan),
+                modifier = Modifier.testTag("gl3d_cam_distance_slider"),
+              )
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("حساسیت چرخش دوربین", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                Text(String.format(Locale.US, "%.1fx", lookSensitivity), style = MaterialTheme.typography.labelSmall, color = EmeraldEco, fontWeight = FontWeight.Bold)
+              }
+              Slider(
+                value = lookSensitivity,
+                onValueChange = onLookSensitivityChanged,
+                valueRange = 0.5f..2.0f,
+                colors = SliderDefaults.colors(thumbColor = EmeraldEco, activeTrackColor = EmeraldEco),
+                modifier = Modifier.testTag("gl3d_look_sensitivity_slider"),
+              )
+            }
+          }
+
+          // 5. Real Geo-Referenced Satellite Terrain Overlay Toggle + Status & Attribution
           Surface(
             shape = RoundedCornerShape(14.dp),
             color = Color(0xFF12263E),
             border = BorderStroke(1.dp, if (satelliteEnabled) EmeraldEco.copy(alpha = 0.65f) else Color(0xFF284D76)),
           ) {
-            Row(
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
               Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
               ) {
-                Icon(Icons.Rounded.SatelliteAlt, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(20.dp))
-                Column {
-                  Text("بافت ماهواره‌ای زمین واقعی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
-                  Text(
-                    if (stats.satelliteActive) "تطبیق Web Mercator فعال است" else "آفلاین/آماده دانلود با کش محلی",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF94A3B8),
-                    fontSize = 10.sp,
-                  )
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                  Icon(Icons.Rounded.SatelliteAlt, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(20.dp))
+                  Column {
+                    Text("بافت ماهواره‌ای زمین واقعی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(satelliteStatus.labelFa, style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8), fontSize = 10.sp)
+                  }
                 }
+                Switch(
+                  checked = satelliteEnabled,
+                  onCheckedChange = onToggleSatellite,
+                  colors = SwitchDefaults.colors(checkedTrackColor = EmeraldEco),
+                  modifier = Modifier.testTag("gl3d_satellite_toggle"),
+                )
               }
-              Switch(
-                checked = satelliteEnabled,
-                onCheckedChange = onToggleSatellite,
-                colors = SwitchDefaults.colors(checkedTrackColor = EmeraldEco),
-                modifier = Modifier.testTag("gl3d_satellite_toggle"),
+              if (satelliteAttribution.isNotBlank()) {
+                Text("منبع: $satelliteAttribution", style = MaterialTheme.typography.labelSmall, color = Color(0xFF7DD3FC), fontSize = 9.5.sp)
+              }
+              Text(
+                "توجه: ارتفاع زمین برآورد منطقه‌ای فلات یزد/اردکان + رینگ کوهستان رویه‌ای است (نه فایل DEM ماهواره‌ای SRTM خام).",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFF94A3B8),
+                fontSize = 9.5.sp,
+                lineHeight = 14.sp,
               )
             }
           }
 
-          // 4. Standard glTF 2.0 / GLB Asset Importer (zero-permission SAF)
+          // 6. Standard glTF 2.0 / GLB Asset Importer (zero-permission SAF)
           Surface(
             shape = RoundedCornerShape(14.dp),
             color = Color(0xFF12263E),
@@ -173,13 +247,16 @@ fun Gl3dEngineInspectorDialog(
                 Text("بارگذاری مدل استاندارد GLB / glTF 2.0", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
               }
               Text(
-                loadedGlbName?.let { "مدل فعال در صحنه: $it" }
+                loadedGlbName?.let { "مدل فعال در صحنه: $it (پشتیبانی از nodes، TRS و بافت‌های embedded)" }
                   ?: "می‌توانید فایل .glb دلخواه (تا ۲۴ مگابایت) را بدون مجوز حافظه وارد صحنه کنید.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color(0xFFCBD5E1),
               )
               if (!glbStatusMessage.isNullOrBlank()) {
-                Text(glbStatusMessage, style = MaterialTheme.typography.labelSmall, color = ChadormaluAmber)
+                Text(glbStatusMessage, style = MaterialTheme.typography.labelSmall, color = EmeraldEco)
+              }
+              glbWarnings.forEach { w ->
+                Text("⚠ $w", style = MaterialTheme.typography.labelSmall, color = ChadormaluAmber, fontSize = 10.sp)
               }
               Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -192,10 +269,7 @@ fun Gl3dEngineInspectorDialog(
                   Text("انتخاب GLB", fontWeight = FontWeight.Bold)
                 }
                 if (loadedGlbName != null) {
-                  OutlinedButton(
-                    onClick = onClearGlb,
-                    modifier = Modifier.minimumInteractiveComponentSize(),
-                  ) {
+                  OutlinedButton(onClick = onClearGlb, modifier = Modifier.minimumInteractiveComponentSize()) {
                     Icon(Icons.Rounded.Close, contentDescription = "حذف مدل", tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
                   }
                 }
@@ -203,7 +277,7 @@ fun Gl3dEngineInspectorDialog(
             }
           }
 
-          // 5. Concise Google Filament 1.82.0 Migration Evaluation Card
+          // 7. Honest Architecture & Filament Evaluation Card
           Surface(
             shape = RoundedCornerShape(14.dp),
             color = Color(0xFF0F253D),
@@ -212,18 +286,14 @@ fun Gl3dEngineInspectorDialog(
             Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Rounded.Verified, contentDescription = null, tint = EmeraldEco, modifier = Modifier.size(17.dp))
-                Text("ارزیابی مهاجرت به Google Filament 1.82.0", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("وضعیت موتور و محدودیت‌های فعلی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
               }
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Icon(Icons.Rounded.Memory, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(14.dp))
-                Text(
-                  "تأیید‌شده در گوگل‌پلی (allowed: true) • حجم بومی ~۱۰MB به ازای هر ABI",
-                  style = MaterialTheme.typography.labelSmall,
-                  color = EmeraldEco,
-                )
+                Text("Google Filament 1.82.0: تأییدشده (حدود ۱۰MB/ABI) — فعال‌نشده", style = MaterialTheme.typography.labelSmall, color = EmeraldEco)
               }
               Text(
-                "• هسته فعلی از سایه‌زن Cook-Torrance PBR، ACES، سایه خورشیدی جهت‌دار، انیمیشن اسکلتی و پارسر واقعی GLB استفاده می‌کند تا بدون کرش بومی و با حجم سبک اجرا شود.\n• برای فاز بعد با افزودن فایل‌های .glb صنعتی در assets/models3d و IBL KTX، می‌توان به UbershaderProvider در Filament مهاجرت کرد.",
+                "• آدمک فعلی با انیمیشن رویه‌ای مفاصل FK ساخته شده (نه مش پوسته‌دار glTF).\n• سایه‌زن Cook-Torrance PBR، پرش، چرخش واقعی چرخ خودرو، دوربین سه‌بعدی با زاویه عمودی و جلوگیری از عبور از دیوار فعال است.\n• انیمیشن keyframe داخل GLB و داده SRTM خام جزو اولویت‌های بعدی است.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color(0xFFCBD5E1),
                 lineHeight = 18.sp,

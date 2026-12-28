@@ -351,11 +351,11 @@ internal object Gl3dWorldBuilder {
     val concrete = MeshAccumulator(GlMatTex.CONCRETE, shininess = 10f, specStrength = 0.10f, metallic = 0.02f, roughness = 0.86f)
     val roof = MeshAccumulator(GlMatTex.METAL_ROOF, shininess = 46f, specStrength = 0.52f, metallic = 0.62f, roughness = 0.42f)
     val wall = MeshAccumulator(GlMatTex.BUILDING_WALL, shininess = 16f, specStrength = 0.22f, metallic = 0.06f, roughness = 0.78f)
-    val glass = MeshAccumulator(GlMatTex.GLASS_OFFICE, shininess = 110f, specStrength = 0.90f, emissive = 0.16f, metallic = 0.20f, roughness = 0.12f)
-    val solar = MeshAccumulator(GlMatTex.SOLAR_PV, shininess = 120f, specStrength = 0.94f, metallic = 0.35f, roughness = 0.10f)
+    val glass = MeshAccumulator(GlMatTex.GLASS_OFFICE, shininess = 96f, specStrength = 0.85f, emissive = 0.14f, metallic = 0.22f, roughness = 0.16f)
+    val solar = MeshAccumulator(GlMatTex.SOLAR_PV, shininess = 104f, specStrength = 0.88f, metallic = 0.35f, roughness = 0.14f)
     val stack = MeshAccumulator(GlMatTex.STACK_STRIPED, shininess = 26f, specStrength = 0.28f, metallic = 0.32f, roughness = 0.55f)
     val tank = MeshAccumulator(GlMatTex.TANK_WHITE, shininess = 52f, specStrength = 0.48f, metallic = 0.42f, roughness = 0.36f)
-    val water = MeshAccumulator(GlMatTex.WATER_POND, shininess = 128f, specStrength = 0.96f, metallic = 0.08f, roughness = 0.07f)
+    val water = MeshAccumulator(GlMatTex.WATER_POND, shininess = 112f, specStrength = 0.90f, metallic = 0.08f, roughness = 0.14f)
     val canopy = MeshAccumulator(GlMatTex.CANOPY_BLUE, shininess = 54f, specStrength = 0.50f, metallic = 0.45f, roughness = 0.34f)
     val foliage = MeshAccumulator(GlMatTex.FOLIAGE, shininess = 6f, specStrength = 0.06f, metallic = 0.0f, roughness = 0.90f)
     val steel = MeshAccumulator(GlMatTex.STEEL_DARK, shininess = 78f, specStrength = 0.68f, metallic = 0.78f, roughness = 0.32f)
@@ -411,20 +411,24 @@ internal object Gl3dWorldBuilder {
   }
 
   /**
-   * Builds a flat geo-referenced quad directly over the real industrial pad so satellite tiles align accurately.
+   * Builds a flat geo-referenced quad directly over the real industrial pad with exact Web Mercator
+   * UV cropping so satellite tiles match site boundaries without stretching.
    */
-  fun buildGeoSatellitePadOverlay(world: WalkthroughWorldSpec): GpuMesh? {
-    val sat = MeshAccumulator(GlMatTex.DESERT, shininess = 8f, specStrength = 0.08f, metallic = 0.0f, roughness = 0.88f)
+  fun buildGeoSatellitePadOverlay(
+    world: WalkthroughWorldSpec,
+    uvRect: Gl3dTerrainGeoProvider.UvRect = Gl3dTerrainGeoProvider.UvRect(0f, 0f, 1f, 1f),
+  ): GpuMesh? {
+    val sat = MeshAccumulator(GlMatTex.DESERT, shininess = 8f, specStrength = 0.06f, metallic = 0.0f, roughness = 0.90f)
     val hw = world.worldHalfWidth
     val hd = world.worldHalfDepth
     sat.addQuad(
-      -hw, 0.14f, hd, 0f, 1f,
-      hw, 0.14f, hd, 1f, 1f,
-      hw, 0.14f, -hd, 1f, 0f,
-      -hw, 0.14f, -hd, 0f, 0f,
+      -hw, 0.14f, hd, uvRect.u0, uvRect.v1,
+      hw, 0.14f, hd, uvRect.u1, uvRect.v1,
+      hw, 0.14f, -hd, uvRect.u1, uvRect.v0,
+      -hw, 0.14f, -hd, uvRect.u0, uvRect.v0,
       0f, 1f, 0f,
       Color.White,
-      a = 0.94f,
+      a = 0.96f,
     )
     return sat.uploadToGpu()
   }
