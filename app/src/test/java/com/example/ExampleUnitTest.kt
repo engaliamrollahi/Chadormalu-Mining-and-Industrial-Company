@@ -340,14 +340,21 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion69AndGroup6() {
+  fun changelogRepository_containsVersion71InGroup7And70InGroup6() {
+    val v71 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 71 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 71", v71)
+    assertEquals("71.0", v71!!.versionLabel)
+    assertTrue(v71.highlightsFa.isNotEmpty())
+    val v70 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 70 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 70", v70)
+    assertEquals("70.0", v70!!.versionLabel)
     val v69 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 69 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 69", v69)
     assertEquals("69.0", v69!!.versionLabel)
-    assertTrue(v69.highlightsFa.isNotEmpty())
     val group6 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 6 }
     assertNotNull("Expected group 6 (versions 61..70)", group6)
-    assertTrue(group6!!.entries.any { it.versionNumber == 69 })
+    assertTrue(group6!!.entries.any { it.versionNumber == 70 })
+    assertTrue(group6.entries.any { it.versionNumber == 69 })
   }
 
   @Test

@@ -678,6 +678,21 @@ private fun OpenWorld3dViewport(
         glbStatusMessage = null
         glbWarnings = emptyList()
       },
+      onLaunchUnityPoc = {
+        showEngineInspector = false
+        val intent =
+          com.example.walkthrough.DefaultWalkthroughLauncher.buildUnityPocIntent(
+            context = context,
+            worldId = world.id,
+            qualityLevel = graphicsLevel.tierIndex,
+            dayPhase = dayPhase.name,
+            language = "fa",
+            isDarkTheme = true,
+            isLowRamDevice = com.example.graphics.GraphicsBenchmarkRenderer.queryIsLowRam(context),
+            thermalStatus = com.example.graphics.GraphicsBenchmarkRenderer.queryThermalStatus(context),
+          )
+        context.startActivity(intent)
+      },
       onDismiss = { showEngineInspector = false },
     )
   }

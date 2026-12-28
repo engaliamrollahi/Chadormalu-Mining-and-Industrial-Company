@@ -11,8 +11,19 @@ class ChadormaluApp : Application(), ImageLoaderFactory {
     super.onCreate()
   }
 
-  override fun newImageLoader(): ImageLoader =
-    ImageLoader.Builder(this)
+  override fun newImageLoader(): ImageLoader {
+    val isUnityProcess =
+      runCatching {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+          getProcessName().endsWith(":unity")
+        } else {
+          false
+        }
+      }.getOrDefault(false)
+    if (isUnityProcess) {
+      return ImageLoader.Builder(this).crossfade(false).build()
+    }
+    return ImageLoader.Builder(this)
       .memoryCache {
         MemoryCache.Builder(this)
           .maxSizePercent(0.20)
@@ -27,4 +38,5 @@ class ChadormaluApp : Application(), ImageLoaderFactory {
       .allowHardware(true)
       .crossfade(120)
       .build()
+  }
 }

@@ -63,13 +63,44 @@ object ChangelogRepository {
           "سیستم سراسری ۱۰ سطح گرافیکی (بسیار پایین تا حداکثر) همگام با موتور OpenGL ES 3D و افکت‌های برنامه شامل مقیاس‌دهی واقعی وضوح رندر EGL، اندازه بافت، فیلتر ناهمسانگرد، تراکم شبکه زمین، AO، بازتاب آسمان و فاصله مه",
           "بنچمارک واقعی گرافیک در اولین اجرا با رندر صحنه سه‌بعدی کنترل‌شده (گرم‌کردن ۱۲ فریم + نمونه‌برداری تا ۵۴ فریم، محاسبه avg FPS/p95/SD)، محافظت حافظه کم و دما (Thermal)، لغوپذیری و ذخیره نتیجه در DataStore",
           "ارتقای کیفیت مدل‌های رویه‌ای مهندس HSE (مفاصل استوانه‌ای/کروی، کلاه ایمنی چراغ‌دار، کمربند ابزار و جلیقه شب‌نما)، خودروی گشت ۴×۴ (فندر، پله رکاب، رینگ پره‌دار و فنربندی) و ساختمان‌ها/پنل‌های خورشیدی دوگانه",
-          "رفع قطعی مشکل نمایش عکس نامرتبط در بخش «دستگاه های متصل» با حذف جستجوی اینترنتی تصویر و جایگزینی با دارایی محلی تمیز گوشی هوشمند و پاک‌سازی URLهای قدیمی در نسخه ۶۹.۰",
+          "ایجاد پروژه مستقل Unity 6 LTS (6000.0.45f1) + URP در پوشه unity_project/ با صحنه واقعی سه‌بعدی PoC (زمین، ۶ پنل خورشیدی، ۱ ساختمان صنعتی، کاراکتر مهندس، دوربین سوم‌شخص، نور خورشید و سایه لحظه‌ای)",
+          "پیاده‌سازی پل ارتباطی ایزوله اندروید (WalkthroughBridgeModels، UnityBridgeCallback، UnityRuntimeBridge، WalkthroughLauncher و UnityWalkthroughActivity در پردازش :unity) بدون تغییر در ناوبری فعلی و با گزارش صادقانه وضعیت نبود unityLibrary",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 71,
+        versionLabel = "71.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "پروتوتایپ مستقل Unity 6 LTS (URP) و پل ارتباطی ایزوله اندروید",
+        headlineEn = "Isolated Unity 6 LTS (URP) PoC Project & Versioned Android Bridge",
+        highlightsFa =
+          listOf(
+            "ساخت پروژه مستقل unity_project/ (URP 17.0.3، IL2CPP، ARM64، Vulkan/GLES3) همراه با اسکریپت ساخت صحنه PoC، کنترل کاراکتر و لمس، دوربین سوم‌شخص، نگاشت ۱۰ سطح گرافیک و اسکریپت Export",
+            "افزودن قرارداد JSON نسخه ۱، گیرنده استاتیک JNI (`UnityBridgeCallback`)، پل reflection-safe (`UnityRuntimeBridge`)، لانچر ایزوله و `UnityWalkthroughActivity` در پردازش جداگانه `:unity` با مدیریت کامل lifecycle و دکمه بازگشت",
+            "افزودن قوانین R8 و محافظت پردازش ثانویه در `ChadormaluApp`؛ نمایش صفحه تشخیصی صادقانه هنگام نبود `:unityLibrary` (بدون هیچ صحنه جعلی)",
+            "افزودن تست‌های واحد قرارداد ارتباطی (`WalkthroughBridgeContractTest`) و به‌روزرسانی Readme.MD، درباره، تنظیمات و راهنما به ۷۱.۰",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 70,
+        versionLabel = "70.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "ممیزی کامل مخزن و سند معماری ادغام Unity (URP / IL2CPP)",
+        headlineEn = "Repository Audit & Unity Integration Architecture Document (URP / IL2CPP)",
+        highlightsFa =
+          listOf(
+            "ممیزی کامل فایل‌های ساخت، کاتالوگ وابستگی‌ها، Manifest، ناوبری، چرخه حیات، Firebase Auth/CredentialManager، موتور OpenGL ES 2.0، پارسر GlbGltfLoader و سیستم بنچمارک گرافیک",
+            "تدوین سند معماری docs/UNITY_INTEGRATION_ARCHITECTURE.md شامل مقایسه فنی گزینه‌های A/B/C، قرارداد JSON نسخه ۱، مرزهای ماژول، راهبرد Asset/PAD، ریسک‌های AGP 9/ABI/16KB و دستورالعمل ساخت خارجی",
+            "عدم افزودن موتور دوم، کد C++/NDK یا وابستگی جدید در این فاز (به دلیل نبود Unity Editor، NDK و CMake در محیط ساخت فعلی) و حفظ کامل مسیر OpenGL ES 2.0 به‌عنوان fallback امن",
+            "به‌روزرسانی Readme.MD، تب‌های درباره، تنظیمات، راهنما و تست واحد تاریخچه نسخه به ۷۰.۰",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 69,
         versionLabel = "69.0",

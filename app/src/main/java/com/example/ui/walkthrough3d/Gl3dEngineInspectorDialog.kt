@@ -76,6 +76,7 @@ fun Gl3dEngineInspectorDialog(
   onLookSensitivityChanged: (Float) -> Unit,
   onImportGlb: () -> Unit,
   onClearGlb: () -> Unit,
+  onLaunchUnityPoc: (() -> Unit)? = null,
   onDismiss: () -> Unit,
 ) {
   val activeCfg = graphicsLevel.config()
@@ -326,6 +327,41 @@ fun Gl3dEngineInspectorDialog(
                 color = Color(0xFFCBD5E1),
                 lineHeight = 18.sp,
               )
+            }
+          }
+
+          // 8. Isolated Unity 6 LTS URP Proof-of-Concept Launcher (honest linkage check)
+          if (onLaunchUnityPoc != null) {
+            val unityReport = androidx.compose.runtime.remember { com.example.walkthrough.DefaultWalkthroughLauncher.checkUnityAvailability() }
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = Color(0xFF0D2134),
+              border = BorderStroke(1.dp, if (unityReport.status.isLaunchable) EmeraldEco.copy(alpha = 0.6f) else ChadormaluAmber.copy(alpha = 0.55f)),
+            ) {
+              Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                  text = "پروتوتایپ Unity 6 LTS (URP) — ماژول مستقل",
+                  style = MaterialTheme.typography.labelLarge,
+                  fontWeight = FontWeight.Bold,
+                  color = Color.White,
+                )
+                Text(
+                  text = unityReport.status.labelFa,
+                  style = MaterialTheme.typography.labelSmall,
+                  color = if (unityReport.status.isLaunchable) EmeraldEco else ChadormaluAmber,
+                )
+                OutlinedButton(
+                  onClick = onLaunchUnityPoc,
+                  modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("gl3d_launch_unity_poc_button"),
+                  border = BorderStroke(1.dp, if (unityReport.status.isLaunchable) EmeraldEco else ChadormaluAmber),
+                ) {
+                  Text(
+                    text = if (unityReport.status.isLaunchable) "باز کردن صحنه Unity PoC" else "مشاهده وضعیت اتصال Unity",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                  )
+                }
+              }
             }
           }
         }
