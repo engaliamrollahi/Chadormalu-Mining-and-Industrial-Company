@@ -29,34 +29,41 @@ data class UnityAvailabilityReport(
   val runtimeClassPresent: Boolean,
   val detailMessageFa: String,
   val detailMessageEn: String,
+  val detectedPlayerClass: String = "",
 )
 
 /**
- * Reflection-safe runtime bridge to UnityPlayer so the Kotlin app compiles cleanly
- * before `:unityLibrary` is exported externally, while immediately wiring real
- * `UnityPlayer` calls once `:unityLibrary` is linked.
+ * Reflection-safe runtime bridge supporting BOTH Unity 6 (`UnityPlayerForActivityOrService`)
+ * and legacy Unity (`UnityPlayer`) so the Kotlin host compiles cleanly before `:unityLibrary`
+ * is exported and mounts the real player view immediately once linked.
  *
  * Strictly honest: never fakes Unity availability or substitutes an OpenGL/web view.
  */
 object UnityRuntimeBridge {
   private const val TAG = "UnityRuntimeBridge"
-  private const val UNITY_PLAYER_CLASS = "com.unity3d.player.UnityPlayer"
+  const val UNITY_6_PLAYER_CLASS = "com.unity3d.player.UnityPlayerForActivityOrService"
+  const val LEGACY_UNITY_PLAYER_CLASS = "com.unity3d.player.UnityPlayer"
+  private val CANDIDATE_PLAYER_CLASSES = listOf(UNITY_6_PLAYER_CLASS, LEGACY_UNITY_PLAYER_CLASS)
   private val UNITY_ARM_ABIS = setOf("arm64-v8a", "armeabi-v7a")
+
+  fun resolvePlayerClassName(
+    classPresenceCheck: (String) -> Boolean = ::isClassPresent,
+  ): String? = CANDIDATE_PLAYER_CLASSES.firstOrNull(classPresenceCheck)
 
   fun checkAvailability(
     supportedAbis: List<String> = Build.SUPPORTED_ABIS?.toList().orEmpty(),
     classPresenceCheck: (String) -> Boolean = ::isClassPresent,
   ): UnityAvailabilityReport {
-    val runtimePresent = classPresenceCheck(UNITY_PLAYER_CLASS)
-    if (!runtimePresent) {
+    val detectedClass = resolvePlayerClassName(classPresenceCheck)
+    if (detectedClass == null) {
       return UnityAvailabilityReport(
         status = UnityAvailabilityStatus.RUNTIME_NOT_BUNDLED,
         supportedAbis = supportedAbis,
         runtimeClassPresent = false,
         detailMessageFa =
-          "کلاس $UNITY_PLAYER_CLASS در این نسخه یافت نشد. پروژه واقعی Unity در پوشه unity_project/ آماده است و برای اتصال نیازمند Export در Unity 6 LTS + Android NDK/CMake است.",
+          "کلاس‌های $UNITY_6_PLAYER_CLASS یا $LEGACY_UNITY_PLAYER_CLASS در این نسخه یافت نشدند. پروژه Unity در پوشه unity_project/ نیازمند نصب com.unity.cloud.gltfast (6.14.1)، Export صحنه ChadormaluSolarPlant.unity در Unity 6 LTS + Android NDK/CMake است.",
         detailMessageEn =
-          "$UNITY_PLAYER_CLASS is not linked in this build. The Unity 6 LTS PoC project lives in unity_project/ and must be exported with Unity + NDK/CMake.",
+          "Neither $UNITY_6_PLAYER_CLASS nor $LEGACY_UNITY_PLAYER_CLASS is linked in this build. unity_project/ must be exported via Unity 6 LTS + NDK/CMake.",
       )
     }
 
@@ -66,6 +73,7 @@ object UnityRuntimeBridge {
         status = UnityAvailabilityStatus.UNSUPPORTED_ABI,
         supportedAbis = supportedAbis,
         runtimeClassPresent = true,
+        detectedPlayerClass = detectedClass,
         detailMessageFa =
           "پردازنده این دستگاه (${supportedAbis.joinToString(", ")}) با باینری‌های ARM/ARM64 یونیتی سازگار نیست.",
         detailMessageEn =
@@ -77,8 +85,9 @@ object UnityRuntimeBridge {
       status = UnityAvailabilityStatus.AVAILABLE,
       supportedAbis = supportedAbis,
       runtimeClassPresent = true,
-      detailMessageFa = "محیط اجرای واقعی Unity 6 LTS در این نسخه متصل است.",
-      detailMessageEn = "Unity 6 LTS runtime is linked and ready.",
+      detectedPlayerClass = detectedClass,
+      detailMessageFa = "محیط اجرای واقعی Unity 6 LTS در این نسخه متصل است ($detectedClass).",
+      detailMessageEn = "Unity 6 LTS runtime is linked and ready ($detectedClass).",
     )
   }
 
@@ -90,40 +99,60 @@ object UnityRuntimeBridge {
 
   fun sendCommand(command: BridgeCommandEnvelope): Boolean {
     val payload = WalkthroughBridgeCodec.encodeCommand(command)
-    return runCatching {
-      val cls = Class.forName(UNITY_PLAYER_CLASS)
-      val method = cls.getMethod(
-        "UnitySendMessage",
-        String::class.java,
-        String::class.java,
-        String::class.java,
-      )
-      method.invoke(
-        null,
-        WalkthroughBridgeProtocol.UNITY_BRIDGE_OBJECT,
-        WalkthroughBridgeProtocol.UNITY_RECEIVE_METHOD,
-        payload,
-      )
-      true
-    }.onFailure { err ->
-      runCatching { Log.w(TAG, "UnitySendMessage skipped (runtime unavailable): ${err.localizedMessage}") }
-    }.getOrDefault(false)
+    val classOrder = listOf(LEGACY_UNITY_PLAYER_CLASS, UNITY_6_PLAYER_CLASS)
+    for (clsName in classOrder) {
+      val sent = runCatching {
+        val cls = Class.forName(clsName)
+        val method = cls.getMethod(
+          "UnitySendMessage",
+          String::class.java,
+          String::class.java,
+          String::class.java,
+        )
+        method.invoke(
+          null,
+          WalkthroughBridgeProtocol.UNITY_BRIDGE_OBJECT,
+          WalkthroughBridgeProtocol.UNITY_RECEIVE_METHOD,
+          payload,
+        )
+        true
+      }.getOrDefault(false)
+      if (sent) return true
+    }
+    runCatching { Log.w(TAG, "UnitySendMessage skipped (runtime unavailable)") }
+    return false
   }
 
   /**
-   * Attempts to instantiate a real `com.unity3d.player.UnityPlayer` view via reflection.
-   * Returns null when `:unityLibrary` is not linked in this build.
+   * Instantiates the real Unity 6 `UnityPlayerForActivityOrService` (or legacy `UnityPlayer`)
+   * via reflection. Returns null when `:unityLibrary` is not linked.
    */
-  fun createUnityPlayer(context: Context): Any? =
-    runCatching {
-      val cls = Class.forName(UNITY_PLAYER_CLASS)
+  fun createUnityPlayer(context: Context): Any? {
+    val className = resolvePlayerClassName() ?: return null
+    return runCatching {
+      val cls = Class.forName(className)
       val ctor = cls.getConstructor(Context::class.java)
       ctor.newInstance(context)
     }.onFailure { err ->
-      Log.w(TAG, "Unable to instantiate UnityPlayer: ${err.localizedMessage}")
+      Log.w(TAG, "Unable to instantiate $className: ${err.localizedMessage}")
     }.getOrNull()
+  }
 
-  fun asAndroidView(unityPlayer: Any?): View? = unityPlayer as? View
+  /**
+   * Extracts the Android View container from either legacy `UnityPlayer` (extends `FrameLayout`)
+   * or Unity 6 `UnityPlayerForActivityOrService` (exposes `getFrameLayout()` / `getView()`).
+   */
+  fun asAndroidView(unityPlayer: Any?): View? {
+    if (unityPlayer == null) return null
+    if (unityPlayer is View) return unityPlayer
+    for (getter in listOf("getFrameLayout", "getView")) {
+      val view = runCatching {
+        unityPlayer.javaClass.getMethod(getter).invoke(unityPlayer) as? View
+      }.getOrNull()
+      if (view != null) return view
+    }
+    return null
+  }
 
   fun invokeLifecycle(unityPlayer: Any?, methodName: String, vararg args: Any) {
     if (unityPlayer == null) return

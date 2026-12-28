@@ -70,12 +70,28 @@ object ChangelogRepository {
           "بازسازی بافت‌های PBR بیابانی و آسفالت، کالیبراسیون ۱۴ ماده فیزیکی URP، کنترل انتخابی نور/سایه/IBL/ACES/AA/گردوغبار و ابزار ثبت ۴ زاویه ثابت قبل/بعد به همراه گزارش صادقانه نبود اسکرین‌شات Unity در نسخه ۷۴.۰",
           "بنچمارک مبتنی بر شواهد صحنه واقعی Unity (`UnitySceneBenchmarkRunner`)، یکسان‌سازی ۱۰ سطح گرافیک (`UnityGraphicsPresets` ↔ `GraphicsPresetCatalog`)، کنترلر تطبیقی با هیسترزیس/تاخیر، برچسب صادقانه تایمر GPU (`UNAVAILABLE` در صورت عدم پشتیبانی) و تفکیک کامل سطح پیشنهادی، انتخابی و فعال در نسخه ۷۵.۰",
           "ممیزی انتشار و کنترل کیفیت مستقل نسخه ۷۶.۰: رفع خطای بحرانی دسترسی همزمان DataStore بین پردازش `:unity` و پردازش اصلی (انتقال نتیجه بنچمارک و سطح فعال با Intent extras)، ارسال مدت‌زمان/تعداد فریم واقعی بنچمارک، اتصال `QualityTierApplier`/`AdaptiveQualityGovernor`/`UnitySceneBenchmarkRunner` در صحنه نیروگاه، رفع فراخوانی تکراری `pause`، پاک‌سازی `&amp;` و انتشار گزارش مستند `RELEASE_QA_REPORT_v76.md`",
+          "فاز ۸ — ممیزی بحرانی یکپارچه‌سازی Unity (نسخه ۷۷.۰): افزودن `com.unity.cloud.gltfast: 6.14.1` به `Packages/manifest.json`، حذف fallback خاموش به مکعب‌های اولیه در حالت تولید، ذخیره‌سازی پایدار `TerrainData`، اتصال کامل تمام رویدادهای `AndroidBridgeReceiver` در `SolarPlantGameplayBootstrap`، جلوگیری از تزریق خودکار `PocBootstrap` روی صحنه نیروگاه، تغییر خروجی `BuildAndroidExport.cs` به `ChadormaluSolarPlant.unity` همراه با اعتبارسنجی پیش از ساخت، سازگاری `UnityRuntimeBridge` با `UnityPlayerForActivityOrService` یونیتی ۶ و گزارش کامل `PHASE8_UNITY_AUDIT_REPORT_v77.md`",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 77,
+        versionLabel = "77.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "فاز ۸: ممیزی بحرانی یکپارچه‌سازی Unity 6 و رفع بلوکرهای صحنه تولید",
+        headlineEn = "Phase 8: Critical Unity 6 Integration Audit & Production Scene Hardening",
+        highlightsFa =
+          listOf(
+            "افزودن پکیج سازگار `com.unity.cloud.gltfast` نسخه `6.14.1` به `unity_project/Packages/manifest.json` و غیرفعال‌سازی fallback خاموش به هندسه جایگزین در `SolarPlantAssembler.cs` / `SolarPlantEnvironmentBuilder.cs`",
+            "ذخیره‌سازی پایدار دارایی `TerrainData` روی دیسک، ثبت `ChadormaluSolarPlant.unity` در `EditorBuildSettings.asset` (با حذف GUID جعلی قدیمی)، اصلاح خطای YAML فیلد `m_GameObject` در `ChadormaluPoc.unity` بدون جعل GUID و مهار تزریق خودکار `PocBootstrap`",
+            "تغییر `BuildAndroidExport.cs` برای خروجی‌گرفتن از صحنه واقعی `ChadormaluSolarPlant.unity` با اعتبارسنجی سخت‌گیرانه اسکریپت‌ها/کامپوننت‌ها/TerrainData و اتصال تمام دستورات `AndroidBridgeReceiver` در `SolarPlantGameplayBootstrap.cs`",
+            "ارتقای `UnityRuntimeBridge.kt` برای پشتیبانی همزمان از `UnityPlayerForActivityOrService` (Unity 6) و `getFrameLayout()`/`getView()` به همراه گزارش صادقانه بلوکرهای باقی‌مانده در `PHASE8_UNITY_AUDIT_REPORT_v77.md`",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 76,
         versionLabel = "76.0",

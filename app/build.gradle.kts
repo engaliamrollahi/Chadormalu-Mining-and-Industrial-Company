@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.chadormalu.kmpqxz"
     minSdk = 24
     targetSdk = 36
-    versionCode = 76
-    versionName = "76.0"
+    versionCode = 77
+    versionName = "77.0"
 
     ndk {
       abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")

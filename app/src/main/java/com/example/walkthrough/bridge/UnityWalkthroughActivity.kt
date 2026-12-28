@@ -349,9 +349,9 @@ private fun UnityUnavailableDiagnosticScreen(
             Text(
               text =
                 "1) نصب Unity 6 LTS (6000.0.45f1) با Android Build Support، NDK و CMake\n" +
-                  "2) باز کردن پوشه unity_project/ و اجرای Build PoC Scene Objects\n" +
-                  "3) خروجی گرفتن از unityLibrary با دستور Export Android unityLibrary\n" +
-                  "4) اتصال :unityLibrary در settings.gradle.kts و app/build.gradle.kts",
+                  "2) باز کردن unity_project/ تا com.unity.cloud.gltfast (6.14.1) بازیابی و 10 مدل GLB وارد شوند\n" +
+                  "3) اجرای Chadormalu → 1. Assemble Production Solar Plant Scene (Strict) برای ساخت ChadormaluSolarPlant.unity\n" +
+                  "4) اجرای Export Android unityLibrary و اتصال :unityLibrary در settings.gradle.kts و app/build.gradle.kts",
               style = MaterialTheme.typography.bodySmall,
               color = Color(0xFFCBD5E1),
               lineHeight = 20.sp,

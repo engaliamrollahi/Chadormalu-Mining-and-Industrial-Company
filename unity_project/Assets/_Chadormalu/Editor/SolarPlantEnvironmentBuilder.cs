@@ -1,4 +1,6 @@
 #if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
 using System.IO;
 using Chadormalu.Bridge;
 using Chadormalu.Environment;
@@ -14,23 +16,63 @@ using UnityEngine;
 namespace Chadormalu.Editor
 {
     /// <summary>
-    /// Editor utility that creates reusable prefabs from imported GLB models (if available via glTFast),
-    /// loads the generated PBR textures, assembles the modular solar plant test scene, and reports
-    /// missing imports or proxy placeholders honestly to the Console.
+    /// Reproducible, idempotent Editor utility that converts imported GLB models (via glTFast 6.14.1+)
+    /// into reusable prefabs, verifies all 18 PBR texture maps, persists TerrainData to disk,
+    /// wires all gameplay/bridge/quality/benchmark components into ChadormaluSolarPlant.unity,
+    /// registers it in EditorBuildSettings, and validates zero missing scripts.
     /// </summary>
     public static class SolarPlantEnvironmentBuilder
     {
-        private const string ModelsDir = "Assets/_Chadormalu/Art/Models";
-        private const string TexturesDir = "Assets/_Chadormalu/Art/Textures";
-        private const string PrefabsDir = "Assets/_Chadormalu/Prefabs";
-        private const string ConfigPath = "Assets/_Chadormalu/Art/SolarPlantLayoutConfig.asset";
-        private const string ScenePath = "Assets/_Chadormalu/Scenes/ChadormaluSolarPlant.unity";
+        public const string ModelsDir = "Assets/_Chadormalu/Art/Models";
+        public const string TexturesDir = "Assets/_Chadormalu/Art/Textures";
+        public const string PrefabsDir = "Assets/_Chadormalu/Prefabs";
+        public const string GeneratedDir = "Assets/_Chadormalu/Art/Generated";
+        public const string TerrainDataPath = "Assets/_Chadormalu/Art/Generated/DesertGravelTerrain.asset";
+        public const string ConfigPath = "Assets/_Chadormalu/Art/SolarPlantLayoutConfig.asset";
+        public const string ProductionScenePath = "Assets/_Chadormalu/Scenes/ChadormaluSolarPlant.unity";
 
-        [MenuItem("Chadormalu/Assemble Solar Plant Test Scene")]
-        public static void AssembleTestScene()
+        private static readonly string[] RequiredTextureFiles =
+        {
+            "tex_asphalt_road_albedo.png", "tex_asphalt_road_normal.png", "tex_asphalt_road_mr.png",
+            "tex_concrete_pad_albedo.png", "tex_concrete_pad_normal.png", "tex_concrete_pad_mr.png",
+            "tex_desert_gravel_albedo.png", "tex_desert_gravel_normal.png", "tex_desert_gravel_mr.png",
+            "tex_galvanized_steel_albedo.png", "tex_galvanized_steel_normal.png", "tex_galvanized_steel_mr.png",
+            "tex_solar_pv_albedo.png", "tex_solar_pv_normal.png", "tex_solar_pv_mr.png",
+            "tex_steel_cladding_albedo.png", "tex_steel_cladding_normal.png", "tex_steel_cladding_mr.png"
+        };
+
+        [MenuItem("Chadormalu/1. Assemble Production Solar Plant Scene (Strict)")]
+        public static void AssembleProductionScene()
+        {
+            AssembleSceneInternal(allowFallbackGeometry: false, forceRebuildPrefabs: true);
+        }
+
+        [MenuItem("Chadormalu/2. Assemble Dev Fallback Scene (Allow Primitives)")]
+        public static void AssembleDevFallbackScene()
+        {
+            AssembleSceneInternal(allowFallbackGeometry: true, forceRebuildPrefabs: false);
+        }
+
+        // Preserved alias for batchmode scripts referencing the previous method name.
+        public static void AssembleTestScene() => AssembleProductionScene();
+
+        public static void AssembleSceneInternal(bool allowFallbackGeometry, bool forceRebuildPrefabs)
         {
             Directory.CreateDirectory(PrefabsDir);
+            Directory.CreateDirectory(GeneratedDir);
+            Directory.CreateDirectory(Path.GetDirectoryName(ProductionScenePath) ?? "Assets/_Chadormalu/Scenes");
             AssetDatabase.Refresh();
+
+            var missingTextures = ValidateAllPbrTextures();
+            if (missingTextures.Count > 0 && !allowFallbackGeometry)
+            {
+                throw new InvalidOperationException(
+                    "[Chadormalu SolarPlant] Missing imported PBR textures: " + string.Join(", ", missingTextures));
+            }
+            if (missingTextures.Count > 0)
+            {
+                Debug.LogWarning("[Chadormalu SolarPlant] Missing PBR textures (dev fallback mode): " + string.Join(", ", missingTextures));
+            }
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -41,9 +83,18 @@ namespace Chadormalu.Editor
                 AssetDatabase.CreateAsset(config, ConfigPath);
             }
 
+            var terrainData = AssetDatabase.LoadAssetAtPath<TerrainData>(TerrainDataPath);
+            if (terrainData == null)
+            {
+                terrainData = new TerrainData();
+                AssetDatabase.CreateAsset(terrainData, TerrainDataPath);
+            }
+
             var assemblerGo = new GameObject("SolarPlantAssembler");
             var assembler = assemblerGo.AddComponent<SolarPlantAssembler>();
             assembler.config = config;
+            assembler.allowFallbackGeometry = allowFallbackGeometry;
+            assembler.terrainDataAsset = terrainData;
 
             assembler.solarPvAlbedo = LoadTex("tex_solar_pv_albedo.png");
             assembler.solarPvNormal = LoadTex("tex_solar_pv_normal.png");
@@ -58,20 +109,30 @@ namespace Chadormalu.Editor
             assembler.galvanizedSteelAlbedo = LoadTex("tex_galvanized_steel_albedo.png");
             assembler.galvanizedSteelNormal = LoadTex("tex_galvanized_steel_normal.png");
 
-            assembler.pvTableLod0Prefab = EnsurePrefab("pv_tracker_table_lod0.glb", "PV_TrackerTable_LOD0");
-            assembler.pvTableLod1Prefab = EnsurePrefab("pv_tracker_table_lod1.glb", "PV_TrackerTable_LOD1");
-            assembler.inverterStationPrefab = EnsurePrefab("inverter_station_lod0.glb", "InverterStation_LOD0");
-            assembler.padTransformerPrefab = EnsurePrefab("pad_transformer_lod0.glb", "PadTransformer_LOD0");
-            assembler.electricalCabinetPrefab = EnsurePrefab("electrical_cabinet_lod0.glb", "ElectricalCabinet_LOD0");
-            assembler.controlBuildingPrefab = EnsurePrefab("control_building_lod0.glb", "ControlBuilding_LOD0");
-            assembler.fenceSegmentPrefab = EnsurePrefab("perimeter_fence_segment_lod0.glb", "PerimeterFence_LOD0");
-            assembler.roadCableTrenchPrefab = EnsurePrefab("service_road_cable_trench_lod0.glb", "ServiceRoadCableTrench_LOD0");
-            assembler.serviceVehicleProxyPrefab = EnsurePrefab("service_vehicle_proxy_lod0.glb", "ServiceVehicle_STATIC_PROXY");
-            assembler.hseEngineerProxyPrefab = EnsurePrefab("hse_engineer_proxy_lod0.glb", "HseEngineer_STATIC_PROXY");
+            var missingGlbs = new List<string>();
+            assembler.pvTableLod0Prefab = EnsurePrefab("pv_tracker_table_lod0.glb", "PV_TrackerTable_LOD0", forceRebuildPrefabs, missingGlbs);
+            assembler.pvTableLod1Prefab = EnsurePrefab("pv_tracker_table_lod1.glb", "PV_TrackerTable_LOD1", forceRebuildPrefabs, missingGlbs);
+            assembler.inverterStationPrefab = EnsurePrefab("inverter_station_lod0.glb", "InverterStation_LOD0", forceRebuildPrefabs, missingGlbs);
+            assembler.padTransformerPrefab = EnsurePrefab("pad_transformer_lod0.glb", "PadTransformer_LOD0", forceRebuildPrefabs, missingGlbs);
+            assembler.electricalCabinetPrefab = EnsurePrefab("electrical_cabinet_lod0.glb", "ElectricalCabinet_LOD0", forceRebuildPrefabs, missingGlbs);
+            assembler.controlBuildingPrefab = EnsurePrefab("control_building_lod0.glb", "ControlBuilding_LOD0", forceRebuildPrefabs, missingGlbs);
+            assembler.fenceSegmentPrefab = EnsurePrefab("perimeter_fence_segment_lod0.glb", "PerimeterFence_LOD0", forceRebuildPrefabs, missingGlbs);
+            assembler.roadCableTrenchPrefab = EnsurePrefab("service_road_cable_trench_lod0.glb", "ServiceRoadCableTrench_LOD0", forceRebuildPrefabs, missingGlbs);
+            assembler.serviceVehicleProxyPrefab = EnsurePrefab("service_vehicle_proxy_lod0.glb", "ServiceVehicle_STATIC_PROXY", forceRebuildPrefabs, missingGlbs);
+            assembler.hseEngineerProxyPrefab = EnsurePrefab("hse_engineer_proxy_lod0.glb", "HseEngineer_STATIC_PROXY", forceRebuildPrefabs, missingGlbs);
+
+            if (missingGlbs.Count > 0 && !allowFallbackGeometry)
+            {
+                throw new InvalidOperationException(
+                    "[Chadormalu SolarPlant] GLB asset import failed — refusing silent fallback. Missing Unity-imported GameObjects: " +
+                    string.Join(", ", missingGlbs) +
+                    ". Verify com.unity.cloud.gltfast (6.14.1) is restored in Unity Package Manager and re-import Art/Models/.");
+            }
 
             assembler.Assemble(forceRebuild: true);
+            EditorUtility.SetDirty(terrainData);
 
-            // Add third-person follow camera & gameplay coordinator rig
+            // Third-person follow camera (tuned near/far ratio to protect mobile depth buffer)
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>();
@@ -91,25 +152,6 @@ namespace Chadormalu.Editor
             var panelUi = systemsGo.AddComponent<InteractionPanelUI>();
             var bootstrap = systemsGo.AddComponent<SolarPlantGameplayBootstrap>();
 
-            var playerGo = GameObject.Find("HseEngineer_STATIC_PROXY");
-            var vehicleGo = GameObject.Find("ServiceVehicle_STATIC_PROXY");
-            bootstrap.touchInput = touchInput;
-            bootstrap.cameraController = camCtrl;
-            bootstrap.scanner = scanner;
-            bootstrap.panelUi = panelUi;
-            bootstrap.bridgeReceiver = bridgeReceiver;
-            if (playerGo != null)
-            {
-                bootstrap.playerMotor = playerGo.GetComponent<PlayerMotor>();
-                bootstrap.animDriver = playerGo.GetComponent<CharacterAnimationDriver>();
-            }
-            if (vehicleGo != null)
-            {
-                bootstrap.serviceVehicle = vehicleGo.GetComponent<ServiceVehicleController>();
-            }
-            panelUi.touchInput = touchInput;
-            panelUi.scanner = scanner;
-
             var qualityApplier = systemsGo.AddComponent<QualityTierApplier>();
             var visualCtrl = systemsGo.AddComponent<SolarPlantVisualQualityController>();
             visualCtrl.sunLight = assembler.SunLight;
@@ -118,7 +160,7 @@ namespace Chadormalu.Editor
             visualCtrl.desertDustParticles = assembler.DesertDustParticles;
             visualCtrl.mainCamera = cam;
             qualityApplier.ApplyTier(6, assembler.SunLight);
-            visualCtrl.ApplyVisualTier(6); // Balanced mobile default (Medium-High)
+            visualCtrl.ApplyVisualTier(6);
 
             var adaptiveGov = systemsGo.AddComponent<AdaptiveQualityGovernor>();
             adaptiveGov.qualityApplier = qualityApplier;
@@ -133,14 +175,59 @@ namespace Chadormalu.Editor
             benchRunner.visualQualityController = visualCtrl;
             benchRunner.bridgeReceiver = bridgeReceiver;
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            bootstrap.touchInput = touchInput;
+            bootstrap.cameraController = camCtrl;
+            bootstrap.scanner = scanner;
+            bootstrap.panelUi = panelUi;
+            bootstrap.bridgeReceiver = bridgeReceiver;
+            bootstrap.sunLight = assembler.SunLight;
+            bootstrap.qualityApplier = qualityApplier;
+            bootstrap.visualQualityController = visualCtrl;
+            bootstrap.adaptiveGovernor = adaptiveGov;
+            bootstrap.benchmarkRunner = benchRunner;
+
+            if (assembler.HseEngineerGo != null)
+            {
+                bootstrap.playerMotor = assembler.HseEngineerGo.GetComponent<PlayerMotor>();
+                bootstrap.animDriver = assembler.HseEngineerGo.GetComponent<CharacterAnimationDriver>();
+            }
+            if (assembler.ServiceVehicleGo != null)
+            {
+                bootstrap.serviceVehicle = assembler.ServiceVehicleGo.GetComponent<ServiceVehicleController>();
+            }
+
+            panelUi.touchInput = touchInput;
+            panelUi.scanner = scanner;
+
+            EditorSceneManager.SaveScene(scene, ProductionScenePath);
+            RegisterProductionSceneInBuildSettings();
             AssetDatabase.SaveAssets();
+
+            int missingScripts = CountMissingScriptsInActiveScene();
+            if (missingScripts > 0)
+            {
+                throw new InvalidOperationException($"[Chadormalu SolarPlant] Saved scene contains {missingScripts} missing MonoBehaviour script reference(s).");
+            }
 
             foreach (string note in assembler.Diagnostics)
             {
                 Debug.LogWarning("[Chadormalu SolarPlant] " + note);
             }
-            Debug.Log("[Chadormalu SolarPlant] Saved scene to " + ScenePath + ". Note: Install com.unity.cloud.gltfast to import .glb models as prefabs.");
+            Debug.Log($"[Chadormalu SolarPlant] Saved & validated '{ProductionScenePath}' (allowFallbackGeometry={allowFallbackGeometry}, missingScripts=0).");
+        }
+
+        private static List<string> ValidateAllPbrTextures()
+        {
+            var missing = new List<string>();
+            foreach (string file in RequiredTextureFiles)
+            {
+                string path = $"{TexturesDir}/{file}";
+                if (AssetDatabase.LoadAssetAtPath<Texture2D>(path) == null)
+                {
+                    missing.Add(path);
+                }
+            }
+            return missing;
         }
 
         private static Texture2D LoadTex(string filename)
@@ -148,24 +235,52 @@ namespace Chadormalu.Editor
             return AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesDir}/{filename}");
         }
 
-        private static GameObject EnsurePrefab(string glbFile, string prefabName)
+        private static GameObject EnsurePrefab(string glbFile, string prefabName, bool forceRebuild, List<string> missingGlbs)
         {
-            string prefabPath = $"{PrefabsDir}/{prefabName}.prefab";
-            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            if (existing != null) return existing;
-
             string glbPath = $"{ModelsDir}/{glbFile}";
+            string prefabPath = $"{PrefabsDir}/{prefabName}.prefab";
+
             var imported = AssetDatabase.LoadAssetAtPath<GameObject>(glbPath);
             if (imported == null)
             {
-                Debug.LogWarning($"[Chadormalu SolarPlant] '{glbPath}' is not imported as a Unity GameObject yet (install com.unity.cloud.gltfast). Using URP fallback for {prefabName}.");
+                missingGlbs.Add(glbPath);
                 return null;
+            }
+
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            bool sourceNewer = false;
+            if (existing != null && !forceRebuild && File.Exists(glbPath) && File.Exists(prefabPath))
+            {
+                sourceNewer = File.GetLastWriteTimeUtc(glbPath) > File.GetLastWriteTimeUtc(prefabPath);
+            }
+
+            if (existing != null && !forceRebuild && !sourceNewer)
+            {
+                return existing;
             }
 
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(imported);
             var saved = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
-            Object.DestroyImmediate(instance);
+            UnityEngine.Object.DestroyImmediate(instance);
             return saved;
+        }
+
+        public static void RegisterProductionSceneInBuildSettings()
+        {
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(ProductionScenePath, true)
+            };
+        }
+
+        public static int CountMissingScriptsInActiveScene()
+        {
+            int count = 0;
+            foreach (var go in UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                count += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
+            }
+            return count;
         }
     }
 }

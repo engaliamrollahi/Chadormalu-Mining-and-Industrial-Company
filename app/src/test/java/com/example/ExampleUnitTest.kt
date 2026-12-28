@@ -340,7 +340,11 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion76Through69() {
+  fun changelogRepository_containsVersion77Through69() {
+    val v77 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 77 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 77", v77)
+    assertEquals("77.0", v77!!.versionLabel)
+    assertTrue(v77.highlightsFa.isNotEmpty())
     val v76 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 76 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 76", v76)
     assertEquals("76.0", v76!!.versionLabel)

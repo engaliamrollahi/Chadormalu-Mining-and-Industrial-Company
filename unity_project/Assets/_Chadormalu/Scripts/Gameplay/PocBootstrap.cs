@@ -25,6 +25,10 @@ namespace Chadormalu.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureBootstrapExists()
         {
+            // Never auto-inject the legacy minimal PoC scene when the production solar plant scene is loaded.
+            if (FindFirstObjectByType<SolarPlantGameplayBootstrap>() != null) return;
+            var activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (activeScene.name.Contains("SolarPlant")) return;
             if (FindFirstObjectByType<PocBootstrap>() != null) return;
             var go = GameObject.Find(BridgeProtocol.BridgeGameObjectName) ?? new GameObject(BridgeProtocol.BridgeGameObjectName);
             if (go.GetComponent<AndroidBridgeReceiver>() == null) go.AddComponent<AndroidBridgeReceiver>();

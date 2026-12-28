@@ -39,10 +39,11 @@
 | `tex_steel_cladding` | `_albedo.png`, `_normal.png`, `_mr.png` | Secondary: max 512, `ASTC_6x6`, aniso 2 |
 | `tex_galvanized_steel` | `_albedo.png`, `_normal.png`, `_mr.png` | Secondary: max 256, `ASTC_6x6`, aniso 2 |
 
-## Unity Import Requirements
-1. Install **`com.unity.cloud.gltfast`** in Unity Package Manager (not pre-pinned in `Packages/manifest.json` because Package Manager resolution cannot run in this cloud container).
-2. Open **Chadormalu → Assemble Solar Plant Test Scene** (`SolarPlantEnvironmentBuilder.cs`) to convert imported `.glb` assets into reusable prefabs under `Assets/_Chadormalu/Prefabs/` and generate `Assets/_Chadormalu/Scenes/ChadormaluSolarPlant.unity`.
-3. If `.glb` models have not yet been imported via `glTFast`, `SolarPlantAssembler.cs` gracefully instantiates textured URP fallback primitives and logs warnings.
+## Unity Import Requirements (Updated Phase 8 / v77.0)
+1. **`com.unity.cloud.gltfast`: `"6.14.1"`** is now pinned in `unity_project/Packages/manifest.json` (verified compatible with Unity `2021.3.46f1+`, including Unity `6000.0.45f1`). Package Manager resolution has **not** yet been run in this cloud container because Unity Editor is absent.
+2. Open **Chadormalu → 1. Assemble Production Solar Plant Scene (Strict)** (`SolarPlantEnvironmentBuilder.cs`) to convert all 10 imported `.glb` assets into prefabs under `Assets/_Chadormalu/Prefabs/`, validate all 18 PBR textures, persist `DesertGravelTerrain.asset`, and generate/register `Assets/_Chadormalu/Scenes/ChadormaluSolarPlant.unity`.
+3. **No silent fallback in production:** `SolarPlantAssembler.allowFallbackGeometry` defaults to `false` and throws an error listing any missing GLB/texture import. Use **Chadormalu → 2. Assemble Dev Fallback Scene (Allow Primitives)** only for explicit developer previewing.
+4. **Legacy scene note:** `Assets/_Chadormalu/Scenes/ChadormaluPoc.unity` is a deprecated pre-import skeleton containing zeroed `MonoBehaviour` script GUIDs (`0000...`). Do **not** export it; `BuildAndroidExport.cs` strictly targets `ChadormaluSolarPlant.unity`.
 
 ## Honest Limitations, Missing Assets & Visual Shortcomings
 - **Not surveyed:** `SolarPlantLayoutConfig` and all equipment dimensions use representative industrial starter parameters (`REPRESENTATIVE_LAYOUT_NOT_SURVEYED`), not official Chadormalu CAD drawings or GIS site plans.

@@ -43,10 +43,20 @@ namespace Chadormalu.Environment
         public Texture2D galvanizedSteelAlbedo;
         public Texture2D galvanizedSteelNormal;
 
+        [Header("Asset Policy (Strict Production Mode by Default)")]
+        [Tooltip("When false, missing GLB/prefab assets throw an error instead of silently substituting primitive cubes.")]
+        public bool allowFallbackGeometry = false;
+
+        [Header("Optional Persistent TerrainData Asset (saved to disk by SolarPlantEnvironmentBuilder)")]
+        public TerrainData terrainDataAsset;
+
         public Light SunLight { get; private set; }
         public ReflectionProbe YardReflectionProbe { get; private set; }
         public Volume PostProcessVolume { get; private set; }
         public ParticleSystem DesertDustParticles { get; private set; }
+        public TerrainData GeneratedTerrainData { get; private set; }
+        public GameObject ServiceVehicleGo { get; private set; }
+        public GameObject HseEngineerGo { get; private set; }
 
         public readonly List<string> Diagnostics = new List<string>();
 
@@ -62,9 +72,42 @@ namespace Chadormalu.Environment
         private Material _matHiVisOrange;
         private Material _matRubber;
 
+        public List<string> GetMissingRequiredPrefabs()
+        {
+            var missing = new List<string>();
+            if (pvTableLod0Prefab == null) missing.Add("pv_tracker_table_lod0.glb (pvTableLod0Prefab)");
+            if (pvTableLod1Prefab == null) missing.Add("pv_tracker_table_lod1.glb (pvTableLod1Prefab)");
+            if (inverterStationPrefab == null) missing.Add("inverter_station_lod0.glb (inverterStationPrefab)");
+            if (padTransformerPrefab == null) missing.Add("pad_transformer_lod0.glb (padTransformerPrefab)");
+            if (electricalCabinetPrefab == null) missing.Add("electrical_cabinet_lod0.glb (electricalCabinetPrefab)");
+            if (controlBuildingPrefab == null) missing.Add("control_building_lod0.glb (controlBuildingPrefab)");
+            if (fenceSegmentPrefab == null) missing.Add("perimeter_fence_segment_lod0.glb (fenceSegmentPrefab)");
+            if (roadCableTrenchPrefab == null) missing.Add("service_road_cable_trench_lod0.glb (roadCableTrenchPrefab)");
+            if (serviceVehicleProxyPrefab == null) missing.Add("service_vehicle_proxy_lod0.glb (serviceVehicleProxyPrefab)");
+            if (hseEngineerProxyPrefab == null) missing.Add("hse_engineer_proxy_lod0.glb (hseEngineerProxyPrefab)");
+            return missing;
+        }
+
         public GameObject Assemble(bool forceRebuild = false)
         {
             Diagnostics.Clear();
+            ServiceVehicleGo = null;
+            HseEngineerGo = null;
+
+            List<string> missingPrefabs = GetMissingRequiredPrefabs();
+            if (missingPrefabs.Count > 0)
+            {
+                string summary = "Missing imported GLB prefabs: " + string.Join(", ", missingPrefabs);
+                Diagnostics.Add(summary);
+                if (!allowFallbackGeometry)
+                {
+                    throw new System.InvalidOperationException(
+                        "[Chadormalu SolarPlant] Strict asset validation failed — refusing to silently substitute placeholder geometry. " +
+                        summary + ". Install com.unity.cloud.gltfast 6.14.1 and re-import Assets/_Chadormalu/Art/Models/.");
+                }
+                Diagnostics.Add("WARNING: allowFallbackGeometry=true — generating explicit dev-only fallback primitives.");
+            }
+
             if (config == null)
             {
                 config = ScriptableObject.CreateInstance<SolarPlantLayoutConfig>();
@@ -131,11 +174,10 @@ namespace Chadormalu.Environment
         {
             const int res = 65;
             float size = config.terrainSize;
-            var td = new TerrainData
-            {
-                heightmapResolution = res,
-                size = new Vector3(size, config.terrainHeight, size)
-            };
+            TerrainData td = terrainDataAsset != null ? terrainDataAsset : new TerrainData();
+            td.heightmapResolution = res;
+            td.size = new Vector3(size, config.terrainHeight, size);
+            GeneratedTerrainData = td;
 
             float[,] h = new float[res, res];
             for (int z = 0; z < res; z++)
@@ -501,6 +543,7 @@ namespace Chadormalu.Environment
                 CreateBox(vehicle.transform, "WheelsRear", new Vector3(0f, 0.36f, -1.4f), new Vector3(1.92f, 0.72f, 0.72f), _matRubber);
             }
             vehicle.name = "ServiceVehicle_STATIC_PROXY";
+            ServiceVehicleGo = vehicle;
             var vCol = EnsureBoxCollider(vehicle, new Vector3(0f, 0.95f, 0f), new Vector3(2.0f, 1.85f, 4.9f));
             vCol.isTrigger = false;
             var vehicleCtrl = vehicle.AddComponent<ServiceVehicleController>();
@@ -521,6 +564,7 @@ namespace Chadormalu.Environment
                 CreateBox(engineer.transform, "Helmet", new Vector3(0f, 1.68f, 0f), new Vector3(0.28f, 0.16f, 0.30f), _matSafetyYellow);
             }
             engineer.name = "HseEngineer_STATIC_PROXY";
+            HseEngineerGo = engineer;
             var cc = engineer.GetComponent<CharacterController>() ?? engineer.AddComponent<CharacterController>();
             cc.height = 1.78f;
             cc.radius = 0.32f;

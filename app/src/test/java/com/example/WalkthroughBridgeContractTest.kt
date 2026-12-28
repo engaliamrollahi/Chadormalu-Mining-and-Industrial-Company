@@ -234,4 +234,25 @@ class WalkthroughBridgeContractTest {
     assertEquals("UNAVAILABLE", evt.gpuTimingSource)
     assertEquals(-1f, evt.gpuFrameMs, 0.01f)
   }
+
+  @Test
+  fun unity6PlayerResolution_prefersUnity6ClassAndFallsBackToLegacy() {
+    val bothPresent =
+      UnityRuntimeBridge.checkAvailability(
+        supportedAbis = listOf("arm64-v8a"),
+        classPresenceCheck = { cls ->
+          cls == UnityRuntimeBridge.UNITY_6_PLAYER_CLASS || cls == UnityRuntimeBridge.LEGACY_UNITY_PLAYER_CLASS
+        },
+      )
+    assertEquals(UnityAvailabilityStatus.AVAILABLE, bothPresent.status)
+    assertEquals(UnityRuntimeBridge.UNITY_6_PLAYER_CLASS, bothPresent.detectedPlayerClass)
+
+    val legacyOnly =
+      UnityRuntimeBridge.checkAvailability(
+        supportedAbis = listOf("arm64-v8a"),
+        classPresenceCheck = { cls -> cls == UnityRuntimeBridge.LEGACY_UNITY_PLAYER_CLASS },
+      )
+    assertEquals(UnityAvailabilityStatus.AVAILABLE, legacyOnly.status)
+    assertEquals(UnityRuntimeBridge.LEGACY_UNITY_PLAYER_CLASS, legacyOnly.detectedPlayerClass)
+  }
 }
