@@ -35,22 +35,63 @@ internal enum class GlMatTex {
 
 internal class Gl3dTextureAtlas {
   private val texIds = IntArray(GlMatTex.entries.size)
+  private var loadedMaxSize = 0
+  private var anisotropySupported = false
+  private var maxHwAnisotropy = 1f
+  var activeAnisotropy: Float = 1f
+    private set
 
-  fun loadAll() {
+  fun loadAll(maxSize: Int = 512, requestedAnisotropy: Float = 4f) {
+    val clampedSize = maxSize.coerceIn(128, 512)
+    val exts = GLES20.glGetString(GLES20.GL_EXTENSIONS).orEmpty()
+    anisotropySupported = exts.contains("GL_EXT_texture_filter_anisotropic", ignoreCase = true)
+    maxHwAnisotropy =
+      if (anisotropySupported) {
+        val out = FloatArray(1)
+        GLES20.glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, out, 0)
+        out[0].coerceIn(1f, 16f)
+      } else {
+        1f
+      }
+    activeAnisotropy = if (anisotropySupported) requestedAnisotropy.coerceIn(1f, maxHwAnisotropy) else 1f
+
+    if (loadedMaxSize == clampedSize && texIds.all { it != 0 }) {
+      updateAnisotropy(requestedAnisotropy)
+      return
+    }
+    dispose()
     GlMatTex.entries.forEachIndexed { idx, mat ->
-      val bmp = generateTexture(mat)
-      texIds[idx] = uploadMipmappedTexture(bmp, clampEdge = (mat == GlMatTex.SHADOW_SOFT))
+      val bmp = generateTexture(mat, clampedSize)
+      texIds[idx] = uploadMipmappedTexture(bmp, clampEdge = (mat == GlMatTex.SHADOW_SOFT), aniso = activeAnisotropy)
       bmp.recycle()
+    }
+    loadedMaxSize = clampedSize
+  }
+
+  fun updateAnisotropy(requestedAnisotropy: Float) {
+    if (!anisotropySupported) {
+      activeAnisotropy = 1f
+      return
+    }
+    activeAnisotropy = requestedAnisotropy.coerceIn(1f, maxHwAnisotropy)
+    for (id in texIds) {
+      if (id == 0) continue
+      GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id)
+      GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, activeAnisotropy)
     }
   }
 
   fun idOf(mat: GlMatTex): Int = texIds[mat.ordinal]
 
   fun dispose() {
-    GLES20.glDeleteTextures(texIds.size, texIds, 0)
+    if (texIds.any { it != 0 }) {
+      GLES20.glDeleteTextures(texIds.size, texIds, 0)
+      texIds.fill(0)
+    }
+    loadedMaxSize = 0
   }
 
-  private fun uploadMipmappedTexture(bmp: Bitmap, clampEdge: Boolean): Int {
+  private fun uploadMipmappedTexture(bmp: Bitmap, clampEdge: Boolean, aniso: Float): Int {
     val ids = IntArray(1)
     GLES20.glGenTextures(1, ids, 0)
     val id = ids[0]
@@ -60,29 +101,40 @@ internal class Gl3dTextureAtlas {
     GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap)
     GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR)
     GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+    if (anisotropySupported && aniso > 1f) {
+      GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso)
+    }
     GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
     GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
     return id
   }
 
-  private fun generateTexture(mat: GlMatTex): Bitmap {
+  private fun scaled(base: Int, maxSize: Int): Int =
+    base.coerceAtMost(maxSize).coerceAtLeast(64)
+
+  private fun generateTexture(mat: GlMatTex, maxSize: Int): Bitmap {
     return when (mat) {
-      GlMatTex.DESERT -> makeDesertTexture(512)
-      GlMatTex.ASPHALT -> makeAsphaltTexture(512)
-      GlMatTex.CONCRETE -> makeConcreteTexture(512)
-      GlMatTex.METAL_ROOF -> makeCorrugatedMetalTexture(512)
-      GlMatTex.BUILDING_WALL -> makeBuildingWallTexture(512)
-      GlMatTex.GLASS_OFFICE -> makeGlassOfficeTexture(512)
-      GlMatTex.SOLAR_PV -> makeSolarPvTexture(512)
-      GlMatTex.STACK_STRIPED -> makeStackStripedTexture(512)
-      GlMatTex.TANK_WHITE -> makeTankWhiteTexture(512)
-      GlMatTex.WATER_POND -> makeWaterTexture(512)
-      GlMatTex.CANOPY_BLUE -> makeCanopyBlueTexture(256)
-      GlMatTex.FOLIAGE -> makeFoliageTexture(256)
-      GlMatTex.STEEL_DARK -> makeSteelDarkTexture(256)
-      GlMatTex.SHADOW_SOFT -> makeSoftShadowTexture(128)
+      GlMatTex.DESERT -> makeDesertTexture(scaled(512, maxSize))
+      GlMatTex.ASPHALT -> makeAsphaltTexture(scaled(512, maxSize))
+      GlMatTex.CONCRETE -> makeConcreteTexture(scaled(512, maxSize))
+      GlMatTex.METAL_ROOF -> makeCorrugatedMetalTexture(scaled(512, maxSize))
+      GlMatTex.BUILDING_WALL -> makeBuildingWallTexture(scaled(512, maxSize))
+      GlMatTex.GLASS_OFFICE -> makeGlassOfficeTexture(scaled(512, maxSize))
+      GlMatTex.SOLAR_PV -> makeSolarPvTexture(scaled(512, maxSize))
+      GlMatTex.STACK_STRIPED -> makeStackStripedTexture(scaled(512, maxSize))
+      GlMatTex.TANK_WHITE -> makeTankWhiteTexture(scaled(512, maxSize))
+      GlMatTex.WATER_POND -> makeWaterTexture(scaled(512, maxSize))
+      GlMatTex.CANOPY_BLUE -> makeCanopyBlueTexture(scaled(256, maxSize))
+      GlMatTex.FOLIAGE -> makeFoliageTexture(scaled(256, maxSize))
+      GlMatTex.STEEL_DARK -> makeSteelDarkTexture(scaled(256, maxSize))
+      GlMatTex.SHADOW_SOFT -> makeSoftShadowTexture(scaled(128, maxSize))
       GlMatTex.SOLID_WHITE -> Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
     }
+  }
+
+  companion object {
+    private const val GL_TEXTURE_MAX_ANISOTROPY_EXT = 0x84FE
+    private const val GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT = 0x84FF
   }
 
   private fun makeDesertTexture(sz: Int): Bitmap {
@@ -121,21 +173,47 @@ internal class Gl3dTextureAtlas {
 
   private fun makeAsphaltTexture(sz: Int): Bitmap {
     val bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
+    val c = Canvas(bmp)
     val pixels = IntArray(sz * sz)
     val rng = Random(107)
     for (y in 0 until sz) {
+      val ny = y.toFloat() / sz
       for (x in 0 until sz) {
         val nx = x.toFloat() / sz
-        // Subtle twin tire polish tracks
+        // Tire polish bands + weathered shoulder dust
         val trackL = abs(nx - 0.30f)
         val trackR = abs(nx - 0.70f)
-        val polish = ((0.14f - trackL).coerceAtLeast(0f) + (0.14f - trackR).coerceAtLeast(0f)) * 45f
-        val aggregate = (rng.nextFloat() - 0.5f) * 28f
-        val base = (54f + aggregate + polish).toInt().coerceIn(24, 118)
-        pixels[y * sz + x] = Color.rgb(base, base + 3, base + 9)
+        val polish = ((0.13f - trackL).coerceAtLeast(0f) + (0.13f - trackR).coerceAtLeast(0f)) * 42f
+        val edgeDust = ((abs(nx - 0.5f) - 0.36f).coerceAtLeast(0f) * 140f)
+        val patch = sin(nx * 18.85f) * cos(ny * 12.56f) * 5f
+        val aggregate = (rng.nextFloat() - 0.5f) * 32f
+        val base = (52f + aggregate + polish + patch).toInt().coerceIn(22, 118)
+        val r = (base + edgeDust * 0.65f).toInt().coerceIn(0, 255)
+        val g = (base + 3 + edgeDust * 0.45f).toInt().coerceIn(0, 255)
+        val b = (base + 9 + edgeDust * 0.22f).toInt().coerceIn(0, 255)
+        pixels[y * sz + x] = Color.rgb(r, g, b)
       }
     }
     bmp.setPixels(pixels, 0, sz, 0, 0, sz, sz)
+    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    // Subtle hairline tar-sealed cracks
+    p.color = Color.argb(68, 22, 24, 28)
+    p.strokeWidth = (sz / 256f).coerceAtLeast(1f)
+    for (k in 0 until 6) {
+      var cx = rng.nextFloat() * sz
+      var cy = rng.nextFloat() * sz
+      for (s in 0 until 5) {
+        val nx = cx + (rng.nextFloat() - 0.5f) * (sz * 0.14f)
+        val ny = cy + rng.nextFloat() * (sz * 0.12f)
+        c.drawLine(cx, cy, nx, ny, p)
+        cx = nx; cy = ny
+      }
+    }
+    // Crisp micro mineral flecks
+    for (i in 0 until (sz * 2)) {
+      p.color = if (rng.nextBoolean()) Color.argb(38, 180, 188, 198) else Color.argb(42, 20, 22, 26)
+      c.drawPoint(rng.nextFloat() * sz, rng.nextFloat() * sz, p)
+    }
     return bmp
   }
 
@@ -260,31 +338,48 @@ internal class Gl3dTextureAtlas {
     val bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
     val c = Canvas(bmp)
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    p.shader = LinearGradient(0f, 0f, sz.toFloat(), sz.toFloat(), Color.rgb(18, 52, 112), Color.rgb(10, 30, 72), Shader.TileMode.CLAMP)
+    p.shader = LinearGradient(0f, 0f, sz.toFloat(), sz.toFloat(), Color.rgb(16, 48, 108), Color.rgb(8, 24, 64), Shader.TileMode.CLAMP)
     c.drawRect(0f, 0f, sz.toFloat(), sz.toFloat(), p)
     p.shader = null
-    // Solar cell silicon bevels & silver busbars
+    // Monocrystalline silicon cells with subtle anti-reflective sheen + silver fingers & busbars
     val cellsX = 12
     val cellsY = 6
     val cw = sz.toFloat() / cellsX
     val ch = sz.toFloat() / cellsY
     for (y in 0 until cellsY) {
       for (x in 0 until cellsX) {
-        val shade = ((x * 7 + y * 13) % 15) - 7
-        p.color = Color.rgb((19 + shade).coerceIn(8, 48), (60 + shade * 2).coerceIn(24, 108), (132 + shade * 3).coerceIn(72, 190))
-        c.drawRect(x * cw + 2.5f, y * ch + 2.5f, (x + 1) * cw - 2.5f, (y + 1) * ch - 2.5f, p)
+        val shade = ((x * 7 + y * 13) % 17) - 8
+        p.color = Color.rgb(
+          (14 + shade).coerceIn(6, 42),
+          (50 + shade * 2).coerceIn(22, 98),
+          (124 + shade * 3).coerceIn(68, 188),
+        )
+        c.drawRect(x * cw + 2f, y * ch + 2f, (x + 1) * cw - 2f, (y + 1) * ch - 2f, p)
+        // Diagonal subtle glass reflection sheen
+        p.color = Color.argb(18, 186, 224, 255)
+        c.drawRect(x * cw + 3f, y * ch + 3f, x * cw + cw * 0.42f, (y + 1) * ch - 3f, p)
       }
     }
-    // Crisp silver gridlines
-    p.color = Color.rgb(198, 222, 248)
-    p.strokeWidth = 2.6f
+    // Fine horizontal collector fingers
+    p.color = Color.argb(95, 190, 214, 240)
+    p.strokeWidth = (sz / 512f).coerceAtLeast(0.75f)
+    for (y in 0 until cellsY) {
+      for (f in 1..3) {
+        val fy = y * ch + ch * (f / 4f)
+        c.drawLine(0f, fy, sz.toFloat(), fy, p)
+      }
+    }
+    // Crisp silver busbar gridlines
+    p.color = Color.rgb(208, 228, 250)
+    p.strokeWidth = (sz / 200f).coerceAtLeast(1.4f)
     for (i in 0..cellsX) c.drawLine(i * cw, 0f, i * cw, sz.toFloat(), p)
     for (i in 0..cellsY) c.drawLine(0f, i * ch, sz.toFloat(), i * ch, p)
-    // Bright outer aluminum module frame
+    // Bright anodized aluminum module outer frame
     p.style = Paint.Style.STROKE
-    p.strokeWidth = 10f
-    p.color = Color.rgb(220, 232, 245)
-    c.drawRect(5f, 5f, sz - 5f, sz - 5f, p)
+    p.strokeWidth = (sz / 52f).coerceAtLeast(3f)
+    p.color = Color.rgb(226, 236, 246)
+    val pad = p.strokeWidth * 0.5f
+    c.drawRect(pad, pad, sz - pad, sz - pad, p)
     return bmp
   }
 

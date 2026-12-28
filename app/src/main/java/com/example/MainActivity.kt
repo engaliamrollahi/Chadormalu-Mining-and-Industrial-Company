@@ -59,6 +59,8 @@ import com.example.data.AnimationLevel
 import com.example.data.AppLanguage
 import com.example.data.FirebaseSyncRepository
 import com.example.data.ThemeMode
+import com.example.graphics.GraphicsBenchmarkClassifier
+import com.example.graphics.GraphicsBenchmarkOverlay
 import com.example.ui.components.GlobalMenuOverlay
 import com.example.ui.components.GlobalSearchOverlay
 import com.example.i18n.AppLocaleContext
@@ -178,12 +180,37 @@ class MainActivity : ComponentActivity() {
       var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
       var showExitConfirm by remember { mutableStateOf(false) }
       var activeCelebration by remember { mutableStateOf<UiCelebrationEvent?>(null) }
+      var showGraphicsBenchmark by rememberSaveable { mutableStateOf(false) }
+      var autoBenchmarkAttempted by rememberSaveable { mutableStateOf(false) }
 
       LaunchedEffect(appViewModel) {
         appViewModel.celebrations.collect { ev ->
           activeCelebration = ev
           val latest = appViewModel.uiState.value
           SoundMusicEngine.playSfx(SfxEventType.WIN, latest.selectedSfxPackIndex, latest.sfxEnabled, latest.sfxVolume)
+        }
+      }
+
+      LaunchedEffect(appViewModel) {
+        appViewModel.manualBenchmarkRequest.collect {
+          if (!showGraphicsBenchmark) {
+            showGraphicsBenchmark = true
+          }
+        }
+      }
+
+      LaunchedEffect(prefs.prefsLoaded, prefs.loginCompleted, prefs.benchmarkCompleted, prefs.benchmarkSchemaVersion) {
+        if (prefs.prefsLoaded && prefs.loginCompleted && !autoBenchmarkAttempted) {
+          val shouldRun =
+            GraphicsBenchmarkClassifier.shouldRunFirstLaunchBenchmark(
+              benchmarkCompleted = prefs.benchmarkCompleted,
+              savedSchemaVersion = prefs.benchmarkSchemaVersion,
+            )
+          autoBenchmarkAttempted = true
+          if (shouldRun && !showGraphicsBenchmark) {
+            delay(500L)
+            showGraphicsBenchmark = true
+          }
         }
       }
 
@@ -206,6 +233,7 @@ class MainActivity : ComponentActivity() {
           speedPreset = prefs.speedPreset,
           animationLevel = prefs.animationLevel,
           graphicsQuality = prefs.graphicsQuality,
+          graphicsQualityLevel = prefs.graphicsQualityLevel,
           batterySaver = prefs.batterySaver,
           hapticsEnabled = prefs.hapticsEnabled,
         ) {
@@ -427,7 +455,13 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable<AppRoute.LiveWalkthrough> {
-                      LiveWalkthroughScreen(onBack = { navController.popBackStack() })
+                      LiveWalkthroughScreen(
+                        onBack = { navController.popBackStack() },
+                        globalGraphicsLevel = prefs.graphicsQualityLevel,
+                        onSelectGlobalGraphicsLevel = { lvl ->
+                          appViewModel.setGraphicsQualityLevel(lvl, isManualOverride = true)
+                        },
+                      )
                     }
 
                     composable<AppRoute.Library> {
@@ -707,6 +741,32 @@ class MainActivity : ComponentActivity() {
               onDismiss = { activeCelebration = null },
             )
           }
+          }
+
+          if (showGraphicsBenchmark) {
+            GraphicsBenchmarkOverlay(
+              isEnglish = prefs.language == AppLanguage.ENGLISH,
+              onComplete = { result ->
+                showGraphicsBenchmark = false
+                appViewModel.saveBenchmarkResult(
+                  result = result,
+                  applyRecommendedIfNoOverride = true,
+                )
+                val msg =
+                  if (prefs.language == AppLanguage.ENGLISH) {
+                    "Recommended preset: ${result.recommendedLevel.titleEn} (${result.avgFps.toInt()} FPS)"
+                  } else {
+                    "پیشنهاد گرافیک: ${result.recommendedLevel.titleFa} (${result.avgFps.toInt()} FPS)"
+                  }
+                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+              },
+              onDismissCancelled = {
+                showGraphicsBenchmark = false
+                if (!prefs.benchmarkCompleted) {
+                  appViewModel.skipFirstLaunchBenchmark()
+                }
+              },
+            )
           }
 
           if (showExitConfirm) {

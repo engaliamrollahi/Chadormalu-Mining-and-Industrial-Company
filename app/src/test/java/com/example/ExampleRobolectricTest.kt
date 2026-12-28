@@ -1,8 +1,14 @@
 package com.example
 
 import android.content.Context
+import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.UserPreferencesRepository
+import com.example.graphics.GraphicsBenchmarkResult
+import com.example.graphics.GraphicsPresetCatalog
+import com.example.graphics.GraphicsQualityLevel
 import com.example.model.PdfLibraryAssetLoader
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +28,59 @@ class ExampleRobolectricTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
     assertEquals("شرکت معدنی و صنعتی چادرملو", appName)
+  }
+
+  @Test
+  fun `connected device local smartphone drawables resolve cleanly`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertNotNull(ContextCompat.getDrawable(context, R.drawable.img_connected_phone_1798443156746))
+    assertNotNull(ContextCompat.getDrawable(context, R.drawable.ic_connected_phone_vector))
+  }
+
+  @Test
+  fun `graphics preferences persist manual override and benchmark recommendation`() = runBlocking {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val repo = UserPreferencesRepository(context)
+
+    val autoResult = GraphicsBenchmarkResult(
+      schemaVersion = GraphicsPresetCatalog.BENCHMARK_SCHEMA_VERSION,
+      timestampMs = 1700000000000L,
+      durationMs = 950L,
+      sampleFrames = 54,
+      avgFps = 62.5f,
+      avgFrameMs = 16.0f,
+      p95FrameMs = 19.2f,
+      frameVarianceMs = 2.1f,
+      recommendedLevel = GraphicsQualityLevel.MEDIUM_HIGH,
+      thermalStatus = 0,
+      isLowRam = false,
+      glRenderer = "RobolectricGL",
+      glVersion = "OpenGL ES 3.0",
+      reasonFa = "تست بنچمارک",
+      reasonEn = "Test benchmark",
+    )
+
+    // First auto-apply applies recommendation when no manual override exists
+    repo.saveBenchmarkResult(autoResult, applyRecommendedIfNoOverride = true)
+    val afterAuto = repo.preferencesFlow.first()
+    assertTrue(afterAuto.benchmarkCompleted)
+    assertEquals(GraphicsQualityLevel.MEDIUM_HIGH, afterAuto.graphicsQualityLevel)
+    assertEquals(GraphicsQualityLevel.MEDIUM_HIGH, afterAuto.benchmarkRecommendedLevel)
+    assertFalse(afterAuto.graphicsManualOverride)
+
+    // User chooses manual override -> subsequent auto benchmark preserves manual choice
+    repo.setGraphicsQualityLevel(GraphicsQualityLevel.ULTRA, isManualOverride = true)
+    repo.saveBenchmarkResult(autoResult.copy(recommendedLevel = GraphicsQualityLevel.LOW), applyRecommendedIfNoOverride = true)
+    val afterManual = repo.preferencesFlow.first()
+    assertTrue(afterManual.graphicsManualOverride)
+    assertEquals(GraphicsQualityLevel.ULTRA, afterManual.graphicsQualityLevel)
+    assertEquals(GraphicsQualityLevel.LOW, afterManual.benchmarkRecommendedLevel)
+
+    // Restoring recommended clears manual override and applies latest recommendation
+    repo.restoreRecommendedGraphics()
+    val afterRestore = repo.preferencesFlow.first()
+    assertFalse(afterRestore.graphicsManualOverride)
+    assertEquals(GraphicsQualityLevel.LOW, afterRestore.graphicsQualityLevel)
   }
 
   @Test

@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import com.example.data.AnimationLevel
 import com.example.data.AppLanguage
 import com.example.data.AppSpeedPreset
-import com.example.data.GraphicsQuality
 import com.example.data.UserPreferencesState
 import com.example.util.AutofillProviderStatus
 import com.example.util.ExportPackageFormat
@@ -133,21 +132,10 @@ internal fun SettingsSpeedAndBatteryContent(
     testTag = "tiles_3d_switch",
   )
 
-  StudioSubLabel(icon = Icons.Rounded.ViewInAr, text = "کیفیت گرافیک و سایه‌ها:", tint = Color(0xFFFBBF24))
-  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    listOf(
-      GraphicsQuality.HIGH to "گرافیک بالا (جزئیات)",
-      GraphicsQuality.BALANCED to "متعادل",
-      GraphicsQuality.LOW to "گرافیک سبک",
-    ).forEach { (q, label) ->
-      StudioSelectPill(
-        label = if (isEn) q.titleEn else label,
-        selected = prefs.graphicsQuality == q,
-        onClick = { appViewModel.setGraphicsQuality(q) },
-        modifier = Modifier.weight(1f),
-      )
-    }
-  }
+  SettingsGraphicsSection(
+    prefs = prefs,
+    appViewModel = appViewModel,
+  )
 
   StudioToggleRow(
     icon = Icons.Rounded.BatterySaver,

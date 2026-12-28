@@ -6,6 +6,9 @@ import com.example.ai.GoogleAiSubscriptionTier
 import com.example.data.ConnectedDevicesRepository
 import com.example.data.GiftCodeCatalog
 import com.example.data.LevelEconomyHelper
+import com.example.graphics.GraphicsBenchmarkClassifier
+import com.example.graphics.GraphicsPresetCatalog
+import com.example.graphics.GraphicsQualityLevel
 import com.example.model.ArticleSourceCategory
 import com.example.model.ChangelogRepository
 import com.example.model.ExamBankRepository
@@ -288,15 +291,6 @@ class ExampleUnitTest {
       "ایرانسل (MTN Irancell)",
       DeviceTelemetryHelper.normalizeSimOperatorName("Irancell", "43235", "شبکه همراه"),
     )
-    assertTrue(
-      DeviceTelemetryHelper.resolveFallbackPhoneImageUrl("Samsung Galaxy S26 Ultra", "SM-S948B")
-        .startsWith("https://"),
-    )
-    assertTrue(
-      DeviceTelemetryHelper.resolveManufacturerPhoneImageUrls("Samsung Galaxy S26 Ultra", "SM-S948B")
-        .any { "samsung.com" in it },
-    )
-
     val current =
       ConnectedDeviceRecord(
         deviceId = "DEV_CURRENT",
@@ -304,18 +298,21 @@ class ExampleUnitTest {
         accountLabel = "مهندس علی امراللهی",
         deviceFullName = "Samsung Galaxy S26 Ultra",
         brandName = "Samsung",
-        appVersion = "68.0",
+        appVersion = "69.0",
         serialNumber = "RFGL546JJXH",
         modelName = "SM-S948B",
         androidVersion = "Android 16",
         deviceLocation = "Yazd, Iran",
         deviceIp = "192.168.1.20",
         simNetwork = "همراه اول (IR-MCI)",
+        deviceImageUrl = "https://stale-unrelated.example/person.jpg",
         lastSeenMillis = 1000L,
       )
-    val candidates = DeviceTelemetryHelper.buildImageCandidateUrls(current)
-    assertTrue("Expected multiple image candidates (manufacturer + direct CDN)", candidates.size >= 3)
-    assertTrue(candidates.all { it.startsWith("https://") })
+    val sanitizedCurrent = DeviceTelemetryHelper.sanitizeRecord(current)
+    assertEquals("", sanitizedCurrent.deviceImageUrl)
+    assertEquals("smartphone", DeviceTelemetryHelper.resolveDeviceThumbnailKey(current))
+    assertEquals("foldable", DeviceTelemetryHelper.resolveDeviceThumbnailKey(current.copy(deviceFullName = "Galaxy Z Fold 6")))
+    assertEquals("tablet", DeviceTelemetryHelper.resolveDeviceThumbnailKey(current.copy(deviceFullName = "Galaxy Tab S10")))
 
     val other =
       current.copy(
@@ -323,11 +320,13 @@ class ExampleUnitTest {
         deviceFullName = "Xiaomi 14",
         brandName = "Xiaomi",
         modelName = "23127PN0CG",
+        deviceImageUrl = "https://old-wiki.example/unrelated.png",
         lastSeenMillis = 2000L,
       )
 
     val encoded = ConnectedDevicesRepository.encodeList(listOf(other))
     val decoded = ConnectedDevicesRepository.decodeList(encoded)
+    assertTrue("Decoded records must strip legacy remote URLs", decoded.all { it.deviceImageUrl.isEmpty() })
     val merged =
       ConnectedDevicesRepository.mergeDevices(
         localCached = decoded,
@@ -337,17 +336,18 @@ class ExampleUnitTest {
       )
     assertEquals(2, merged.size)
     assertEquals("DEV_CURRENT", merged.first().deviceId)
+    assertTrue("Merged records must strip legacy remote URLs", merged.all { it.deviceImageUrl.isEmpty() })
   }
 
   @Test
-  fun changelogRepository_containsVersion68AndGroup6() {
-    val v68 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 68 }
-    assertNotNull("Expected explicit ChangelogReleaseEntry for version 68", v68)
-    assertEquals("68.0", v68!!.versionLabel)
-    assertTrue(v68.highlightsFa.isNotEmpty())
+  fun changelogRepository_containsVersion69AndGroup6() {
+    val v69 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 69 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 69", v69)
+    assertEquals("69.0", v69!!.versionLabel)
+    assertTrue(v69.highlightsFa.isNotEmpty())
     val group6 = ChangelogRepository.groupedTenByTen.firstOrNull { it.groupIndex == 6 }
     assertNotNull("Expected group 6 (versions 61..70)", group6)
-    assertTrue(group6!!.entries.any { it.versionNumber == 68 })
+    assertTrue(group6!!.entries.any { it.versionNumber == 69 })
   }
 
   @Test
@@ -693,5 +693,150 @@ class ExampleUnitTest {
     assertEquals(5f, verts[1], 0.01f)
     assertEquals(-2f, verts[2], 0.01f)
     assertTrue("GLB should report explicit skins/animations warnings", parsed.warnings.size >= 2)
+  }
+
+  @Test
+  fun graphicsPresetSystem_has10DistinctMonotonicLevelsAndLabels() {
+    val levels = GraphicsQualityLevel.entries
+    assertEquals(10, levels.size)
+    assertEquals((1..10).toList(), levels.map { it.tierIndex })
+    assertEquals(10, levels.map { it.titleFa }.toSet().size)
+    assertEquals(10, levels.map { it.titleEn }.toSet().size)
+
+    val configs = GraphicsPresetCatalog.allConfigs()
+    for (i in 1 until configs.size) {
+      val prev = configs[i - 1]
+      val curr = configs[i]
+      assertTrue("renderResolutionScale monotonic ${curr.level}", curr.renderResolutionScale >= prev.renderResolutionScale)
+      assertTrue("viewDistance strictly increases ${curr.level}", curr.viewDistance > prev.viewDistance)
+      assertTrue("terrainGridSize strictly increases ${curr.level}", curr.terrainGridSize > prev.terrainGridSize)
+      assertTrue("textureMaxSize monotonic ${curr.level}", curr.textureMaxSize >= prev.textureMaxSize)
+      assertTrue("anisotropyLevel monotonic ${curr.level}", curr.anisotropyLevel >= prev.anisotropyLevel)
+      assertTrue("lodDistanceMultiplier strictly increases ${curr.level}", curr.lodDistanceMultiplier > prev.lodDistanceMultiplier)
+      assertTrue("memoryBudgetMb strictly increases ${curr.level}", curr.memoryBudgetMb > prev.memoryBudgetMb)
+      assertTrue("weatherParticleCount strictly increases ${curr.level}", curr.weatherParticleCount > prev.weatherParticleCount)
+    }
+
+    assertEquals(
+      GraphicsQualityLevel.VERY_LOW,
+      GraphicsQualityLevel.fromStorageName("NON_EXISTENT", fallback = GraphicsQualityLevel.VERY_LOW),
+    )
+    assertEquals(GraphicsQualityLevel.MEDIUM, GraphicsQualityLevel.fromStorageName("MEDIUM"))
+  }
+
+  @Test
+  fun graphicsBenchmarkClassifier_handlesPerformanceSafeguardsAndRerunPolicy() {
+    assertTrue(GraphicsBenchmarkClassifier.shouldRunFirstLaunchBenchmark(benchmarkCompleted = false, savedSchemaVersion = 0))
+    assertFalse(
+      GraphicsBenchmarkClassifier.shouldRunFirstLaunchBenchmark(
+        benchmarkCompleted = true,
+        savedSchemaVersion = GraphicsPresetCatalog.BENCHMARK_SCHEMA_VERSION,
+      ),
+    )
+    assertTrue(
+      GraphicsBenchmarkClassifier.shouldRunFirstLaunchBenchmark(
+        benchmarkCompleted = true,
+        savedSchemaVersion = GraphicsPresetCatalog.BENCHMARK_SCHEMA_VERSION - 1,
+      ),
+    )
+
+    val highEnd = GraphicsBenchmarkClassifier.classify(
+      samplesMs = List(50) { 8.8f }, // ~113 FPS steady
+      thermalStatus = 0,
+      isLowRam = false,
+      isGl3Supported = true,
+      durationMs = 800L,
+      glRenderer = "TestGPU",
+      glVersion = "OpenGL ES 3.2",
+      timestampMs = 1234L,
+    )
+    assertEquals(GraphicsQualityLevel.MAXIMUM, highEnd.recommendedLevel)
+
+    val es2Capped = GraphicsBenchmarkClassifier.classify(
+      samplesMs = List(50) { 8.8f },
+      thermalStatus = 0,
+      isLowRam = false,
+      isGl3Supported = false,
+      durationMs = 800L,
+      glRenderer = "ES2GPU",
+      glVersion = "OpenGL ES 2.0",
+      timestampMs = 1234L,
+    )
+    assertTrue("ES2 should cap at <= VERY_HIGH", es2Capped.recommendedLevel.tierIndex <= 8)
+
+    val jittery = GraphicsBenchmarkClassifier.classify(
+      samplesMs = List(50) { if (it % 2 == 0) 8f else 36f },
+      thermalStatus = 0,
+      isLowRam = false,
+      isGl3Supported = true,
+      durationMs = 1200L,
+      glRenderer = "JitterGPU",
+      glVersion = "OpenGL ES 3.0",
+      timestampMs = 1234L,
+    )
+    assertTrue("High variance must penalize tier", jittery.frameVarianceMs > 12f && jittery.recommendedLevel.tierIndex <= 5)
+
+    val lowRam = GraphicsBenchmarkClassifier.classify(
+      samplesMs = List(50) { 9f },
+      thermalStatus = 0,
+      isLowRam = true,
+      isGl3Supported = true,
+      durationMs = 800L,
+      glRenderer = "LowRamGPU",
+      glVersion = "OpenGL ES 3.1",
+      timestampMs = 1234L,
+    )
+    assertTrue("Low RAM must cap at <= MEDIUM_LOW (tier 4)", lowRam.recommendedLevel.tierIndex <= 4)
+
+    val thermalCritical = GraphicsBenchmarkClassifier.classify(
+      samplesMs = List(50) { 10f },
+      thermalStatus = 4, // CRITICAL
+      isLowRam = false,
+      isGl3Supported = true,
+      durationMs = 800L,
+      glRenderer = "HotGPU",
+      glVersion = "OpenGL ES 3.2",
+      timestampMs = 1234L,
+    )
+    assertTrue("Critical thermal status must cap at <= LOW_PLUS (tier 3)", thermalCritical.recommendedLevel.tierIndex <= 3)
+
+    val lowEnd = GraphicsBenchmarkClassifier.classify(
+      samplesMs = List(50) { 62f }, // ~16 FPS
+      thermalStatus = 0,
+      isLowRam = false,
+      isGl3Supported = true,
+      durationMs = 2400L,
+      glRenderer = "SlowGPU",
+      glVersion = "OpenGL ES 2.0",
+      timestampMs = 1234L,
+    )
+    assertEquals(GraphicsQualityLevel.VERY_LOW, lowEnd.recommendedLevel)
+  }
+
+  @Test
+  fun lodManager_scalesWith10TierPresetConfigAndCapsLowRam() {
+    assertEquals(
+      com.example.ui.walkthrough3d.Gl3dLodTier.LOW,
+      com.example.ui.walkthrough3d.Gl3dLodAndMemoryManager.selectLod(
+        distanceToCamera = 180f,
+        config = GraphicsQualityLevel.VERY_LOW.config(),
+        isLowRamDevice = false,
+      ),
+    )
+    assertEquals(
+      com.example.ui.walkthrough3d.Gl3dLodTier.HIGH,
+      com.example.ui.walkthrough3d.Gl3dLodAndMemoryManager.selectLod(
+        distanceToCamera = 260f,
+        config = GraphicsQualityLevel.MAXIMUM.config(),
+        isLowRamDevice = false,
+      ),
+    )
+    assertTrue(
+      com.example.ui.walkthrough3d.Gl3dLodAndMemoryManager.selectLod(
+        distanceToCamera = 120f,
+        config = GraphicsQualityLevel.MAXIMUM.config(),
+        isLowRamDevice = true,
+      ) != com.example.ui.walkthrough3d.Gl3dLodTier.HIGH,
+    )
   }
 }

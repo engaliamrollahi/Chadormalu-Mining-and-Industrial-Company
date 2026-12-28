@@ -9,6 +9,8 @@ import android.util.Log
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import com.example.BuildConfig
+import com.example.graphics.GraphicsPresetConfig
+import com.example.graphics.GraphicsQualityLevel
 import com.example.model.LiveWalkthroughRepository
 import com.example.model.WalkthroughDayPhase
 import com.example.model.WalkthroughStructureKind
@@ -52,6 +54,7 @@ internal class Gl3dWalkthroughRenderer(
   private var uSpecParamsHandle = 0
   private var uPbrParamsHandle = 0
   private var uUvOffsetHandle = 0
+  private var uPostParamsHandle = 0
 
   // Sky dome handles
   private var uSkyMvpHandle = 0
@@ -72,6 +75,12 @@ internal class Gl3dWalkthroughRenderer(
 
   private var builtWorldId: String? = null
   private var builtLodTier: Gl3dLodTier = Gl3dLodTier.HIGH
+  private var builtTerrainGrid: Int = 48
+  private var builtDetailTier: Int = 2
+  private var builtPropDensity: Float = 0.9f
+  private var loadedTexMaxSize: Int = 0
+  private var lastRequestedAniso: Float = 0f
+  private var lastViewDistance: Float = 0f
   private var stage1Built = false
   private var stage2Built = false
   private var smoothedCamDist = 132f
@@ -80,6 +89,7 @@ internal class Gl3dWalkthroughRenderer(
   @Volatile var activeWorld: WalkthroughWorldSpec? = null
   @Volatile var activeState: WalkthroughEntityState? = null
   @Volatile var highAerialCamera: Boolean = false
+  @Volatile var graphicsConfig: GraphicsPresetConfig = GraphicsQualityLevel.HIGH.config()
   @Volatile var qualityPreset: Gl3dQualityPreset = Gl3dQualityPreset.AUTO
   @Volatile var isLowRamDevice: Boolean = false
   @Volatile var satelliteEnabled: Boolean = false
@@ -157,6 +167,7 @@ internal class Gl3dWalkthroughRenderer(
     uSpecParamsHandle = GLES20.glGetUniformLocation(programId, "uSpecParams")
     uPbrParamsHandle = GLES20.glGetUniformLocation(programId, "uPbrParams")
     uUvOffsetHandle = GLES20.glGetUniformLocation(programId, "uUvOffset")
+    uPostParamsHandle = GLES20.glGetUniformLocation(programId, "uPostParams")
 
     skyProgramId = compileProgram(SKY_VERTEX_SHADER, SKY_FRAGMENT_SHADER, "SkyDome")
     uSkyMvpHandle = GLES20.glGetUniformLocation(skyProgramId, "uMvp")
@@ -165,9 +176,13 @@ internal class Gl3dWalkthroughRenderer(
     uSkySunDirHandle = GLES20.glGetUniformLocation(skyProgramId, "uSunDir")
     uSkySunColorHandle = GLES20.glGetUniformLocation(skyProgramId, "uSunColor")
 
-    textureAtlas.loadAll()
+    val cfg = graphicsConfig
+    textureAtlas.loadAll(cfg.textureMaxSize, cfg.anisotropyLevel)
+    loadedTexMaxSize = cfg.textureMaxSize
+    lastRequestedAniso = cfg.anisotropyLevel
     dynamicMeshes = Gl3dDynamicMeshes.create()
     builtWorldId = null
+    lastViewDistance = 0f
     stage1Built = false
     stage2Built = false
     fpsWindowStartMs = System.currentTimeMillis()
@@ -180,7 +195,9 @@ internal class Gl3dWalkthroughRenderer(
     viewHeight = height.coerceAtLeast(1)
     GLES20.glViewport(0, 0, viewWidth, viewHeight)
     val aspect = viewWidth.toFloat() / viewHeight.toFloat()
-    Matrix.perspectiveM(projMatrix, 0, 52f, aspect, 4f, 3400f)
+    val farPlane = graphicsConfig.viewDistance.coerceAtLeast(1200f)
+    lastViewDistance = farPlane
+    Matrix.perspectiveM(projMatrix, 0, 52f, aspect, 4f, farPlane)
   }
 
   override fun onDrawFrame(gl: GL10?) {
@@ -189,10 +206,26 @@ internal class Gl3dWalkthroughRenderer(
     val state = activeState ?: return
     val dyn = dynamicMeshes ?: return
 
+    val cfg = graphicsConfig
+    if (kotlin.math.abs(lastViewDistance - cfg.viewDistance) > 10f) {
+      val aspect = viewWidth.toFloat() / viewHeight.toFloat()
+      lastViewDistance = cfg.viewDistance.coerceAtLeast(1200f)
+      Matrix.perspectiveM(projMatrix, 0, 52f, aspect, 4f, lastViewDistance)
+    }
+
+    if (loadedTexMaxSize != cfg.textureMaxSize) {
+      textureAtlas.loadAll(cfg.textureMaxSize, cfg.anisotropyLevel)
+      loadedTexMaxSize = cfg.textureMaxSize
+      lastRequestedAniso = cfg.anisotropyLevel
+    } else if (kotlin.math.abs(lastRequestedAniso - cfg.anisotropyLevel) > 0.1f) {
+      textureAtlas.updateAnisotropy(cfg.anisotropyLevel)
+      lastRequestedAniso = cfg.anisotropyLevel
+    }
+
     val desiredLod =
       Gl3dLodAndMemoryManager.selectLod(
         distanceToCamera = if (highAerialCamera) 340f else 150f,
-        preset = qualityPreset,
+        config = cfg,
         isLowRamDevice = isLowRamDevice,
       )
 
@@ -200,21 +233,41 @@ internal class Gl3dWalkthroughRenderer(
       disposeWorldMeshes()
       builtWorldId = world.id
       builtLodTier = desiredLod
+      builtTerrainGrid = cfg.terrainGridSize
+      builtDetailTier = cfg.modelDetailTier
+      builtPropDensity = cfg.propDensity
       stage1Built = false
       stage2Built = false
-    } else if (desiredLod != builtLodTier && stage2Built) {
-      disposeMeshList(structureMeshes)
-      structureMeshes = emptyList()
-      builtLodTier = desiredLod
-      stage2Built = false
+    } else {
+      if (builtTerrainGrid != cfg.terrainGridSize && stage1Built) {
+        disposeMeshList(terrainMeshes)
+        terrainMeshes = emptyList()
+        builtTerrainGrid = cfg.terrainGridSize
+        stage1Built = false
+      }
+      if ((desiredLod != builtLodTier || builtDetailTier != cfg.modelDetailTier || kotlin.math.abs(builtPropDensity - cfg.propDensity) > 0.04f) && stage2Built) {
+        disposeMeshList(structureMeshes)
+        structureMeshes = emptyList()
+        builtLodTier = desiredLod
+        builtDetailTier = cfg.modelDetailTier
+        builtPropDensity = cfg.propDensity
+        stage2Built = false
+      }
     }
 
     if (!stage1Built) {
-      terrainMeshes = Gl3dWorldBuilder.buildTerrainAndRoadsStage(world)
-      satellitePadMesh = Gl3dWorldBuilder.buildGeoSatellitePadOverlay(world, pendingSatelliteUvRect)
+      terrainMeshes = Gl3dWorldBuilder.buildTerrainAndRoadsStage(world, terrainGridSize = builtTerrainGrid)
+      if (satellitePadMesh == null) {
+        satellitePadMesh = Gl3dWorldBuilder.buildGeoSatellitePadOverlay(world, pendingSatelliteUvRect)
+      }
       stage1Built = true
     } else if (!stage2Built) {
-      structureMeshes = Gl3dWorldBuilder.buildStructuresAndPropsStage(world, builtLodTier)
+      structureMeshes = Gl3dWorldBuilder.buildStructuresAndPropsStage(
+        world = world,
+        lod = builtLodTier,
+        modelDetailTier = builtDetailTier,
+        propDensity = builtPropDensity,
+      )
       stage2Built = true
     }
 
@@ -311,7 +364,8 @@ internal class Gl3dWalkthroughRenderer(
     GLES20.glUniform3fv(uSkyColorHandle, 1, skyAmbArr, 0)
     GLES20.glUniform3fv(uGroundBounceHandle, 1, bounceAmbArr, 0)
     GLES20.glUniform3fv(uFogColorHandle, 1, skyHorArr, 0)
-    GLES20.glUniform2f(uFogRangeHandle, 680f, 2100f)
+    GLES20.glUniform2f(uFogRangeHandle, cfg.fogStart, cfg.fogEnd)
+    GLES20.glUniform3f(uPostParamsHandle, cfg.aoStrength, cfg.reflectionQuality / 3f, cfg.postProcessQuality / 3f)
     GLES20.glUniform3f(uCamPosHandle, camX, camY, camZ)
     GLES20.glUniform1i(uTexHandle, 0)
 
@@ -348,7 +402,9 @@ internal class Gl3dWalkthroughRenderer(
     }
 
     // Optional sun-aligned ground contact shadows under major buildings, towers & tanks
-    if (shadowsEnabled && state.dayPhase != WalkthroughDayPhase.NIGHT) {
+    val effectiveShadows = shadowsEnabled && cfg.shadowsEnabled && state.dayPhase != WalkthroughDayPhase.NIGHT
+    if (effectiveShadows) {
+      val shadowOpacity = (0.24f + cfg.shadowQuality * 0.08f).coerceAtMost(0.46f)
       drawCalls +=
         Gl3dDynamicDrawer.drawStructureContactShadows(
           renderer = this,
@@ -359,6 +415,8 @@ internal class Gl3dWalkthroughRenderer(
           sunDirX = lightDirArr[0],
           sunDirZ = lightDirArr[2],
           sunElev = lightDirArr[1],
+          maxDrawDist = cfg.shadowDistance,
+          shadowOpacity = shadowOpacity,
         )
     }
 
@@ -408,6 +466,7 @@ internal class Gl3dWalkthroughRenderer(
     // 4. Dynamic Entities grounded accurately onto walkable roads/aprons/terrain
     GLES20.glUniform2f(uUvOffsetHandle, 0f, 0f)
     val vehGroundY = Gl3dTerrainGeoProvider.sampleWalkableSurfaceY(world, state.vehicleX, state.vehicleY)
+    val bounce = if (speedPullbackFactor > 0.05f) sin(state.pulseTime * 11f) * 0.16f * speedPullbackFactor else 0f
     Gl3dDynamicDrawer.drawPatrolPickup(
       renderer = this,
       meshes = dyn,
@@ -418,14 +477,15 @@ internal class Gl3dWalkthroughRenderer(
       accent = world.accentColor,
       pulseTime = state.pulseTime,
       nightMode = state.dayPhase != WalkthroughDayPhase.DAY,
-      shadowsEnabled = shadowsEnabled,
+      shadowsEnabled = shadowsEnabled && cfg.shadowsEnabled,
       sunDirX = lightDirArr[0],
       sunDirZ = lightDirArr[2],
       sunElev = lightDirArr[1],
       steerDeg = steerAngleDeg,
       wheelSpinDeg = wheelSpinDeg,
+      suspensionBounce = bounce,
     )
-    drawCalls += 20
+    drawCalls += 32
 
     if (!state.inVehicle) {
       val plGroundY = Gl3dTerrainGeoProvider.sampleWalkableSurfaceY(world, state.playerX, state.playerY)
@@ -442,30 +502,35 @@ internal class Gl3dWalkthroughRenderer(
         walkCycle = state.walkCycle,
         isMoving = state.isMoving,
         isSprinting = state.isSprinting,
-        shadowsEnabled = shadowsEnabled,
+        shadowsEnabled = shadowsEnabled && cfg.shadowsEnabled,
         sunDirX = lightDirArr[0],
         sunDirZ = lightDirArr[2],
         sunElev = lightDirArr[1],
       )
-      drawCalls += 24
+      drawCalls += 36
     }
 
     // Distance-culled dust puffs
-    for (p in state.dust) {
-      if (hypot(p.x - camX, p.y - camZ) > 540f) continue
-      val sz = p.size * 1.4f
-      val py = Gl3dTerrainGeoProvider.sampleWalkableSurfaceY(world, p.x, p.y) + 1.4f + (1f - p.life) * 5f
-      drawMeshAt(dyn.unitCylSolid, p.x, py, p.y, 0f, sz, sz * 0.55f, sz, 0.90f, 0.82f, 0.68f, (p.life * 0.45f).coerceIn(0f, 1f), useTex = false)
-      drawCalls++
+    if (cfg.effectsEnabled || state.inVehicle) {
+      val maxDustDist = 420f + cfg.propDensity * 220f
+      for (p in state.dust) {
+        if (hypot(p.x - camX, p.y - camZ) > maxDustDist) continue
+        val sz = p.size * 1.4f
+        val py = Gl3dTerrainGeoProvider.sampleWalkableSurfaceY(world, p.x, p.y) + 1.4f + (1f - p.life) * 5f
+        drawMeshAt(dyn.unitCylSolid, p.x, py, p.y, 0f, sz, sz * 0.55f, sz, 0.90f, 0.82f, 0.68f, (p.life * 0.45f).coerceIn(0f, 1f), useTex = false)
+        drawCalls++
+      }
     }
 
-    // Distance & LOD-culled HRSG steam plumes
-    if (builtLodTier != Gl3dLodTier.LOW) {
+    // Distance & preset-culled HRSG steam plumes
+    if (cfg.effectsEnabled && builtLodTier != Gl3dLodTier.LOW) {
+      val maxPlumeDist = 680f + cfg.propDensity * 420f
       for (s in world.structures) {
         if (s.kind != WalkthroughStructureKind.HRSG_BLOCK) continue
-        if (hypot(s.x - camX, s.y - camZ) > 950f) continue
+        if (hypot(s.x - camX, s.y - camZ) > maxPlumeDist) continue
         val baseY = s.height * 1.95f + 4f
-        for (k in 0..2) {
+        val puffCount = if (cfg.postProcessQuality >= 2) 2 else 1
+        for (k in 0..puffCount) {
           val phase = ((state.pulseTime * 0.35f + k * 0.33f) % 1f)
           val py = baseY + phase * 58f
           val driftX = s.x + phase * 22f
@@ -497,11 +562,18 @@ internal class Gl3dWalkthroughRenderer(
           fps = currentFps,
           drawCalls = drawCalls,
           totalVertices = totalVerts,
-          estimatedVramMb = Gl3dLodAndMemoryManager.estimateVramMb(totalVerts, hasSatelliteMosaic = satelliteEnabled && satelliteTexId != 0),
+          estimatedVramMb = Gl3dLodAndMemoryManager.estimateVramMb(
+            totalVertices = totalVerts,
+            textureMaxSize = cfg.textureMaxSize,
+            hasSatelliteMosaic = satelliteEnabled && satelliteTexId != 0,
+          ),
           activeLod = builtLodTier,
           loadedGlbCount = if (customGlbAssets.isNotEmpty()) 1 else 0,
           satelliteActive = satelliteEnabled && satelliteTexId != 0,
           loadProgress = loadProg,
+          activePresetLabel = cfg.level.titleFa,
+          renderScale = cfg.renderResolutionScale,
+          anisotropyApplied = textureAtlas.activeAnisotropy,
         ),
       )
     }
@@ -720,7 +792,7 @@ internal class Gl3dWalkthroughRenderer(
       satelliteTexId = 0
     }
     dynamicMeshes?.let { dyn ->
-      disposeMeshList(listOf(dyn.unitBoxSolid, dyn.unitCylSolid, dyn.shadowQuad, dyn.beaconDiamond, dyn.skyDome))
+      disposeMeshList(listOf(dyn.unitBoxSolid, dyn.unitCylSolid, dyn.unitSphereSolid, dyn.shadowQuad, dyn.beaconDiamond, dyn.skyDome))
       dynamicMeshes = null
     }
     textureAtlas.dispose()
@@ -825,6 +897,7 @@ internal class Gl3dWalkthroughRenderer(
       uniform vec3 uCamPos;
       uniform vec3 uSpecParams;
       uniform vec2 uPbrParams;
+      uniform vec3 uPostParams;
       varying vec3 vWorldPos;
       varying vec3 vNormal;
       varying vec2 vUv;
@@ -849,6 +922,9 @@ internal class Gl3dWalkthroughRenderer(
         vec3 albedo = pow(max(baseCol.rgb, vec3(0.001)), vec3(2.2));
         float metallic = clamp(uPbrParams.x, 0.0, 1.0);
         float roughness = clamp(uPbrParams.y, 0.14, 1.0);
+        float aoStrength = clamp(uPostParams.x, 0.0, 1.0);
+        float reflStrength = clamp(uPostParams.y, 0.0, 1.0);
+        float postTier = clamp(uPostParams.z, 0.0, 1.0);
 
         vec3 N = safeNorm(vNormal, vec3(0.0, 1.0, 0.0));
         vec3 L = safeNorm(uLightDir, vec3(0.0, 1.0, 0.0));
@@ -878,13 +954,26 @@ internal class Gl3dWalkthroughRenderer(
         vec3 direct = (kD * albedo / PI + specular * uSpecParams.y) * uLightColor * (ndl * 2.15);
 
         float hemi = N.y * 0.5 + 0.5;
+        float cavityAo = mix(1.0, 0.58 + 0.42 * hemi, aoStrength);
         vec3 envColor = mix(uGroundBounce, uSkyColor, hemi);
-        vec3 iblDiffuse = kD * albedo * envColor * 1.12;
-        vec3 iblSpec = F0 * envColor * (1.0 - roughness * 0.72) * 0.60;
-        vec3 emissive = albedo * uSpecParams.z * 1.30;
+        vec3 iblDiffuse = kD * albedo * envColor * (1.12 * cavityAo);
 
-        vec3 mapped = acesFilm(direct + iblDiffuse + iblSpec + emissive);
+        // Fresnel sky-horizon reflection boosted cleanly by preset reflectionQuality
+        float fresnelGrazing = pow(clamp(1.0 - ndv, 0.0, 1.0), 3.2);
+        vec3 reflDir = reflect(-V, N);
+        float skyFactor = clamp(reflDir.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 reflEnv = mix(uFogColor, uSkyColor * 1.18, skyFactor);
+        vec3 iblSpec = F0 * envColor * (1.0 - roughness * 0.72) * 0.60;
+        iblSpec += reflEnv * mix(F0, vec3(0.95), fresnelGrazing * 0.55) * (1.0 - roughness) * (0.48 * reflStrength);
+
+        vec3 emissive = albedo * uSpecParams.z * 1.30;
+        vec3 hdr = direct + iblDiffuse + iblSpec + emissive;
+        vec3 mapped = (postTier > 0.2) ? acesFilm(hdr * (0.94 + 0.14 * postTier)) : clamp(hdr / (hdr + vec3(1.0)), 0.0, 1.0);
         vec3 srgbOut = pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2));
+        if (postTier > 0.65) {
+          float luma = dot(srgbOut, vec3(0.299, 0.587, 0.114));
+          srgbOut = clamp(mix(vec3(luma), srgbOut, 1.07), 0.0, 1.0);
+        }
 
         float dist = length(uCamPos - vWorldPos);
         float fog = clamp((dist - uFogRange.x) / max(uFogRange.y - uFogRange.x, 1.0), 0.0, 1.0);

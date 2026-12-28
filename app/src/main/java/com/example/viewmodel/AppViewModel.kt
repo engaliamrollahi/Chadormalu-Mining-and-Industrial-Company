@@ -30,6 +30,8 @@ import com.example.data.UserGender
 import com.example.data.UserPreferencesRepository
 import com.example.data.UserPreferencesState
 import com.example.data.WeatherEnvironmentMode
+import com.example.graphics.GraphicsBenchmarkResult
+import com.example.graphics.GraphicsQualityLevel
 import com.example.util.DeviceTelemetryHelper
 import java.io.File
 import java.io.FileOutputStream
@@ -60,6 +62,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
   private val _celebrations = MutableSharedFlow<UiCelebrationEvent>(extraBufferCapacity = 4)
   val celebrations: SharedFlow<UiCelebrationEvent> = _celebrations.asSharedFlow()
+
+  private val _manualBenchmarkRequest = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+  val manualBenchmarkRequest: SharedFlow<Unit> = _manualBenchmarkRequest.asSharedFlow()
 
   init {
     viewModelScope.launch {
@@ -201,7 +206,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
           accountLabel = accountLabel,
           cachedPublicIp = existingSelf?.deviceIp.orEmpty(),
           cachedLocation = existingSelf?.deviceLocation.orEmpty(),
-          cachedImageUrl = existingSelf?.deviceImageUrl.orEmpty(),
         )
       val initialMerged =
         ConnectedDevicesRepository.mergeDevices(
@@ -355,6 +359,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
   fun setGraphicsQuality(quality: GraphicsQuality) {
     viewModelScope.launch { repository.setGraphicsQuality(quality) }
+  }
+
+  fun setGraphicsQualityLevel(level: GraphicsQualityLevel, isManualOverride: Boolean = true) {
+    viewModelScope.launch { repository.setGraphicsQualityLevel(level, isManualOverride) }
+  }
+
+  fun saveBenchmarkResult(result: GraphicsBenchmarkResult, applyRecommendedIfNoOverride: Boolean = true) {
+    viewModelScope.launch { repository.saveBenchmarkResult(result, applyRecommendedIfNoOverride) }
+  }
+
+  fun skipFirstLaunchBenchmark() {
+    viewModelScope.launch { repository.markBenchmarkSkippedForVersion() }
+  }
+
+  fun restoreRecommendedGraphics() {
+    viewModelScope.launch { repository.restoreRecommendedGraphics() }
+  }
+
+  fun requestBenchmarkRerun() {
+    _manualBenchmarkRequest.tryEmit(Unit)
   }
 
   fun setBatterySaver(enabled: Boolean) {

@@ -270,14 +270,14 @@ internal object Gl3dWorldBuilder {
   /**
    * Stage 1 (immediate frame-1 load): geo-referenced terrain + raised asphalt roads & industrial pads.
    */
-  fun buildTerrainAndRoadsStage(world: WalkthroughWorldSpec): List<GpuMesh> {
+  fun buildTerrainAndRoadsStage(world: WalkthroughWorldSpec, terrainGridSize: Int = 46): List<GpuMesh> {
     val desert = MeshAccumulator(GlMatTex.DESERT, shininess = 4f, specStrength = 0.04f, metallic = 0.0f, roughness = 0.94f)
     val asphalt = MeshAccumulator(GlMatTex.ASPHALT, shininess = 18f, specStrength = 0.14f, metallic = 0.02f, roughness = 0.80f)
     val concrete = MeshAccumulator(GlMatTex.CONCRETE, shininess = 10f, specStrength = 0.10f, metallic = 0.02f, roughness = 0.86f)
     val solid = MeshAccumulator(GlMatTex.SOLID_WHITE, shininess = 32f, specStrength = 0.35f, emissive = 0.30f, metallic = 0.05f, roughness = 0.45f)
 
-    // 1. REAL 3D TERRAIN synced with Gl3dTerrainGeoProvider.sampleTerrainLocalY()
-    buildDesertMountainsTerrain(desert, world.worldHalfWidth, world.worldHalfDepth)
+    // 1. REAL 3D TERRAIN synced with Gl3dTerrainGeoProvider.sampleTerrainLocalY() & active preset grid resolution
+    buildDesertMountainsTerrain(desert, world.worldHalfWidth, world.worldHalfDepth, terrainGridSize.coerceIn(18, 68))
 
     // 2. Concrete aprons & fenced industrial pads
     for (ap in world.apronRects) {
@@ -347,7 +347,12 @@ internal object Gl3dWorldBuilder {
   /**
    * Stage 2 (streamed right after Stage 1): LOD-aware buildings, towers, solar arrays, tanks & cypress trees.
    */
-  fun buildStructuresAndPropsStage(world: WalkthroughWorldSpec, lod: Gl3dLodTier): List<GpuMesh> {
+  fun buildStructuresAndPropsStage(
+    world: WalkthroughWorldSpec,
+    lod: Gl3dLodTier,
+    modelDetailTier: Int = 2,
+    propDensity: Float = 0.9f,
+  ): List<GpuMesh> {
     val concrete = MeshAccumulator(GlMatTex.CONCRETE, shininess = 10f, specStrength = 0.10f, metallic = 0.02f, roughness = 0.86f)
     val roof = MeshAccumulator(GlMatTex.METAL_ROOF, shininess = 46f, specStrength = 0.52f, metallic = 0.62f, roughness = 0.42f)
     val wall = MeshAccumulator(GlMatTex.BUILDING_WALL, shininess = 16f, specStrength = 0.22f, metallic = 0.06f, roughness = 0.78f)
@@ -361,14 +366,15 @@ internal object Gl3dWorldBuilder {
     val steel = MeshAccumulator(GlMatTex.STEEL_DARK, shininess = 78f, specStrength = 0.68f, metallic = 0.78f, roughness = 0.32f)
     val solid = MeshAccumulator(GlMatTex.SOLID_WHITE, shininess = 32f, specStrength = 0.35f, emissive = 0.32f, metallic = 0.05f, roughness = 0.42f)
 
-    // 4. LOD-aware 3D Cypress pine trees lining the entrance boulevard & gardens
-    val treeSegs = lod.cylinderSegments.coerceIn(6, 10)
+    // 4. LOD & propDensity-aware 3D Cypress pine trees lining the entrance boulevard & gardens
+    val treeSegs = lod.cylinderSegments.coerceIn(6, 12)
+    val spacingScale = (1f / propDensity.coerceIn(0.35f, 1.0f))
     for (tr in world.treeRows) {
       for (i in 0 until tr.points.lastIndex) {
         val (x1, z1) = tr.points[i]
         val (x2, z2) = tr.points[i + 1]
         val dist = hypot(x2 - x1, z2 - z1)
-        val count = (dist / tr.spacing).toInt().coerceAtLeast(1)
+        val count = (dist / (tr.spacing * spacingScale)).toInt().coerceAtLeast(1)
         for (k in 0..count) {
           val t = k.toFloat() / count
           val tx = x1 + (x2 - x1) * t
@@ -386,12 +392,13 @@ internal object Gl3dWorldBuilder {
       }
     }
 
-    // 5. All Industrial 3D Structures built with LOD detail scaling
-    for (s in world.structures) {
-      if (!lod.includeSmallProps && (s.kind == WalkthroughStructureKind.LAMP || s.kind == WalkthroughStructureKind.WEATHER_MAST)) {
+    // 5. All Industrial 3D Structures built with preset-driven architectural detail
+    for ((idx, s) in world.structures.withIndex()) {
+      val isSmallProp = s.kind == WalkthroughStructureKind.LAMP || s.kind == WalkthroughStructureKind.WEATHER_MAST
+      if (isSmallProp && (!lod.includeSmallProps || (propDensity < 0.7f && idx % 2 == 1))) {
         continue
       }
-      buildStructure3d(s, wall, roof, glass, solar, stack, tank, water, canopy, concrete, steel, solid)
+      buildStructure3d(s, wall, roof, glass, solar, stack, tank, water, canopy, concrete, steel, solid, modelDetailTier)
     }
 
     return listOfNotNull(
@@ -433,9 +440,8 @@ internal object Gl3dWorldBuilder {
     return sat.uploadToGpu()
   }
 
-  private fun buildDesertMountainsTerrain(acc: MeshAccumulator, hw: Float, hd: Float) {
+  private fun buildDesertMountainsTerrain(acc: MeshAccumulator, hw: Float, hd: Float, grid: Int = 46) {
     val span = (hw.coerceAtLeast(hd) + 1250f)
-    val grid = 46
     val step = (span * 2f) / grid
     fun hAt(x: Float, z: Float): Float =
       Gl3dTerrainGeoProvider.sampleTerrainLocalY(x, z, hw, hd)
@@ -493,8 +499,11 @@ internal object Gl3dWorldBuilder {
     concrete: MeshAccumulator,
     steel: MeshAccumulator,
     solid: MeshAccumulator,
+    modelDetailTier: Int = 2,
   ) {
     val yaw = Math.toRadians(s.angleDeg.toDouble()).toFloat()
+    val cy = cos(yaw)
+    val sy = sin(yaw)
     val w = s.width
     val d = s.depth
     val h = s.height.coerceAtLeast(4f)
@@ -511,8 +520,20 @@ internal object Gl3dWorldBuilder {
         concrete.addTransformedBox(s.x, 1.1f, s.zSafe(), w + 4f, 2.2f, d + 4f, yaw, Color(0xFFCBD5E1))
         // Main textured hall
         wall.addTransformedBox(s.x, 2f + h * 0.5f, s.zSafe(), w, h, d, yaw, wallCol, uvScale = 0.032f)
-        // Pitched industrial corrugated roof with overhangs!
-        roof.addTransformedBox(s.x, 2f + h + 1.4f, s.zSafe(), w + 3.2f, 2.8f, d + 3.2f, yaw, if (isBlue) Color(0xFF2563EB) else s.roofColor, uvScale = 0.04f)
+        // Pitched industrial corrugated roof with overhangs & parapet fascia
+        roof.addTransformedBox(s.x, 2f + h + 1.4f, s.zSafe(), w + 3.8f, 2.8f, d + 3.8f, yaw, if (isBlue) Color(0xFF2563EB) else s.roofColor, uvScale = 0.04f)
+        if (modelDetailTier >= 1) {
+          steel.addTransformedBox(s.x, 2f + h + 2.95f, s.zSafe(), w + 4.0f, 0.7f, d + 4.0f, yaw, Color(0xFF475569))
+        }
+        // Vertical steel corner pilasters for architectural depth
+        if (modelDetailTier >= 2 && w >= 24f && d >= 18f) {
+          val corners = listOf(-w * 0.5f to -d * 0.5f, w * 0.5f to -d * 0.5f, w * 0.5f to d * 0.5f, -w * 0.5f to d * 0.5f)
+          for ((lx, lz) in corners) {
+            val px = s.x + lx * cy - lz * sy
+            val pz = s.zSafe() + lx * sy + lz * cy
+            steel.addTransformedBox(px, 2f + h * 0.5f, pz, 1.8f, h + 0.6f, 1.8f, yaw, Color(0xFF64748B))
+          }
+        }
         // Office glass curtain band on front wall for main halls
         if (s.kind == WalkthroughStructureKind.TURBINE_HALL || s.kind == WalkthroughStructureKind.BUILDING) {
           glass.addTransformedBox(s.x, 2f + h * 0.62f, s.zSafe(), w + 0.8f, h * 0.24f, d * 0.84f, yaw, Color(0xFFCCE7FF), uvScale = 0.06f)
@@ -584,12 +605,36 @@ internal object Gl3dWorldBuilder {
       }
 
       WalkthroughStructureKind.SOLAR_BLOCK -> {
-        // Dual galvanized steel mounting pedestals
         val postOffset = w * 0.34f
-        steel.addTransformedBox(s.x - postOffset, 3.4f, s.zSafe(), 1.6f, 6.8f, 1.6f, yaw, Color(0xFF94A3B8))
-        steel.addTransformedBox(s.x + postOffset, 3.4f, s.zSafe(), 1.6f, 6.8f, 1.6f, yaw, Color(0xFF94A3B8))
-        // Tilted glossy sapphire PV tracker array catching desert sunlight!
-        solar.addTransformedBox(s.x, 6.8f, s.zSafe(), w, 0.85f, d, yaw, Color.White, uvScale = 0.09f, pitchXRad = 0.34f)
+        val p1x = s.x - postOffset * cy
+        val p1z = s.zSafe() - postOffset * sy
+        val p2x = s.x + postOffset * cy
+        val p2z = s.zSafe() + postOffset * sy
+        // Concrete footings & galvanized steel mounting pedestals
+        if (modelDetailTier >= 1) {
+          concrete.addTransformedBox(p1x, 0.55f, p1z, 2.8f, 1.1f, 2.8f, yaw, Color(0xFFCBD5E1))
+          concrete.addTransformedBox(p2x, 0.55f, p2z, 2.8f, 1.1f, 2.8f, yaw, Color(0xFFCBD5E1))
+        }
+        steel.addTransformedBox(p1x, 3.6f, p1z, 1.45f, 6.4f, 1.45f, yaw, Color(0xFF94A3B8))
+        steel.addTransformedBox(p2x, 3.6f, p2z, 1.45f, 6.4f, 1.45f, yaw, Color(0xFF94A3B8))
+        // Twin horizontal torque rails under panels
+        steel.addTransformedBox(s.x, 6.3f, s.zSafe(), w * 0.94f, 0.65f, 1.2f, yaw, Color(0xFF64748B))
+        if (modelDetailTier >= 2 && w >= 28f) {
+          // Segmented twin framed PV module rows catching desert sunlight with crisp aluminum gap
+          val rowGap = d * 0.08f
+          val halfD = (d - rowGap) * 0.5f
+          val offZ = (halfD + rowGap) * 0.5f
+          val r1x = s.x + offZ * sy
+          val r1z = s.zSafe() - offZ * cy
+          val r2x = s.x - offZ * sy
+          val r2z = s.zSafe() + offZ * cy
+          solar.addTransformedBox(r1x, 7.65f, r1z, w, 0.55f, halfD, yaw, Color.White, uvScale = 0.095f, pitchXRad = 0.34f)
+          solar.addTransformedBox(r2x, 6.1f, r2z, w, 0.55f, halfD, yaw, Color.White, uvScale = 0.095f, pitchXRad = 0.34f)
+          // String combiner / inverter box on end pedestal
+          steel.addTransformedBox(p2x, 2.9f, p2z, 2.2f, 2.4f, 1.6f, yaw, Color(0xFFE2E8F0))
+        } else {
+          solar.addTransformedBox(s.x, 6.85f, s.zSafe(), w, 0.72f, d, yaw, Color.White, uvScale = 0.09f, pitchXRad = 0.34f)
+        }
       }
 
       WalkthroughStructureKind.PARKING_CANOPY -> {

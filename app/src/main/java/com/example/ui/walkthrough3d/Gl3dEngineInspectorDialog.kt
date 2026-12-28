@@ -1,6 +1,7 @@
 package com.example.ui.walkthrough3d
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import com.example.graphics.GraphicsQualityLevel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Memory
@@ -57,7 +59,7 @@ import java.util.Locale
 fun Gl3dEngineInspectorDialog(
   stats: Gl3dPerformanceStats,
   elevationMeters: Int,
-  qualityPreset: Gl3dQualityPreset,
+  graphicsLevel: GraphicsQualityLevel,
   satelliteEnabled: Boolean,
   satelliteStatus: Gl3dTerrainGeoProvider.SatelliteLoadStatus,
   satelliteAttribution: String,
@@ -67,7 +69,7 @@ fun Gl3dEngineInspectorDialog(
   loadedGlbName: String?,
   glbStatusMessage: String?,
   glbWarnings: List<String>,
-  onSelectQuality: (Gl3dQualityPreset) -> Unit,
+  onSelectGraphicsLevel: (GraphicsQualityLevel) -> Unit,
   onToggleSatellite: (Boolean) -> Unit,
   onToggleShadows: (Boolean) -> Unit,
   onCameraDistanceChanged: (Float) -> Unit,
@@ -76,6 +78,7 @@ fun Gl3dEngineInspectorDialog(
   onClearGlb: () -> Unit,
   onDismiss: () -> Unit,
 ) {
+  val activeCfg = graphicsLevel.config()
   AlertDialog(
     onDismissRequest = onDismiss,
     containerColor = Color(0xFF0A1B2E),
@@ -112,29 +115,54 @@ fun Gl3dEngineInspectorDialog(
 
           HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
 
-          // 2. Quality / LOD Preset Selector
-          Text("سطح جزئیات و کنترل حافظه (LOD):", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Gl3dQualityPreset.entries.forEach { preset ->
-              val sel = preset == qualityPreset
+          // 2. Centralized 10-Tier Quality / LOD Preset Selector
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              "سطح گرافیک (۱۰ مرحله‌ای):",
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.Bold,
+              color = Color.White,
+            )
+            Text(
+              "${graphicsLevel.tierIndex}/10 • ${graphicsLevel.titleFa}",
+              style = MaterialTheme.typography.labelSmall,
+              fontWeight = FontWeight.Bold,
+              color = MapnaCyan,
+            )
+          }
+          Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            GraphicsQualityLevel.entries.forEach { level ->
+              val sel = level == graphicsLevel
               Surface(
-                onClick = { onSelectQuality(preset) },
+                onClick = { onSelectGraphicsLevel(level) },
                 shape = RoundedCornerShape(12.dp),
                 color = if (sel) MapnaCyan.copy(alpha = 0.28f) else Color(0xFF132A45),
                 border = BorderStroke(1.2.dp, if (sel) MapnaCyan else Color(0xFF284D76)),
-                modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("gl3d_quality_${preset.name.lowercase()}"),
+                modifier = Modifier.minimumInteractiveComponentSize().testTag("gl3d_quality_${level.name.lowercase()}"),
               ) {
                 Text(
-                  text = preset.titleFa,
+                  text = "${level.tierIndex}. ${level.titleFa}",
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                   color = Color.White,
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
-                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
                 )
               }
             }
+          }
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatPill("وضوح", "${(activeCfg.renderResolutionScale * 100).toInt()}%", MapnaCyan, Modifier.weight(1f))
+            StatPill("فیلتر بافت", "${stats.anisotropyApplied.toInt()}x", Color(0xFF38BDF8), Modifier.weight(1f))
+            StatPill("شبکه زمین", "${activeCfg.terrainGridSize}×${activeCfg.terrainGridSize}", EmeraldEco, Modifier.weight(1f))
           }
 
           // 3. Shadows Toggle
@@ -293,7 +321,7 @@ fun Gl3dEngineInspectorDialog(
                 Text("Google Filament 1.82.0: تأییدشده (حدود ۱۰MB/ABI) — فعال‌نشده", style = MaterialTheme.typography.labelSmall, color = EmeraldEco)
               }
               Text(
-                "• آدمک فعلی با انیمیشن رویه‌ای مفاصل FK ساخته شده (نه مش پوسته‌دار glTF).\n• سایه‌زن Cook-Torrance PBR، پرش، چرخش واقعی چرخ خودرو، دوربین سه‌بعدی با زاویه عمودی و جلوگیری از عبور از دیوار فعال است.\n• انیمیشن keyframe داخل GLB و داده SRTM خام جزو اولویت‌های بعدی است.",
+                "• آدمک فعلی با مفاصل استوانه‌ای/کروی رویه‌ای FK (با کلاه ایمنی چراغ‌دار، جلیقه شب‌نما و ابزار کمربند) ساخته شده است و هنوز مش پوسته‌دار glTF همراه برنامه نیست.\n• سیستم ۱۰ سطح گرافیکی سراسری (بسیار پایین تا حداکثر) وضوح رندر EGL، اندازه بافت، فیلتر ناهمسانگرد، تراکم شبکه زمین، AO، بازتاب آسمان و فاصله مه را هم‌زمان کنترل می‌کند.\n• داده ارتفاعی خام SRTM و انیمیشن keyframe داخل GLB در فهرست ارتقای بعدی قرار دارند.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color(0xFFCBD5E1),
                 lineHeight = 18.sp,

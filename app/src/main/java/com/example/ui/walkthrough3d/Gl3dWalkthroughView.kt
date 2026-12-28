@@ -20,19 +20,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.graphics.GraphicsQualityLevel
 import com.example.model.WalkthroughWorldSpec
 import com.example.ui.components.WalkthroughEntityState
+import kotlin.math.roundToInt
 
 @Composable
 fun Gl3dWalkthroughViewport(
   world: WalkthroughWorldSpec,
   state: WalkthroughEntityState,
   highAerialCamera: Boolean,
+  graphicsQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
   qualityPreset: Gl3dQualityPreset = Gl3dQualityPreset.AUTO,
   satelliteEnabled: Boolean = false,
   shadowsEnabled: Boolean = true,
@@ -52,9 +57,11 @@ fun Gl3dWalkthroughViewport(
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
   val isLowRam = remember(context) { Gl3dLodAndMemoryManager.detectLowRamDevice(context) }
+  val graphicsConfig = remember(graphicsQualityLevel) { graphicsQualityLevel.config() }
 
   var projectedLabels by remember(world.id) { mutableStateOf<List<ProjectedLabel3d>>(emptyList()) }
   var glViewRef by remember { mutableStateOf<GLSurfaceView?>(null) }
+  var rawViewSize by remember { mutableStateOf(IntSize.Zero) }
   var loadedSatelliteBmp by remember(world.id) { mutableStateOf<Bitmap?>(null) }
   val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
@@ -89,6 +96,7 @@ fun Gl3dWalkthroughViewport(
   renderer.activeWorld = world
   renderer.activeState = state
   renderer.highAerialCamera = highAerialCamera
+  renderer.graphicsConfig = graphicsConfig
   renderer.qualityPreset = qualityPreset
   renderer.isLowRamDevice = isLowRam
   renderer.satelliteEnabled = satelliteEnabled && loadedSatelliteBmp != null
@@ -101,6 +109,20 @@ fun Gl3dWalkthroughViewport(
   renderer.playerVerticalVel = playerVerticalVel
   renderer.playerLandingSquash = playerLandingSquash
   renderer.speedPullbackFactor = speedPullbackFactor
+
+  // Apply real EGL surface render resolution scaling when layout size or active preset changes
+  LaunchedEffect(glViewRef, rawViewSize, graphicsConfig.renderResolutionScale) {
+    val view = glViewRef ?: return@LaunchedEffect
+    if (rawViewSize.width <= 0 || rawViewSize.height <= 0) return@LaunchedEffect
+    val scale = graphicsConfig.renderResolutionScale.coerceIn(0.50f, 1.0f)
+    if (scale >= 0.99f) {
+      view.holder.setSizeFromLayout()
+    } else {
+      val scaledW = (rawViewSize.width * scale).roundToInt().coerceAtLeast(320)
+      val scaledH = (rawViewSize.height * scale).roundToInt().coerceAtLeast(320)
+      view.holder.setFixedSize(scaledW, scaledH)
+    }
+  }
 
   DisposableEffect(lifecycleOwner, glViewRef) {
     val obs = LifecycleEventObserver { _, event ->
@@ -141,7 +163,7 @@ fun Gl3dWalkthroughViewport(
       }
     }
 
-  Box(modifier = modifier.fillMaxSize()) {
+  Box(modifier = modifier.fillMaxSize().onSizeChanged { rawViewSize = it }) {
     AndroidView(
       modifier = Modifier.fillMaxSize(),
       factory = { ctx ->
@@ -158,6 +180,7 @@ fun Gl3dWalkthroughViewport(
         renderer.activeWorld = world
         renderer.activeState = state
         renderer.highAerialCamera = highAerialCamera
+        renderer.graphicsConfig = graphicsConfig
         renderer.qualityPreset = qualityPreset
         renderer.satelliteEnabled = satelliteEnabled && loadedSatelliteBmp != null
         renderer.shadowsEnabled = shadowsEnabled

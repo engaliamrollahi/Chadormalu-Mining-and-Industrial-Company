@@ -25,10 +25,12 @@ object ConnectedDevicesRepository {
     if (rawJson.isBlank()) return emptyList()
     return runCatching { jsonCodec.decodeFromString<List<ConnectedDeviceRecord>>(rawJson) }
       .getOrDefault(emptyList())
+      .map(DeviceTelemetryHelper::sanitizeRecord)
   }
 
   fun encodeList(devices: List<ConnectedDeviceRecord>): String =
-    runCatching { jsonCodec.encodeToString(devices) }.getOrDefault("[]")
+    runCatching { jsonCodec.encodeToString(devices.map(DeviceTelemetryHelper::sanitizeRecord)) }
+      .getOrDefault("[]")
 
   fun mergeDevices(
     localCached: List<ConnectedDeviceRecord>,
@@ -41,16 +43,17 @@ object ConnectedDevicesRepository {
     val normalizedKey = activeAccountKey.ifBlank { "guest" }
     localCached
       .filter { it.accountKey == normalizedKey || it.deviceId == currentDevice.deviceId }
-      .forEach { byId[it.deviceId] = it }
+      .forEach { byId[it.deviceId] = DeviceTelemetryHelper.sanitizeRecord(it) }
 
     cloudDevices.forEach { cloud ->
-      val prev = byId[cloud.deviceId]
-      if (prev == null || cloud.lastSeenMillis >= prev.lastSeenMillis) {
-        byId[cloud.deviceId] = cloud
+      val cleanCloud = DeviceTelemetryHelper.sanitizeRecord(cloud)
+      val prev = byId[cleanCloud.deviceId]
+      if (prev == null || cleanCloud.lastSeenMillis >= prev.lastSeenMillis) {
+        byId[cleanCloud.deviceId] = cleanCloud
       }
     }
 
-    byId[currentDevice.deviceId] = currentDevice
+    byId[currentDevice.deviceId] = DeviceTelemetryHelper.sanitizeRecord(currentDevice)
 
     return byId.values.sortedWith(
       compareByDescending<ConnectedDeviceRecord> { it.deviceId == currentDevice.deviceId }
@@ -80,7 +83,7 @@ object ConnectedDevicesRepository {
           "accountLabel" to device.accountLabel.take(80),
           "deviceFullName" to device.deviceFullName.take(80),
           "brandName" to device.brandName.take(40),
-          "deviceImageUrl" to device.deviceImageUrl.take(400),
+          "deviceImageUrl" to "",
           "appVersion" to device.appVersion.take(40),
           "serialNumber" to device.serialNumber.take(64),
           "modelName" to device.modelName.take(64),
@@ -112,13 +115,7 @@ object ConnectedDevicesRepository {
             accountLabel = doc.getString("accountLabel").orEmpty().ifBlank { device.accountLabel },
             deviceFullName = fullName,
             brandName = doc.getString("brandName").orEmpty(),
-            deviceImageUrl =
-              doc.getString("deviceImageUrl").orEmpty().ifBlank {
-                DeviceTelemetryHelper.resolveFallbackPhoneImageUrl(
-                  fullName,
-                  doc.getString("modelName").orEmpty(),
-                )
-              },
+            deviceImageUrl = "",
             appVersion = doc.getString("appVersion").orEmpty(),
             serialNumber = doc.getString("serialNumber").orEmpty(),
             modelName = doc.getString("modelName").orEmpty(),

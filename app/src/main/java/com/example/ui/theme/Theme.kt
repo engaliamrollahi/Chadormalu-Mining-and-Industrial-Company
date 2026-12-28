@@ -23,6 +23,7 @@ import com.example.data.CardCornerStyle
 import com.example.data.CardFrameStyle
 import com.example.data.GraphicsQuality
 import com.example.data.WeatherEnvironmentMode
+import com.example.graphics.GraphicsQualityLevel
 
 data class AppVisualConfig(
   val palette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
@@ -36,6 +37,7 @@ data class AppVisualConfig(
   val speedPreset: AppSpeedPreset = AppSpeedPreset.TURBO,
   val animationLevel: AnimationLevel = AnimationLevel.FULL,
   val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
+  val graphicsQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
   val batterySaver: Boolean = false,
   val hapticsEnabled: Boolean = true,
   val isDarkTheme: Boolean = true,
@@ -199,6 +201,7 @@ fun ChadormaluTheme(
   speedPreset: AppSpeedPreset = AppSpeedPreset.TURBO,
   animationLevel: AnimationLevel = AnimationLevel.FULL,
   graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
+  graphicsQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.fromLegacyGraphicsQuality(graphicsQuality),
   batterySaver: Boolean = false,
   hapticsEnabled: Boolean = true,
   content: @Composable () -> Unit,
@@ -251,6 +254,7 @@ fun ChadormaluTheme(
       speedPreset,
       animationLevel,
       graphicsQuality,
+      graphicsQualityLevel,
       batterySaver,
       hapticsEnabled,
     ) {
@@ -265,7 +269,8 @@ fun ChadormaluTheme(
         tiles3dEnabled = tiles3dEnabled,
         speedPreset = speedPreset,
         animationLevel = animationLevel,
-        graphicsQuality = graphicsQuality,
+        graphicsQuality = graphicsQualityLevel.toLegacyGraphicsQuality(),
+        graphicsQualityLevel = graphicsQualityLevel,
         batterySaver = batterySaver,
         hapticsEnabled = hapticsEnabled,
         isDarkTheme = darkTheme,

@@ -11,6 +11,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.graphics.GraphicsBenchmarkResult
+import com.example.graphics.GraphicsPresetCatalog
+import com.example.graphics.GraphicsQualityLevel
 import com.example.util.LoginValidationUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -246,6 +249,20 @@ data class UserPreferencesState(
   val speedPreset: AppSpeedPreset = AppSpeedPreset.TURBO,
   val animationLevel: AnimationLevel = AnimationLevel.FULL,
   val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
+  val graphicsQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
+  val graphicsManualOverride: Boolean = false,
+  val benchmarkCompleted: Boolean = false,
+  val benchmarkSchemaVersion: Int = 0,
+  val benchmarkTimestampMs: Long = 0L,
+  val benchmarkDurationMs: Long = 0L,
+  val benchmarkAvgFps: Float = 0f,
+  val benchmarkP95FrameMs: Float = 0f,
+  val benchmarkFrameVarianceMs: Float = 0f,
+  val benchmarkRecommendedLevel: GraphicsQualityLevel = GraphicsQualityLevel.MEDIUM,
+  val benchmarkThermalStatus: Int = -1,
+  val benchmarkGlRenderer: String = "",
+  val benchmarkReasonFa: String = "",
+  val benchmarkReasonEn: String = "",
   val batterySaver: Boolean = false,
 
   // Google Gemini AI Studio & Cloud TTS
@@ -338,6 +355,20 @@ class UserPreferencesRepository(private val context: Context) {
     val SPEED_PRESET = stringPreferencesKey("speed_preset")
     val ANIMATION_LEVEL = stringPreferencesKey("animation_level")
     val GRAPHICS_QUALITY = stringPreferencesKey("graphics_quality")
+    val GRAPHICS_QUALITY_LEVEL = stringPreferencesKey("graphics_quality_level")
+    val GRAPHICS_MANUAL_OVERRIDE = booleanPreferencesKey("graphics_manual_override")
+    val BENCHMARK_COMPLETED = booleanPreferencesKey("benchmark_completed")
+    val BENCHMARK_SCHEMA_VERSION = intPreferencesKey("benchmark_schema_version")
+    val BENCHMARK_TIMESTAMP_MS = longPreferencesKey("benchmark_timestamp_ms")
+    val BENCHMARK_DURATION_MS = longPreferencesKey("benchmark_duration_ms")
+    val BENCHMARK_AVG_FPS = floatPreferencesKey("benchmark_avg_fps")
+    val BENCHMARK_P95_MS = floatPreferencesKey("benchmark_p95_ms")
+    val BENCHMARK_VARIANCE_MS = floatPreferencesKey("benchmark_variance_ms")
+    val BENCHMARK_RECOMMENDED_LEVEL = stringPreferencesKey("benchmark_recommended_level")
+    val BENCHMARK_THERMAL_STATUS = intPreferencesKey("benchmark_thermal_status")
+    val BENCHMARK_GL_RENDERER = stringPreferencesKey("benchmark_gl_renderer")
+    val BENCHMARK_REASON_FA = stringPreferencesKey("benchmark_reason_fa")
+    val BENCHMARK_REASON_EN = stringPreferencesKey("benchmark_reason_en")
     val BATTERY_SAVER = booleanPreferencesKey("battery_saver")
 
     val AI_ENABLED = booleanPreferencesKey("ai_enabled")
@@ -370,64 +401,86 @@ class UserPreferencesRepository(private val context: Context) {
 
   val preferencesFlow: Flow<UserPreferencesState> =
     context.dataStore.data.map { prefs ->
-      UserPreferencesState(
-        userName = prefs[Keys.USER_NAME] ?: "کاربر مهمان",
-        userDepartment = prefs[Keys.USER_DEPARTMENT] ?: "بخش فنی و مهندسی",
-        userRole = prefs[Keys.USER_ROLE] ?: "بازدیدکننده سازمانی",
-        userGender = enumOrDefault(prefs[Keys.USER_GENDER], UserGender.UNSPECIFIED),
-        jalaliBirthDate = prefs[Keys.JALALI_BIRTH] ?: "",
-        computedAge = prefs[Keys.COMPUTED_AGE] ?: 0,
-        avatarCategory = enumOrDefault(prefs[Keys.AVATAR_CATEGORY], AvatarCategory.HERO_3D),
-        avatarId = prefs[Keys.AVATAR_ID] ?: "hero_act_01",
-        customAvatarPath = prefs[Keys.CUSTOM_AVATAR_PATH] ?: "",
-        avatarIndex = prefs[Keys.AVATAR_INDEX] ?: 0,
-        localAccountUsername = prefs[Keys.LOCAL_USERNAME] ?: "",
-        localAccountContact = prefs[Keys.LOCAL_CONTACT] ?: "",
-        isLocalAccountVerified = prefs[Keys.LOCAL_VERIFIED] ?: false,
-        playGamesLinked = prefs[Keys.PLAY_GAMES_LINKED] ?: false,
-        prefsLoaded = true,
-        loginCompleted = prefs[Keys.LOGIN_COMPLETED] ?: false,
-        isGuestMode = prefs[Keys.IS_GUEST_MODE] ?: false,
-        personnelNationalCode = prefs[Keys.PERSONNEL_NATIONAL_CODE] ?: "",
-        personnelPhoneNumber = prefs[Keys.PERSONNEL_PHONE_NUMBER] ?: "",
-        connectedDevicesJson = prefs[Keys.CONNECTED_DEVICES_JSON] ?: "",
-        coins = prefs[Keys.COINS] ?: 120,
-        energy = (prefs[Keys.ENERGY] ?: 15).coerceIn(0, 15),
-        hearts = (prefs[Keys.HEARTS] ?: 5).coerceIn(0, 99),
-        coffeeEnergy = (prefs[Keys.COFFEE_ENERGY] ?: 10).coerceIn(0, LevelEconomyHelper.MAX_COFFEE),
-        energyDrinkExtra = (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0).coerceIn(0, LevelEconomyHelper.MAX_ENERGY_DRINK_EXTRA),
-        lastCoffeeRecoveryMs = prefs[Keys.LAST_COFFEE_RECOVERY_MS] ?: 0L,
-        dailyCoffeeRecoveryDay = prefs[Keys.DAILY_COFFEE_DAY] ?: "",
-        dailyCoffeeRecoveryCount = prefs[Keys.DAILY_COFFEE_COUNT] ?: 0,
-        totalXp = (prefs[Keys.TOTAL_XP] ?: 1650).coerceAtLeast(0),
-        lastEnergyDayKey = prefs[Keys.LAST_ENERGY_DAY] ?: "",
-        dailyClaimedCoinDay = prefs[Keys.DAILY_COIN_DAY] ?: "",
-        dailyClaimedCoinTiers = prefs[Keys.DAILY_COIN_TIERS] ?: emptySet(),
-        claimedGiftCodes = prefs[Keys.CLAIMED_GIFT_CODES] ?: emptySet(),
-        examsAnswered = prefs[Keys.EXAMS_ANSWERED] ?: 0,
-        examsCorrect = prefs[Keys.EXAMS_CORRECT] ?: 0,
-        dailyChallengeDay = prefs[Keys.DAILY_CHALLENGE_DAY] ?: "",
-        aiQueriesCount = prefs[Keys.AI_QUERIES_COUNT] ?: 0,
-        bookmarkedUnits = prefs[Keys.BOOKMARKED_UNITS] ?: emptySet(),
-        visitedUnits = prefs[Keys.VISITED_UNITS] ?: emptySet(),
-        unlockedAchievements = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: setOf("ach_001", "ach_002"),
-        language = enumOrDefault(prefs[Keys.LANGUAGE], AppLanguage.PERSIAN_FORMAL),
-        themeMode = enumOrDefault(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
-        colorPalette = enumOrDefault(prefs[Keys.COLOR_PALETTE], AppColorPalette.ROYAL_TURQUOISE),
-        customPrimaryHex = prefs[Keys.CUSTOM_PRIMARY_HEX] ?: "#0D9488",
-        customSecondaryHex = prefs[Keys.CUSTOM_SECONDARY_HEX] ?: "#D97706",
-        fontChoice = enumOrDefault(prefs[Keys.FONT_CHOICE], AppFontChoice.VAZIRMATN),
-        customFontPath = prefs[Keys.CUSTOM_FONT_PATH] ?: "",
-        customFontDisplayName = prefs[Keys.CUSTOM_FONT_NAME] ?: "",
-        fontScaleMode = enumOrDefault(prefs[Keys.FONT_SCALE], FontScaleMode.NORMAL),
-        cardCornerStyle = enumOrDefault(prefs[Keys.CORNER_STYLE], CardCornerStyle.STANDARD),
-        cardFrameStyle = enumOrDefault(prefs[Keys.CARD_FRAME_STYLE], CardFrameStyle.QUIZ_BLUE),
-        weatherMode = enumOrDefault(prefs[Keys.WEATHER_MODE], WeatherEnvironmentMode.OFF),
-        tiles3dEnabled = prefs[Keys.TILES_3D_ENABLED] ?: true,
-        speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.TURBO),
-        animationLevel = enumOrDefault(prefs[Keys.ANIMATION_LEVEL], AnimationLevel.FULL),
-        graphicsQuality = enumOrDefault(prefs[Keys.GRAPHICS_QUALITY], GraphicsQuality.HIGH),
-        batterySaver = prefs[Keys.BATTERY_SAVER] ?: false,
+        val legacyQuality = enumOrDefault(prefs[Keys.GRAPHICS_QUALITY], GraphicsQuality.HIGH)
+        val resolvedLevel =
+          prefs[Keys.GRAPHICS_QUALITY_LEVEL]?.let { raw ->
+            GraphicsQualityLevel.fromStorageName(raw, GraphicsQualityLevel.fromLegacyGraphicsQuality(legacyQuality))
+          } ?: GraphicsQualityLevel.fromLegacyGraphicsQuality(legacyQuality)
+        UserPreferencesState(
+          userName = prefs[Keys.USER_NAME] ?: "کاربر مهمان",
+          userDepartment = prefs[Keys.USER_DEPARTMENT] ?: "بخش فنی و مهندسی",
+          userRole = prefs[Keys.USER_ROLE] ?: "بازدیدکننده سازمانی",
+          userGender = enumOrDefault(prefs[Keys.USER_GENDER], UserGender.UNSPECIFIED),
+          jalaliBirthDate = prefs[Keys.JALALI_BIRTH] ?: "",
+          computedAge = prefs[Keys.COMPUTED_AGE] ?: 0,
+          avatarCategory = enumOrDefault(prefs[Keys.AVATAR_CATEGORY], AvatarCategory.HERO_3D),
+          avatarId = prefs[Keys.AVATAR_ID] ?: "hero_act_01",
+          customAvatarPath = prefs[Keys.CUSTOM_AVATAR_PATH] ?: "",
+          avatarIndex = prefs[Keys.AVATAR_INDEX] ?: 0,
+          localAccountUsername = prefs[Keys.LOCAL_USERNAME] ?: "",
+          localAccountContact = prefs[Keys.LOCAL_CONTACT] ?: "",
+          isLocalAccountVerified = prefs[Keys.LOCAL_VERIFIED] ?: false,
+          playGamesLinked = prefs[Keys.PLAY_GAMES_LINKED] ?: false,
+          prefsLoaded = true,
+          loginCompleted = prefs[Keys.LOGIN_COMPLETED] ?: false,
+          isGuestMode = prefs[Keys.IS_GUEST_MODE] ?: false,
+          personnelNationalCode = prefs[Keys.PERSONNEL_NATIONAL_CODE] ?: "",
+          personnelPhoneNumber = prefs[Keys.PERSONNEL_PHONE_NUMBER] ?: "",
+          connectedDevicesJson = prefs[Keys.CONNECTED_DEVICES_JSON] ?: "",
+          coins = prefs[Keys.COINS] ?: 120,
+          energy = (prefs[Keys.ENERGY] ?: 15).coerceIn(0, 15),
+          hearts = (prefs[Keys.HEARTS] ?: 5).coerceIn(0, 99),
+          coffeeEnergy = (prefs[Keys.COFFEE_ENERGY] ?: 10).coerceIn(0, LevelEconomyHelper.MAX_COFFEE),
+          energyDrinkExtra = (prefs[Keys.ENERGY_DRINK_EXTRA] ?: 0).coerceIn(0, LevelEconomyHelper.MAX_ENERGY_DRINK_EXTRA),
+          lastCoffeeRecoveryMs = prefs[Keys.LAST_COFFEE_RECOVERY_MS] ?: 0L,
+          dailyCoffeeRecoveryDay = prefs[Keys.DAILY_COFFEE_DAY] ?: "",
+          dailyCoffeeRecoveryCount = prefs[Keys.DAILY_COFFEE_COUNT] ?: 0,
+          totalXp = (prefs[Keys.TOTAL_XP] ?: 1650).coerceAtLeast(0),
+          lastEnergyDayKey = prefs[Keys.LAST_ENERGY_DAY] ?: "",
+          dailyClaimedCoinDay = prefs[Keys.DAILY_COIN_DAY] ?: "",
+          dailyClaimedCoinTiers = prefs[Keys.DAILY_COIN_TIERS] ?: emptySet(),
+          claimedGiftCodes = prefs[Keys.CLAIMED_GIFT_CODES] ?: emptySet(),
+          examsAnswered = prefs[Keys.EXAMS_ANSWERED] ?: 0,
+          examsCorrect = prefs[Keys.EXAMS_CORRECT] ?: 0,
+          dailyChallengeDay = prefs[Keys.DAILY_CHALLENGE_DAY] ?: "",
+          aiQueriesCount = prefs[Keys.AI_QUERIES_COUNT] ?: 0,
+          bookmarkedUnits = prefs[Keys.BOOKMARKED_UNITS] ?: emptySet(),
+          visitedUnits = prefs[Keys.VISITED_UNITS] ?: emptySet(),
+          unlockedAchievements = prefs[Keys.UNLOCKED_ACHIEVEMENTS] ?: setOf("ach_001", "ach_002"),
+          language = enumOrDefault(prefs[Keys.LANGUAGE], AppLanguage.PERSIAN_FORMAL),
+          themeMode = enumOrDefault(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
+          colorPalette = enumOrDefault(prefs[Keys.COLOR_PALETTE], AppColorPalette.ROYAL_TURQUOISE),
+          customPrimaryHex = prefs[Keys.CUSTOM_PRIMARY_HEX] ?: "#0D9488",
+          customSecondaryHex = prefs[Keys.CUSTOM_SECONDARY_HEX] ?: "#D97706",
+          fontChoice = enumOrDefault(prefs[Keys.FONT_CHOICE], AppFontChoice.VAZIRMATN),
+          customFontPath = prefs[Keys.CUSTOM_FONT_PATH] ?: "",
+          customFontDisplayName = prefs[Keys.CUSTOM_FONT_NAME] ?: "",
+          fontScaleMode = enumOrDefault(prefs[Keys.FONT_SCALE], FontScaleMode.NORMAL),
+          cardCornerStyle = enumOrDefault(prefs[Keys.CORNER_STYLE], CardCornerStyle.STANDARD),
+          cardFrameStyle = enumOrDefault(prefs[Keys.CARD_FRAME_STYLE], CardFrameStyle.QUIZ_BLUE),
+          weatherMode = enumOrDefault(prefs[Keys.WEATHER_MODE], WeatherEnvironmentMode.OFF),
+          tiles3dEnabled = prefs[Keys.TILES_3D_ENABLED] ?: true,
+          speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.TURBO),
+          animationLevel = enumOrDefault(prefs[Keys.ANIMATION_LEVEL], AnimationLevel.FULL),
+          graphicsQuality = resolvedLevel.toLegacyGraphicsQuality(),
+          graphicsQualityLevel = resolvedLevel,
+          graphicsManualOverride = prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] ?: false,
+          benchmarkCompleted = prefs[Keys.BENCHMARK_COMPLETED] ?: false,
+          benchmarkSchemaVersion = prefs[Keys.BENCHMARK_SCHEMA_VERSION] ?: 0,
+          benchmarkTimestampMs = prefs[Keys.BENCHMARK_TIMESTAMP_MS] ?: 0L,
+          benchmarkDurationMs = prefs[Keys.BENCHMARK_DURATION_MS] ?: 0L,
+          benchmarkAvgFps = prefs[Keys.BENCHMARK_AVG_FPS] ?: 0f,
+          benchmarkP95FrameMs = prefs[Keys.BENCHMARK_P95_MS] ?: 0f,
+          benchmarkFrameVarianceMs = prefs[Keys.BENCHMARK_VARIANCE_MS] ?: 0f,
+          benchmarkRecommendedLevel = GraphicsQualityLevel.fromStorageName(
+            prefs[Keys.BENCHMARK_RECOMMENDED_LEVEL],
+            GraphicsQualityLevel.MEDIUM,
+          ),
+          benchmarkThermalStatus = prefs[Keys.BENCHMARK_THERMAL_STATUS] ?: -1,
+          benchmarkGlRenderer = prefs[Keys.BENCHMARK_GL_RENDERER] ?: "",
+          benchmarkReasonFa = prefs[Keys.BENCHMARK_REASON_FA] ?: "",
+          benchmarkReasonEn = prefs[Keys.BENCHMARK_REASON_EN] ?: "",
+          batterySaver = prefs[Keys.BATTERY_SAVER] ?: false,
         aiEnabled = prefs[Keys.AI_ENABLED] ?: true,
         aiProvider = enumOrDefault(prefs[Keys.AI_PROVIDER], AiProviderType.GEMINI),
         geminiModel = prefs[Keys.GEMINI_MODEL] ?: "gemini-4-hydrogen",
@@ -869,7 +922,67 @@ class UserPreferencesRepository(private val context: Context) {
   }
 
   suspend fun setGraphicsQuality(quality: GraphicsQuality) {
-    context.dataStore.edit { it[Keys.GRAPHICS_QUALITY] = quality.name }
+    val mapped = GraphicsQualityLevel.fromLegacyGraphicsQuality(quality)
+    setGraphicsQualityLevel(mapped, isManualOverride = true)
+  }
+
+  suspend fun setGraphicsQualityLevel(
+    level: GraphicsQualityLevel,
+    isManualOverride: Boolean = true,
+  ) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.GRAPHICS_QUALITY_LEVEL] = level.name
+      prefs[Keys.GRAPHICS_QUALITY] = level.toLegacyGraphicsQuality().name
+      prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] = isManualOverride
+    }
+  }
+
+  suspend fun saveBenchmarkResult(
+    result: GraphicsBenchmarkResult,
+    applyRecommendedIfNoOverride: Boolean = true,
+  ) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.BENCHMARK_COMPLETED] = true
+      prefs[Keys.BENCHMARK_SCHEMA_VERSION] = result.schemaVersion
+      prefs[Keys.BENCHMARK_TIMESTAMP_MS] = result.timestampMs
+      prefs[Keys.BENCHMARK_DURATION_MS] = result.durationMs
+      prefs[Keys.BENCHMARK_AVG_FPS] = result.avgFps
+      prefs[Keys.BENCHMARK_P95_MS] = result.p95FrameMs
+      prefs[Keys.BENCHMARK_VARIANCE_MS] = result.frameVarianceMs
+      prefs[Keys.BENCHMARK_RECOMMENDED_LEVEL] = result.recommendedLevel.name
+      prefs[Keys.BENCHMARK_THERMAL_STATUS] = result.thermalStatus
+      prefs[Keys.BENCHMARK_GL_RENDERER] = result.glRenderer.take(120)
+      prefs[Keys.BENCHMARK_REASON_FA] = result.reasonFa.take(200)
+      prefs[Keys.BENCHMARK_REASON_EN] = result.reasonEn.take(200)
+
+      val hasManualOverride = prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] ?: false
+      if (applyRecommendedIfNoOverride && !hasManualOverride) {
+        prefs[Keys.GRAPHICS_QUALITY_LEVEL] = result.recommendedLevel.name
+        prefs[Keys.GRAPHICS_QUALITY] = result.recommendedLevel.toLegacyGraphicsQuality().name
+      }
+    }
+  }
+
+  suspend fun restoreRecommendedGraphics() {
+    context.dataStore.edit { prefs ->
+      val rec = GraphicsQualityLevel.fromStorageName(
+        prefs[Keys.BENCHMARK_RECOMMENDED_LEVEL],
+        GraphicsQualityLevel.MEDIUM,
+      )
+      prefs[Keys.GRAPHICS_QUALITY_LEVEL] = rec.name
+      prefs[Keys.GRAPHICS_QUALITY] = rec.toLegacyGraphicsQuality().name
+      prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] = false
+    }
+  }
+
+  suspend fun markBenchmarkSkippedForVersion() {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.BENCHMARK_COMPLETED] = true
+      prefs[Keys.BENCHMARK_SCHEMA_VERSION] = GraphicsPresetCatalog.BENCHMARK_SCHEMA_VERSION
+      prefs[Keys.BENCHMARK_TIMESTAMP_MS] = System.currentTimeMillis()
+      prefs[Keys.BENCHMARK_REASON_FA] = "توسط کاربر رد شد (قابل اجرا از تنظیمات)"
+      prefs[Keys.BENCHMARK_REASON_EN] = "Skipped by user (can be re-run in Settings)"
+    }
   }
 
   suspend fun setBatterySaver(enabled: Boolean) {
@@ -1037,6 +1150,8 @@ class UserPreferencesRepository(private val context: Context) {
       prefs.remove(Keys.SPEED_PRESET)
       prefs.remove(Keys.ANIMATION_LEVEL)
       prefs.remove(Keys.GRAPHICS_QUALITY)
+      prefs.remove(Keys.GRAPHICS_QUALITY_LEVEL)
+      prefs.remove(Keys.GRAPHICS_MANUAL_OVERRIDE)
       prefs.remove(Keys.BATTERY_SAVER)
       prefs.remove(Keys.MUSIC_ENABLED)
       prefs.remove(Keys.MUSIC_TRACK)

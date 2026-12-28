@@ -45,7 +45,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.AnimationLevel
-import com.example.data.GraphicsQuality
 import com.example.data.UiCelebrationEvent
 import com.example.data.WeatherEnvironmentMode
 import com.example.ui.theme.ChadormaluAmber
@@ -73,13 +72,8 @@ fun LiveWeatherSceneryOverlay(
   if (weatherMode == WeatherEnvironmentMode.OFF || visual.batterySaver) return
 
   val particles =
-    remember(weatherMode, visual.graphicsQuality) {
-      val count =
-        when (visual.graphicsQuality) {
-          GraphicsQuality.HIGH -> 22
-          GraphicsQuality.BALANCED -> 13
-          GraphicsQuality.LOW -> 7
-        }
+    remember(weatherMode, visual.graphicsQualityLevel) {
+      val count = visual.graphicsQualityLevel.config().weatherParticleCount
       List(count) { i ->
         SceneryParticle(
           seedX = ((i * 73 + 17) % 100) / 100f,

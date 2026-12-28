@@ -42,9 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,25 +52,21 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.Image
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
-import coil.request.ImageRequest
+import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
 import com.example.ui.theme.adaptiveColor
 import com.example.util.ConnectedDeviceRecord
-import com.example.util.DeviceTelemetryHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-private const val DEVICE_IMAGE_UA =
-  "Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 @Composable
 internal fun AboutConnectedDevicesAccordion(
@@ -242,14 +236,42 @@ internal fun AboutConnectedDevicesAccordion(
             }
           }
 
-          devices.forEach { device ->
-            val isCurrent = device.deviceId == currentDeviceId
-            ConnectedDeviceDetailCard(
-              device = device,
-              isCurrentDevice = isCurrent,
-              onRemove = { onRemoveDevice(device.deviceId) },
-              onCopyValue = onCopyValue,
-            )
+          if (devices.isEmpty()) {
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = syncBg,
+              border = BorderStroke(1.dp, cardBorder.copy(alpha = 0.6f)),
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Row(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+              ) {
+                Icon(
+                  imageVector = Icons.Rounded.Smartphone,
+                  contentDescription = "هیچ دستگاهی متصل نیست",
+                  tint = mutedInk,
+                  modifier = Modifier.size(22.dp),
+                )
+                Text(
+                  text = if (refreshing) "در حال بررسی دستگاه‌های متصل..." else "هیچ دستگاه متصلی یافت نشد. برای ثبت دستگاه دکمه بروزرسانی را لمس کنید.",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = bodyInk,
+                )
+              }
+            }
+          } else {
+            devices.forEach { device ->
+              val isCurrent = device.deviceId == currentDeviceId
+              ConnectedDeviceDetailCard(
+                device = device,
+                isCurrentDevice = isCurrent,
+                isLoading = refreshing && isCurrent,
+                onRemove = { onRemoveDevice(device.deviceId) },
+                onCopyValue = onCopyValue,
+              )
+            }
           }
         }
       }
@@ -261,19 +283,12 @@ internal fun AboutConnectedDevicesAccordion(
 private fun ConnectedDeviceDetailCard(
   device: ConnectedDeviceRecord,
   isCurrentDevice: Boolean,
+  isLoading: Boolean,
   onRemove: () -> Unit,
   onCopyValue: (String, String) -> Unit,
 ) {
-  val context = LocalContext.current
   val accent = if (isCurrentDevice) EmeraldEco else Color(0xFF38BDF8)
   var detailsExpanded by rememberSaveable(device.deviceId) { mutableStateOf(false) }
-
-  val candidateUrls =
-    remember(device.deviceId, device.deviceImageUrl, device.deviceFullName, device.modelName) {
-      DeviceTelemetryHelper.buildImageCandidateUrls(device)
-    }
-  var candidateIndex by remember(candidateUrls) { mutableIntStateOf(0) }
-  val activeImageUrl = candidateUrls.getOrNull(candidateIndex).orEmpty()
 
   val gradTop = adaptiveColor(Color(0xFF16243A), Color(0xFFF8FAFC))
   val gradBottom = adaptiveColor(Color(0xFF0E1726), Color.White)
@@ -314,56 +329,26 @@ private fun ConnectedDeviceDetailCard(
           shape = RoundedCornerShape(16.dp),
           color = thumbBg,
           border = BorderStroke(1.dp, thumbBorder),
-          modifier = Modifier.size(width = 72.dp, height = 90.dp),
+          modifier = Modifier.size(width = 72.dp, height = 90.dp).testTag("connected_device_image_${device.deviceId}"),
         ) {
-          if (activeImageUrl.isNotBlank()) {
-            val reqBuilder =
-              ImageRequest.Builder(context)
-                .data(activeImageUrl)
-                .crossfade(true)
-                .addHeader("User-Agent", DEVICE_IMAGE_UA)
-                .addHeader("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
-            if ("gsmarena.com" in activeImageUrl) {
-              reqBuilder.addHeader("Referer", "https://www.gsmarena.com/")
-            }
-            SubcomposeAsyncImage(
-              model = reqBuilder.build(),
-              contentDescription = device.deviceFullName,
-              contentScale = ContentScale.Fit,
-              modifier = Modifier.fillMaxSize().padding(5.dp).clip(RoundedCornerShape(10.dp)),
-              onError = {
-                if (candidateIndex < candidateUrls.lastIndex) {
-                  candidateIndex += 1
-                }
-              },
-              loading = {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                  CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = hintInk,
-                  )
-                }
-              },
-              error = {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                  Icon(
-                    imageVector = Icons.Rounded.Smartphone,
-                    contentDescription = device.deviceFullName,
-                    tint = Color(0xFF3B82F6),
-                    modifier = Modifier.size(38.dp),
-                  )
-                }
-              },
+          Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            Image(
+              painter = painterResource(id = R.drawable.img_connected_phone_1798443156746),
+              contentDescription = "تصویر دستگاه هوشمند ${device.deviceFullName}",
+              contentScale = ContentScale.Crop,
+              modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(15.dp)),
             )
-          } else {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-              Icon(
-                imageVector = Icons.Rounded.Smartphone,
-                contentDescription = device.deviceFullName,
-                tint = Color(0xFF3B82F6),
-                modifier = Modifier.size(38.dp),
-              )
+            if (isLoading) {
+              Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)),
+              ) {
+                CircularProgressIndicator(
+                  modifier = Modifier.size(20.dp),
+                  strokeWidth = 2.dp,
+                  color = Color.White,
+                )
+              }
             }
           }
         }
@@ -571,13 +556,13 @@ private fun DeviceSpecRow(
       if (onCopy != null) {
         IconButton(
           onClick = onCopy,
-          modifier = Modifier.minimumInteractiveComponentSize().size(36.dp),
+          modifier = Modifier.minimumInteractiveComponentSize(),
         ) {
           Icon(
             imageVector = Icons.Rounded.ContentCopy,
             contentDescription = "کپی $label",
             tint = adaptiveColor(Color(0xFF7DD3FC), Color(0xFF0284C7)),
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(18.dp),
           )
         }
       }

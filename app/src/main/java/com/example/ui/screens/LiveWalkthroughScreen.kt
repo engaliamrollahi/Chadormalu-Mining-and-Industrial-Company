@@ -83,10 +83,10 @@ import com.example.ui.components.WalkthroughEntityState
 import com.example.ui.components.WalkthroughMinimapRadar
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.rememberCoroutineScope
+import com.example.graphics.GraphicsQualityLevel
 import com.example.ui.walkthrough3d.EngineerSkeletonRig
 import com.example.ui.walkthrough3d.Gl3dEngineInspectorDialog
 import com.example.ui.walkthrough3d.Gl3dPerformanceStats
-import com.example.ui.walkthrough3d.Gl3dQualityPreset
 import com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider
 import com.example.ui.walkthrough3d.Gl3dWalkthroughViewport
 import com.example.ui.walkthrough3d.GlbGltfLoader
@@ -112,6 +112,8 @@ private enum class WalkthroughMode(val titleFa: String) {
 @Composable
 fun LiveWalkthroughScreen(
   onBack: () -> Unit = {},
+  globalGraphicsLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
+  onSelectGlobalGraphicsLevel: (GraphicsQualityLevel) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   var selectedWorldId by rememberSaveable { mutableStateOf(LiveWalkthroughRepository.allWorlds.first().id) }
@@ -128,6 +130,8 @@ fun LiveWalkthroughScreen(
         OpenWorld3dViewport(
           world = world,
           showLabels = showLabels,
+          graphicsLevel = globalGraphicsLevel,
+          onSelectGraphicsLevel = onSelectGlobalGraphicsLevel,
           onBack = onBack,
           onOpenWorldPicker = { showWorldPicker = true },
           onToggleMode = { modeName = WalkthroughMode.LIVE_SATELLITE.name },
@@ -220,6 +224,8 @@ fun LiveWalkthroughScreen(
 private fun OpenWorld3dViewport(
   world: WalkthroughWorldSpec,
   showLabels: Boolean,
+  graphicsLevel: GraphicsQualityLevel,
+  onSelectGraphicsLevel: (GraphicsQualityLevel) -> Unit,
   onBack: () -> Unit,
   onOpenWorldPicker: () -> Unit,
   onToggleMode: () -> Unit,
@@ -259,7 +265,6 @@ private fun OpenWorld3dViewport(
   var dust by remember(world.id) { mutableStateOf<List<WalkthroughDustParticle>>(emptyList()) }
   var dustTimer by remember(world.id) { mutableFloatStateOf(0f) }
 
-  var qualityPreset by rememberSaveable { mutableStateOf(Gl3dQualityPreset.AUTO) }
   var satelliteEnabled by rememberSaveable { mutableStateOf(false) }
   var satelliteStatus by remember(world.id) { mutableStateOf(Gl3dTerrainGeoProvider.SatelliteLoadStatus.IDLE) }
   var satelliteAttribution by remember(world.id) { mutableStateOf("") }
@@ -429,7 +434,7 @@ private fun OpenWorld3dViewport(
     Gl3dWalkthroughViewport(
       world = world,
       highAerialCamera = highAerialCamera,
-      qualityPreset = qualityPreset,
+      graphicsQualityLevel = graphicsLevel,
       satelliteEnabled = satelliteEnabled,
       shadowsEnabled = shadowsEnabled,
       cameraPitchDeg = cameraPitchDeg,
@@ -652,7 +657,7 @@ private fun OpenWorld3dViewport(
     Gl3dEngineInspectorDialog(
       stats = gpuStats,
       elevationMeters = elevationM,
-      qualityPreset = qualityPreset,
+      graphicsLevel = graphicsLevel,
       satelliteEnabled = satelliteEnabled,
       satelliteStatus = satelliteStatus,
       satelliteAttribution = satelliteAttribution,
@@ -662,7 +667,7 @@ private fun OpenWorld3dViewport(
       loadedGlbName = customGlbModel?.name,
       glbStatusMessage = glbStatusMessage,
       glbWarnings = glbWarnings,
-      onSelectQuality = { qualityPreset = it },
+      onSelectGraphicsLevel = onSelectGraphicsLevel,
       onToggleSatellite = { satelliteEnabled = it },
       onToggleShadows = { shadowsEnabled = it },
       onCameraDistanceChanged = { cameraDistanceScale = it },
