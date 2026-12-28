@@ -65,12 +65,92 @@ object ChangelogRepository {
           "ارتقای کیفیت مدل‌های رویه‌ای مهندس HSE (مفاصل استوانه‌ای/کروی، کلاه ایمنی چراغ‌دار، کمربند ابزار و جلیقه شب‌نما)، خودروی گشت ۴×۴ (فندر، پله رکاب، رینگ پره‌دار و فنربندی) و ساختمان‌ها/پنل‌های خورشیدی دوگانه",
           "ایجاد پروژه مستقل Unity 6 LTS (6000.0.45f1) + URP در پوشه unity_project/ با صحنه واقعی سه‌بعدی PoC (زمین، ۶ پنل خورشیدی، ۱ ساختمان صنعتی، کاراکتر مهندس، دوربین سوم‌شخص، نور خورشید و سایه لحظه‌ای)",
           "پیاده‌سازی پل ارتباطی ایزوله اندروید (WalkthroughBridgeModels، UnityBridgeCallback، UnityRuntimeBridge، WalkthroughLauncher و UnityWalkthroughActivity در پردازش :unity) بدون تغییر در ناوبری فعلی و با گزارش صادقانه وضعیت نبود unityLibrary",
+          "تولید خط لوله ماژولار نیروگاه خورشیدی (۱۰ مدل glTF 2.0 .glb معتبر + ۱۸ بافت PBR با مجوز CC0-1.0 خارج از APK) به همراه اسکریپت‌های چیدمان Unity URP، تنظیمات ASTC موبایل، فهرست صادقانه منشأ دارایی‌ها و تست واحد GlbGltfLoader",
+          "پیاده‌سازی کنترل سوم‌شخص لمسی، دوربین ضدبرخورد با حساسیت قابل تنظیم، چارچوب تعامل IInteractable با تجهیزات (داده آزمایشی DEMO DATA)، خودروی خدماتی با خروج امن، گسترش سازگار پل JSON نسخه ۱ و گزارش تست پذیرش در نسخه ۷۳.۰",
+          "بازسازی بافت‌های PBR بیابانی و آسفالت، کالیبراسیون ۱۴ ماده فیزیکی URP، کنترل انتخابی نور/سایه/IBL/ACES/AA/گردوغبار و ابزار ثبت ۴ زاویه ثابت قبل/بعد به همراه گزارش صادقانه نبود اسکرین‌شات Unity در نسخه ۷۴.۰",
+          "بنچمارک مبتنی بر شواهد صحنه واقعی Unity (`UnitySceneBenchmarkRunner`)، یکسان‌سازی ۱۰ سطح گرافیک (`UnityGraphicsPresets` ↔ `GraphicsPresetCatalog`)، کنترلر تطبیقی با هیسترزیس/تاخیر، برچسب صادقانه تایمر GPU (`UNAVAILABLE` در صورت عدم پشتیبانی) و تفکیک کامل سطح پیشنهادی، انتخابی و فعال در نسخه ۷۵.۰",
+          "ممیزی انتشار و کنترل کیفیت مستقل نسخه ۷۶.۰: رفع خطای بحرانی دسترسی همزمان DataStore بین پردازش `:unity` و پردازش اصلی (انتقال نتیجه بنچمارک و سطح فعال با Intent extras)، ارسال مدت‌زمان/تعداد فریم واقعی بنچمارک، اتصال `QualityTierApplier`/`AdaptiveQualityGovernor`/`UnitySceneBenchmarkRunner` در صحنه نیروگاه، رفع فراخوانی تکراری `pause`، پاک‌سازی `&amp;` و انتشار گزارش مستند `RELEASE_QA_REPORT_v76.md`",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 76,
+        versionLabel = "76.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "ممیزی انتشار، رفع خطای چندپردازشی DataStore و گزارش QA",
+        headlineEn = "Release QA Audit, Cross-Process DataStore Fix & Release Report",
+        highlightsFa =
+          listOf(
+            "رفع خطای بحرانی دسترسی چندپردازشی DataStore از پردازش `:unity` در `UnityWalkthroughActivity` و بازگرداندن امن نتیجه بنچمارک و سطح فعال به پردازش اصلی از طریق `StartActivityForResult` در `LiveWalkthroughScreen`",
+            "افزودن فیلدهای واقعی `benchmarkDurationMs` و `benchmarkSampleFrames` به `BridgeEventEnvelope` (Kotlin و C#) و جلوگیری از فراخوانی تکراری `pause` هنگام `onPause`/`onStop`",
+            "اتصال `QualityTierApplier`، `AdaptiveQualityGovernor` و `UnitySceneBenchmarkRunner` در `SolarPlantEnvironmentBuilder.cs` و پاک‌سازی کاراکترهای `&amp;` در کامنت‌های XML سه اسکریپت گرافیکی",
+            "ثبت نتایج واقعی ابزارهای ساخت (JDK 21 / Gradle 9.3.1 / AGP 9.1.1 / Kotlin 2.4.21)، تست‌های JVM/Robolectric، خروجی‌های APK/AAB و فهرست صادقانه موارد تأییدنشده Unity/سخت‌افزار در `RELEASE_QA_REPORT_v76.md`",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 75,
+        versionLabel = "75.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "بنچمارک مبتنی بر شواهد، ۱۰ سطح یکپارچه Unity و کیفیت تطبیقی",
+        headlineEn = "Evidence-Based Unity Benchmark, 10 Unified Presets & Adaptive Quality",
+        highlightsFa =
+          listOf(
+            "یکسان‌سازی منبع حقیقت ۱۰ سطح کیفیت گرافیک (`UnityGraphicsPresets.cs` ↔ `GraphicsPresetCatalog`) با مقیاس رندر، میپ‌مپ، سایه/فاصله/آبشار، FXAA/SMAA، بازتاب، LOD، ذرات و رم پیشنهادی صعودی",
+            "پیاده‌سازی `UnitySceneBenchmarkRunner.cs` با گرم‌کردن ۲۴ فریم، پیمایش ۴ زاویه واقعی، محاسبه میانه `p50`/`p95`/`p99` و امتیاز پایداری، کاوش صادقانه `FrameTimingManager` (برچسب `UNAVAILABLE` در صورت نبود تایمر GPU) و لغو ایمن",
+            "پیاده‌سازی کنترلر کیفیت تطبیقی اختیاری (`AdaptiveQualityGovernor.cs` و `AdaptiveQualityPolicy.kt`) با هیسترزیس ۳/۶ پنجره و تاخیر ۸/۱۵ ثانیه‌ای (مقاوم در برابر تک‌لگ) و محدودیت‌های دمایی و رم",
+            "تفکیک کامل وضعیت پیشنهادی، انتخاب دستی و سطح فعال حین اجرا در DataStore، بازآرایی بخش گرافیک تنظیمات و نگارش `BENCHMARK_AND_ADAPTIVE_QUALITY_REPORT.md`",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 74,
+        versionLabel = "74.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "کالیبراسیون بصری URP، بافت‌های اصلاح‌شده و ابزار مقایسه ۴ زاویه",
+        headlineEn = "URP Visual Calibration, Upgraded Desert/Asphalt PBR & Validation Tool",
+        highlightsFa =
+          listOf(
+            "بازسازی `tex_desert_gravel_*` (حذف لبه‌های باینری سنگ‌ریزه با smoothstep و موج باد) و `tex_asphalt_road_*` (غبار طبیعی حاشیه جاده بیابانی) و بازتولید ۱۰ مدل GLB (`2,153,988` بایت خارج از APK)",
+            "ایجاد `SolarPlantMaterialLibrary.cs` با ۱۴ ماده فیزیکی متوازن (شیشه PV ضدانعکاس، فولاد گالوانیزه، پوشش رنگ‌شده، بتن، آسفالت، لاستیک، جلیقه ایمنی مات و شیشه شفاف محدود به پنجره‌ها)",
+            "ایجاد `SolarPlantVisualQualityController.cs` با فعال‌سازی انتخابی ویژگی‌های URP در سطوح ۱ تا ۱۰ (بایاس سایه، `ReflectionProbe`، HDR/ACES، FXAA/SMAA، مه خطی و ذرات گردوغبار محدودشده؛ SSAO غیرفعال پیش‌فرض)",
+            "تنظیم FOV و نسبت عمق دوربین (`0.18/420m`) برای جلوگیری از Z-fighting، افزودن ابزار ثبت ۴ زاویه ثابت قبل/بعد (`VisualValidationCaptureTool.cs`) و گزارش صادقانه `VISUAL_QUALITY_AND_PROFILING_REPORT.md`",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 73,
+        versionLabel = "73.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "کنترل سوم‌شخص لمسی، تعامل با تجهیزات و خودروی خدماتی (Unity)",
+        headlineEn = "Third-Person Exploration, Equipment Interactions & Service Vehicle",
+        highlightsFa =
+          listOf(
+            "افزودن MobileTouchInput، PlayerMovementMath، PlayerMotor (SphereCast grounded، شیب، coyote/jump buffer)، CharacterAnimationDriver (پرچم صادقانه پروکسی بدون ریگ) و ThirdPersonCameraController ضدبرخورد",
+            "ساخت چارچوب تعامل IInteractable، EquipmentInteractable (PV/اینورتر/ترانس/تابلو با برچسب DEMO DATA خیالی)، InteractionScanner (OverlapSphereNonAlloc) و InteractionPanelUI همراه اسلایدر حساسیت دوربین",
+            "پیاده‌سازی ServiceVehicleController (حرکت، فرمان، هم‌ترازی با زمین، بررسی برخورد و خروج امن CheckCapsule، گزارش صادقانه HasRiggedWheels=false) و اولویت دکمه بازگشت در SolarPlantGameplayBootstrap",
+            "گسترش سازگار قرارداد JSON نسخه ۱ (`SET_CAMERA_SENSITIVITY`، `ON_EQUIPMENT_INTERACTION`، `ON_VEHICLE_STATE`)، اصلاح همزمانی Pause/Focus در `AndroidBridgeReceiver`، افزودن `GameplayLogicTests.cs` و گزارش `GAMEPLAY_ACCEPTANCE_REPORT.md`",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 72,
+        versionLabel = "72.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-28",
+        headlineFa = "محیط ماژولار نیروگاه خورشیدی و خط لوله دارایی‌های GLB / PBR",
+        headlineEn = "Modular Solar Plant Environment & GLB/PBR Asset Pipeline",
+        highlightsFa =
+          listOf(
+            "تولید تکرارپذیر ۱۰ مدل باینری معتبر glTF 2.0 (.glb، ۷٬۵۹۶ رأس و ۳٬۳۸۴ مثلث خارج از APK اندروید) و ۱۸ بافت یکپارچه PBR (albedo/normal/mr) با generate_solar_plant_assets.py",
+            "شامل میز خورشیدی LOD0/LOD1 (کاهش ۸۹.۷٪ رأس در LOD1)، اینورتر، ترانسفورماتور، تابلو برق، ساختمان کنترل O&M، حصار، جاده/ترنچ کابل و ۲ پروکسی استاتیک بدون ریگ (خودرو و مهندس HSE)",
+            "افزودن SolarPlantAssetPostprocessor (ASTC 4x4/6x6)، SolarPlantLayoutConfig (REPRESENTATIVE_LAYOUT_NOT_SURVEYED)، SolarPlantAssembler (LODGroup، GPU Instancing، Static GI) و SolarPlantEnvironmentBuilder",
+            "تدوین فهرست منشأ دارایی‌ها و محدودیت‌های صادقانه (ASSETS_INVENTORY.md)، افزودن تست اعتبارسنجی SolarPlantAssetsValidationTest و به‌روزرسانی Readme.MD، درباره، تنظیمات و راهنما به ۷۲.۰",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 71,
         versionLabel = "71.0",

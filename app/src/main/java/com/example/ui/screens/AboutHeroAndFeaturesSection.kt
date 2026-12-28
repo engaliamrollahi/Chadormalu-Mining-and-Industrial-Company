@@ -100,7 +100,7 @@ private val chadormaluFeatures =
     AboutFeatureSpec(13, "۱۳. احراز هویت چندلایه و پروفایل بازطراحی‌شده", "کارت هویت یکپارچه، ۳ کاشی اصلی در بالا، خلاصه عملکرد ۲×۲، آکاردئون‌های پیش‌فرض‌بسته حساب گوگل و نشان‌شده‌ها، ورود Google CredentialManager و تقویم شمسی.", Icons.Rounded.Face, Color(0xFFFB7185)),
     AboutFeatureSpec(14, "۱۴. موتور موسیقی و افکت صوتی آفلاین", "۲۰ قطعه موسیقی سنتز‌شده بدون کپی‌رایت در ۵ ژانر و ۸ بسته افکت صوتی (SFX) با اسلایدر مجزای صدا و لرزش لمسی.", Icons.Rounded.MusicNote, Color(0xFFC084FC)),
     AboutFeatureSpec(15, "۱۵. تنظیمات ۸ بخشی خلوت و گرافیک ۱۰ سطحی", "۸ کاشی مربعی تنظیمات شامل انتخابگر ۱۰ سطحی گرافیک، گزارش بنچمارک واقعی GPU و بازگشت به سطح پیشنهادی؛ پیش‌فرض‌ها: تم مطابق سیستم، آب‌وهوای زنده خاموش و سرعت توربو.", Icons.Rounded.Palette, EmeraldEco),
-    AboutFeatureSpec(16, "۱۶. مستندات مصور، پروتوتایپ Unity و خروجی APK / XAPK / AAB", "گالری اسکرین‌شات در Readme.MD، سند معماری Unity و پروژه مستقل PoC در unity_project/ به همراه پل ایزوله اندروید در نسخه ۷۱.۰ (اجرای واقعی نیازمند Export در Unity 6 LTS + NDK).", Icons.Rounded.Share, Color(0xFF34D399)),
+    AboutFeatureSpec(16, "۱۶. مستندات مصور، ممیزی انتشار QA و ۱۰ سطح تطبیقی", "گالری اسکرین‌شات در Readme.MD، ۱۰ سطح یکپارچه گرافیک Unity/Android، بازگرداندن امن نتیجه بنچمارک بدون تداخل چندپردازشی DataStore و گزارش مستند RELEASE_QA_REPORT_v76.md (نسخه ۷۶.۰؛ اجرای Unity و سخت‌افزار واقعی همچنان تأییدنشده).", Icons.Rounded.Share, Color(0xFF34D399)),
   )
 
 @Composable

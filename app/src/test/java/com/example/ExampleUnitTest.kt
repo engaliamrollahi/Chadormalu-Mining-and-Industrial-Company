@@ -340,7 +340,27 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion71InGroup7And70InGroup6() {
+  fun changelogRepository_containsVersion76Through69() {
+    val v76 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 76 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 76", v76)
+    assertEquals("76.0", v76!!.versionLabel)
+    assertTrue(v76.highlightsFa.isNotEmpty())
+    val v75 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 75 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 75", v75)
+    assertEquals("75.0", v75!!.versionLabel)
+    assertTrue(v75.highlightsFa.isNotEmpty())
+    val v74 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 74 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 74", v74)
+    assertEquals("74.0", v74!!.versionLabel)
+    assertTrue(v74.highlightsFa.isNotEmpty())
+    val v73 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 73 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 73", v73)
+    assertEquals("73.0", v73!!.versionLabel)
+    assertTrue(v73.highlightsFa.isNotEmpty())
+    val v72 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 72 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 72", v72)
+    assertEquals("72.0", v72!!.versionLabel)
+    assertTrue(v72.highlightsFa.isNotEmpty())
     val v71 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 71 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 71", v71)
     assertEquals("71.0", v71!!.versionLabel)

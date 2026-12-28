@@ -125,4 +125,113 @@ class WalkthroughBridgeContractTest {
       assertTrue(nextErr.await().isNotBlank())
     }
   }
+
+  @Test
+  fun equipmentInteractionAndVehicleEvents_roundTripWithDemoFlag() {
+    val eqEvent =
+      BridgeEventEnvelope(
+        type = BridgeEventType.ON_EQUIPMENT_INTERACTION.wireName,
+        sessionId = "sess-eq",
+        equipmentId = "INV_Block_A",
+        equipmentType = "Inverter",
+        equipmentName = "InverterStation Block A",
+        actionId = "inspect",
+        isFictionalDemoData = true,
+        telemetrySummary = "Demo AC Output: 480 kW (Fictional)",
+      )
+    val eqDecoded = WalkthroughBridgeCodec.decodeEvent(WalkthroughBridgeCodec.encodeEvent(eqEvent)).getOrThrow()
+    assertEquals("ON_EQUIPMENT_INTERACTION", eqDecoded.type)
+    assertEquals("INV_Block_A", eqDecoded.equipmentId)
+    assertEquals("Inverter", eqDecoded.equipmentType)
+    assertEquals("inspect", eqDecoded.actionId)
+    assertTrue(eqDecoded.isFictionalDemoData)
+
+    val vehEvent =
+      BridgeEventEnvelope(
+        type = BridgeEventType.ON_VEHICLE_STATE.wireName,
+        sessionId = "sess-veh",
+        inVehicle = true,
+        vehicleSpeedMps = 6.2f,
+        hasRiggedWheels = false,
+      )
+    val vehDecoded = WalkthroughBridgeCodec.decodeEvent(WalkthroughBridgeCodec.encodeEvent(vehEvent)).getOrThrow()
+    assertEquals("ON_VEHICLE_STATE", vehDecoded.type)
+    assertTrue(vehDecoded.inVehicle)
+    assertEquals(6.2f, vehDecoded.vehicleSpeedMps, 0.01f)
+    assertFalse(vehDecoded.hasRiggedWheels)
+  }
+
+  @Test
+  fun cameraSensitivityCommand_clampsBoundsAndPreservesBackwardCompatibility() {
+    val high =
+      WalkthroughBridgeCodec.decodeCommand(
+        WalkthroughBridgeCodec.encodeCommand(
+          BridgeCommandEnvelope(
+            type = BridgeCommandType.SET_CAMERA_SENSITIVITY.wireName,
+            cameraSensitivity = 9.5f,
+          ),
+        ),
+      ).getOrThrow()
+    assertEquals(3.0f, high.cameraSensitivity, 0.001f)
+
+    val low =
+      WalkthroughBridgeCodec.decodeCommand(
+        """{"schemaVersion":1,"type":"SET_CAMERA_SENSITIVITY","cameraSensitivity":0.01}""",
+      ).getOrThrow()
+    assertEquals(0.2f, low.cameraSensitivity, 0.001f)
+
+    // v71 legacy event payload omitting v73 fields must still decode cleanly
+    val legacy =
+      WalkthroughBridgeCodec.decodeEvent(
+        """{"schemaVersion":1,"type":"ON_READY","sessionId":"legacy-71"}""",
+      ).getOrThrow()
+    assertEquals("ON_READY", legacy.type)
+    assertEquals("legacy-71", legacy.sessionId)
+    assertTrue(legacy.isFictionalDemoData)
+  }
+
+  @Test
+  fun benchmarkAndAdaptiveEvents_roundTripWithProvenanceAndDefaults() {
+    val cmd = WalkthroughBridgeCodec.decodeCommand(
+      WalkthroughBridgeCodec.encodeCommand(
+        BridgeCommandEnvelope(
+          type = BridgeCommandType.START_UNITY_BENCHMARK.wireName,
+          sessionId = "bench-75",
+          qualityLevel = 5,
+          adaptiveQualityEnabled = true,
+          isPowerSaveMode = false,
+          startBenchmarkOnOpen = true,
+        ),
+      ),
+    ).getOrThrow()
+    assertEquals("START_UNITY_BENCHMARK", cmd.type)
+    assertTrue(cmd.adaptiveQualityEnabled)
+    assertTrue(cmd.startBenchmarkOnOpen)
+
+    val evt = WalkthroughBridgeCodec.decodeEvent(
+      WalkthroughBridgeCodec.encodeEvent(
+        BridgeEventEnvelope(
+          type = BridgeEventType.ON_BENCHMARK_COMPLETE.wireName,
+          sessionId = "bench-75",
+          benchmarkSource = "UNITY_SCENE",
+          recommendedQualityLevel = 6,
+          avgFps = 54.2f,
+          medianFrameMs = 18.1f,
+          p95FrameMs = 22.4f,
+          p99FrameMs = 25.0f,
+          sustainedPacingScore = 84.5f,
+          cpuFrameMs = 17.5f,
+          cpuTimingSource = "DIRECTLY_MEASURED",
+          gpuFrameMs = -1f,
+          gpuTimingSource = "UNAVAILABLE",
+          refreshRateHz = 120f,
+        ),
+      ),
+    ).getOrThrow()
+    assertEquals("ON_BENCHMARK_COMPLETE", evt.type)
+    assertEquals("UNITY_SCENE", evt.benchmarkSource)
+    assertEquals(6, evt.recommendedQualityLevel)
+    assertEquals("UNAVAILABLE", evt.gpuTimingSource)
+    assertEquals(-1f, evt.gpuFrameMs, 0.01f)
+  }
 }

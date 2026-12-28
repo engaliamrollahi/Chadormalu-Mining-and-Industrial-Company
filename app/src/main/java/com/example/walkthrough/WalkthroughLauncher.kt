@@ -27,6 +27,9 @@ interface WalkthroughLauncher {
     isDarkTheme: Boolean = true,
     isLowRamDevice: Boolean = false,
     thermalStatus: Int = -1,
+    adaptiveQualityEnabled: Boolean = true,
+    isPowerSaveMode: Boolean = false,
+    startBenchmarkOnOpen: Boolean = false,
   ): Intent
 }
 
@@ -46,6 +49,9 @@ object DefaultWalkthroughLauncher : WalkthroughLauncher {
     isDarkTheme: Boolean,
     isLowRamDevice: Boolean,
     thermalStatus: Int,
+    adaptiveQualityEnabled: Boolean,
+    isPowerSaveMode: Boolean,
+    startBenchmarkOnOpen: Boolean,
   ): Intent {
     val sessionId = UUID.randomUUID().toString()
     val initCmd =
@@ -59,6 +65,9 @@ object DefaultWalkthroughLauncher : WalkthroughLauncher {
         isDarkTheme = isDarkTheme,
         isLowRamDevice = isLowRamDevice,
         thermalStatus = thermalStatus,
+        adaptiveQualityEnabled = adaptiveQualityEnabled,
+        isPowerSaveMode = isPowerSaveMode,
+        startBenchmarkOnOpen = startBenchmarkOnOpen,
       )
     return Intent(context, UnityWalkthroughActivity::class.java).apply {
       putExtra(

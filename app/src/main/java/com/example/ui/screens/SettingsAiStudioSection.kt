@@ -93,7 +93,7 @@ internal fun SettingsAdvisorCard(
       val res =
         DualAiRepository.generateOneShot(
           prompt =
-            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۷۱.۰) است. وضعیت فعلی: هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=OpenGL ES 2.0 + Cook-Torrance PBR + ۱۰ سطح گرافیک سراسری (سطح فعلی=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa}، بنچمارک تکمیل‌شده=${prefs.benchmarkCompleted})؛ پروژه مستقل Unity 6 LTS PoC و پل ارتباطی ایزوله اندروید آماده است ولی unityLibrary هنوز Export نشده است. مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
+            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۷۶.۰ — ممیزی انتشار و QA) است. وضعیت فعلی: هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=OpenGL ES 2.0 + ۱۰ سطح گرافیک یکپارچه با Unity 6 LTS (هدف=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa}، فعال=${prefs.runtimeActiveQualityLevel.tierIndex}/10، پیشنهادی=${prefs.benchmarkRecommendedLevel.tierIndex}/10، کیفیت تطبیقی=${prefs.adaptiveQualityEnabled}، منبع بنچمارک=${prefs.benchmarkSource}، بنچمارک Unity تکمیل‌شده=${prefs.unityBenchmarkCompleted}). مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
           prefs = prefs,
         )
       answer = res.getOrElse { it.localizedMessage ?: "خطا در دریافت راهنمایی" }

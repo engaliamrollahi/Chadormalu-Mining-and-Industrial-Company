@@ -461,6 +461,12 @@ class MainActivity : ComponentActivity() {
                         onSelectGlobalGraphicsLevel = { lvl ->
                           appViewModel.setGraphicsQualityLevel(lvl, isManualOverride = true)
                         },
+                        onUnityBenchmarkCompleted = { result ->
+                          appViewModel.saveBenchmarkResult(result, applyRecommendedIfNoOverride = true)
+                        },
+                        onUnityRuntimeActiveTierChanged = { activeTier ->
+                          appViewModel.setRuntimeActiveQualityLevel(activeTier)
+                        },
                       )
                     }
 

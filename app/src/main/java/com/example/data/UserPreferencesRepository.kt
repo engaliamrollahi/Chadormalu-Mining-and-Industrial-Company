@@ -250,14 +250,31 @@ data class UserPreferencesState(
   val animationLevel: AnimationLevel = AnimationLevel.FULL,
   val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
   val graphicsQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
+  val runtimeActiveQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
   val graphicsManualOverride: Boolean = false,
+  val adaptiveQualityEnabled: Boolean = true,
   val benchmarkCompleted: Boolean = false,
   val benchmarkSchemaVersion: Int = 0,
+  val unityBenchmarkCompleted: Boolean = false,
+  val unityBenchmarkSchemaVersion: Int = 0,
+  val benchmarkSource: String = "ANDROID_GLES_DIAGNOSTIC",
   val benchmarkTimestampMs: Long = 0L,
   val benchmarkDurationMs: Long = 0L,
   val benchmarkAvgFps: Float = 0f,
+  val benchmarkMedianFrameMs: Float = 0f,
   val benchmarkP95FrameMs: Float = 0f,
+  val benchmarkP99FrameMs: Float = 0f,
   val benchmarkFrameVarianceMs: Float = 0f,
+  val benchmarkSustainedPacingScore: Float = 0f,
+  val benchmarkCpuFrameMs: Float = -1f,
+  val benchmarkCpuTimingSource: String = "UNAVAILABLE",
+  val benchmarkGpuFrameMs: Float = -1f,
+  val benchmarkGpuTimingSource: String = "UNAVAILABLE",
+  val benchmarkUsedMemoryMb: Float = 0f,
+  val benchmarkSystemRamMb: Int = 0,
+  val benchmarkDeviceSummary: String = "",
+  val benchmarkRefreshRateHz: Float = 0f,
+  val benchmarkPowerSaveMode: Boolean = false,
   val benchmarkRecommendedLevel: GraphicsQualityLevel = GraphicsQualityLevel.MEDIUM,
   val benchmarkThermalStatus: Int = -1,
   val benchmarkGlRenderer: String = "",
@@ -356,14 +373,31 @@ class UserPreferencesRepository(private val context: Context) {
     val ANIMATION_LEVEL = stringPreferencesKey("animation_level")
     val GRAPHICS_QUALITY = stringPreferencesKey("graphics_quality")
     val GRAPHICS_QUALITY_LEVEL = stringPreferencesKey("graphics_quality_level")
+    val RUNTIME_ACTIVE_QUALITY_LEVEL = stringPreferencesKey("runtime_active_quality_level")
     val GRAPHICS_MANUAL_OVERRIDE = booleanPreferencesKey("graphics_manual_override")
+    val ADAPTIVE_QUALITY_ENABLED = booleanPreferencesKey("adaptive_quality_enabled")
     val BENCHMARK_COMPLETED = booleanPreferencesKey("benchmark_completed")
     val BENCHMARK_SCHEMA_VERSION = intPreferencesKey("benchmark_schema_version")
+    val UNITY_BENCHMARK_COMPLETED = booleanPreferencesKey("unity_benchmark_completed")
+    val UNITY_BENCHMARK_SCHEMA_VERSION = intPreferencesKey("unity_benchmark_schema_version")
+    val BENCHMARK_SOURCE = stringPreferencesKey("benchmark_source")
     val BENCHMARK_TIMESTAMP_MS = longPreferencesKey("benchmark_timestamp_ms")
     val BENCHMARK_DURATION_MS = longPreferencesKey("benchmark_duration_ms")
     val BENCHMARK_AVG_FPS = floatPreferencesKey("benchmark_avg_fps")
+    val BENCHMARK_MEDIAN_MS = floatPreferencesKey("benchmark_median_ms")
     val BENCHMARK_P95_MS = floatPreferencesKey("benchmark_p95_ms")
+    val BENCHMARK_P99_MS = floatPreferencesKey("benchmark_p99_ms")
     val BENCHMARK_VARIANCE_MS = floatPreferencesKey("benchmark_variance_ms")
+    val BENCHMARK_PACING_SCORE = floatPreferencesKey("benchmark_pacing_score")
+    val BENCHMARK_CPU_FRAME_MS = floatPreferencesKey("benchmark_cpu_frame_ms")
+    val BENCHMARK_CPU_TIMING_SOURCE = stringPreferencesKey("benchmark_cpu_timing_source")
+    val BENCHMARK_GPU_FRAME_MS = floatPreferencesKey("benchmark_gpu_frame_ms")
+    val BENCHMARK_GPU_TIMING_SOURCE = stringPreferencesKey("benchmark_gpu_timing_source")
+    val BENCHMARK_USED_MEM_MB = floatPreferencesKey("benchmark_used_mem_mb")
+    val BENCHMARK_SYSTEM_RAM_MB = intPreferencesKey("benchmark_system_ram_mb")
+    val BENCHMARK_DEVICE_SUMMARY = stringPreferencesKey("benchmark_device_summary")
+    val BENCHMARK_REFRESH_RATE_HZ = floatPreferencesKey("benchmark_refresh_rate_hz")
+    val BENCHMARK_POWER_SAVE_MODE = booleanPreferencesKey("benchmark_power_save_mode")
     val BENCHMARK_RECOMMENDED_LEVEL = stringPreferencesKey("benchmark_recommended_level")
     val BENCHMARK_THERMAL_STATUS = intPreferencesKey("benchmark_thermal_status")
     val BENCHMARK_GL_RENDERER = stringPreferencesKey("benchmark_gl_renderer")
@@ -464,14 +498,34 @@ class UserPreferencesRepository(private val context: Context) {
           animationLevel = enumOrDefault(prefs[Keys.ANIMATION_LEVEL], AnimationLevel.FULL),
           graphicsQuality = resolvedLevel.toLegacyGraphicsQuality(),
           graphicsQualityLevel = resolvedLevel,
+          runtimeActiveQualityLevel = GraphicsQualityLevel.fromStorageName(
+            prefs[Keys.RUNTIME_ACTIVE_QUALITY_LEVEL],
+            resolvedLevel,
+          ),
           graphicsManualOverride = prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] ?: false,
+          adaptiveQualityEnabled = prefs[Keys.ADAPTIVE_QUALITY_ENABLED] ?: true,
           benchmarkCompleted = prefs[Keys.BENCHMARK_COMPLETED] ?: false,
           benchmarkSchemaVersion = prefs[Keys.BENCHMARK_SCHEMA_VERSION] ?: 0,
+          unityBenchmarkCompleted = prefs[Keys.UNITY_BENCHMARK_COMPLETED] ?: false,
+          unityBenchmarkSchemaVersion = prefs[Keys.UNITY_BENCHMARK_SCHEMA_VERSION] ?: 0,
+          benchmarkSource = prefs[Keys.BENCHMARK_SOURCE] ?: "ANDROID_GLES_DIAGNOSTIC",
           benchmarkTimestampMs = prefs[Keys.BENCHMARK_TIMESTAMP_MS] ?: 0L,
           benchmarkDurationMs = prefs[Keys.BENCHMARK_DURATION_MS] ?: 0L,
           benchmarkAvgFps = prefs[Keys.BENCHMARK_AVG_FPS] ?: 0f,
+          benchmarkMedianFrameMs = prefs[Keys.BENCHMARK_MEDIAN_MS] ?: 0f,
           benchmarkP95FrameMs = prefs[Keys.BENCHMARK_P95_MS] ?: 0f,
+          benchmarkP99FrameMs = prefs[Keys.BENCHMARK_P99_MS] ?: 0f,
           benchmarkFrameVarianceMs = prefs[Keys.BENCHMARK_VARIANCE_MS] ?: 0f,
+          benchmarkSustainedPacingScore = prefs[Keys.BENCHMARK_PACING_SCORE] ?: 0f,
+          benchmarkCpuFrameMs = prefs[Keys.BENCHMARK_CPU_FRAME_MS] ?: -1f,
+          benchmarkCpuTimingSource = prefs[Keys.BENCHMARK_CPU_TIMING_SOURCE] ?: "UNAVAILABLE",
+          benchmarkGpuFrameMs = prefs[Keys.BENCHMARK_GPU_FRAME_MS] ?: -1f,
+          benchmarkGpuTimingSource = prefs[Keys.BENCHMARK_GPU_TIMING_SOURCE] ?: "UNAVAILABLE",
+          benchmarkUsedMemoryMb = prefs[Keys.BENCHMARK_USED_MEM_MB] ?: 0f,
+          benchmarkSystemRamMb = prefs[Keys.BENCHMARK_SYSTEM_RAM_MB] ?: 0,
+          benchmarkDeviceSummary = prefs[Keys.BENCHMARK_DEVICE_SUMMARY] ?: "",
+          benchmarkRefreshRateHz = prefs[Keys.BENCHMARK_REFRESH_RATE_HZ] ?: 0f,
+          benchmarkPowerSaveMode = prefs[Keys.BENCHMARK_POWER_SAVE_MODE] ?: false,
           benchmarkRecommendedLevel = GraphicsQualityLevel.fromStorageName(
             prefs[Keys.BENCHMARK_RECOMMENDED_LEVEL],
             GraphicsQualityLevel.MEDIUM,
@@ -932,8 +986,21 @@ class UserPreferencesRepository(private val context: Context) {
   ) {
     context.dataStore.edit { prefs ->
       prefs[Keys.GRAPHICS_QUALITY_LEVEL] = level.name
+      prefs[Keys.RUNTIME_ACTIVE_QUALITY_LEVEL] = level.name
       prefs[Keys.GRAPHICS_QUALITY] = level.toLegacyGraphicsQuality().name
       prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] = isManualOverride
+    }
+  }
+
+  suspend fun setRuntimeActiveQualityLevel(level: GraphicsQualityLevel) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.RUNTIME_ACTIVE_QUALITY_LEVEL] = level.name
+    }
+  }
+
+  suspend fun setAdaptiveQualityEnabled(enabled: Boolean) {
+    context.dataStore.edit { prefs ->
+      prefs[Keys.ADAPTIVE_QUALITY_ENABLED] = enabled
     }
   }
 
@@ -944,20 +1011,41 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       prefs[Keys.BENCHMARK_COMPLETED] = true
       prefs[Keys.BENCHMARK_SCHEMA_VERSION] = result.schemaVersion
+      if (result.benchmarkSource == com.example.graphics.BenchmarkSource.UNITY_SCENE && !result.cancelled && !result.failed) {
+        prefs[Keys.UNITY_BENCHMARK_COMPLETED] = true
+        prefs[Keys.UNITY_BENCHMARK_SCHEMA_VERSION] = com.example.graphics.GraphicsPresetCatalog.UNITY_BENCHMARK_SCHEMA_VERSION
+      }
+      prefs[Keys.BENCHMARK_SOURCE] = result.benchmarkSource.name
       prefs[Keys.BENCHMARK_TIMESTAMP_MS] = result.timestampMs
       prefs[Keys.BENCHMARK_DURATION_MS] = result.durationMs
       prefs[Keys.BENCHMARK_AVG_FPS] = result.avgFps
+      prefs[Keys.BENCHMARK_MEDIAN_MS] = result.medianFrameMs
       prefs[Keys.BENCHMARK_P95_MS] = result.p95FrameMs
+      prefs[Keys.BENCHMARK_P99_MS] = result.p99FrameMs
       prefs[Keys.BENCHMARK_VARIANCE_MS] = result.frameVarianceMs
+      prefs[Keys.BENCHMARK_PACING_SCORE] = result.sustainedPacingScore
+      prefs[Keys.BENCHMARK_CPU_FRAME_MS] = result.cpuFrameMs
+      prefs[Keys.BENCHMARK_CPU_TIMING_SOURCE] = result.cpuTimingSource.name
+      prefs[Keys.BENCHMARK_GPU_FRAME_MS] = result.gpuFrameMs
+      prefs[Keys.BENCHMARK_GPU_TIMING_SOURCE] = result.gpuTimingSource.name
+      prefs[Keys.BENCHMARK_USED_MEM_MB] = result.usedMemoryMb
+      prefs[Keys.BENCHMARK_SYSTEM_RAM_MB] = result.systemRamMb
+      val devSummary = listOf(result.deviceModel, result.androidVersion)
+        .filter { it.isNotBlank() }
+        .joinToString(" • ")
+      prefs[Keys.BENCHMARK_DEVICE_SUMMARY] = devSummary.take(140)
+      prefs[Keys.BENCHMARK_REFRESH_RATE_HZ] = result.refreshRateHz
+      prefs[Keys.BENCHMARK_POWER_SAVE_MODE] = result.isPowerSaveMode
       prefs[Keys.BENCHMARK_RECOMMENDED_LEVEL] = result.recommendedLevel.name
       prefs[Keys.BENCHMARK_THERMAL_STATUS] = result.thermalStatus
       prefs[Keys.BENCHMARK_GL_RENDERER] = result.glRenderer.take(120)
-      prefs[Keys.BENCHMARK_REASON_FA] = result.reasonFa.take(200)
-      prefs[Keys.BENCHMARK_REASON_EN] = result.reasonEn.take(200)
+      prefs[Keys.BENCHMARK_REASON_FA] = result.reasonFa.take(220)
+      prefs[Keys.BENCHMARK_REASON_EN] = result.reasonEn.take(220)
 
       val hasManualOverride = prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] ?: false
       if (applyRecommendedIfNoOverride && !hasManualOverride) {
         prefs[Keys.GRAPHICS_QUALITY_LEVEL] = result.recommendedLevel.name
+        prefs[Keys.RUNTIME_ACTIVE_QUALITY_LEVEL] = result.recommendedLevel.name
         prefs[Keys.GRAPHICS_QUALITY] = result.recommendedLevel.toLegacyGraphicsQuality().name
       }
     }
@@ -970,6 +1058,7 @@ class UserPreferencesRepository(private val context: Context) {
         GraphicsQualityLevel.MEDIUM,
       )
       prefs[Keys.GRAPHICS_QUALITY_LEVEL] = rec.name
+      prefs[Keys.RUNTIME_ACTIVE_QUALITY_LEVEL] = rec.name
       prefs[Keys.GRAPHICS_QUALITY] = rec.toLegacyGraphicsQuality().name
       prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] = false
     }
@@ -979,6 +1068,7 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       prefs[Keys.BENCHMARK_COMPLETED] = true
       prefs[Keys.BENCHMARK_SCHEMA_VERSION] = GraphicsPresetCatalog.BENCHMARK_SCHEMA_VERSION
+      prefs[Keys.BENCHMARK_SOURCE] = com.example.graphics.BenchmarkSource.FALLBACK_UNAVAILABLE.name
       prefs[Keys.BENCHMARK_TIMESTAMP_MS] = System.currentTimeMillis()
       prefs[Keys.BENCHMARK_REASON_FA] = "توسط کاربر رد شد (قابل اجرا از تنظیمات)"
       prefs[Keys.BENCHMARK_REASON_EN] = "Skipped by user (can be re-run in Settings)"

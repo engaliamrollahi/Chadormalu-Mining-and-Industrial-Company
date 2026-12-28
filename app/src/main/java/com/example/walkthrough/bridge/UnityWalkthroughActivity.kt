@@ -67,6 +67,10 @@ class UnityWalkthroughActivity : ComponentActivity() {
   private var unityPlayer: Any? = null
   private var initCommand: BridgeCommandEnvelope? = null
   private var sessionFinished = false
+  private var isUnityPaused = false
+  private var lastInteractedEquipmentId: String = ""
+  private var lastBenchmarkEventJson: String? = null
+  private var lastAdaptiveActiveTier: Int = -1
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -130,6 +134,32 @@ class UnityWalkthroughActivity : ComponentActivity() {
               finishWithResult("startup_error", event.message)
             }
           }
+          BridgeEventType.ON_EQUIPMENT_INTERACTION.wireName -> {
+            lastInteractedEquipmentId = event.equipmentId
+            runCatching {
+              android.util.Log.i(
+                "UnityWalkthrough",
+                "Equipment interaction: ${event.equipmentId} (${event.equipmentType}) action=${event.actionId} demo=${event.isFictionalDemoData}",
+              )
+            }
+          }
+          BridgeEventType.ON_VEHICLE_STATE.wireName -> {
+            runCatching {
+              android.util.Log.i(
+                "UnityWalkthrough",
+                "Vehicle state: inVehicle=${event.inVehicle} speed=${event.vehicleSpeedMps}m/s riggedWheels=${event.hasRiggedWheels}",
+              )
+            }
+          }
+          BridgeEventType.ON_BENCHMARK_COMPLETE.wireName -> {
+            // Return payload via Activity result extras to avoid multi-process DataStore access from :unity.
+            lastBenchmarkEventJson = WalkthroughBridgeCodec.encodeEvent(event)
+          }
+          BridgeEventType.ON_ADAPTIVE_TIER_CHANGED.wireName -> {
+            if (event.activeQualityLevel in 1..10) {
+              lastAdaptiveActiveTier = event.activeQualityLevel
+            }
+          }
           else -> Unit
         }
       }
@@ -167,6 +197,12 @@ class UnityWalkthroughActivity : ComponentActivity() {
         if (!errorMsg.isNullOrBlank()) {
           putExtra(WalkthroughBridgeProtocol.EXTRA_RESULT_ERROR_MESSAGE, errorMsg)
         }
+        if (!lastBenchmarkEventJson.isNullOrBlank()) {
+          putExtra(WalkthroughBridgeProtocol.EXTRA_RESULT_BENCHMARK_EVENT_JSON, lastBenchmarkEventJson)
+        }
+        if (lastAdaptiveActiveTier in 1..10) {
+          putExtra(WalkthroughBridgeProtocol.EXTRA_RESULT_RUNTIME_ACTIVE_TIER, lastAdaptiveActiveTier)
+        }
       }
     setResult(Activity.RESULT_OK, data)
     finish()
@@ -174,16 +210,23 @@ class UnityWalkthroughActivity : ComponentActivity() {
 
   override fun onResume() {
     super.onResume()
+    isUnityPaused = false
     UnityRuntimeBridge.invokeLifecycle(unityPlayer, "resume")
   }
 
   override fun onPause() {
-    UnityRuntimeBridge.invokeLifecycle(unityPlayer, "pause")
+    if (!isUnityPaused) {
+      isUnityPaused = true
+      UnityRuntimeBridge.invokeLifecycle(unityPlayer, "pause")
+    }
     super.onPause()
   }
 
   override fun onStop() {
-    UnityRuntimeBridge.invokeLifecycle(unityPlayer, "pause")
+    if (!isUnityPaused) {
+      isUnityPaused = true
+      UnityRuntimeBridge.invokeLifecycle(unityPlayer, "pause")
+    }
     super.onStop()
   }
 

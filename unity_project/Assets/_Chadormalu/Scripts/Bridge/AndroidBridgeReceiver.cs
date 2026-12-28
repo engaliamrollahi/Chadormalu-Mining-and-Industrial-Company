@@ -12,9 +12,15 @@ namespace Chadormalu.Bridge
         public event Action<BridgeCommandEnvelope> OnOpenSession;
         public event Action<int> OnQualityLevelChanged;
         public event Action<string> OnDayPhaseChanged;
+        public event Action<float> OnCameraSensitivityChanged;
+        public event Action<BridgeCommandEnvelope> OnStartBenchmarkRequested;
+        public event Action<string> OnCancelBenchmarkRequested;
+        public event Action<BridgeCommandEnvelope> OnAdaptiveQualityChanged;
         public event Action<string> OnExitRequested;
 
         public string ActiveSessionId { get; private set; } = "";
+        private bool _isPaused;
+        private bool _hasFocus = true;
 
         private void Awake()
         {
@@ -73,6 +79,22 @@ namespace Chadormalu.Bridge
                     OnDayPhaseChanged?.Invoke(string.IsNullOrEmpty(cmd.dayPhase) ? "DAY" : cmd.dayPhase);
                     break;
 
+                case "SET_CAMERA_SENSITIVITY":
+                    OnCameraSensitivityChanged?.Invoke(Mathf.Clamp(cmd.cameraSensitivity, 0.2f, 3.0f));
+                    break;
+
+                case "START_UNITY_BENCHMARK":
+                    OnStartBenchmarkRequested?.Invoke(cmd);
+                    break;
+
+                case "CANCEL_UNITY_BENCHMARK":
+                    OnCancelBenchmarkRequested?.Invoke(string.IsNullOrEmpty(cmd.reason) ? "cancelled_by_host" : cmd.reason);
+                    break;
+
+                case "SET_ADAPTIVE_QUALITY":
+                    OnAdaptiveQualityChanged?.Invoke(cmd);
+                    break;
+
                 case "REQUEST_EXIT":
                     string reason = string.IsNullOrEmpty(cmd.reason) ? "host_request" : cmd.reason;
                     OnExitRequested?.Invoke(reason);
@@ -92,7 +114,19 @@ namespace Chadormalu.Bridge
 
         private void OnApplicationPause(bool pauseStatus)
         {
-            Time.timeScale = pauseStatus ? 0f : 1f;
+            _isPaused = pauseStatus;
+            UpdateTimeScale();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            _hasFocus = hasFocus;
+            UpdateTimeScale();
+        }
+
+        private void UpdateTimeScale()
+        {
+            Time.timeScale = (!_isPaused && _hasFocus) ? 1f : 0f;
         }
 
         private void OnLowMemory()

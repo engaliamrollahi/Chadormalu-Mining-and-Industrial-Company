@@ -365,6 +365,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     viewModelScope.launch { repository.setGraphicsQualityLevel(level, isManualOverride) }
   }
 
+  fun setRuntimeActiveQualityLevel(level: GraphicsQualityLevel) {
+    viewModelScope.launch { repository.setRuntimeActiveQualityLevel(level) }
+  }
+
+  fun setAdaptiveQualityEnabled(enabled: Boolean) {
+    viewModelScope.launch { repository.setAdaptiveQualityEnabled(enabled) }
+  }
+
   fun saveBenchmarkResult(result: GraphicsBenchmarkResult, applyRecommendedIfNoOverride: Boolean = true) {
     viewModelScope.launch { repository.saveBenchmarkResult(result, applyRecommendedIfNoOverride) }
   }

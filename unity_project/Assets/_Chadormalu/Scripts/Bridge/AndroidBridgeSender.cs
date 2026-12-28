@@ -91,5 +91,64 @@ namespace Chadormalu.Bridge
                 message = message
             });
         }
+
+        public static void SendEquipmentInteraction(
+            string sessionId,
+            string equipmentId,
+            string equipmentType,
+            string equipmentName,
+            string actionId,
+            bool isFictionalDemoData,
+            string telemetrySummary)
+        {
+            Send(new BridgeEventEnvelope
+            {
+                type = "ON_EQUIPMENT_INTERACTION",
+                sessionId = sessionId,
+                equipmentId = equipmentId ?? "",
+                equipmentType = equipmentType ?? "",
+                equipmentName = equipmentName ?? "",
+                actionId = actionId ?? "",
+                isFictionalDemoData = isFictionalDemoData,
+                telemetrySummary = telemetrySummary ?? ""
+            });
+        }
+
+        public static void SendVehicleState(string sessionId, bool inVehicle, float speedMps, bool hasRiggedWheels)
+        {
+            Send(new BridgeEventEnvelope
+            {
+                type = "ON_VEHICLE_STATE",
+                sessionId = sessionId,
+                inVehicle = inVehicle,
+                vehicleSpeedMps = speedMps,
+                hasRiggedWheels = hasRiggedWheels
+            });
+        }
+
+        public static void SendBenchmarkProgress(string sessionId, float progress, string phase, float liveFps)
+        {
+            Send(new BridgeEventEnvelope
+            {
+                type = "ON_BENCHMARK_PROGRESS",
+                sessionId = sessionId,
+                benchmarkProgress = Mathf.Clamp01(progress),
+                benchmarkPhase = phase ?? "",
+                liveFps = liveFps,
+                benchmarkSource = "UNITY_SCENE"
+            });
+        }
+
+        public static void SendAdaptiveTierChanged(string sessionId, int activeTier, int recommendedTier, string reason)
+        {
+            Send(new BridgeEventEnvelope
+            {
+                type = "ON_ADAPTIVE_TIER_CHANGED",
+                sessionId = sessionId,
+                activeQualityLevel = Mathf.Clamp(activeTier, 1, 10),
+                recommendedQualityLevel = Mathf.Clamp(recommendedTier, 1, 10),
+                reason = reason ?? ""
+            });
+        }
     }
 }

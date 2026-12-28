@@ -121,16 +121,16 @@ fun GraphicsBenchmarkOverlay(
           }
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = if (isEnglish) "GPU Graphics Calibration" else "سنجش خودکار توان گرافیکی",
+              text = if (isEnglish) "Android GPU Baseline Diagnostic" else "تشخیص پایه گرافیک اندروید (OpenGL ES)",
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.Bold,
               color = Color.White,
             )
             Text(
               text = if (isEnglish) {
-                "Measuring real OpenGL ES frame timing to pick the best preset"
+                "General OpenGL ES CPU-wall frame pacing (GPU timer unavailable). Unity scene runs its own benchmark when linked."
               } else {
-                "اندازه‌گیری واقعی زمان فریم OpenGL ES برای انتخاب بهترین سطح کیفیت"
+                "سنجش عمومی زمان فریم OpenGL ES (تایمر GPU ناموجود). صحنه Unity پس از اتصال، بنچمارک اختصاصی خود را اجرا می‌کند."
               },
               style = MaterialTheme.typography.bodySmall,
               color = Color(0xFFCBD5E1),

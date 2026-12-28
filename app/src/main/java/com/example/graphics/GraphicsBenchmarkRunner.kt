@@ -388,6 +388,30 @@ class GraphicsBenchmarkRenderer(
         context.getSystemService(ActivityManager::class.java)?.isLowRamDevice ?: false
       }.getOrDefault(false)
 
+    fun queryTotalRamMb(context: Context): Int =
+      runCatching {
+        val info = ActivityManager.MemoryInfo()
+        context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(info)
+        (info.totalMem / (1024L * 1024L)).toInt()
+      }.getOrDefault(0)
+
+    fun queryUsedMemoryMb(): Float =
+      runCatching {
+        val rt = Runtime.getRuntime()
+        ((rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0)).toFloat()
+      }.getOrDefault(0f)
+
+    fun queryPowerSaveMode(context: Context): Boolean =
+      runCatching {
+        context.getSystemService(PowerManager::class.java)?.isPowerSaveMode ?: false
+      }.getOrDefault(false)
+
+    fun queryRefreshRateHz(context: Context): Float =
+      runCatching {
+        val dm = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+        dm?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate ?: 60f
+      }.getOrDefault(0f)
+
     private const val VERTEX_SHADER = """
       uniform mat4 uMvp;
       uniform mat4 uModel;

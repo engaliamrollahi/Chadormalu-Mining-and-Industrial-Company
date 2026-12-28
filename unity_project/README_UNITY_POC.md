@@ -36,3 +36,25 @@ When opened or run in Unity, `PocBootstrap` + `PocSceneBuilder` construct a genu
    ./gradlew :app:bundleRelease
    ```
 6. Validate 16 KB ELF alignment with `llvm-readelf` / `bundletool` and test cold launch, back navigation, pause/resume, rotation, quality tier switching (1..10), and error/perf callbacks on a real `arm64-v8a` device.
+
+## v72.0 Modular Solar Power Plant Environment & Asset Pipeline
+- **Regenerate starter `.glb` models & PBR maps:**
+  ```bash
+  python3 unity_project/Tools/generate_solar_plant_assets.py
+  ```
+  Outputs 18 seamless PNG PBR maps (`Textures/`), 10 validated glTF 2.0 binary models (`Models/`), and exact geometry stats (`asset_stats.json`). See `Assets/_Chadormalu/Art/ASSETS_INVENTORY.md` for full provenance, `CC0-1.0` licensing, proxy labels (`service_vehicle_proxy_lod0.glb` and `hse_engineer_proxy_lod0.glb` are static unrigged proxies), and visual shortcomings.
+- **Install `glTFast` in Unity Editor:** Add `com.unity.cloud.gltfast` via Unity Package Manager (not pre-pinned in `Packages/manifest.json` because package resolution cannot be verified in this cloud container) so Unity imports `.glb` files as prefabs with full `normal` and `metallicRoughness` textures.
+- **Assemble modular test scene:** Run menu **Chadormalu → Assemble Solar Plant Test Scene** (`SolarPlantEnvironmentBuilder.cs`) to save reusable prefabs under `Assets/_Chadormalu/Prefabs/` and generate `Assets/_Chadormalu/Scenes/ChadormaluSolarPlant.unity` using `SolarPlantLayoutConfig` (`REPRESENTATIVE_LAYOUT_NOT_SURVEYED`), `LODGroup` transitions, GPU instancing, static GI/occluder flags, and `SolarPlantAssetPostprocessor` mobile ASTC texture settings.
+
+## v73.0 Third-Person Exploration, Interactions & Service Vehicle
+- Separated maintainable subsystems: `Scripts/Input/MobileTouchInput.cs`, `Scripts/Gameplay/{PlayerMovementMath.cs, PlayerMotor.cs, CharacterAnimationDriver.cs, ThirdPersonCameraController.cs, SolarPlantGameplayBootstrap.cs}`, `Scripts/Interaction/{IInteractable.cs, EquipmentInteractable.cs, InteractionScanner.cs, InteractionPanelUI.cs}`, and `Scripts/Vehicle/ServiceVehicleController.cs`.
+- All equipment values are explicitly marked **fictional demo data** (`isFictionalDemoData = true`); static proxy assets honestly report `IsUsingUnriggedProxy = true` and `HasRiggedWheels = false`.
+- Extended JSON v1 bridge (`SET_CAMERA_SENSITIVITY`, `ON_EQUIPMENT_INTERACTION`, `ON_VEHICLE_STATE`), added Unity EditMode tests (`Tests/EditMode/GameplayLogicTests.cs`), and documented verified vs. unverified QA in [`GAMEPLAY_ACCEPTANCE_REPORT.md`](GAMEPLAY_ACCEPTANCE_REPORT.md).
+
+## v74.0 URP Visual Calibration & Validation Viewpoints
+- Upgraded procedural `tex_desert_gravel_*` (eliminated hard binary pebble edges; added smoothstep multi-octave gravel & wind ripples) and `tex_asphalt_road_*` (desert-dusted shoulders).
+- Added `SolarPlantMaterialLibrary.cs` (14 calibrated PBR presets), `SolarPlantVisualQualityController.cs` (tier-gated shadows/bias, `ReflectionProbe`, HDR/ACES, FXAA/SMAA, fog, capped dust particles; SSAO disabled by default pending GPU profile), `VisualValidationCameraRig.cs` (4 repeatable viewpoints), and `VisualValidationCaptureTool.cs` (Editor menu **Chadormalu → Visual Validation**).
+- Full feature cost table, material calibration, and honest **unverified screenshot / GPU profiling** status: [`VISUAL_QUALITY_AND_PROFILING_REPORT.md`](VISUAL_QUALITY_AND_PROFILING_REPORT.md).
+
+
+

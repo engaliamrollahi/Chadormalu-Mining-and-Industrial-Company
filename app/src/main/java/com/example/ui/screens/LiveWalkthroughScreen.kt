@@ -114,6 +114,8 @@ fun LiveWalkthroughScreen(
   onBack: () -> Unit = {},
   globalGraphicsLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
   onSelectGlobalGraphicsLevel: (GraphicsQualityLevel) -> Unit = {},
+  onUnityBenchmarkCompleted: (com.example.graphics.GraphicsBenchmarkResult) -> Unit = {},
+  onUnityRuntimeActiveTierChanged: (GraphicsQualityLevel) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   var selectedWorldId by rememberSaveable { mutableStateOf(LiveWalkthroughRepository.allWorlds.first().id) }
@@ -132,6 +134,8 @@ fun LiveWalkthroughScreen(
           showLabels = showLabels,
           graphicsLevel = globalGraphicsLevel,
           onSelectGraphicsLevel = onSelectGlobalGraphicsLevel,
+          onUnityBenchmarkCompleted = onUnityBenchmarkCompleted,
+          onUnityRuntimeActiveTierChanged = onUnityRuntimeActiveTierChanged,
           onBack = onBack,
           onOpenWorldPicker = { showWorldPicker = true },
           onToggleMode = { modeName = WalkthroughMode.LIVE_SATELLITE.name },
@@ -226,6 +230,8 @@ private fun OpenWorld3dViewport(
   showLabels: Boolean,
   graphicsLevel: GraphicsQualityLevel,
   onSelectGraphicsLevel: (GraphicsQualityLevel) -> Unit,
+  onUnityBenchmarkCompleted: (com.example.graphics.GraphicsBenchmarkResult) -> Unit,
+  onUnityRuntimeActiveTierChanged: (GraphicsQualityLevel) -> Unit,
   onBack: () -> Unit,
   onOpenWorldPicker: () -> Unit,
   onToggleMode: () -> Unit,
@@ -295,6 +301,74 @@ private fun OpenWorld3dViewport(
               glbStatusMessage = "خطا: ${err.localizedMessage ?: "فایل نامعتبر"}"
               glbWarnings = emptyList()
             }
+        }
+      }
+    }
+
+  val unityPocLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { activityResult ->
+      val data = activityResult.data ?: return@rememberLauncherForActivityResult
+      val activeTier =
+        data.getIntExtra(
+          com.example.walkthrough.bridge.WalkthroughBridgeProtocol.EXTRA_RESULT_RUNTIME_ACTIVE_TIER,
+          -1,
+        )
+      if (activeTier in 1..10) {
+        onUnityRuntimeActiveTierChanged(GraphicsQualityLevel.fromTierIndex(activeTier))
+      }
+      val benchJson =
+        data.getStringExtra(
+          com.example.walkthrough.bridge.WalkthroughBridgeProtocol.EXTRA_RESULT_BENCHMARK_EVENT_JSON,
+        )
+      if (!benchJson.isNullOrBlank()) {
+        val event = com.example.walkthrough.bridge.WalkthroughBridgeCodec.decodeEvent(benchJson).getOrNull()
+        if (
+          event != null &&
+          event.type == com.example.walkthrough.bridge.BridgeEventType.ON_BENCHMARK_COMPLETE.wireName &&
+          !event.cancelled &&
+          !event.failed &&
+          event.recommendedQualityLevel in 1..10
+        ) {
+          val recLevel = GraphicsQualityLevel.fromTierIndex(event.recommendedQualityLevel)
+          val cpuSrc = com.example.graphics.MetricMeasurementSource.fromStorageName(event.cpuTimingSource)
+          val gpuSrc = com.example.graphics.MetricMeasurementSource.fromStorageName(event.gpuTimingSource)
+          val result =
+            com.example.graphics.GraphicsBenchmarkResult(
+              schemaVersion = com.example.graphics.GraphicsPresetCatalog.UNITY_BENCHMARK_SCHEMA_VERSION,
+              timestampMs = System.currentTimeMillis(),
+              durationMs = event.benchmarkDurationMs.coerceAtLeast(0L),
+              sampleFrames = event.benchmarkSampleFrames.coerceAtLeast(0),
+              avgFps = event.avgFps,
+              avgFrameMs = event.frameTimeMs,
+              p95FrameMs = event.p95FrameMs,
+              frameVarianceMs = event.frameVarianceMs,
+              recommendedLevel = recLevel,
+              thermalStatus = event.thermalStatus,
+              isLowRam = com.example.graphics.GraphicsBenchmarkRenderer.queryIsLowRam(context),
+              glRenderer = event.gpuName,
+              glVersion = event.graphicsApi,
+              reasonFa = "پیشنهاد بر اساس بنچمارک واقعی صحنه Unity (${recLevel.titleFa})",
+              reasonEn = "Recommended from real Unity scene benchmark (${recLevel.titleEn})",
+              cancelled = event.cancelled,
+              failed = event.failed,
+              benchmarkSource = com.example.graphics.BenchmarkSource.UNITY_SCENE,
+              medianFrameMs = event.medianFrameMs,
+              p99FrameMs = event.p99FrameMs,
+              sustainedPacingScore = event.sustainedPacingScore,
+              cpuFrameMs = event.cpuFrameMs,
+              cpuTimingSource = cpuSrc,
+              gpuFrameMs = event.gpuFrameMs,
+              gpuTimingSource = gpuSrc,
+              usedMemoryMb = event.usedMemoryMb,
+              systemRamMb = event.systemRamMb,
+              deviceModel = event.deviceModel,
+              androidVersion = event.androidVersion,
+              screenWidth = event.screenWidth,
+              screenHeight = event.screenHeight,
+              refreshRateHz = event.refreshRateHz,
+              isPowerSaveMode = event.isPowerSaveMode,
+            )
+          onUnityBenchmarkCompleted(result)
         }
       }
     }
@@ -691,7 +765,7 @@ private fun OpenWorld3dViewport(
             isLowRamDevice = com.example.graphics.GraphicsBenchmarkRenderer.queryIsLowRam(context),
             thermalStatus = com.example.graphics.GraphicsBenchmarkRenderer.queryThermalStatus(context),
           )
-        context.startActivity(intent)
+        unityPocLauncher.launch(intent)
       },
       onDismiss = { showEngineInspector = false },
     )

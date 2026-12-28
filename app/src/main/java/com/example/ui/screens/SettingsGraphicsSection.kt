@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoGraph
+import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
@@ -27,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -44,7 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AppLanguage
 import com.example.data.UserPreferencesState
+import com.example.graphics.BenchmarkSource
 import com.example.graphics.GraphicsQualityLevel
+import com.example.graphics.MetricMeasurementSource
 import com.example.ui.theme.adaptiveColor
 import com.example.viewmodel.AppViewModel
 import java.text.SimpleDateFormat
@@ -59,6 +63,8 @@ internal fun SettingsGraphicsSection(
   val isEn = prefs.language == AppLanguage.ENGLISH
   val activeLevel = prefs.graphicsQualityLevel
   val activeCfg = activeLevel.config()
+  val sourceEnum = remember(prefs.benchmarkSource) { BenchmarkSource.fromStorageName(prefs.benchmarkSource) }
+  val gpuSourceEnum = remember(prefs.benchmarkGpuTimingSource) { MetricMeasurementSource.fromStorageName(prefs.benchmarkGpuTimingSource) }
   var lastRerunClickMs by remember { mutableLongStateOf(0L) }
 
   // Header & active mode pill
@@ -69,13 +75,13 @@ internal fun SettingsGraphicsSection(
   ) {
     StudioSubLabel(
       icon = Icons.Rounded.Tune,
-      text = if (isEn) "Graphics Quality (10 Tiers):" else "کیفیت گرافیک سراسری (۱۰ سطح):",
+      text = if (isEn) "Graphics Quality (10 Presets):" else "کیفیت گرافیک سراسری (۱۰ سطح):",
       tint = Color(0xFFFBBF24),
     )
     val badgeColor = if (prefs.graphicsManualOverride) Color(0xFF38BDF8) else Color(0xFF34D399)
     val badgeText =
       when {
-        prefs.graphicsManualOverride -> if (isEn) "Manual" else "انتخاب دستی"
+        prefs.graphicsManualOverride -> if (isEn) "Manual Override" else "انتخاب دستی"
         prefs.benchmarkCompleted -> if (isEn) "Auto Recommended" else "پیشنهاد بنچمارک"
         else -> if (isEn) "Default" else "پیش‌فرض"
       }
@@ -90,6 +96,39 @@ internal fun SettingsGraphicsSection(
         fontWeight = FontWeight.Bold,
         color = badgeColor,
         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+      )
+    }
+  }
+
+  // Distinct status line: Recommended vs Manual Target vs Runtime Active (Adaptive)
+  Surface(
+    shape = RoundedCornerShape(12.dp),
+    color = SettingsStudioColors.CardBg,
+    border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
+    modifier = Modifier.fillMaxWidth().testTag("graphics_level_distinction_bar"),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      GraphicsStateChip(
+        label = if (isEn) "Recommended" else "پیشنهاد بنچمارک",
+        value = if (prefs.benchmarkCompleted) prefs.benchmarkRecommendedLevel.label(isEn) else (if (isEn) "Pending" else "در انتظار"),
+        color = Color(0xFF34D399),
+        modifier = Modifier.weight(1f),
+      )
+      GraphicsStateChip(
+        label = if (isEn) "Selected Target" else "هدف انتخابی",
+        value = activeLevel.label(isEn),
+        color = Color(0xFF38BDF8),
+        modifier = Modifier.weight(1f),
+      )
+      GraphicsStateChip(
+        label = if (isEn) "Active Runtime" else "سطح فعال فعلی",
+        value = prefs.runtimeActiveQualityLevel.label(isEn),
+        color = if (prefs.runtimeActiveQualityLevel != activeLevel) Color(0xFFFBBF24) else Color(0xFFA78BFA),
+        modifier = Modifier.weight(1f),
       )
     }
   }
@@ -141,7 +180,7 @@ internal fun SettingsGraphicsSection(
                   overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                  text = "${(cfg.renderResolutionScale * 100).toInt()}% • ${if (isEn) cfg.shadowLabelEn else cfg.shadowLabelFa}",
+                  text = "${(cfg.renderResolutionScale * 100).toInt()}% • ${cfg.antiAliasingLabel} • ${cfg.targetFps}fps",
                   style = MaterialTheme.typography.labelSmall,
                   fontSize = 10.sp,
                   color = SettingsStudioColors.MutedText,
@@ -164,7 +203,7 @@ internal fun SettingsGraphicsSection(
     }
   }
 
-  // Active Preset Technical Specs Card
+  // Active Preset Technical Specs Card (exact mirror of UnityGraphicsPresets.cs)
   Surface(
     shape = RoundedCornerShape(16.dp),
     color = SettingsStudioColors.SubCardBg,
@@ -179,48 +218,103 @@ internal fun SettingsGraphicsSection(
       )
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         GraphicsSpecTile(
-          label = if (isEn) "Resolution" else "وضوح رندر",
-          value = "${(activeCfg.renderResolutionScale * 100).toInt()}%",
+          label = if (isEn) "Scale / AA" else "مقیاس / AA",
+          value = "${(activeCfg.renderResolutionScale * 100).toInt()}% • ${activeCfg.antiAliasingLabel}",
           accent = Color(0xFF38BDF8),
           modifier = Modifier.weight(1f),
         )
         GraphicsSpecTile(
-          label = if (isEn) "Shadows" else "سایه‌ها",
-          value = if (isEn) activeCfg.shadowLabelEn else activeCfg.shadowLabelFa,
+          label = if (isEn) "Shadows" else "سایه URP",
+          value = "${activeCfg.unityShadowResolution}px • ${activeCfg.unityShadowDistanceM.toInt()}m",
           accent = Color(0xFFFBBF24),
           modifier = Modifier.weight(1f),
         )
         GraphicsSpecTile(
-          label = if (isEn) "Terrain Grid" else "شبکه زمین",
-          value = "${activeCfg.terrainGridSize}×${activeCfg.terrainGridSize}",
+          label = if (isEn) "Reflections" else "بازتاب",
+          value = activeCfg.unityReflectionLabel,
           accent = Color(0xFF34D399),
           modifier = Modifier.weight(1f),
         )
       }
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         GraphicsSpecTile(
-          label = if (isEn) "Textures" else "بافت / فیلتر",
-          value = "${activeCfg.textureMaxSize}px • ${activeCfg.anisotropyLevel.toInt()}x",
+          label = if (isEn) "Draw / LOD" else "دید / LOD",
+          value = "${activeCfg.unityDrawDistanceM.toInt()}m • ${String.format(Locale.US, "%.2fx", activeCfg.lodDistanceMultiplier)}",
           accent = Color(0xFFA78BFA),
           modifier = Modifier.weight(1f),
         )
         GraphicsSpecTile(
-          label = if (isEn) "LOD Scale" else "مقیاس LOD",
-          value = String.format(Locale.US, "%.2fx", activeCfg.lodDistanceMultiplier),
+          label = if (isEn) "Dust / Tex" else "ذرات / بافت",
+          value = "${activeCfg.unityMaxDustParticles} • ${activeCfg.textureMaxSize}px",
           accent = Color(0xFF60A5FA),
           modifier = Modifier.weight(1f),
         )
         GraphicsSpecTile(
-          label = if (isEn) "Target / RAM" else "هدف / حافظه",
-          value = "${activeCfg.targetFps} • ${activeCfg.memoryBudgetMb}MB",
+          label = if (isEn) "Target / MinRAM" else "هدف / رم",
+          value = "${activeCfg.targetFps}fps • ${activeCfg.minRecommendedRamMb / 1024f}GB",
           accent = Color(0xFFFB7185),
           modifier = Modifier.weight(1f),
         )
       }
+      Text(
+        text = if (isEn) {
+          "Ambient Occlusion (SSAO): ${if (activeCfg.ssaoRequested) "Requested (off unless URP feature verified on device)" else "Off"}"
+        } else {
+          "انسداد محیطی (SSAO): ${if (activeCfg.ssaoRequested) "درخواستی (غیرفعال تا تأیید پروفایل روی گوشی)" else "خاموش"}"
+        },
+        style = MaterialTheme.typography.labelSmall,
+        fontSize = 10.sp,
+        color = SettingsStudioColors.MutedText,
+      )
     }
   }
 
-  // Real Hardware Benchmark Status & Actions Card
+  // Optional Adaptive Runtime Quality Toggle (hysteresis & cooldowns)
+  Surface(
+    shape = RoundedCornerShape(14.dp),
+    color = SettingsStudioColors.SubCardBg,
+    border = BorderStroke(1.dp, SettingsStudioColors.SubBorder),
+    modifier = Modifier.fillMaxWidth().testTag("graphics_adaptive_toggle_card"),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.weight(1f),
+      ) {
+        Icon(Icons.Rounded.Speed, contentDescription = null, tint = Color(0xFF2DD4BF), modifier = Modifier.size(20.dp))
+        Column {
+          Text(
+            text = if (isEn) "Adaptive Runtime Quality" else "تنظیم تطبیقی خودکار حین اجرا",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = SettingsStudioColors.TitleText,
+          )
+          Text(
+            text = if (isEn) {
+              "Uses 3-window downgrade / 6-window upgrade hysteresis with 8s/15s cooldowns; ignores single spikes."
+            } else {
+              "با هیسترزیس (۳ پنجره افت / ۶ پنجره ارتقا) و تاخیر ۸/۱۵ ثانیه‌ای؛ تک‌لگ لحظه‌ای را نادیده می‌گیرد."
+            },
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            color = SettingsStudioColors.MutedText,
+          )
+        }
+      }
+      Switch(
+        checked = prefs.adaptiveQualityEnabled,
+        onCheckedChange = { appViewModel.setAdaptiveQualityEnabled(it) },
+        modifier = Modifier.testTag("graphics_adaptive_switch"),
+      )
+    }
+  }
+
+  // Evidence-Based Hardware Benchmark Status & Actions Card
   Surface(
     shape = RoundedCornerShape(16.dp),
     color = adaptiveColor(Color(0xFF0E2238), Color(0xFFF8FAFC)),
@@ -233,7 +327,7 @@ internal fun SettingsGraphicsSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
           Icon(
             imageVector = Icons.Rounded.AutoGraph,
             contentDescription = null,
@@ -242,7 +336,7 @@ internal fun SettingsGraphicsSection(
           )
           Column {
             Text(
-              text = if (isEn) "OpenGL ES Hardware Benchmark" else "بنچمارک واقعی گرافیک (OpenGL ES)",
+              text = if (isEn) "Hardware Benchmark (${sourceEnum.labelEn})" else "بنچمارک سخت‌افزار (${sourceEnum.labelFa})",
               style = MaterialTheme.typography.labelLarge,
               fontWeight = FontWeight.Bold,
               color = SettingsStudioColors.TitleText,
@@ -250,8 +344,8 @@ internal fun SettingsGraphicsSection(
             Text(
               text =
                 if (prefs.benchmarkCompleted) {
-                  if (isEn) "Completed • Recommended: ${prefs.benchmarkRecommendedLevel.titleEn}"
-                  else "تکمیل‌شده • سطح پیشنهادی: ${prefs.benchmarkRecommendedLevel.titleFa}"
+                  if (isEn) "Recommended: ${prefs.benchmarkRecommendedLevel.titleEn} • Unity calibrated: ${if (prefs.unityBenchmarkCompleted) "Yes" else "Pending :unityLibrary"}"
+                  else "پیشنهادی: ${prefs.benchmarkRecommendedLevel.titleFa} • کالیبراسیون Unity: ${if (prefs.unityBenchmarkCompleted) "انجام‌شده" else "در انتظار اتصال unityLibrary"}"
                 } else {
                   if (isEn) "Not run yet on this device" else "هنوز روی این دستگاه اجرا نشده است"
                 },
@@ -271,24 +365,58 @@ internal fun SettingsGraphicsSection(
             modifier = Modifier.weight(1f),
           )
           GraphicsSpecTile(
-            label = if (isEn) "p95 Frame" else "صدک ۹۵ فریم",
-            value = String.format(Locale.US, "%.1fms", prefs.benchmarkP95FrameMs),
+            label = if (isEn) "Median p50" else "میانه p50",
+            value = String.format(Locale.US, "%.1fms", prefs.benchmarkMedianFrameMs),
             accent = Color(0xFF38BDF8),
             modifier = Modifier.weight(1f),
           )
           GraphicsSpecTile(
-            label = if (isEn) "Variance" else "نوسان (SD)",
-            value = String.format(Locale.US, "%.1fms", prefs.benchmarkFrameVarianceMs),
+            label = if (isEn) "p95 / p99" else "صدک ۹۵/۹۹",
+            value = String.format(Locale.US, "%.1f/%.1f", prefs.benchmarkP95FrameMs, prefs.benchmarkP99FrameMs),
             accent = Color(0xFFA78BFA),
+            modifier = Modifier.weight(1f),
+          )
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+          GraphicsSpecTile(
+            label = if (isEn) "Pacing Score" else "پایداری ریتم",
+            value = "${prefs.benchmarkSustainedPacingScore.toInt()}/100",
+            accent = if (prefs.benchmarkSustainedPacingScore >= 72f) Color(0xFF34D399) else Color(0xFFFBBF24),
+            modifier = Modifier.weight(1f),
+          )
+          GraphicsSpecTile(
+            label = if (isEn) "GPU Timing" else "تایمر GPU",
+            value = if (gpuSourceEnum == MetricMeasurementSource.DIRECTLY_MEASURED && prefs.benchmarkGpuFrameMs > 0f) {
+              String.format(Locale.US, "%.1fms", prefs.benchmarkGpuFrameMs)
+            } else {
+              if (isEn) "Unavailable" else "ناموجود"
+            },
+            accent = if (gpuSourceEnum == MetricMeasurementSource.DIRECTLY_MEASURED) Color(0xFF2DD4BF) else Color(0xFF94A3B8),
+            modifier = Modifier.weight(1f),
+          )
+          GraphicsSpecTile(
+            label = if (isEn) "RAM Used/Tot" else "حافظه مصرفی",
+            value = "${prefs.benchmarkUsedMemoryMb.toInt()}M / ${prefs.benchmarkSystemRamMb / 1024}G",
+            accent = Color(0xFF60A5FA),
             modifier = Modifier.weight(1f),
           )
         }
 
         val thermalLabel = thermalStatusLabel(prefs.benchmarkThermalStatus, isEn)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(Icons.Rounded.Thermostat, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(14.dp))
             Text(thermalLabel, style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText, fontSize = 10.sp)
+          }
+          if (prefs.benchmarkPowerSaveMode) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+              Icon(Icons.Rounded.BatterySaver, contentDescription = null, tint = Color(0xFFFB7185), modifier = Modifier.size(14.dp))
+              Text(if (isEn) "Power Saver" else "ذخیره باتری", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFB7185), fontSize = 10.sp)
+            }
           }
           if (prefs.benchmarkGlRenderer.isNotBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
@@ -303,6 +431,16 @@ internal fun SettingsGraphicsSection(
               )
             }
           }
+        }
+        if (prefs.benchmarkDeviceSummary.isNotBlank() || prefs.benchmarkRefreshRateHz > 0f) {
+          Text(
+            text = "${prefs.benchmarkDeviceSummary}${if (prefs.benchmarkRefreshRateHz > 0f) " • ${prefs.benchmarkRefreshRateHz.toInt()}Hz" else ""}",
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            color = SettingsStudioColors.MutedText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
         }
       }
 
@@ -338,7 +476,7 @@ internal fun SettingsGraphicsSection(
           Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
           Spacer(Modifier.width(5.dp))
           Text(
-            text = if (isEn) "Run Benchmark Again" else "اجرای مجدد بنچمارک",
+            text = if (isEn) "Run Benchmark" else "اجرای مجدد بنچمارک",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -364,6 +502,33 @@ internal fun SettingsGraphicsSection(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun GraphicsStateChip(
+  label: String,
+  value: String,
+  color: Color,
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelSmall,
+      fontSize = 9.sp,
+      color = SettingsStudioColors.MutedText,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    Text(
+      text = value,
+      style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.Bold,
+      color = color,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 
