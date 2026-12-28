@@ -394,8 +394,8 @@ fun WalkthroughCameraControlsColumn(
       IconButton(onClick = onToggleAerialOverlay, modifier = Modifier.testTag("walkthrough_aerial_overlay_button")) {
         Icon(
           Icons.Rounded.Layers,
-          contentDescription = if (aerialOverlayEnabled) "حالت رندر واقعی سه‌بعدی (فعال)" else "حالت نقشه مهندسی شماتیک",
-          tint = if (aerialOverlayEnabled) EmeraldEco else Color(0xFF94A3B8),
+          contentDescription = if (aerialOverlayEnabled) "تغییر به نمای ۳بعدی تعقیبی" else "تغییر به نمای هوایی ۳بعدی",
+          tint = if (aerialOverlayEnabled) EmeraldEco else MapnaCyan,
           modifier = Modifier.size(20.dp),
         )
       }

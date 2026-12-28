@@ -72,7 +72,6 @@ import com.example.model.LiveWalkthroughRepository
 import com.example.model.WalkthroughDayPhase
 import com.example.model.WalkthroughPoi
 import com.example.model.WalkthroughWorldSpec
-import com.example.ui.components.LiveWalkthroughCanvas
 import com.example.ui.components.LiveWalkthroughSatelliteMode
 import com.example.ui.components.VirtualWalkJoystick
 import com.example.ui.components.WalkthroughActionButtonsCluster
@@ -80,6 +79,7 @@ import com.example.ui.components.WalkthroughCameraControlsColumn
 import com.example.ui.components.WalkthroughDustParticle
 import com.example.ui.components.WalkthroughEntityState
 import com.example.ui.components.WalkthroughMinimapRadar
+import com.example.ui.walkthrough3d.Gl3dWalkthroughViewport
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.MapnaCyan
@@ -232,8 +232,8 @@ private fun OpenWorld3dViewport(
   var isMoving by remember(world.id) { mutableStateOf(false) }
   var currentSpeedKmh by remember(world.id) { mutableFloatStateOf(0f) }
   var dayPhase by remember { mutableStateOf(WalkthroughDayPhase.DAY) }
-  // Default to TRUE so ALL 5 worlds open immediately in crisp photorealistic 3D aerial view!
-  var showAerialOverlay by remember(world.id) { mutableStateOf(true) }
+  // Switches between cinematic 3rd-person 3D chase view (false) and high aerial 3D drone overview (true)
+  var highAerialCamera by remember(world.id) { mutableStateOf(false) }
   var dust by remember(world.id) { mutableStateOf<List<WalkthroughDustParticle>>(emptyList()) }
   var dustTimer by remember(world.id) { mutableFloatStateOf(0f) }
 
@@ -253,11 +253,11 @@ private fun OpenWorld3dViewport(
         val mag = hypot(joyVec.x, joyVec.y)
         if (mag > 0.12f) {
           isMoving = true
-          val yawRad = Math.toRadians((-cameraYawDeg).toDouble())
+          val yawRad = Math.toRadians(cameraYawDeg.toDouble())
           val cosY = cos(yawRad).toFloat()
           val sinY = sin(yawRad).toFloat()
-          val wxDir = joyVec.x * cosY - joyVec.y * sinY
-          val wyDir = joyVec.x * sinY + joyVec.y * cosY
+          val wxDir = joyVec.x * cosY + joyVec.y * sinY
+          val wyDir = -joyVec.x * sinY + joyVec.y * cosY
           val clampedMag = mag.coerceAtMost(1f)
           val baseSpeed = if (inVehicle) 162f else 82f
           val boost = if (isSprinting) (if (inVehicle) 1.55f else 1.65f) else 1f
@@ -331,8 +331,9 @@ private fun OpenWorld3dViewport(
           }
         },
   ) {
-    LiveWalkthroughCanvas(
+    Gl3dWalkthroughViewport(
       world = world,
+      highAerialCamera = highAerialCamera,
       state =
         WalkthroughEntityState(
           playerX = playerX,
@@ -351,7 +352,7 @@ private fun OpenWorld3dViewport(
           zoom = zoom,
           pulseTime = pulseTime,
           dayPhase = dayPhase,
-          showAerialOverlay = showAerialOverlay,
+          showAerialOverlay = highAerialCamera,
           showLabels = showLabels,
           activePoiId = nearPoi?.id,
           dust = dust,
@@ -388,17 +389,19 @@ private fun OpenWorld3dViewport(
               }
             }
             Surface(
+              onClick = { highAerialCamera = !highAerialCamera },
               shape = RoundedCornerShape(50),
               color = Color(0xCC061322),
-              border = BorderStroke(1.dp, if (showAerialOverlay) EmeraldEco.copy(alpha = 0.65f) else Color(0xFF475569)),
+              border = BorderStroke(1.dp, if (highAerialCamera) EmeraldEco.copy(alpha = 0.72f) else MapnaCyan.copy(alpha = 0.72f)),
+              modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
               Text(
-                text = if (showAerialOverlay) "رندر واقعی" else "شماتیک",
+                text = if (highAerialCamera) "نمای هوایی ۳D" else "نمای تعقیبی ۳D",
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (showAerialOverlay) EmeraldEco else Color(0xFFCBD5E1),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                color = if (highAerialCamera) EmeraldEco else MapnaCyan,
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
               )
             }
           }
@@ -467,12 +470,12 @@ private fun OpenWorld3dViewport(
         // LEFT CENTER: Frosted Camera Rail
         WalkthroughCameraControlsColumn(
           dayPhase = dayPhase,
-          aerialOverlayEnabled = showAerialOverlay,
+          aerialOverlayEnabled = highAerialCamera,
           onCycleDayPhase = {
             val all = WalkthroughDayPhase.entries
             dayPhase = all[(all.indexOf(dayPhase) + 1) % all.size]
           },
-          onToggleAerialOverlay = { showAerialOverlay = !showAerialOverlay },
+          onToggleAerialOverlay = { highAerialCamera = !highAerialCamera },
           onRotateLeft = { cameraYawDeg = (cameraYawDeg - 22.5f) % 360f },
           onRotateRight = { cameraYawDeg = (cameraYawDeg + 22.5f) % 360f },
           onZoomIn = { zoom = (zoom + 0.22f).coerceAtMost(2.55f) },
