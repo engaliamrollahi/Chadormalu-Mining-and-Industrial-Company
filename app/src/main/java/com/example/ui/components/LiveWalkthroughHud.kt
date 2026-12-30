@@ -101,7 +101,8 @@ fun WalkthroughMinimapRadar(
       val cx = size.width * 0.5f
       val cy = size.height * 0.5f
       val radarR = size.minDimension * 0.5f
-      val scale = radarR / 290f
+      val radarWorldRange = (maxOf(world.worldHalfWidth, world.worldHalfDepth) * 0.68f).coerceAtLeast(320f)
+      val scale = radarR / radarWorldRange
       val yawRad = Math.toRadians(cameraYawDeg.toDouble())
       val cosY = cos(yawRad).toFloat()
       val sinY = sin(yawRad).toFloat()

@@ -124,6 +124,11 @@ data class WalkthroughWorldSpec(
   val defaultZoom: Float = 1.42f,
   val defaultLatSpanPerUnit: Double = 0.000018,
   val defaultLngSpanPerUnit: Double = 0.000021,
+  val metersPerUnit: Float = 1.0f,
+  val satelliteZoom: Int = 16,
+  val realWidthMeters: Int = 1000,
+  val realDepthMeters: Int = 1000,
+  val mapScaleLabelFa: String = "",
 )
 
 data class WalkthroughCollisionResult(
@@ -682,11 +687,139 @@ object LiveWalkthroughRepository {
         ),
     )
 
+  private const val EARTH_METERS_PER_LAT_DEG = 111_320.0
+
+  private fun WalkthroughWorldSpec.withRealGoogleMapsScale(
+    layoutSpread: Float,
+    footprintScale: Float,
+    roadWidthScale: Float,
+    heightScale: Float,
+    metersPerUnit: Float,
+    satelliteZoom: Int,
+  ): WalkthroughWorldSpec {
+    val newHalfW = worldHalfWidth * layoutSpread
+    val newHalfD = worldHalfDepth * layoutSpread
+    val realW = (newHalfW * 2f * metersPerUnit).toInt()
+    val realD = (newHalfD * 2f * metersPerUnit).toInt()
+    val latSpanPerUnit = metersPerUnit.toDouble() / EARTH_METERS_PER_LAT_DEG
+    val lngMetersPerDeg = (EARTH_METERS_PER_LAT_DEG * cos(Math.toRadians(mapPin.latitude))).coerceAtLeast(20_000.0)
+    val lngSpanPerUnit = metersPerUnit.toDouble() / lngMetersPerDeg
+    val apronScale = footprintScale + (layoutSpread - footprintScale) * 0.45f
+    val scaleLabel =
+      if (realW >= 1000 || realD >= 1000) {
+        String.format(java.util.Locale.US, "%.1f×%.1f km", realW / 1000f, realD / 1000f)
+      } else {
+        "${realW}×${realD} m"
+      }
+
+    return copy(
+      worldHalfWidth = newHalfW,
+      worldHalfDepth = newHalfD,
+      spawnX = spawnX * layoutSpread,
+      spawnY = spawnY * layoutSpread,
+      vehicleSpawnX = vehicleSpawnX * layoutSpread,
+      vehicleSpawnY = vehicleSpawnY * layoutSpread,
+      apronRects =
+        apronRects.map { ap ->
+          ap.copy(
+            x = ap.x * layoutSpread,
+            y = ap.y * layoutSpread,
+            width = ap.width * apronScale,
+            depth = ap.depth * apronScale,
+          )
+        },
+      roads =
+        roads.map { r ->
+          r.copy(
+            points = r.points.map { (px, py) -> (px * layoutSpread) to (py * layoutSpread) },
+            width = (r.width * roadWidthScale).coerceAtLeast(r.width + 4f),
+          )
+        },
+      treeRows =
+        treeRows.map { tr ->
+          tr.copy(
+            points = tr.points.map { (tx, ty) -> (tx * layoutSpread) to (ty * layoutSpread) },
+            spacing = tr.spacing * (layoutSpread * 0.72f),
+            radius = tr.radius * 1.15f,
+          )
+        },
+      structures =
+        structures.map { s ->
+          val isTinyFixture = s.kind == WalkthroughStructureKind.LAMP || s.kind == WalkthroughStructureKind.WEATHER_MAST
+          val fScale = if (isTinyFixture) 1.10f else footprintScale
+          val hScale = if (isTinyFixture) 1.15f else heightScale
+          s.copy(
+            x = s.x * layoutSpread,
+            y = s.y * layoutSpread,
+            width = s.width * fScale,
+            depth = s.depth * fScale,
+            height = s.height * hScale,
+          )
+        },
+      pois =
+        pois.map { p ->
+          p.copy(
+            x = p.x * layoutSpread,
+            y = p.y * layoutSpread,
+          )
+        },
+      defaultZoom = (defaultZoom * 0.90f).coerceIn(1.0f, 1.38f),
+      defaultLatSpanPerUnit = latSpanPerUnit,
+      defaultLngSpanPerUnit = lngSpanPerUnit,
+      metersPerUnit = metersPerUnit,
+      satelliteZoom = satelliteZoom,
+      realWidthMeters = realW,
+      realDepthMeters = realD,
+      mapScaleLabelFa = "مقیاس گوگل‌مپ • $scaleLabel",
+    )
+  }
+
   val allWorlds: List<WalkthroughWorldSpec> =
-    listOf(chadormaluMasterWorld, sarvWorld, solarOmidWorld, substationWorld, miningWorld)
+    listOf(
+      chadormaluMasterWorld.withRealGoogleMapsScale(
+        layoutSpread = 2.60f,
+        footprintScale = 1.28f,
+        roadWidthScale = 1.40f,
+        heightScale = 1.22f,
+        metersPerUnit = 1.45f,
+        satelliteZoom = 14,
+      ),
+      sarvWorld.withRealGoogleMapsScale(
+        layoutSpread = 2.20f,
+        footprintScale = 1.22f,
+        roadWidthScale = 1.35f,
+        heightScale = 1.18f,
+        metersPerUnit = 0.72f,
+        satelliteZoom = 16,
+      ),
+      solarOmidWorld.withRealGoogleMapsScale(
+        layoutSpread = 2.15f,
+        footprintScale = 1.20f,
+        roadWidthScale = 1.35f,
+        heightScale = 1.15f,
+        metersPerUnit = 0.85f,
+        satelliteZoom = 15,
+      ),
+      substationWorld.withRealGoogleMapsScale(
+        layoutSpread = 2.10f,
+        footprintScale = 1.18f,
+        roadWidthScale = 1.30f,
+        heightScale = 1.15f,
+        metersPerUnit = 0.58f,
+        satelliteZoom = 16,
+      ),
+      miningWorld.withRealGoogleMapsScale(
+        layoutSpread = 2.50f,
+        footprintScale = 1.25f,
+        roadWidthScale = 1.38f,
+        heightScale = 1.20f,
+        metersPerUnit = 1.45f,
+        satelliteZoom = 15,
+      ),
+    )
 
   fun findById(id: String): WalkthroughWorldSpec =
-    allWorlds.firstOrNull { it.id == id } ?: chadormaluMasterWorld
+    allWorlds.firstOrNull { it.id == id } ?: allWorlds.first()
 
   fun resolveCollision(
     world: WalkthroughWorldSpec,
@@ -791,12 +924,20 @@ object LiveWalkthroughRepository {
     return lat to lng
   }
 
-  fun nearestPoi(world: WalkthroughWorldSpec, px: Float, py: Float, maxDist: Float = 96f): WalkthroughPoi? =
+  fun nearestPoi(
+    world: WalkthroughWorldSpec,
+    px: Float,
+    py: Float,
+    maxDist: Float = (world.worldHalfWidth * 0.14f).coerceIn(115f, 210f),
+  ): WalkthroughPoi? =
     world.pois
       .map { it to hypot(it.x - px, it.y - py) }
       .filter { it.second <= maxDist }
       .minByOrNull { it.second }
       ?.first
+
+  fun distanceMeters(world: WalkthroughWorldSpec, x1: Float, y1: Float, x2: Float, y2: Float): Int =
+    (hypot(x2 - x1, y2 - y1) * world.metersPerUnit).toInt()
 
   fun distanceMeters(x1: Float, y1: Float, x2: Float, y2: Float): Int =
     (hypot(x2 - x1, y2 - y1) * 1.45f).toInt()

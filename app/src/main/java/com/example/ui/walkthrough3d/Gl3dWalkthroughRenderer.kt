@@ -207,9 +207,12 @@ internal class Gl3dWalkthroughRenderer(
     val dyn = dynamicMeshes ?: return
 
     val cfg = graphicsConfig
-    if (kotlin.math.abs(lastViewDistance - cfg.viewDistance) > 10f) {
+    val worldSpan = world.worldHalfWidth.coerceAtLeast(world.worldHalfDepth)
+    val worldViewScale = (worldSpan / 580f).coerceIn(1.0f, 2.75f)
+    val desiredFarPlane = maxOf(cfg.viewDistance * worldViewScale, worldSpan * 2.45f).coerceAtLeast(1800f)
+    if (kotlin.math.abs(lastViewDistance - desiredFarPlane) > 10f) {
       val aspect = viewWidth.toFloat() / viewHeight.toFloat()
-      lastViewDistance = cfg.viewDistance.coerceAtLeast(1200f)
+      lastViewDistance = desiredFarPlane
       Matrix.perspectiveM(projMatrix, 0, 52f, aspect, 4f, lastViewDistance)
     }
 
@@ -302,9 +305,9 @@ internal class Gl3dWalkthroughRenderer(
     val camYawRad = Math.toRadians(state.cameraYawDeg.toDouble())
     val modeBaseDist =
       when {
-        highAerialCamera -> 295f
-        state.inVehicle -> 162f
-        else -> 124f
+        highAerialCamera -> (worldSpan * 0.44f).coerceIn(310f, 680f)
+        state.inVehicle -> 178f
+        else -> 132f
       } * cameraDistanceScale.coerceIn(0.65f, 1.55f)
     val zoomScale = (world.defaultZoom / state.zoom.coerceIn(0.6f, 2.6f)).coerceIn(0.45f, 1.95f)
     val targetDist = (modeBaseDist + speedPullbackFactor * (if (highAerialCamera) 24f else 32f)) * zoomScale
@@ -364,7 +367,7 @@ internal class Gl3dWalkthroughRenderer(
     GLES20.glUniform3fv(uSkyColorHandle, 1, skyAmbArr, 0)
     GLES20.glUniform3fv(uGroundBounceHandle, 1, bounceAmbArr, 0)
     GLES20.glUniform3fv(uFogColorHandle, 1, skyHorArr, 0)
-    GLES20.glUniform2f(uFogRangeHandle, cfg.fogStart, cfg.fogEnd)
+    GLES20.glUniform2f(uFogRangeHandle, cfg.fogStart * worldViewScale, cfg.fogEnd * worldViewScale)
     GLES20.glUniform3f(uPostParamsHandle, cfg.aoStrength, cfg.reflectionQuality / 3f, cfg.postProcessQuality / 3f)
     GLES20.glUniform3f(uCamPosHandle, camX, camY, camZ)
     GLES20.glUniform1i(uTexHandle, 0)
@@ -524,7 +527,7 @@ internal class Gl3dWalkthroughRenderer(
 
     // Distance & preset-culled HRSG steam plumes
     if (cfg.effectsEnabled && builtLodTier != Gl3dLodTier.LOW) {
-      val maxPlumeDist = 680f + cfg.propDensity * 420f
+      val maxPlumeDist = (680f + cfg.propDensity * 420f) * worldViewScale
       for (s in world.structures) {
         if (s.kind != WalkthroughStructureKind.HRSG_BLOCK) continue
         if (hypot(s.x - camX, s.y - camZ) > maxPlumeDist) continue

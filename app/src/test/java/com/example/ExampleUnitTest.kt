@@ -704,7 +704,38 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion92Through69() {
+  fun walkthroughWorlds_useRealGoogleMapsMetricScaleAndMatchingSatelliteZoom() {
+    val worlds = com.example.model.LiveWalkthroughRepository.allWorlds
+    val master = worlds.first { it.id == "walk_chadormalu_master" }
+    val sarv = worlds.first { it.id == "walk_ccpp_sarv" }
+    val solar = worlds.first { it.id == "walk_solar_omid" }
+    val sub = worlds.first { it.id == "walk_substation_sarv" }
+    val mine = worlds.first { it.id == "walk_mining_chadormalu" }
+
+    // Master complex spans ~4.4 km x 3.9 km, well above the cramped pre-v93 layout
+    assertTrue("Master real width expected >= 4000m, got ${master.realWidthMeters}", master.realWidthMeters >= 4000)
+    assertTrue("Master worldHalfWidth expected >= 1400, got ${master.worldHalfWidth}", master.worldHalfWidth >= 1400f)
+    assertEquals(14, com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.recommendedSatelliteZoom(master))
+    assertEquals(15, com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.recommendedSatelliteZoom(mine))
+    assertEquals(15, com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.recommendedSatelliteZoom(solar))
+    assertEquals(16, com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.recommendedSatelliteZoom(sarv))
+    assertEquals(16, com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.recommendedSatelliteZoom(sub))
+
+    worlds.forEach { w ->
+      assertTrue("Scale label missing on ${w.id}", w.mapScaleLabelFa.contains("گوگل‌مپ"))
+      assertTrue("metersPerUnit must be positive on ${w.id}", w.metersPerUnit > 0.3f)
+      val bounds = com.example.ui.walkthrough3d.Gl3dTerrainGeoProvider.computeWorldGeoBounds(w)
+      assertTrue("Lat bounds inverted on ${w.id}", bounds.maxLat > bounds.minLat)
+      assertTrue("Lng bounds inverted on ${w.id}", bounds.maxLng > bounds.minLng)
+    }
+  }
+
+  @Test
+  fun changelogRepository_containsVersion93Through69() {
+    val v93 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 93 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 93", v93)
+    assertEquals("93.0", v93!!.versionLabel)
+    assertTrue(v93.highlightsFa.isNotEmpty())
     val v92 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 92 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 92", v92)
     assertEquals("92.0", v92!!.versionLabel)

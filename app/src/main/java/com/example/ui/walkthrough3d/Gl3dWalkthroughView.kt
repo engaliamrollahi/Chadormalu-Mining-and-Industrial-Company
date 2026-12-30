@@ -76,7 +76,12 @@ fun Gl3dWalkthroughViewport(
   LaunchedEffect(world.id, satelliteEnabled) {
     if (satelliteEnabled && loadedSatelliteBmp == null) {
       onSatelliteStatusChanged(Gl3dTerrainGeoProvider.SatelliteLoadStatus.LOADING, "")
-      val res = Gl3dTerrainGeoProvider.loadSatelliteMosaic(context, world, zoom = 16)
+      val res =
+        Gl3dTerrainGeoProvider.loadSatelliteMosaic(
+          context,
+          world,
+          zoom = Gl3dTerrainGeoProvider.recommendedSatelliteZoom(world),
+        )
       loadedSatelliteBmp = res.bitmap
       renderer.pendingSatelliteBitmap = res.bitmap
       renderer.pendingSatelliteUvRect = res.uvRect

@@ -396,10 +396,10 @@ private fun OpenWorld3dViewport(
           val wxDir = joyVec.x * cosY + joyVec.y * sinY
           val wyDir = -joyVec.x * sinY + joyVec.y * cosY
           val clampedMag = mag.coerceAtMost(1f)
-          val baseSpeed = if (inVehicle) 162f else 82f
-          val boost = if (isSprinting) (if (inVehicle) 1.55f else 1.65f) else 1f
+          val baseSpeed = if (inVehicle) 225f else 104f
+          val boost = if (isSprinting) (if (inVehicle) 1.72f else 1.75f) else 1f
           val speed = baseSpeed * boost * clampedMag
-          val targetKmh = (if (inVehicle) 34f else 5.5f) * boost * clampedMag
+          val targetKmh = (if (inVehicle) 46f else 6.0f) * boost * clampedMag
           currentSpeedKmh += (targetKmh - currentSpeedKmh) * (dt * 8f).coerceIn(0f, 1f)
 
           val radius = if (inVehicle) 14f else 7.5f
@@ -486,7 +486,7 @@ private fun OpenWorld3dViewport(
   }
 
   val nearPoi = remember(world.id, playerX, playerY) { LiveWalkthroughRepository.nearestPoi(world, playerX, playerY) }
-  val nearVehicle = hypot(playerX - vehicleX, playerY - vehicleY) < 48f
+  val nearVehicle = hypot(playerX - vehicleX, playerY - vehicleY) < 64f
   val (lat, lng) = LiveWalkthroughRepository.worldToLatLng(world, playerX, playerY)
   val elevationM = Gl3dTerrainGeoProvider.sampleElevationMeters(world, playerX, playerY).roundToInt()
 
@@ -711,7 +711,14 @@ private fun OpenWorld3dViewport(
             border = BorderStroke(1.dp, world.accentColor.copy(alpha = 0.45f)),
           ) {
             Text(
-              text = String.format(Locale.US, "%d FPS • %dm", gpuStats.fps, elevationM),
+              text =
+                String.format(
+                  Locale.US,
+                  "%d FPS • %dm%s",
+                  gpuStats.fps,
+                  elevationM,
+                  if (world.mapScaleLabelFa.isNotBlank()) " • ${world.mapScaleLabelFa.substringAfter("• ").trim()}" else "",
+                ),
               style = MaterialTheme.typography.labelSmall,
               fontSize = 8.5.sp,
               color = Color(0xFFBAE6FD),
@@ -910,7 +917,7 @@ private fun OpenWorld3dViewport(
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
           Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             world.pois.forEach { poi ->
-              val dist = LiveWalkthroughRepository.distanceMeters(playerX, playerY, poi.x, poi.y)
+              val dist = LiveWalkthroughRepository.distanceMeters(world, playerX, playerY, poi.x, poi.y)
               Surface(
                 onClick = {
                   val safe = LiveWalkthroughRepository.resolveCollision(world, poi.x, poi.y, 14f)

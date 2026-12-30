@@ -154,18 +154,32 @@ object Gl3dTerrainGeoProvider {
   }
 
   /**
+   * Selects the optimal Web Mercator zoom so a 3x3 satellite mosaic covers the world's real
+   * Google Maps footprint cleanly without stretching or clipping.
+   */
+  fun recommendedSatelliteZoom(world: WalkthroughWorldSpec): Int {
+    val maxSpanMeters = maxOf(world.realWidthMeters, world.realDepthMeters)
+    return when {
+      maxSpanMeters >= 3_600 -> 14
+      maxSpanMeters >= 1_450 -> 15
+      else -> 16
+    }
+  }
+
+  /**
    * Single source of truth for local OpenGL terrain height (`Y`) so structures, trees, engineer,
    * and patrol SUV stay grounded accurately inside the industrial pad and outer ridges.
    */
   fun sampleTerrainLocalY(x: Float, z: Float, hw: Float, hd: Float): Float {
     val d = hypot(x, z)
-    val safeRadius = hw.coerceAtLeast(hd) + 65f
+    val safeRadius = hw.coerceAtLeast(hd) + 95f
     if (d < safeRadius) return 0f
-    val t = ((d - safeRadius) / 420f).coerceIn(0f, 1f)
+    val fadeSpan = (420f + hw.coerceAtLeast(hd) * 0.25f)
+    val t = ((d - safeRadius) / fadeSpan).coerceIn(0f, 1f)
     val smooth = t * t * (3f - 2f * t)
-    val ridge1 = sin(x * 0.0055f) * cos(z * 0.0048f) * 95f
-    val ridge2 = sin(x * 0.011f + z * 0.008f) * 48f
-    val baseRise = (d - safeRadius) * 0.22f
+    val ridge1 = sin(x * 0.0038f) * cos(z * 0.0034f) * 120f
+    val ridge2 = sin(x * 0.0075f + z * 0.0058f) * 58f
+    val baseRise = (d - safeRadius) * 0.19f
     return smooth * (baseRise + abs(ridge1) + abs(ridge2) * 0.8f)
   }
 
@@ -231,14 +245,16 @@ object Gl3dTerrainGeoProvider {
   suspend fun loadSatelliteMosaic(
     context: Context,
     world: WalkthroughWorldSpec,
-    zoom: Int = 16,
+    zoom: Int = recommendedSatelliteZoom(world),
   ): GeoSatelliteResult =
     withContext(Dispatchers.IO) {
-      val center = latLngToTile(world.mapPin.latitude, world.mapPin.longitude, zoom)
+      val effectiveZoom = zoom.coerceIn(13, 17)
+      val center = latLngToTile(world.mapPin.latitude, world.mapPin.longitude, effectiveZoom)
       val bounds = computeWorldGeoBounds(world)
       val uvRect = computeMosaicUvRect(bounds, center, gridRadiusTiles = 1)
+      val attr = "Esri World Imagery / Google Satellite (Web Mercator z$effectiveZoom)"
 
-      val cacheDir = File(context.cacheDir, "walkthrough_geo_tiles/${world.id}_z$zoom").apply { mkdirs() }
+      val cacheDir = File(context.cacheDir, "walkthrough_geo_tiles/${world.id}_z$effectiveZoom").apply { mkdirs() }
       val cachedMosaic = File(cacheDir, "mosaic_512.jpg")
       if (cachedMosaic.exists() && cachedMosaic.length() > 8_192L) {
         BitmapFactory.decodeFile(cachedMosaic.absolutePath)?.let {
@@ -246,6 +262,7 @@ object Gl3dTerrainGeoProvider {
             bitmap = it,
             uvRect = uvRect,
             status = SatelliteLoadStatus.READY_CACHE,
+            attribution = attr,
             downloadedTiles = 9,
           )
         }
@@ -260,7 +277,7 @@ object Gl3dTerrainGeoProvider {
         for (dx in -1..1) {
           val tx = center.x + dx
           val ty = center.y + dy
-          val tileBmp = fetchSingleTile(tx, ty, zoom)
+          val tileBmp = fetchSingleTile(tx, ty, effectiveZoom)
           if (tileBmp != null) {
             val left = (dx + 1) * tileSize
             val top = (dy + 1) * tileSize
@@ -292,6 +309,7 @@ object Gl3dTerrainGeoProvider {
         bitmap = scaled,
         uvRect = uvRect,
         status = SatelliteLoadStatus.READY_ONLINE,
+        attribution = attr,
         downloadedTiles = downloaded,
       )
     }
@@ -310,7 +328,7 @@ object Gl3dTerrainGeoProvider {
               connectTimeout = 4500
               readTimeout = 4500
               requestMethod = "GET"
-              setRequestProperty("User-Agent", "ChadormaluSuperApp/92.0 (Android)")
+              setRequestProperty("User-Agent", "ChadormaluSuperApp/93.0 (Android)")
             }
           try {
             if (conn.responseCode in 200..299) {
