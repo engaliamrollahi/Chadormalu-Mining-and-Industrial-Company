@@ -218,7 +218,7 @@ internal fun UnifiedPersonnelIdentityCard(
                 Text(
                   text =
                     if (prefs.isGuestMode) {
-                      if (isEn) "Guest" else "مهمان"
+                      if (isEn) "Organizational Visitor" else "بازدید کننده سازمانی"
                     } else {
                       if (isEn) "Verified" else "تأییدشده"
                     },

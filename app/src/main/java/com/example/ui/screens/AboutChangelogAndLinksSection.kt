@@ -646,23 +646,29 @@ internal fun AboutOfficialLinksSection(
         }
       }
     }
+  }
+}
 
-    // Bottom Heart Footer
-    Surface(
-      shape = RoundedCornerShape(18.dp),
-      color = footerBg,
-      border = BorderStroke(1.dp, footerBorder),
-      modifier = Modifier.fillMaxWidth(),
+@Composable
+internal fun AboutDeveloperFooter() {
+  val footerBg = adaptiveColor(Color(0xFF102B38), Color(0xFFF1F5F9))
+  val footerBorder = adaptiveColor(Color(0xFF1F5468), Color(0xFFCBD5E1))
+  val footerInk = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B))
+
+  Surface(
+    shape = RoundedCornerShape(18.dp),
+    color = footerBg,
+    border = BorderStroke(1.dp, footerBorder),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(14.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(Icons.Rounded.Favorite, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text("با آرزوی بهترین‌ها برای خانواده بزرگ چادرملو • علی امراللهی", style = MaterialTheme.typography.bodySmall, color = footerInk)
-      }
+      Icon(Icons.Rounded.Favorite, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(18.dp))
+      Spacer(Modifier.width(8.dp))
+      Text("با آرزوی بهترین‌ها برای خانواده بزرگ چادرملو • علی امراللهی", style = MaterialTheme.typography.bodySmall, color = footerInk)
     }
   }
 }

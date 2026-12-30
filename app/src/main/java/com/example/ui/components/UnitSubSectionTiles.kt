@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -63,12 +66,20 @@ fun SubSectionBackBar(
   modifier: Modifier = Modifier,
   testTag: String = "subsection_back_button",
 ) {
+  val visual = LocalAppVisualConfig.current
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
+  val container = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val accent = visual.resolvedActionColor(visual.primaryAccent)
+  val borderColor = visual.resolvedCardBorder(accent)
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val iconGradEnd = lerp(accent, Color.Black, 0.22f)
+
   Surface(
     onClick = onBackClick,
-    shape = RoundedCornerShape(16.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-    tonalElevation = 1.dp,
+    shape = RoundedCornerShape(visual.cornerRadius),
+    color = container,
+    border = BorderStroke(if (is3d) 1.2.dp else 1.dp, borderColor),
+    shadowElevation = if (is3d && !visual.batterySaver) 3.dp else 1.dp,
     modifier = modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag(testTag),
   ) {
     Row(
@@ -77,15 +88,22 @@ fun SubSectionBackBar(
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-        modifier = Modifier.size(36.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent,
+        shadowElevation = 2.dp,
+        modifier = Modifier.size(38.dp),
       ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+          contentAlignment = Alignment.Center,
+          modifier =
+            Modifier
+              .fillMaxSize()
+              .background(Brush.linearGradient(listOf(accent, iconGradEnd))),
+        ) {
           Icon(
             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = backLabel,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = Color.White,
             modifier = Modifier.size(20.dp),
           )
         }
@@ -98,14 +116,14 @@ fun SubSectionBackBar(
           text = title,
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = titleInk,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
         Text(
           text = backLabel,
           style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.primary,
+          color = accent,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
@@ -202,6 +220,8 @@ fun CompactSquareSectionCard(
   val container = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
   val borderColor = visual.resolvedCardBorder(accentColor)
   val titleColor = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val iconGradStart = lerp(accentColor, Color.White, 0.14f)
+  val iconGradEnd = lerp(accentColor, Color.Black, 0.22f)
 
   Card(
     onClick = onClick,
@@ -222,6 +242,14 @@ fun CompactSquareSectionCard(
       modifier =
         Modifier
           .fillMaxSize()
+          .background(
+            Brush.verticalGradient(
+              listOf(
+                accentColor.copy(alpha = if (visual.isDarkTheme) 0.10f else 0.05f),
+                Color.Transparent,
+              ),
+            ),
+          )
           .then(
             if (!is3d) Modifier
             else
@@ -245,8 +273,8 @@ fun CompactSquareSectionCard(
         ) {
           Box(contentAlignment = Alignment.Center) {
             Icon(
-              imageVector = androidx.compose.material.icons.Icons.Rounded.Lock,
-              contentDescription = "قفل برای مهمان",
+              imageVector = Icons.Rounded.Lock,
+              contentDescription = "قفل برای بازدید کننده سازمانی",
               tint = Color(0xFFF59E0B),
               modifier = Modifier.size(14.dp),
             )
@@ -261,15 +289,21 @@ fun CompactSquareSectionCard(
       ) {
         Surface(
           shape = RoundedCornerShape(18.dp),
-          color = accentColor.copy(alpha = 0.16f),
-          border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f)),
-          modifier = Modifier.size(56.dp),
+          color = Color.Transparent,
+          shadowElevation = if (is3d && !visual.batterySaver) 5.dp else 2.dp,
+          modifier = Modifier.size(58.dp),
         ) {
-          Box(contentAlignment = Alignment.Center) {
+          Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+              Modifier
+                .fillMaxSize()
+                .background(Brush.linearGradient(listOf(iconGradStart, iconGradEnd))),
+          ) {
             Icon(
               imageVector = icon,
-              contentDescription = if (showLockBadge) "$title (قفل برای مهمان)" else title,
-              tint = accentColor,
+              contentDescription = if (showLockBadge) "$title (قفل برای بازدید کننده سازمانی)" else title,
+              tint = Color.White,
               modifier = Modifier.size(30.dp),
             )
           }
@@ -293,9 +327,9 @@ fun CompactSquareSectionCard(
 }
 
 /**
- * Compact square menu tile used for Library quick tools, equipment-tree path breadcrumbs,
- * and equipment-detail section selectors — replacing clipped horizontal scroll chip rows
- * with a clean, symmetrical, tap-friendly 3D tile grid.
+ * Compact square menu tile used for Library/Portal quick tools, equipment-tree path breadcrumbs,
+ * and equipment-detail section selectors — adapting dynamically to all Settings visual styles
+ * with vivid gradient colorful icons.
  */
 @Composable
 fun MiniSquareMenuTile(
@@ -313,14 +347,17 @@ fun MiniSquareMenuTile(
   val interactionSource = remember { MutableInteractionSource() }
   val baseContainer = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
   val container =
-    if (selected) accentColor.copy(alpha = 0.22f)
+    if (selected) accentColor.copy(alpha = 0.24f)
     else baseContainer
   val borderColor =
     if (selected) accentColor
-    else visual.resolvedCardBorder(accentColor).copy(alpha = 0.55f)
+    else visual.resolvedCardBorder(accentColor)
   val titleColor =
-    if (selected) MaterialTheme.colorScheme.onSurface
+    if (selected) visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
     else visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val corner = (visual.cornerRadius - 2.dp).coerceIn(10.dp, 22.dp)
+  val iconGradStart = lerp(accentColor, Color.White, 0.14f)
+  val iconGradEnd = lerp(accentColor, Color.Black, 0.22f)
 
   Card(
     onClick = onClick,
@@ -330,7 +367,7 @@ fun MiniSquareMenuTile(
         .minimumInteractiveComponentSize()
         .springPressScale(interactionSource)
         .testTag(testTag),
-    shape = RoundedCornerShape(16.dp),
+    shape = RoundedCornerShape(corner),
     colors = CardDefaults.cardColors(containerColor = container),
     elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) (if (selected) 5.dp else 3.dp) else 1.dp),
     border = BorderStroke(if (selected) 1.6.dp else 1.dp, borderColor),
@@ -340,6 +377,14 @@ fun MiniSquareMenuTile(
         Modifier
           .fillMaxWidth()
           .fillMaxHeight()
+          .background(
+            Brush.verticalGradient(
+              listOf(
+                accentColor.copy(alpha = if (visual.isDarkTheme) 0.10f else 0.05f),
+                Color.Transparent,
+              ),
+            ),
+          )
           .then(
             if (!is3d) Modifier
             else
@@ -354,20 +399,26 @@ fun MiniSquareMenuTile(
           )
           .padding(horizontal = 6.dp, vertical = 10.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+      verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
       Surface(
-        shape = RoundedCornerShape(11.dp),
-        color = if (selected) accentColor.copy(alpha = 0.28f) else accentColor.copy(alpha = 0.14f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = if (selected) 0.7f else 0.35f)),
-        modifier = Modifier.size(34.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent,
+        shadowElevation = if (is3d && !visual.batterySaver) 3.dp else 1.dp,
+        modifier = Modifier.size(38.dp),
       ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+          contentAlignment = Alignment.Center,
+          modifier =
+            Modifier
+              .fillMaxSize()
+              .background(Brush.linearGradient(listOf(iconGradStart, iconGradEnd))),
+        ) {
           Icon(
             imageVector = icon,
             contentDescription = title,
-            tint = accentColor,
-            modifier = Modifier.size(19.dp),
+            tint = Color.White,
+            modifier = Modifier.size(20.dp),
           )
         }
       }
@@ -398,4 +449,3 @@ fun MiniSquareMenuTile(
     }
   }
 }
-

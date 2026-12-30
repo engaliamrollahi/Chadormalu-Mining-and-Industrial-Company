@@ -138,7 +138,7 @@ private fun QuizBlue3DQuickButton(
 }
 
 @Composable
-internal fun AboutRulesDialog(onDismiss: () -> Unit) {
+fun AboutRulesDialog(onDismiss: () -> Unit) {
   val rules =
     listOf(
       "۱. محتوای مهندسی و آموزشی داخل برنامه (۲۰ دوره تمام‌متن PDF، ۱۲ مقاله تخصصی، درختواره کد CH/KKS و ۱۰۰۰ سوال آزمون) صرفاً جهت آموزش، مرور فنی و ارتقای مهارت پرسنل و علاقه‌مندان است.",
@@ -293,7 +293,7 @@ internal fun AboutGiftCodeDialog(
 }
 
 @Composable
-internal fun AboutFaqDialog(onDismiss: () -> Unit) {
+fun AboutFaqDialog(onDismiss: () -> Unit) {
   val faqs =
     listOf(
       "تفاوت دسترسی پرسنل و مهمان و بخش «دستگاه های متصل» چیست؟" to

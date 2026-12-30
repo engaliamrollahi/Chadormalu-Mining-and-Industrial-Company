@@ -2,12 +2,14 @@ package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,7 +30,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -44,41 +48,45 @@ internal object SettingsStudioColors {
     @Composable get() = LocalAppVisualConfig.current.isDarkTheme
 
   val CardBg: Color
-    @Composable get() = if (isDark) Color(0xFF0F2136) else Color(0xFFFFFFFF)
+    @Composable get() = LocalAppVisualConfig.current.resolvedCardContainer(MaterialTheme.colorScheme.surface)
   val SubCardBg: Color
-    @Composable get() = if (isDark) Color(0xFF132741) else Color(0xFFF1F5F9)
+    @Composable get() =
+      if (isDark) lerp(CardBg, Color.White, 0.06f)
+      else lerp(CardBg, Color(0xFF0F172A), 0.045f)
   val ElevatedTileBg: Color
-    @Composable get() = if (isDark) Color(0xFF162D4B) else Color(0xFFE2E8F0)
+    @Composable get() =
+      if (isDark) lerp(CardBg, Color.White, 0.11f)
+      else lerp(CardBg, Color(0xFF0F172A), 0.08f)
   val CardBorder: Color
-    @Composable get() = if (isDark) Color(0xFF23476D) else Color(0xFFCBD5E1)
+    @Composable get() = LocalAppVisualConfig.current.resolvedCardBorder(LocalAppVisualConfig.current.primaryAccent)
   val SubBorder: Color
-    @Composable get() = if (isDark) Color(0xFF2B537E) else Color(0xFFCBD5E1)
+    @Composable get() = CardBorder.copy(alpha = (CardBorder.alpha * 0.78f).coerceAtLeast(0.25f))
   val TealActive: Color
-    @Composable get() = if (isDark) Color(0xFF0E6E66) else Color(0xFF0D9488)
+    @Composable get() = LocalAppVisualConfig.current.resolvedActionColor(LocalAppVisualConfig.current.primaryAccent)
   val TealBorder: Color
-    @Composable get() = if (isDark) Color(0xFF14B8A6) else Color(0xFF0F766E)
+    @Composable get() = lerp(TealActive, Color.White, 0.18f)
   val AmberActiveBg: Color
     @Composable get() = if (isDark) Color(0xFF473715) else Color(0xFFFEF3C7)
   val AmberBorder: Color
     @Composable get() = Color(0xFFD97706)
   val SelectedBlueBg: Color
-    @Composable get() = if (isDark) Color(0xFF143456) else Color(0xFFE0F2FE)
+    @Composable get() = CyanAccent.copy(alpha = if (isDark) 0.22f else 0.12f)
   val CyanAccent: Color
-    @Composable get() = if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+    @Composable get() = LocalAppVisualConfig.current.resolvedActionColor(LocalAppVisualConfig.current.primaryAccent)
   val MutedText: Color
-    @Composable get() = if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+    @Composable get() = LocalAppVisualConfig.current.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
   val BodyText: Color
-    @Composable get() = if (isDark) Color(0xFFE2E8F0) else Color(0xFF1E293B)
+    @Composable get() = LocalAppVisualConfig.current.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface).copy(alpha = 0.92f)
   val TitleText: Color
-    @Composable get() = if (isDark) Color.White else Color(0xFF0F172A)
+    @Composable get() = LocalAppVisualConfig.current.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
   val BadgeBg: Color
-    @Composable get() = if (isDark) Color(0xFF0A1626) else Color(0xFFE2E8F0)
+    @Composable get() = if (isDark) Color(0xFF0A1626).copy(alpha = 0.7f) else Color(0xFFE2E8F0)
   val SwitchUncheckedTrack: Color
     @Composable get() = if (isDark) Color(0xFF1E293B) else Color(0xFFCBD5E1)
   val SwitchCheckedThumb: Color
     @Composable get() = if (isDark) Color(0xFF082F49) else Color.White
   val SwitchCheckedTrack: Color
-    @Composable get() = if (isDark) Color(0xFF93C5FD) else Color(0xFF0284C7)
+    @Composable get() = lerp(CyanAccent, Color.White, if (isDark) 0.3f else 0f)
   val SwitchUncheckedThumb: Color
     @Composable get() = if (isDark) Color(0xFF64748B) else Color(0xFFFFFFFF)
 }
@@ -97,11 +105,14 @@ internal fun StudioAccordionCard(
   onHeaderSwitchChanged: ((Boolean) -> Unit)? = null,
   content: @Composable () -> Unit,
 ) {
+  val visual = LocalAppVisualConfig.current
+  val iconGradStart = lerp(iconTint, Color.White, 0.14f)
+  val iconGradEnd = lerp(iconTint, Color.Black, 0.22f)
   Surface(
-    shape = RoundedCornerShape(20.dp),
+    shape = RoundedCornerShape(visual.cornerRadius),
     color = SettingsStudioColors.CardBg,
-    border = BorderStroke(1.dp, borderColor),
-    shadowElevation = 4.dp,
+    border = BorderStroke(1.1.dp, borderColor),
+    shadowElevation = if (visual.tiles3dEnabled && !visual.batterySaver) 4.dp else 1.5.dp,
     modifier = Modifier.fillMaxWidth().testTag(testTag),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
@@ -120,12 +131,19 @@ internal fun StudioAccordionCard(
           horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = iconTint.copy(alpha = 0.16f),
-            modifier = Modifier.size(40.dp),
+            shape = RoundedCornerShape(13.dp),
+            color = Color.Transparent,
+            shadowElevation = 3.dp,
+            modifier = Modifier.size(42.dp),
           ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(21.dp))
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier =
+                Modifier
+                  .fillMaxSize()
+                  .background(Brush.linearGradient(listOf(iconGradStart, iconGradEnd))),
+            ) {
+              Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(21.dp))
             }
           }
           Column(modifier = Modifier.weight(1f)) {

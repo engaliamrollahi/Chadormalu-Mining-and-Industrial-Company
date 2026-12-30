@@ -551,12 +551,13 @@ private fun OpenWorld3dViewport(
         ),
     )
 
-    // Unified LTR HUD container guarantees ZERO RTL/LTR corner collision between Top Bar & Minimap Radar!
+    // Unified LTR HUD container guarantees ZERO RTL/LTR corner collision & maximizes open 3D viewport!
+    var showQuickTools by rememberSaveable { mutableStateOf(false) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
       Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {
-        // TOP-LEFT CLUSTER: Back + World Picker + Mode/Labels Strip + Active POI Chip
+        // TOP-LEFT CLUSTER: Single clean row (Back + World Picker + collapsible Tools button)
         Column(
-          modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(end = 104.dp),
+          modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(end = 90.dp),
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           Row(
@@ -565,51 +566,101 @@ private fun OpenWorld3dViewport(
           ) {
             WalkthroughBackCircle(onClick = onBack)
             WalkthroughWorldPill(world = world, onClick = onOpenWorldPicker, modifier = Modifier.weight(1f))
-          }
-
-          Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            WalkthroughModePill(activeMode = WalkthroughMode.OPEN_WORLD_3D, accent = world.accentColor, onClick = onToggleMode)
             Surface(
-              onClick = onToggleLabels,
+              onClick = { showQuickTools = !showQuickTools },
               shape = CircleShape,
-              color = if (showLabels) Color(0xDC0E7490) else Color(0xB8061322),
-              border = BorderStroke(1.dp, if (showLabels) IndustrialCyan else Color(0xFF475569)),
-              modifier = Modifier.minimumInteractiveComponentSize().size(40.dp).testTag("walkthrough_labels_toggle"),
+              color = if (showQuickTools) Color(0xEE0E7490) else Color(0xDC061322),
+              border = BorderStroke(1.2.dp, if (showQuickTools) Color(0xFF67E8F9) else ChadormaluAmber.copy(alpha = 0.78f)),
+              shadowElevation = 6.dp,
+              modifier = Modifier.size(48.dp).testTag("walkthrough_tools_toggle_button"),
             ) {
               Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.Label, contentDescription = "نمایش نام‌ها", tint = Color.White, modifier = Modifier.size(18.dp))
-              }
-            }
-            Surface(
-              onClick = { highAerialCamera = !highAerialCamera },
-              shape = RoundedCornerShape(50),
-              color = Color(0xCC061322),
-              border = BorderStroke(1.dp, if (highAerialCamera) EmeraldEco.copy(alpha = 0.72f) else IndustrialCyan.copy(alpha = 0.72f)),
-              modifier = Modifier.minimumInteractiveComponentSize(),
-            ) {
-              Text(
-                text = if (highAerialCamera) "هوایی ۳D" else "تعقیبی ۳D",
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (highAerialCamera) EmeraldEco else IndustrialCyan,
-                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-              )
-            }
-            Surface(
-              onClick = { showEngineInspector = true },
-              shape = CircleShape,
-              color = Color(0xDC061322),
-              border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.72f)),
-              modifier = Modifier.minimumInteractiveComponentSize().size(40.dp).testTag("walkthrough_engine_inspector_button"),
-            ) {
-              Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Tune, contentDescription = "تنظیمات موتور ۳D و عملکرد", tint = ChadormaluAmber, modifier = Modifier.size(18.dp))
+                Icon(
+                  imageVector = Icons.Rounded.Tune,
+                  contentDescription = if (showQuickTools) "بستن ابزارها" else "ابزارهای دوربین و نما",
+                  tint = if (showQuickTools) Color.White else ChadormaluAmber,
+                  modifier = Modifier.size(20.dp),
+                )
               }
             }
           }
 
-          AnimatedVisibility(visible = nearPoi != null, enter = fadeIn(), exit = fadeOut()) {
+          // Collapsible Quick-Tools Drawer (CLOSED by default so 3D viewport stays clean & spacious!)
+          AnimatedVisibility(visible = showQuickTools, enter = fadeIn(), exit = fadeOut()) {
+            Surface(
+              shape = RoundedCornerShape(18.dp),
+              color = Color(0xE6061322),
+              border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
+              shadowElevation = 8.dp,
+              modifier = Modifier.fillMaxWidth().testTag("walkthrough_tools_drawer"),
+            ) {
+              Column(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.spacedBy(6.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  WalkthroughModePill(activeMode = WalkthroughMode.OPEN_WORLD_3D, accent = world.accentColor, onClick = onToggleMode)
+                  Surface(
+                    onClick = onToggleLabels,
+                    shape = RoundedCornerShape(50),
+                    color = if (showLabels) Color(0xDC0E7490) else Color(0xB80F2136),
+                    border = BorderStroke(1.dp, if (showLabels) IndustrialCyan else Color(0xFF475569)),
+                    modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_labels_toggle"),
+                  ) {
+                    Row(
+                      modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                      verticalAlignment = Alignment.CenterVertically,
+                      horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                      Icon(Icons.AutoMirrored.Rounded.Label, contentDescription = "نمایش نام‌ها", tint = Color.White, modifier = Modifier.size(16.dp))
+                      Text("نام", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                  }
+                  Surface(
+                    onClick = {
+                      showQuickTools = false
+                      showEngineInspector = true
+                    },
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xDC1C2E45),
+                    border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.78f)),
+                    modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_engine_inspector_button"),
+                  ) {
+                    Row(
+                      modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                      verticalAlignment = Alignment.CenterVertically,
+                      horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                      Icon(Icons.Rounded.Tune, contentDescription = "تنظیمات موتور ۳D و عملکرد", tint = ChadormaluAmber, modifier = Modifier.size(16.dp))
+                      Text("تنظیمات", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                  }
+                }
+
+                WalkthroughCameraControlsColumn(
+                  dayPhase = dayPhase,
+                  aerialOverlayEnabled = highAerialCamera,
+                  onCycleDayPhase = {
+                    val all = WalkthroughDayPhase.entries
+                    dayPhase = all[(all.indexOf(dayPhase) + 1) % all.size]
+                  },
+                  onToggleAerialOverlay = { highAerialCamera = !highAerialCamera },
+                  onRotateLeft = { cameraYawDeg = (cameraYawDeg - 22.5f) % 360f },
+                  onRotateRight = { cameraYawDeg = (cameraYawDeg + 22.5f) % 360f },
+                  onZoomIn = { zoom = (zoom + 0.22f).coerceAtMost(2.55f) },
+                  onZoomOut = { zoom = (zoom - 0.22f).coerceAtLeast(0.65f) },
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              }
+            }
+          }
+
+          // Contextual POI Banner (only when near a site landmark)
+          AnimatedVisibility(visible = nearPoi != null && !showQuickTools, enter = fadeIn(), exit = fadeOut()) {
             nearPoi?.let { poi ->
               Surface(
                 onClick = { inspectedPoi = poi },
@@ -638,11 +689,11 @@ private fun OpenWorld3dViewport(
           }
         }
 
-        // TOP-RIGHT CLUSTER: Sleek Minimap Radar + GPS Coords cleanly stacked underneath
+        // TOP-RIGHT CLUSTER: Compact Minimap Radar + sleek single-pill telemetry
         Column(
           modifier = Modifier.align(Alignment.TopEnd),
           horizontalAlignment = Alignment.End,
-          verticalArrangement = Arrangement.spacedBy(5.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           WalkthroughMinimapRadar(
             world = world,
@@ -655,38 +706,21 @@ private fun OpenWorld3dViewport(
             activePoiId = nearPoi?.id,
           )
           Surface(
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(8.dp),
             color = Color(0xCC061322),
-            border = BorderStroke(1.dp, world.accentColor.copy(alpha = 0.5f)),
+            border = BorderStroke(1.dp, world.accentColor.copy(alpha = 0.45f)),
           ) {
             Text(
-              text = String.format(Locale.US, "%.4f°N\n%.4f°E\n%d FPS • %dm", lat, lng, gpuStats.fps, elevationM),
+              text = String.format(Locale.US, "%d FPS • %dm", gpuStats.fps, elevationM),
               style = MaterialTheme.typography.labelSmall,
               fontSize = 8.5.sp,
-              lineHeight = 10.5.sp,
               color = Color(0xFFBAE6FD),
-              modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+              modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             )
           }
         }
 
-        // LEFT CENTER: Frosted Camera Rail
-        WalkthroughCameraControlsColumn(
-          dayPhase = dayPhase,
-          aerialOverlayEnabled = highAerialCamera,
-          onCycleDayPhase = {
-            val all = WalkthroughDayPhase.entries
-            dayPhase = all[(all.indexOf(dayPhase) + 1) % all.size]
-          },
-          onToggleAerialOverlay = { highAerialCamera = !highAerialCamera },
-          onRotateLeft = { cameraYawDeg = (cameraYawDeg - 22.5f) % 360f },
-          onRotateRight = { cameraYawDeg = (cameraYawDeg + 22.5f) % 360f },
-          onZoomIn = { zoom = (zoom + 0.22f).coerceAtMost(2.55f) },
-          onZoomOut = { zoom = (zoom - 0.22f).coerceAtLeast(0.65f) },
-          modifier = Modifier.align(Alignment.CenterStart),
-        )
-
-        // BOTTOM-LEFT: Virtual Joystick
+        // BOTTOM-LEFT: Compact Virtual Joystick
         VirtualWalkJoystick(
           onVectorChanged = { joyVec = it },
           modifier = Modifier.align(Alignment.BottomStart),

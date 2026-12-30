@@ -183,7 +183,7 @@ fun AppTopBar(
               Box(contentAlignment = Alignment.Center) {
                 Icon(
                   imageVector = Icons.Rounded.Info,
-                  contentDescription = "درباره برنامه و سازنده",
+                  contentDescription = "درباره توسعه دهنده",
                   tint = Color(0xFF1A1203),
                   modifier = Modifier.size(18.dp),
                 )

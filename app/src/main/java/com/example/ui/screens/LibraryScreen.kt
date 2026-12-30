@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.PanoramaHorizontal
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Quiz
@@ -58,11 +61,15 @@ private enum class LibraryToolTab(val title: String, val testTag: String) {
 fun LibraryScreen(
   aiViewModel: AiAssistantViewModel,
   appViewModel: AppViewModel? = null,
+  prefs: com.example.data.UserPreferencesState = com.example.data.UserPreferencesState(),
   isGuestLocked: Boolean = false,
   initialNationalCode: String = "",
   initialPhoneNumber: String = "",
   onUnlockAsPersonnel: (nationalCode: String, phoneNumber: String) -> Unit = { _, _ -> },
   onGoToHome: () -> Unit = {},
+  onOpenProductionStats: () -> Unit = {},
+  onOpenVirtualTour: () -> Unit = {},
+  onOpenCompanyNews: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   if (isGuestLocked) {
@@ -140,11 +147,14 @@ fun LibraryScreen(
               LibraryQuickToolsSquareGrid(
                 onOpenView3d = { activeToolName = LibraryToolTab.VIEW_3D.name },
                 onOpenBlueprints3d = { activeToolName = LibraryToolTab.BLUEPRINTS_3D.name },
+                onOpenVirtualTour = onOpenVirtualTour,
+                onOpenProductionStats = onOpenProductionStats,
                 onOpenExam = { activeToolName = LibraryToolTab.EXAM.name },
                 onOpenSearch = {
                   searchSubModeName = SearchSubMode.CATALOG.name
                   activeToolName = LibraryToolTab.SEARCH.name
                 },
+                onOpenNews = onOpenCompanyNews,
                 onOpenAi = { activeToolName = LibraryToolTab.AI_CHAT.name },
               )
             },
@@ -227,6 +237,7 @@ fun LibraryScreen(
               LibraryToolTab.AI_CHAT ->
                 AiAssistantScreen(
                   viewModel = aiViewModel,
+                  prefs = prefs,
                   pendingPrompt = pendingAiPrompt,
                   onConsumePendingPrompt = { pendingAiPrompt = null },
                 )
@@ -254,8 +265,11 @@ private fun resolveTreeNodesByIds(ids: List<String>): List<TrainingTreeNode> {
 private fun LibraryQuickToolsSquareGrid(
   onOpenView3d: () -> Unit,
   onOpenBlueprints3d: () -> Unit,
+  onOpenVirtualTour: () -> Unit,
+  onOpenProductionStats: () -> Unit,
   onOpenExam: () -> Unit,
   onOpenSearch: () -> Unit,
+  onOpenNews: () -> Unit,
   onOpenAi: () -> Unit,
 ) {
   Column(
@@ -269,7 +283,7 @@ private fun LibraryQuickToolsSquareGrid(
       MiniSquareMenuTile(
         title = "نمای سه بعدی",
         icon = Icons.Rounded.Public,
-        accentColor = IndustrialCyan,
+        accentColor = androidx.compose.ui.graphics.Color(0xFF0EA5E9),
         testTag = LibraryToolTab.VIEW_3D.testTag,
         onClick = onOpenView3d,
         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -277,17 +291,17 @@ private fun LibraryQuickToolsSquareGrid(
       MiniSquareMenuTile(
         title = "نقشه‌های سه‌بعدی",
         icon = Icons.Rounded.ViewInAr,
-        accentColor = EmeraldEco,
+        accentColor = androidx.compose.ui.graphics.Color(0xFF10B981),
         testTag = LibraryToolTab.BLUEPRINTS_3D.testTag,
         onClick = onOpenBlueprints3d,
         modifier = Modifier.weight(1f).fillMaxHeight(),
       )
       MiniSquareMenuTile(
-        title = "آزمون تخصصی",
-        icon = Icons.Rounded.Quiz,
-        accentColor = IronTerracotta,
-        testTag = LibraryToolTab.EXAM.testTag,
-        onClick = onOpenExam,
+        title = "تور مجازی پانوراما",
+        icon = Icons.Rounded.PanoramaHorizontal,
+        accentColor = androidx.compose.ui.graphics.Color(0xFFF59E0B),
+        testTag = "library_tab_virtual_tour",
+        onClick = onOpenVirtualTour,
         modifier = Modifier.weight(1f).fillMaxHeight(),
       )
     }
@@ -296,17 +310,46 @@ private fun LibraryQuickToolsSquareGrid(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       MiniSquareMenuTile(
+        title = "نمودار آمار تولید",
+        icon = Icons.Rounded.Assessment,
+        accentColor = androidx.compose.ui.graphics.Color(0xFF14B8A6),
+        testTag = "library_tab_production_stats",
+        onClick = onOpenProductionStats,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+      MiniSquareMenuTile(
+        title = "آزمون تخصصی",
+        icon = Icons.Rounded.Quiz,
+        accentColor = androidx.compose.ui.graphics.Color(0xFFF43F5E),
+        testTag = LibraryToolTab.EXAM.testTag,
+        onClick = onOpenExam,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+      MiniSquareMenuTile(
         title = "جستجو و بارکد",
         icon = Icons.Rounded.QrCodeScanner,
-        accentColor = IndustrialCyan,
+        accentColor = androidx.compose.ui.graphics.Color(0xFF3B82F6),
         testTag = LibraryToolTab.SEARCH.testTag,
         onClick = onOpenSearch,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+      )
+    }
+    Row(
+      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      MiniSquareMenuTile(
+        title = "اخبار و اطلاعیه‌ها",
+        icon = Icons.Rounded.Campaign,
+        accentColor = androidx.compose.ui.graphics.Color(0xFFEA580C),
+        testTag = "library_tab_company_news",
+        onClick = onOpenNews,
         modifier = Modifier.weight(1f).fillMaxHeight(),
       )
       MiniSquareMenuTile(
         title = "دستیار هوش مصنوعی",
         icon = Icons.Rounded.AutoAwesome,
-        accentColor = ChadormaluAmber,
+        accentColor = androidx.compose.ui.graphics.Color(0xFFA855F7),
         testTag = LibraryToolTab.AI_CHAT.testTag,
         onClick = onOpenAi,
         modifier = Modifier.weight(1f).fillMaxHeight(),

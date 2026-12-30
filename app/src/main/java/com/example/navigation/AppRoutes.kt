@@ -25,5 +25,10 @@ sealed interface AppRoute {
   @Serializable data class IndustrialCompanyDetail(val companyId: String) : AppRoute
   @Serializable data object AiStudio : AppRoute
   @Serializable data object AchievementsHall : AppRoute
+  @Serializable data object ProductionStats : AppRoute
+  @Serializable data object VirtualTour : AppRoute
+  @Serializable data object CompanyNews : AppRoute
+  @Serializable data object AppUpdates : AppRoute
+  @Serializable data class AppInfoDetail(val sectionId: String) : AppRoute
   @Serializable data class ChangelogGroup(val groupIndex: Int) : AppRoute
 }

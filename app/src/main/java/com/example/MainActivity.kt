@@ -76,10 +76,16 @@ import com.example.ui.components.AppTopBar
 import com.example.ui.components.PlayInAppUpdateHost
 import com.example.ui.components.RoyalGeometricBackdrop
 import com.example.ui.screens.AboutCompanyScreen
+import com.example.ui.screens.AboutFaqDialog
+import com.example.ui.screens.AboutRulesDialog
 import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.AchievementsHallScreen
 import com.example.ui.screens.AiAssistantScreen
+import com.example.ui.screens.AppInfoSectionIds
+import com.example.ui.screens.AppInfoSectionsScreen
+import com.example.ui.screens.AppUpdatesScreen
 import com.example.ui.screens.ChangelogDetailScreen
+import com.example.ui.screens.CompanyNewsScreen
 import com.example.ui.screens.GuideScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.IndustrialComplexScreen
@@ -89,11 +95,13 @@ import com.example.ui.screens.LoginScreen
 import com.example.ui.screens.PowerEstimatorMode
 import com.example.ui.screens.PowerPlantHubScreen
 import com.example.ui.screens.PowerPlantsShowcaseScreen
+import com.example.ui.screens.ProductionStatsScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SolarPlantsHubScreen
 import com.example.ui.screens.SystemsScreen
 import com.example.ui.screens.UnitDetailScreen
+import com.example.ui.screens.VirtualTourScreen
 import com.example.ui.theme.ChadormaluTheme
 import com.example.util.LoginValidationUtil
 import com.example.util.PlayInAppUpdateController
@@ -181,6 +189,8 @@ class MainActivity : ComponentActivity() {
       var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
       var showExitConfirm by remember { mutableStateOf(false) }
       var showGlobalDlcHub by remember { mutableStateOf(false) }
+      var showGlobalRulesDialog by remember { mutableStateOf(false) }
+      var showGlobalFaqDialog by remember { mutableStateOf(false) }
       var activeCelebration by remember { mutableStateOf<UiCelebrationEvent?>(null) }
       var showGraphicsBenchmark by rememberSaveable { mutableStateOf(false) }
       var autoBenchmarkAttempted by rememberSaveable { mutableStateOf(false) }
@@ -313,9 +323,17 @@ class MainActivity : ComponentActivity() {
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment
               dest.hasRoute<AppRoute.AchievementsHall>() -> "تالار افتخارات" to "۱۰۰ دستاورد و نشان مهندسی"
+              dest.hasRoute<AppRoute.ProductionStats>() -> "نمودار آمار تولید سالانه" to "مقایسه روند تولید ۱۳۹۸ تا ۱۴۰۴ و ظرفیت اسمی"
+              dest.hasRoute<AppRoute.VirtualTour>() -> "تور مجازی و گالری پانوراما" to "نماهای تعاملی معدن، کنسانتره، گندله و فولادسازی"
+              dest.hasRoute<AppRoute.CompanyNews>() -> "آخرین اخبار و اطلاعیه‌ها" to "به‌روزرسانی آنلاین فید شرکت معدنی و صنعتی چادرملو"
               dest.hasRoute<AppRoute.Guide>() -> UiText.tabGuide(localeCtx) to "آموزش و پرسش‌وپاسخ هوشمند"
               dest.hasRoute<AppRoute.Settings>() -> UiText.settingsTitle(localeCtx) to UiText.settingsSubtitle(localeCtx)
-              dest.hasRoute<AppRoute.About>() -> UiText.tabAbout(localeCtx) to "سازنده، تاریخچه نسخه‌ها و بروزرسانی زنده"
+              dest.hasRoute<AppRoute.About>() -> UiText.tabAbout(localeCtx) to "معرفی علی امراللهی، راه‌های ارتباطی و حمایت مالی"
+              dest.hasRoute<AppRoute.AppUpdates>() -> "آپدیت و بروزرسانی" to "بررسی زنده گیت‌هاب، فروشگاه‌ها و تاریخچه تغییرات"
+              dest.hasRoute<AppRoute.AppInfoDetail>() -> {
+                val sid = backStackEntry?.toRoute<AppRoute.AppInfoDetail>()?.sectionId ?: AppInfoSectionIds.FEATURES
+                AppInfoSectionIds.titleFor(sid)
+              }
               dest.hasRoute<AppRoute.ChangelogGroup>() -> "تاریخچه کامل نسخه‌ها" to "مشاهده با تقویم جلالی و میلادی"
               dest.hasRoute<AppRoute.AboutCompany>() -> "درباره شرکت چادرملو" to "شرکت معدنی و صنعتی چادرملو (سهامی عام)"
               dest.hasRoute<AppRoute.IndustrialComplex>() -> "مجتمع صنعتی و شرکت‌ها" to "اردکان — کیلومتر ۲۵ نائین و ابرکوه"
@@ -490,6 +508,7 @@ class MainActivity : ComponentActivity() {
                       LibraryScreen(
                         aiViewModel = aiViewModel,
                         appViewModel = appViewModel,
+                        prefs = prefs,
                         isGuestLocked = prefs.isGuestMode,
                         initialNationalCode = prefs.personnelNationalCode,
                         initialPhoneNumber = prefs.personnelPhoneNumber,
@@ -498,6 +517,9 @@ class MainActivity : ComponentActivity() {
                           Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },
+                        onOpenProductionStats = { navController.navigate(AppRoute.ProductionStats) },
+                        onOpenVirtualTour = { navController.navigate(AppRoute.VirtualTour) },
+                        onOpenCompanyNews = { navController.navigate(AppRoute.CompanyNews) },
                       )
                     }
                     composable<AppRoute.Systems> {
@@ -512,6 +534,7 @@ class MainActivity : ComponentActivity() {
                           Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },
+                        onOpenCompanyNews = { navController.navigate(AppRoute.CompanyNews) },
                       )
                     }
 
@@ -557,6 +580,23 @@ class MainActivity : ComponentActivity() {
                       )
                     }
 
+                    composable<AppRoute.ProductionStats> {
+                      BackHandler { navController.popBackStack() }
+                      ProductionStatsScreen(
+                        animateCharts = !prefs.batterySaver && prefs.animationLevel != AnimationLevel.OFF,
+                      )
+                    }
+
+                    composable<AppRoute.VirtualTour> {
+                      BackHandler { navController.popBackStack() }
+                      VirtualTourScreen()
+                    }
+
+                    composable<AppRoute.CompanyNews> {
+                      BackHandler { navController.popBackStack() }
+                      CompanyNewsScreen()
+                    }
+
                     composable<AppRoute.Guide> { GuideScreen(prefs = prefs) }
 
                     composable<AppRoute.Settings> {
@@ -564,16 +604,28 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable<AppRoute.About> {
-                      AboutScreen(
+                      AboutScreen()
+                    }
+
+                    composable<AppRoute.AppUpdates> {
+                      BackHandler { navController.popBackStack() }
+                      AppUpdatesScreen(
                         prefs = prefs,
-                        appViewModel = appViewModel,
-                        onOpenCompanyAbout = {
-                          navController.navigate(AppRoute.AboutCompany) { launchSingleTop = true }
-                        },
                         onOpenChangelogGroup = { groupIdx ->
                           navController.navigate(AppRoute.ChangelogGroup(groupIdx))
                         },
+                        onOpenDlcManager = { showGlobalDlcHub = true },
                         playUpdateController = playUpdateController,
+                      )
+                    }
+
+                    composable<AppRoute.AppInfoDetail> { backEntry ->
+                      BackHandler { navController.popBackStack() }
+                      val args = backEntry.toRoute<AppRoute.AppInfoDetail>()
+                      AppInfoSectionsScreen(
+                        sectionId = args.sectionId,
+                        prefs = prefs,
+                        appViewModel = appViewModel,
                       )
                     }
 
@@ -595,6 +647,8 @@ class MainActivity : ComponentActivity() {
                       BackHandler { navController.popBackStack() }
                       IndustrialComplexScreen(
                         onPowerPlantClick = { navController.navigate(AppRoute.PowerPlantHub) },
+                        onProductionStatsClick = { navController.navigate(AppRoute.ProductionStats) },
+                        onVirtualTourClick = { navController.navigate(AppRoute.VirtualTour) },
                         onCompanyClick = { companyId ->
                           when (companyId) {
                             "steelmaking" -> navController.navigate(AppRoute.Steelmaking)
@@ -735,10 +789,13 @@ class MainActivity : ComponentActivity() {
                     AppRoute.Guide,
                     AppRoute.Settings,
                     AppRoute.About,
+                    AppRoute.AppUpdates,
                     AppRoute.AiStudio -> navigateToTab(targetRoute)
                     else -> navController.navigate(targetRoute)
                   }
                 },
+                onOpenRules = { showGlobalRulesDialog = true },
+                onOpenFaq = { showGlobalFaqDialog = true },
                 onOpenDlcManager = { showGlobalDlcHub = true },
                 onExitApp = { showExitConfirm = true },
                 onToggleTheme = {
@@ -816,6 +873,14 @@ class MainActivity : ComponentActivity() {
             com.example.dlc.DlcHubDialog(
               onDismiss = { showGlobalDlcHub = false },
             )
+          }
+
+          if (showGlobalRulesDialog) {
+            AboutRulesDialog(onDismiss = { showGlobalRulesDialog = false })
+          }
+
+          if (showGlobalFaqDialog) {
+            AboutFaqDialog(onDismiss = { showGlobalFaqDialog = false })
           }
         }
       }

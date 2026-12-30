@@ -5,7 +5,9 @@ import android.graphics.Typeface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -93,7 +95,7 @@ fun WalkthroughMinimapRadar(
     color = Color(0xDC061322),
     border = BorderStroke(1.8.dp, world.accentColor.copy(alpha = 0.8f)),
     shadowElevation = 8.dp,
-    modifier = modifier.size(88.dp).testTag("walkthrough_minimap"),
+    modifier = modifier.size(74.dp).testTag("walkthrough_minimap"),
   ) {
     Canvas(modifier = Modifier.fillMaxSize().padding(5.dp)) {
       val cx = size.width * 0.5f
@@ -196,8 +198,8 @@ fun VirtualWalkJoystick(
   onVectorChanged: (Offset) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val sizeDp = 112.dp
-  val maxOffsetPx = with(LocalDensity.current) { 35.dp.toPx() }
+  val sizeDp = 104.dp
+  val maxOffsetPx = with(LocalDensity.current) { 32.dp.toPx() }
   var thumb by remember { mutableStateOf(Offset.Zero) }
 
   Surface(
@@ -302,7 +304,7 @@ fun WalkthroughSpeedometerDial(
     color = Color(0xD8061322),
     border = BorderStroke(1.2.dp, gaugeColor.copy(alpha = 0.65f)),
     shadowElevation = 6.dp,
-    modifier = modifier.size(72.dp).testTag("walkthrough_speedometer"),
+    modifier = modifier.size(64.dp).testTag("walkthrough_speedometer"),
   ) {
     Box(contentAlignment = Alignment.Center) {
       Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
@@ -382,17 +384,21 @@ fun WalkthroughCameraControlsColumn(
     }
 
   Surface(
-    shape = RoundedCornerShape(24.dp),
-    color = Color(0xCC061322),
+    shape = RoundedCornerShape(18.dp),
+    color = Color(0xDD061322),
     border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.42f)),
     shadowElevation = 6.dp,
     modifier = modifier,
   ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      IconButton(onClick = onCycleDayPhase, modifier = Modifier.testTag("walkthrough_day_phase_button")) {
+    Row(
+      modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      IconButton(onClick = onCycleDayPhase, modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_day_phase_button")) {
         Icon(phaseIcon, contentDescription = "چرخه روز و شب (${dayPhase.titleFa})", tint = phaseColor, modifier = Modifier.size(20.dp))
       }
-      IconButton(onClick = onToggleAerialOverlay, modifier = Modifier.testTag("walkthrough_aerial_overlay_button")) {
+      IconButton(onClick = onToggleAerialOverlay, modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_aerial_overlay_button")) {
         Icon(
           Icons.Rounded.Layers,
           contentDescription = if (aerialOverlayEnabled) "تغییر به نمای ۳بعدی تعقیبی" else "تغییر به نمای هوایی ۳بعدی",
@@ -400,16 +406,16 @@ fun WalkthroughCameraControlsColumn(
           modifier = Modifier.size(20.dp),
         )
       }
-      IconButton(onClick = onRotateLeft, modifier = Modifier.testTag("walkthrough_rotate_left_button")) {
+      IconButton(onClick = onRotateLeft, modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_rotate_left_button")) {
         Icon(Icons.AutoMirrored.Rounded.RotateLeft, contentDescription = "چرخش دوربین به چپ", tint = Color.White, modifier = Modifier.size(20.dp))
       }
-      IconButton(onClick = onRotateRight, modifier = Modifier.testTag("walkthrough_rotate_right_button")) {
+      IconButton(onClick = onRotateRight, modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_rotate_right_button")) {
         Icon(Icons.AutoMirrored.Rounded.RotateRight, contentDescription = "چرخش دوربین به راست", tint = Color.White, modifier = Modifier.size(20.dp))
       }
-      IconButton(onClick = onZoomIn, modifier = Modifier.testTag("walkthrough_zoom_in_button")) {
+      IconButton(onClick = onZoomIn, modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_zoom_in_button")) {
         Icon(Icons.Rounded.Add, contentDescription = "بزرگ‌نمایی", tint = IndustrialCyan, modifier = Modifier.size(20.dp))
       }
-      IconButton(onClick = onZoomOut, modifier = Modifier.testTag("walkthrough_zoom_out_button")) {
+      IconButton(onClick = onZoomOut, modifier = Modifier.minimumInteractiveComponentSize().testTag("walkthrough_zoom_out_button")) {
         Icon(Icons.Rounded.Remove, contentDescription = "کوچک‌نمایی", tint = IndustrialCyan, modifier = Modifier.size(20.dp))
       }
     }
@@ -488,7 +494,7 @@ fun WalkthroughActionButtonsCluster(
 
     Row(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
+      verticalAlignment = Alignment.Bottom,
     ) {
       WalkthroughSpeedometerDial(
         speedKmh = speedKmh,
@@ -497,7 +503,7 @@ fun WalkthroughActionButtonsCluster(
         accent = accent,
       )
 
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Surface(
           onClick = onOpenFastTravel,
           shape = CircleShape,
@@ -507,7 +513,7 @@ fun WalkthroughActionButtonsCluster(
           modifier = Modifier.size(48.dp).testTag("walkthrough_teleport_button"),
         ) {
           Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.NearMe, contentDescription = "پرش سریع به بخش‌ها", tint = IndustrialCyan, modifier = Modifier.size(21.dp))
+            Icon(Icons.Rounded.NearMe, contentDescription = "پرش سریع به بخش‌ها", tint = IndustrialCyan, modifier = Modifier.size(20.dp))
           }
         }
 
@@ -521,7 +527,7 @@ fun WalkthroughActionButtonsCluster(
             modifier = Modifier.size(48.dp).testTag("walkthrough_jump_button"),
           ) {
             Box(contentAlignment = Alignment.Center) {
-              Icon(Icons.Rounded.ArrowUpward, contentDescription = "پرش", tint = Color.White, modifier = Modifier.size(21.dp))
+              Icon(Icons.Rounded.ArrowUpward, contentDescription = "پرش", tint = Color.White, modifier = Modifier.size(20.dp))
             }
           }
         }
@@ -539,7 +545,7 @@ fun WalkthroughActionButtonsCluster(
               if (inVehicle) Icons.Rounded.DirectionsCar else if (isSprinting) Icons.AutoMirrored.Rounded.DirectionsRun else Icons.AutoMirrored.Rounded.DirectionsWalk,
               contentDescription = if (isSprinting) "تغییر به پیاده‌روی" else "تغییر به دویدن",
               tint = Color.White,
-              modifier = Modifier.size(21.dp),
+              modifier = Modifier.size(20.dp),
             )
           }
         }

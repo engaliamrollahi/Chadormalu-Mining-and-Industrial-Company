@@ -335,9 +335,9 @@ private fun HomeWelcomeGreetingBanner(
   val borderTint = adaptiveColor(IndustrialCyan.copy(alpha = 0.48f), Color(0xFF0284C7).copy(alpha = 0.30f))
 
   val fullName =
-    if (isGuestMode) "کاربر مهمان گرامی"
+    if (isGuestMode) "بازدید کننده سازمانی گرامی"
     else prefs.userName.ifBlank { "همکار گرامی" }
-  val primaryRole = if (isGuestMode) "حالت مهمان" else prefs.userRole.trim()
+  val primaryRole = if (isGuestMode) "بازدید کننده سازمانی" else prefs.userRole.trim()
   val secondaryRole = if (isGuestMode) "" else prefs.userSecondaryRole.trim()
 
   Surface(

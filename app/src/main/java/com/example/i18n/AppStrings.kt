@@ -58,7 +58,7 @@ object UiText {
   fun tabProfile(c: AppLocaleContext) = tr(c, "پروفایل", "پروفایلم", "Profile")
   fun tabGuide(c: AppLocaleContext) = tr(c, "راهنما", "راهنمایی", "Guide")
   fun tabSettings(c: AppLocaleContext) = tr(c, "تنظیمات", "دم‌دست تنظیمات", "Settings")
-  fun tabAbout(c: AppLocaleContext) = tr(c, "درباره", "درباره‌مون", "About")
+  fun tabAbout(c: AppLocaleContext) = tr(c, "درباره توسعه دهنده", "درباره توسعه دهنده", "About Developer")
 
   fun welcomeBanner(c: AppLocaleContext, name: String): String {
     val clean = name.ifBlank { if (c.language == AppLanguage.ENGLISH) "Guest" else "دوست عزیز" }

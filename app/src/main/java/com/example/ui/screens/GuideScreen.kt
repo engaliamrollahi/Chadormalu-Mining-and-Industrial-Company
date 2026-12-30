@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +57,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -84,6 +87,7 @@ private data class GuideStep(
   val summary: String,
   val tips: List<String>,
   val icon: ImageVector,
+  val accentColor: Color = Color(0xFF0EA5E9),
 )
 
 private val guideUsageSteps =
@@ -99,6 +103,7 @@ private val guideUsageSteps =
           "در صفحه درباره ← دستگاه های متصل (پایین دسترسی و حریم خصوصی)، بخش دستگاه‌ها و کارت هر گوشی به‌صورت پیش‌فرض بسته هستند؛ از نسخه ۶۹.۰ به‌جای جستجوی وب نامرتبط، همیشه تصویر محلی استاندارد گوشی هوشمند نمایش داده می‌شود.",
         ),
       icon = Icons.Rounded.Lock,
+      accentColor = Color(0xFF10B981),
     ),
     GuideStep(
       stepNumber = "۲",
@@ -107,25 +112,27 @@ private val guideUsageSteps =
       tips =
         listOf(
           "با لمس «مجتمع صنعتی» یا «مجتمع معدنی»، بدون بازشدن صفحه جدید و به‌صورت کشویی زیرمجموعه‌ها با عکس ظاهر می‌شوند (مثال: صنعت ← نیروگاه‌ها ← نیروگاه‌های خورشیدی ← ۴ سایت ← انتخاب امید چادرملو برای دیدن مشخصات و گالری تصاویر عمومی).",
-          "در بالای نمای کشویی نوار مسیر (Breadcrumb) قرار دارد و دکمه بازگشت گوشی نیز پله‌به‌پله به سطح قبلی برمی‌گردد؛ بخش‌های تخصصی دیگر از منوی سه‌خطی ۳×۳ در دسترس هستند و در حالت مهمان قفل‌اند.",
+          "در بالای نمای کشویی نوار مسیر (Breadcrumb) قرار دارد و دکمه بازگشت گوشی نیز پله‌به‌پله به سطح قبلی برمی‌گردد؛ بخش‌های تخصصی دیگر از منوی سه‌خطی ۳×۶ در دسترس هستند و در حالت بازدید کننده سازمانی قفل‌اند.",
         ),
       icon = Icons.Rounded.Factory,
+      accentColor = Color(0xFF0EA5E9),
     ),
     GuideStep(
       stepNumber = "۳",
-      title = "کارت هویت یکپارچه پرسنل با دو سمت، گوگل و پلی‌گیمز (نسخه ۸۱.۰)",
-      summary = "ادغام کامل حساب گوگل، همگام‌سازی ابری، ورود OTP و Google Play Games در همان کارت پرسنل همراه با نمایش مرتب و تمام‌عرض سمت اول و سمت دوم زیر هم.",
+      title = "کارت هویت یکپارچه پرسنل با دو سمت و تشخیص خودکار جنسیت",
+      summary = "ادغام کامل حساب گوگل، همگام‌سازی ابری، ورود OTP، Google Play Games و انتخاب خودکار جنسیت بر اساس نام پرسنل هنگام ورود.",
       tips =
         listOf(
           "برای پرسنل دُوسمتی (از جمله مالک سامانه: سمت اول «مدیر نیروگاه خورشیدی» و سمت دوم «توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو»)، دو کادر مجزا با شماره ۰۱ و ۰۲ بدون بریدگی متن نمایش داده می‌شود.",
-          "در ویرایش پروفایل می‌توانید بین «سمت اول» و «سمت دوم» جابه‌جا شوید، حوزه (معدنی یا صنعتی) و واحد را انتخاب کنید و سمت را جستجو یا دستی وارد نمایید؛ اتصال گوگل، OTP و پلی‌گیمز همگی مستقیماً درون کارت هویت در دسترس‌اند.",
+          "از نسخه ۹۲.۰، جنسیت کاربر هنگام ورود پرسنل و ویرایش نام به‌صورت خودکار از روی نام فارسی یا انگلیسی تشخیص داده می‌شود (با امکان تغییر دستی در پروفایل) و عنوان کاربر مهمان به «بازدید کننده سازمانی» یکسان‌سازی شده است.",
         ),
       icon = Icons.Rounded.Person,
+      accentColor = Color(0xFFA855F7),
     ),
     GuideStep(
       stepNumber = "۴",
-      title = "گوینده دوگانه آفلاین/آنلاین و ۱۱ مدل هوش مصنوعی جمنای",
-      summary = "در بخش تنظیمات ← هوش مصنوعی می‌توانید موتور صدا را بین «آفلاین (بدون اینترنت و فیلترشکن)» و «آنلاین (جمنای ابری)» جابه‌جا کنید.",
+      title = "گوینده دوگانه آفلاین/آنلاین و هوش مصنوعی شخصی‌سازی‌شده",
+      summary = "استودیوی هوش مصنوعی سوالات پیشنهادی را بر اساس سمت یا هر دو سمت شما (یا «بازدید کننده سازمانی») شخصی‌سازی می‌کند.",
       tips =
         listOf(
           "حالت پیش‌فرض گوینده در نسخه ۸۹.۰ «آنلاین (جمنای ابری)» است و با تلاش مجدد خودکار و تشخیص فرمت واقعی صوت کار می‌کند؛ اگر اینترنت قطع باشد، به‌صورت خودکار سراغ موتور TTS گوشی (روی ترد اصلی) می‌رود.",
@@ -134,6 +141,21 @@ private val guideUsageSteps =
           "از نسخه ۸۶.۰ تمامی منابع بخش آموزش و «درباره ← منابع» صرفاً از وب‌سایت‌ها، استانداردها و مقالات عمومی فارسی و بین‌المللی (مانند siemens-energy.com، isa.org، vgbe.energy، civilica.com و sid.ir) انتخاب شده‌اند.",
         ),
       icon = Icons.Rounded.AutoAwesome,
+      accentColor = Color(0xFFF59E0B),
+    ),
+    GuideStep(
+      stepNumber = "۵",
+      title = "طراحی یکپارچه سامانه‌ها، پورتال، راهنما، تنظیمات و نمای سه‌بعدی (نسخه ۹۲.۰)",
+      summary = "تمام کادرها و آیکون‌های رنگی با تنظیمات تم، قاب کارت و شعاع گوشه هماهنگ شده‌اند و نوار ابزار سه‌بعدی کاملاً خلوت شده است.",
+      tips =
+        listOf(
+          "نمودارهای تعاملی آمار تولید سالانه (۱۳۹۸ تا ۱۴۰۴): از مسیر «مجتمع صنعتی ← نمودار آمار تولید سالانه» یا «پورتال ← نمودار آمار تولید» قابل دسترس هستند (نمودار ستونی با خط ظرفیت اسمی، روند چندمحصولی و حلقه سهم زنجیره ارزش).",
+          "تور مجازی و گالری پانوراما: از «مجتمع صنعتی ← تور مجازی و پانوراما» یا «پورتال ← تور مجازی پانوراما» وارد شوید (تصاویر، تصویرسازی مفهومی آموزشی هستند).",
+          "آخرین اخبار و اطلاعیه‌های آنلاین: از بالای صفحه «سامانه‌ها» یا «پورتال ← اخبار و اطلاعیه‌ها» باز می‌شود و از dlc/news/news_feed.json به‌روزرسانی زنده می‌گیرد.",
+          "نمای سه‌بعدی خلوت (نسخه ۹۲.۰): تمامی دکمه‌های دوربین، نور روز/شب، برچسب‌ها، تغییر نما و تنظیمات موتور ۳D درون دکمه جمع‌شونده «ابزارها» در بالای صفحه قرار گرفتند تا فضای تصویر سه‌بعدی باز و بدون شلوغی باشد.",
+        ),
+      icon = Icons.Rounded.Transform,
+      accentColor = Color(0xFF14B8A6),
     ),
   )
 
@@ -175,7 +197,14 @@ fun GuideScreen(
         accentColor = MaterialTheme.colorScheme.primary,
       )
 
-      // 4-Tab Pill Switcher
+      // 3-Tab Settings-Aware Pill Switcher
+      val visual = LocalAppVisualConfig.current
+      val tabCardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+      val tabAction = visual.resolvedActionColor(visual.primaryAccent)
+      val tabBorder = visual.resolvedCardBorder(tabAction)
+      val tabTitle = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+      val tabColors = listOf(Color(0xFF0EA5E9), Color(0xFF10B981), Color(0xFFF59E0B))
+      val tabIcons = listOf(Icons.Rounded.AutoAwesome, Icons.Rounded.Quiz, Icons.Rounded.Transform)
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -183,22 +212,35 @@ fun GuideScreen(
       ) {
         tabLabels.forEachIndexed { idx, label ->
           val selected = activeTab == idx
+          val tColor = tabColors.getOrElse(idx) { tabAction }
           Surface(
             onClick = { activeTab = idx },
-            shape = RoundedCornerShape(14.dp),
-            color = if (selected) Color(0xFF103774) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-            border = BorderStroke(1.2.dp, if (selected) Color(0xFFFBBF24) else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+            shape = RoundedCornerShape((visual.cornerRadius - 4.dp).coerceIn(10.dp, 18.dp)),
+            color = if (selected) tColor.copy(alpha = if (visual.isDarkTheme) 0.28f else 0.18f) else tabCardBg,
+            border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) tColor else tabBorder),
+            shadowElevation = if (selected) 3.dp else 1.dp,
             modifier = Modifier.minimumInteractiveComponentSize().testTag("guide_tab_$idx"),
           ) {
-            Text(
-              text = label,
-              style = MaterialTheme.typography.labelLarge,
-              fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-              color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            )
+            Row(
+              modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              Icon(
+                imageVector = tabIcons.getOrElse(idx) { Icons.Rounded.Settings },
+                contentDescription = null,
+                tint = tColor,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = tabTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
           }
         }
       }
@@ -273,21 +315,34 @@ fun GuideScreen(
 private fun GuideInfoCard(step: GuideStep) {
   val visual = LocalAppVisualConfig.current
   val subtext = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
-  Elevated3DBevelCard(accentColor = MaterialTheme.colorScheme.primary, contentPadding = PaddingValues(14.dp)) {
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val gradStart = lerp(step.accentColor, Color.White, 0.14f)
+  val gradEnd = lerp(step.accentColor, Color.Black, 0.22f)
+  Elevated3DBevelCard(accentColor = step.accentColor, contentPadding = PaddingValues(14.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      Surface(shape = RoundedCornerShape(10.dp), color = ChadormaluAmber) {
+      Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent,
+        shadowElevation = 3.dp,
+        modifier = Modifier.size(40.dp),
+      ) {
+        Box(
+          contentAlignment = Alignment.Center,
+          modifier = Modifier.fillMaxSize().background(Brush.linearGradient(listOf(gradStart, gradEnd))),
+        ) {
+          Icon(step.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+      }
+      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-          text = step.stepNumber,
-          style = MaterialTheme.typography.labelLarge,
+          text = "گام ${step.stepNumber} • ${step.title}",
+          style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.Bold,
-          color = Color(0xFF0F172A),
-          modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+          color = titleInk,
         )
       }
-      Icon(step.icon, contentDescription = null, tint = ChadormaluAmber, modifier = Modifier.size(20.dp))
-      Text(step.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
     }
-    Text(step.summary, style = MaterialTheme.typography.bodyMedium)
+    Text(step.summary, style = MaterialTheme.typography.bodyMedium, color = titleInk)
     step.tips.forEach { tip ->
       Text("• $tip", style = MaterialTheme.typography.bodySmall, color = subtext)
     }
@@ -299,7 +354,7 @@ private fun GuideExamsAndUnitsTabContent() {
   val items =
     listOf(
       GuideStep(
-        "📝",
+        "۱",
         "آزمون‌های تستی و تشریحی با فیلتر ۵ سطحی",
         "در پورتال ← آزمون می‌توانید سوالات را به صورت تستی چهارگزینه‌ای یا تشریحی کلیدواژه‌ای پاسخ دهید.",
         listOf(
@@ -307,19 +362,21 @@ private fun GuideExamsAndUnitsTabContent() {
           "پاسخ به هر سوال تستی و ارزیابی تشریحی بلافاصله با تحلیل مهندسی و ثبت دقت در کارنامه همراه است.",
         ),
         Icons.Rounded.Quiz,
+        Color(0xFFF43F5E),
       ),
       GuideStep(
-        "🌳",
+        "۲",
         "درختواره تجهیزات مستقیم در پورتال (منوی سه‌خطی)",
-        "پورتال (کتابخانه فنی) در ردیف دوم منوی سه‌خطی (زیر پروفایل و قفل برای مهمان) قرار دارد و بلافاصله درختواره تجهیزات با کدگذاری دوگانه CH/KKS را نمایش می‌دهد.",
+        "پورتال (کتابخانه فنی) در ردیف دوم منوی سه‌خطی (زیر پروفایل و قفل برای بازدید کننده سازمانی) قرار دارد و بلافاصله درختواره تجهیزات با کدگذاری دوگانه CH/KKS را نمایش می‌دهد.",
         listOf(
           "با لمس هر شاخه (صنعت IND / معدن MIN) تا سطح زیرسامانه و تجهیز نهایی پیش بروید و برای هر تجهیز، بارکد QR بسازید یا از دستیار AI سوال بپرسید.",
-          "از ابزارهای بالای پورتال می‌توانید مستقیم وارد «نمای سه بعدی»، «نقشه‌های ۳بعدی»، «آزمون تخصصی»، «جستجو و بارکد» یا «دستیار AI» شوید.",
+          "از ابزارهای بالای پورتال می‌توانید مستقیم وارد «نمای سه بعدی»، «نقشه‌های ۳بعدی»، «تور مجازی پانوراما»، «نمودار آمار تولید»، «آزمون تخصصی»، «جستجو و بارکد»، «اخبار» یا «دستیار AI» شوید.",
         ),
         Icons.AutoMirrored.Rounded.MenuBook,
+        Color(0xFF0EA5E9),
       ),
       GuideStep(
-        "📍",
+        "۳",
         "صفحه اول واحدها: فقط معرفی و لوکیشن پایین صفحه",
         "در تمامی واحدهای معدنی، صنعتی، فولادسازی، گندله‌سازی و نیروگاهی، صفحه اول هر بخش به شکل مینیمال تنها کارت «معرفی» و کارت موقعیت گوگل‌مپ در پایین صفحه را نمایش می‌دهد.",
         listOf(
@@ -327,6 +384,7 @@ private fun GuideExamsAndUnitsTabContent() {
           "پیش‌شماره‌های استاندارد تجهیزات در درختواره و جستجو: مشترکات و پست ارفع = 00 • بلوک ۱: G11=11، G12=12، S1=10 • بلوک ۲: G21=21، G22=22، S2=20.",
         ),
         Icons.Rounded.QrCodeScanner,
+        Color(0xFF10B981),
       ),
     )
   items.forEach { GuideInfoCard(it) }

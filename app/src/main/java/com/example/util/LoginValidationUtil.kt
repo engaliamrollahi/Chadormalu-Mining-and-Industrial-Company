@@ -1,5 +1,7 @@
 package com.example.util
 
+import com.example.data.UserGender
+
 data class VerifiedPersonnelRecord(
   val nationalCode: String,
   val phoneNumber: String,
@@ -10,6 +12,7 @@ data class VerifiedPersonnelRecord(
   val secondarySector: String = "",
   val secondaryRole: String = "",
   val secondaryDepartment: String = "",
+  val gender: UserGender = PersianNameGenderDetector.inferGender(fullName),
 )
 
 data class PersonnelLoginValidationResult(

@@ -563,7 +563,160 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion89Through69() {
+  fun productionStatsRepository_containsValidAnnualSeriesAndGrowth() {
+    val series = com.example.model.ProductionStatsRepository.annualSeries
+    assertTrue("Expected multi-year production series", series.size >= 6)
+    assertEquals(1398, series.first().jalaliYear)
+    assertEquals(1404, series.last().jalaliYear)
+    assertTrue(com.example.model.ProductionStatsRepository.totalNominalSolidMt() > 15f)
+    val slices = com.example.model.ProductionStatsRepository.valueChainSlices()
+    assertEquals(5, slices.size)
+    assertTrue(slices.all { it.latestMt > 0f && it.nominalMt > 0f })
+  }
+
+  @Test
+  fun virtualTourCatalog_exposesPanoramicScenesWithHotspots() {
+    val scenes = com.example.model.VirtualTourCatalog.scenes
+    assertEquals(4, scenes.size)
+    assertTrue(scenes.all { it.isConceptualIllustration })
+    assertTrue(scenes.all { it.hotspots.size >= 3 })
+    assertTrue(
+      scenes.flatMap { it.hotspots }.all { it.xFraction in 0f..1f && it.yFraction in 0f..1f },
+    )
+    assertEquals(
+      1,
+      com.example.model.VirtualTourCatalog.filterByCategory(com.example.model.PanoramaCategory.MINING).size,
+    )
+  }
+
+  @Test
+  fun companyNewsRepository_parsesJsonAndEnforcesHttpsUrls() {
+    assertTrue(com.example.model.CompanyNewsRepository.isSafeExternalUrl("https://codal.ir"))
+    assertTrue(com.example.model.CompanyNewsRepository.isSafeExternalUrl("https://www.chadormalu.com/news"))
+    assertFalse(com.example.model.CompanyNewsRepository.isSafeExternalUrl("http://insecure.example.com"))
+    assertFalse(com.example.model.CompanyNewsRepository.isSafeExternalUrl("javascript:alert(1)"))
+    assertFalse(com.example.model.CompanyNewsRepository.isSafeExternalUrl("https://bad url.com"))
+
+    val parsed =
+      com.example.model.CompanyNewsRepository.parseNewsFeedJson(
+        """
+        {
+          "schemaVersion": 1,
+          "updatedAtFa": "دی ۱۴۰۵",
+          "items": [
+            {
+              "id": "n1",
+              "titleFa": "خبر عادی",
+              "summaryFa": "خلاصه",
+              "category": "mining",
+              "publishedDateFa": "۱۴۰۵",
+              "sourceNameFa": "کدال",
+              "sourceUrl": "http://unsafe.example.com",
+              "isPinned": false
+            },
+            {
+              "id": "n2",
+              "titleFa": "اطلاعیه مهم",
+              "summaryFa": "سنجاق‌شده",
+              "category": "announcement",
+              "publishedDateFa": "۱۴۰۵",
+              "sourceNameFa": "کچاد",
+              "sourceUrl": "https://www.chadormalu.com",
+              "isPinned": true
+            }
+          ]
+        }
+        """.trimIndent(),
+      )
+    assertEquals(2, parsed.items.size)
+    // Pinned item sorted first with safe https URL retained
+    assertEquals("n2", parsed.items.first().id)
+    assertEquals("https://www.chadormalu.com", parsed.items.first().sourceUrl)
+    // Unsafe http URL stripped
+    assertEquals("", parsed.items.last().sourceUrl)
+    assertEquals(
+      com.example.model.NewsCategory.MINING,
+      parsed.items.last().resolvedCategory(),
+    )
+  }
+
+  @Test
+  fun persianNameGenderDetector_infersMaleAndFemaleFromNamesAndHonorifics() {
+    assertEquals(
+      com.example.data.UserGender.MALE,
+      com.example.util.PersianNameGenderDetector.inferGender("مهندس علی امراللهی"),
+    )
+    assertEquals(
+      com.example.data.UserGender.FEMALE,
+      com.example.util.PersianNameGenderDetector.inferGender("خانم مریم رضایی"),
+    )
+    assertEquals(
+      com.example.data.UserGender.FEMALE,
+      com.example.util.PersianNameGenderDetector.inferGender("زهرا حسینی"),
+    )
+    assertEquals(
+      com.example.data.UserGender.MALE,
+      com.example.util.PersianNameGenderDetector.inferGender("محمدرضا کمالی"),
+    )
+    assertEquals(
+      com.example.data.UserGender.FEMALE,
+      com.example.util.PersianNameGenderDetector.inferGender("سیده فاطمه موسوی"),
+    )
+    assertEquals(
+      com.example.data.UserGender.UNSPECIFIED,
+      com.example.util.PersianNameGenderDetector.inferGender("بازدید کننده سازمانی"),
+    )
+    assertEquals(
+      com.example.data.UserGender.MALE,
+      com.example.util.LoginValidationUtil.findVerifiedPersonnel("4440101992", "09135283922")?.gender,
+    )
+  }
+
+  @Test
+  fun roleBasedAiPrompts_personalizesForDualRolesAndOrganizationalVisitor() {
+    val guestPrefs =
+      com.example.data.UserPreferencesState(
+        isGuestMode = true,
+        userName = "بازدید کننده سازمانی",
+        userRole = "بازدید کننده سازمانی",
+      )
+    val guestSet = com.example.ai.RoleBasedAiPrompts.buildForUser(guestPrefs)
+    assertTrue(guestSet.isVisitor)
+    assertTrue(guestSet.suggestions.isNotEmpty())
+    assertTrue(guestSet.activeRoleBadges.contains("بازدید کننده سازمانی"))
+
+    val dualRolePrefs =
+      com.example.data.UserPreferencesState(
+        isGuestMode = false,
+        userName = "مهندس علی امراللهی",
+        userRole = "مدیر نیروگاه خورشیدی",
+        userSecondaryRole = "توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو",
+      )
+    val dualSet = com.example.ai.RoleBasedAiPrompts.buildForUser(dualRolePrefs)
+    assertFalse(dualSet.isVisitor)
+    assertEquals(2, dualSet.activeRoleBadges.size)
+    assertTrue(dualSet.suggestions.size >= 4)
+    assertTrue(
+      "Expected both primary and secondary role prompts",
+      dualSet.suggestions.any { it.roleTag == "مدیر نیروگاه خورشیدی" } &&
+        dualSet.suggestions.any { it.roleTag == "توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو" },
+    )
+  }
+
+  @Test
+  fun changelogRepository_containsVersion92Through69() {
+    val v92 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 92 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 92", v92)
+    assertEquals("92.0", v92!!.versionLabel)
+    assertTrue(v92.highlightsFa.isNotEmpty())
+    val v91 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 91 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 91", v91)
+    assertEquals("91.0", v91!!.versionLabel)
+    assertTrue(v91.highlightsFa.isNotEmpty())
+    val v90 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 90 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 90", v90)
+    assertEquals("90.0", v90!!.versionLabel)
+    assertTrue(v90.highlightsFa.isNotEmpty())
     val v89 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 89 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 89", v89)
     assertEquals("89.0", v89!!.versionLabel)

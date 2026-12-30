@@ -16,9 +16,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Factory
+import androidx.compose.material.icons.rounded.PanoramaHorizontal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +36,7 @@ import com.example.ui.components.CompactSquareSectionCard
 import com.example.ui.components.SectionCrownHeader
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.theme.ChadormaluAmber
+import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IndustrialCyan
 
 private data class IndustrialSquareItem(
@@ -48,13 +51,15 @@ private data class IndustrialSquareItem(
 fun IndustrialComplexScreen(
   onPowerPlantClick: () -> Unit,
   onCompanyClick: (String) -> Unit,
+  onProductionStatsClick: () -> Unit = {},
+  onVirtualTourClick: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
   val companies = remember { IndustrialCompaniesRepository.allCompanies }
 
   val squareItems =
-    remember(companies, onPowerPlantClick, onCompanyClick) {
+    remember(companies, onPowerPlantClick, onCompanyClick, onProductionStatsClick, onVirtualTourClick) {
       buildList {
         add(
           IndustrialSquareItem(
@@ -63,6 +68,24 @@ fun IndustrialComplexScreen(
             accentColor = IndustrialCyan,
             testTag = "industrial_power_plant_option",
             onClick = onPowerPlantClick,
+          ),
+        )
+        add(
+          IndustrialSquareItem(
+            title = "نمودار آمار تولید سالانه",
+            icon = Icons.Rounded.Assessment,
+            accentColor = EmeraldEco,
+            testTag = "industrial_production_stats_option",
+            onClick = onProductionStatsClick,
+          ),
+        )
+        add(
+          IndustrialSquareItem(
+            title = "تور مجازی و پانوراما",
+            icon = Icons.Rounded.PanoramaHorizontal,
+            accentColor = ChadormaluAmber,
+            testTag = "industrial_virtual_tour_option",
+            onClick = onVirtualTourClick,
           ),
         )
         companies.forEach { company ->

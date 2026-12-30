@@ -138,7 +138,13 @@ fun EditProfileJalaliDialog(
   var secondaryDepartment by rememberSaveable { mutableStateOf(prefs.userSecondaryDepartment) }
   var secondaryRole by rememberSaveable { mutableStateOf(prefs.userSecondaryRole) }
 
-  var gender by rememberSaveable { mutableStateOf(prefs.userGender) }
+  var genderManuallyChanged by rememberSaveable { mutableStateOf(false) }
+  var gender by rememberSaveable {
+    mutableStateOf(
+      if (prefs.userGender != UserGender.UNSPECIFIED) prefs.userGender
+      else com.example.util.PersianNameGenderDetector.inferGender(prefs.userName),
+    )
+  }
 
   val parsedExisting = remember(prefs.jalaliBirthDate) { JalaliCalendarHelper.parseJalali(prefs.jalaliBirthDate) }
   var birthEnabled by rememberSaveable { mutableStateOf(parsedExisting != null) }
@@ -161,7 +167,15 @@ fun EditProfileJalaliDialog(
       ) {
         OutlinedTextField(
           value = name,
-          onValueChange = { name = it },
+          onValueChange = { updated ->
+            name = updated
+            if (!genderManuallyChanged) {
+              val inferred = com.example.util.PersianNameGenderDetector.inferGender(updated)
+              if (inferred != UserGender.UNSPECIFIED) {
+                gender = inferred
+              }
+            }
+          },
           label = { Text("نام و نام خانوادگی") },
           singleLine = true,
           modifier = Modifier.fillMaxWidth().testTag("profile_name_input"),
@@ -241,12 +255,19 @@ fun EditProfileJalaliDialog(
           }
         }
 
-        Text("جنسیت", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        Text(
+          text = if (!genderManuallyChanged && gender != UserGender.UNSPECIFIED) "جنسیت (انتخاب خودکار از نام)" else "جنسیت",
+          style = MaterialTheme.typography.labelLarge,
+          fontWeight = FontWeight.Bold,
+        )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
           UserGender.entries.forEach { g ->
             FilterChip(
               selected = gender == g,
-              onClick = { gender = g },
+              onClick = {
+                gender = g
+                genderManuallyChanged = true
+              },
               label = { Text(g.titleFa, style = MaterialTheme.typography.labelSmall) },
               modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
             )

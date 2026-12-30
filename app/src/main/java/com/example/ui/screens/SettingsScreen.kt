@@ -79,14 +79,14 @@ enum class SettingsCategory(
   val icon: ImageVector,
   val accentColor: Color,
 ) {
-  AI("هوش مصنوعی", "AI Studio", Icons.Rounded.AutoAwesome, Color(0xFF22D3EE)),
-  APPEARANCE("ظاهر و تم", "Theme & Frames", Icons.Rounded.Palette, Color(0xFFF472B6)),
-  FONTS("فونت و اندازه متن", "Fonts & Size", Icons.Rounded.FontDownload, Color(0xFF38BDF8)),
-  SOUND("موسیقی، صدا و لرزش", "Audio & Haptics", Icons.Rounded.LibraryMusic, Color(0xFF93C5FD)),
-  SPEED_BATTERY("سرعت و باتری", "Speed & Battery", Icons.Rounded.BatterySaver, Color(0xFF34D399)),
-  LANGUAGE("زبان و رفتار برنامه", "Language & Behavior", Icons.Rounded.Language, Color(0xFF2DD4BF)),
-  SHARE_EXPORT("اشتراک و خروجی", "Share & Export", Icons.Rounded.Share, Color(0xFF38BDF8)),
-  RESET("بازنشانی تنظیمات", "Reset Data", Icons.Rounded.RestartAlt, Color(0xFFF87171)),
+  AI("هوش مصنوعی", "AI Studio", Icons.Rounded.AutoAwesome, Color(0xFFA855F7)),
+  APPEARANCE("ظاهر و تم", "Theme & Frames", Icons.Rounded.Palette, Color(0xFFEC4899)),
+  FONTS("فونت و اندازه متن", "Fonts & Size", Icons.Rounded.FontDownload, Color(0xFF0EA5E9)),
+  SOUND("موسیقی، صدا و لرزش", "Audio & Haptics", Icons.Rounded.LibraryMusic, Color(0xFF6366F1)),
+  SPEED_BATTERY("سرعت و باتری", "Speed & Battery", Icons.Rounded.BatterySaver, Color(0xFF10B981)),
+  LANGUAGE("زبان و رفتار برنامه", "Language & Behavior", Icons.Rounded.Language, Color(0xFF14B8A6)),
+  SHARE_EXPORT("اشتراک و خروجی", "Share & Export", Icons.Rounded.Share, Color(0xFFF59E0B)),
+  RESET("بازنشانی تنظیمات", "Reset Data", Icons.Rounded.RestartAlt, Color(0xFFEF4444)),
 }
 
 private enum class PendingResetType {
@@ -407,11 +407,13 @@ fun SettingsScreen(
 private fun SettingsDetailContainer(
   content: @Composable () -> Unit,
 ) {
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != com.example.data.GraphicsQuality.LOW
   Surface(
-    shape = RoundedCornerShape(20.dp),
+    shape = RoundedCornerShape(visual.cornerRadius),
     color = SettingsStudioColors.CardBg,
-    border = BorderStroke(1.dp, SettingsStudioColors.CardBorder),
-    shadowElevation = 4.dp,
+    border = BorderStroke(if (is3d) 1.2.dp else 1.dp, SettingsStudioColors.CardBorder),
+    shadowElevation = if (is3d && !visual.batterySaver) 5.dp else 1.5.dp,
     modifier = Modifier.fillMaxWidth().testTag("settings_detail_container"),
   ) {
     Column(

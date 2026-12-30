@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +22,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Icon
@@ -76,6 +80,7 @@ fun SystemsScreen(
   initialPhoneNumber: String = "",
   onUnlockAsPersonnel: (nationalCode: String, phoneNumber: String) -> Unit = { _, _ -> },
   onGoToHome: () -> Unit = {},
+  onOpenCompanyNews: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   if (isGuestLocked) {
@@ -176,6 +181,7 @@ fun SystemsScreen(
       SystemsSubView.CATEGORIES -> {
         SystemsCategoryHub(
           onSelectCategory = { selectedCategoryName = it.name },
+          onOpenCompanyNews = onOpenCompanyNews,
           modifier = modifier,
         )
       }
@@ -186,10 +192,15 @@ fun SystemsScreen(
 @Composable
 private fun SystemsCategoryHub(
   onSelectCategory: (SystemPortalCategory) -> Unit,
+  onOpenCompanyNews: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val context = LocalContext.current
-  val autofillStatus = remember { AutofillHelper.getStatus(context) }
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != com.example.data.GraphicsQuality.LOW
+  val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val newsBorder = visual.resolvedCardBorder(ChadormaluAmber)
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val mutedInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
 
   val categoryTiles =
     remember {
@@ -223,45 +234,76 @@ private fun SystemsCategoryHub(
     ) {
       StaggeredEntrance(index = 0) {
         Surface(
-          shape = RoundedCornerShape(22.dp),
-          color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-          modifier = Modifier.fillMaxWidth().animatedAuroraGlow(IndustrialCyan, ChadormaluAmber),
+          shape = RoundedCornerShape(visual.cornerRadius),
+          color = cardBg,
+          border = BorderStroke(if (is3d) 1.2.dp else 1.dp, newsBorder),
+          shadowElevation = if (is3d && !visual.batterySaver) 4.dp else 1.5.dp,
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .clickable(onClick = onOpenCompanyNews)
+              .testTag("systems_open_company_news_card"),
         ) {
           Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier =
+              Modifier
+                .fillMaxWidth()
+                .background(
+                  androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    listOf(
+                      ChadormaluAmber.copy(alpha = if (visual.isDarkTheme) 0.14f else 0.08f),
+                      androidx.compose.ui.graphics.Color.Transparent,
+                    ),
+                  ),
+                )
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            PulsingBeacon {
-              Surface(
-                shape = CircleShape,
-                color = ChadormaluAmber.copy(alpha = 0.22f),
-                modifier = Modifier.size(44.dp),
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = androidx.compose.ui.graphics.Color.Transparent,
+              shadowElevation = 3.dp,
+              modifier = Modifier.size(46.dp),
+            ) {
+              Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                  Modifier
+                    .fillMaxSize()
+                    .background(
+                      androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(androidx.compose.ui.graphics.Color(0xFFF59E0B), androidx.compose.ui.graphics.Color(0xFFEA580C)),
+                      ),
+                    ),
               ) {
-                Box(contentAlignment = Alignment.Center) {
-                  Icon(
-                    imageVector = Icons.Rounded.Language,
-                    contentDescription = null,
-                    tint = ChadormaluAmber,
-                    modifier = Modifier.size(22.dp),
-                  )
-                }
+                Icon(
+                  imageVector = Icons.Rounded.Campaign,
+                  contentDescription = null,
+                  tint = androidx.compose.ui.graphics.Color.White,
+                  modifier = Modifier.size(23.dp),
+                )
               }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
               Text(
-                text = "سامانه‌های یکپارچه چادرملو",
-                style = MaterialTheme.typography.titleMedium,
+                text = "آخرین اخبار و اطلاعیه‌های چادرملو",
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = titleInk,
               )
               Text(
-                text = "تفکیک بخش رفاهی و سازمانی همراه با اتوفیل گذرواژه (${autofillStatus.providerLabel})",
+                text = "دریافت آنلاین اطلاعیه‌های شرکت و لینک‌های رسمی کدال و بورس",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = mutedInk,
               )
             }
+            Icon(
+              imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+              contentDescription = "مشاهده اخبار",
+              tint = ChadormaluAmber,
+              modifier = Modifier.size(22.dp),
+            )
           }
         }
       }
@@ -270,8 +312,7 @@ private fun SystemsCategoryHub(
         UnitSubSectionTilesGrid(
           unitTitle = "سامانه‌ها",
           tiles = categoryTiles,
-          headerTitle = "بخش‌های رفاهی و سازمانی",
-          headerSubtitle = "برای مشاهده پورتال‌های هر بخش، کاشی رفاهی یا سازمانی را انتخاب کنید",
+          showHeader = false,
           onSelectTile = { tile ->
             SystemPortalCategory.entries.firstOrNull { it.name == tile.key }?.let(onSelectCategory)
           },

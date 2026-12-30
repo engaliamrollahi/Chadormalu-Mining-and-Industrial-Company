@@ -34,16 +34,23 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.automirrored.rounded.HelpCenter
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoAwesomeMotion
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Factory
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Landscape
@@ -54,7 +61,9 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.WbSunny
@@ -209,13 +218,73 @@ object GlobalSearchRepository {
       add(
         GlobalSearchItem(
           id = "sec_about",
-          title = "درباره برنامه و سازنده",
-          subtitle = "معرفی توسعه‌دهنده، ویژگی‌ها، قوانین، سوالات متداول و دستگاه‌ها",
+          title = "درباره توسعه دهنده",
+          subtitle = "معرفی علی امراللهی، راه‌های ارتباطی و حمایت مالی",
           category = GlobalSearchCategory.SECTIONS,
-          keywords = "about درباره سازنده علی امراللهی نسخه قوانین سوالات",
+          keywords = "about درباره توسعه دهنده سازنده علی امراللهی",
           route = AppRoute.About,
           accentColor = Color(0xFF2563EB),
           icon = Icons.Rounded.Info,
+        ),
+      )
+      add(
+        GlobalSearchItem(
+          id = "sec_updates",
+          title = "آپدیت و بروزرسانی برنامه",
+          subtitle = "بررسی زنده گیت‌هاب، فروشگاه‌ها، گوگل‌پلی و تاریخچه نسخه‌ها",
+          category = GlobalSearchCategory.SECTIONS,
+          keywords = "update اپدیت آپدیت بروزرسانی تغییرات changelog نسخه جدید",
+          route = AppRoute.AppUpdates,
+          accentColor = Color(0xFF0EA5E9),
+          icon = Icons.Rounded.SystemUpdate,
+        ),
+      )
+      add(
+        GlobalSearchItem(
+          id = "sec_connected_devices",
+          title = "دستگاه های متصل",
+          subtitle = "مشاهده و مدیریت گوشی‌ها و نشست‌های متصل",
+          category = GlobalSearchCategory.SECTIONS,
+          keywords = "devices دستگاه های متصل گوشی نشست",
+          route = AppRoute.AppInfoDetail("devices"),
+          accentColor = Color(0xFF10B981),
+          icon = Icons.Rounded.Devices,
+        ),
+      )
+      add(
+        GlobalSearchItem(
+          id = "sec_privacy",
+          title = "دسترسی‌ها و حریم خصوصی",
+          subtitle = "توضیح شفاف مجوزهای اندروید و امنیت اطلاعات",
+          category = GlobalSearchCategory.SECTIONS,
+          keywords = "privacy permissions دسترسی حریم خصوصی امنیت",
+          route = AppRoute.AppInfoDetail("privacy"),
+          accentColor = Color(0xFF1D4ED8),
+          icon = Icons.Rounded.Security,
+        ),
+      )
+      add(
+        GlobalSearchItem(
+          id = "sec_sources",
+          title = "منابع علمی و فنی",
+          subtitle = "استانداردها، مقالات و مراجع عمومی نیروگاهی و معدنی",
+          category = GlobalSearchCategory.SECTIONS,
+          keywords = "sources منابع مقالات استاندارد",
+          route = AppRoute.AppInfoDetail("sources"),
+          accentColor = Color(0xFF4F46E5),
+          icon = Icons.AutoMirrored.Rounded.MenuBook,
+        ),
+      )
+      add(
+        GlobalSearchItem(
+          id = "sec_features",
+          title = "ویژگی‌ها و امکانات برنامه",
+          subtitle = "مرور کامل ۱۶ قابلیت سوپر اپلیکیشن چادرملو",
+          category = GlobalSearchCategory.SECTIONS,
+          keywords = "features ویژگی امکانات",
+          route = AppRoute.AppInfoDetail("features"),
+          accentColor = Color(0xFF0284C7),
+          icon = Icons.Rounded.AutoAwesome,
         ),
       )
       add(
@@ -405,6 +474,8 @@ fun GlobalMenuOverlay(
   isGuestMode: Boolean,
   onDismiss: () -> Unit,
   onNavigate: (AppRoute) -> Unit,
+  onOpenRules: () -> Unit = {},
+  onOpenFaq: () -> Unit = {},
   onOpenDlcManager: () -> Unit = {},
   onExitApp: () -> Unit = {},
   onToggleTheme: () -> Unit,
@@ -468,7 +539,7 @@ fun GlobalMenuOverlay(
             showLock = isGuestMode,
             onClick = { onNavigate(AppRoute.Library) },
           ),
-          // Row 3: Guide • Settings • About Us
+          // Row 3: Guide • Settings • About Developer
           OverlayMenuTileSpec(
             title = if (isEn) "Guide" else "راهنما",
             icon = Icons.AutoMirrored.Rounded.MenuBook,
@@ -484,11 +555,77 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.Settings) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "About Us" else "درباره ما",
+            title = if (isEn) "About Developer" else "درباره توسعه دهنده",
             icon = Icons.Rounded.Info,
             tileColor = Color(0xFF2563EB),
             testTag = "overlay_menu_about",
             onClick = { onNavigate(AppRoute.About) },
+          ),
+          // Row 4 (relocated from About with exact icons): Rules • FAQ • Special Thanks
+          OverlayMenuTileSpec(
+            title = if (isEn) "Rules" else "قوانین و مقررات",
+            icon = Icons.Rounded.Gavel,
+            tileColor = Color(0xFF3B82F6),
+            testTag = "overlay_menu_rules",
+            onClick = onOpenRules,
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "FAQ" else "سوالات متداول",
+            icon = Icons.AutoMirrored.Rounded.HelpCenter,
+            tileColor = Color(0xFF10B981),
+            testTag = "overlay_menu_faq",
+            onClick = onOpenFaq,
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Special Thanks" else "تشکر ویژه",
+            icon = Icons.Rounded.Favorite,
+            tileColor = Color(0xFF0D9488),
+            testTag = "overlay_menu_thanks",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("thanks")) },
+          ),
+          // Row 5 (relocated from About with exact icons): Company • Sources • Features
+          OverlayMenuTileSpec(
+            title = if (isEn) "About Company" else "درباره شرکت",
+            icon = Icons.Rounded.Business,
+            tileColor = Color(0xFFD97706),
+            testTag = "overlay_menu_company",
+            onClick = { onNavigate(AppRoute.AboutCompany) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Sources" else "منابع",
+            icon = Icons.AutoMirrored.Rounded.MenuBook,
+            tileColor = Color(0xFF4F46E5),
+            testTag = "overlay_menu_sources",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("sources")) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Features" else "ویژگی‌ها",
+            icon = Icons.Rounded.AutoAwesome,
+            tileColor = Color(0xFF0284C7),
+            testTag = "overlay_menu_features",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("features")) },
+          ),
+          // Row 6 (relocated from About + Updates hub): Privacy • Connected Devices • Updates
+          OverlayMenuTileSpec(
+            title = if (isEn) "Privacy" else "حریم خصوصی",
+            icon = Icons.Rounded.Security,
+            tileColor = Color(0xFF1D4ED8),
+            testTag = "overlay_menu_privacy",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("privacy")) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Devices" else "دستگاه های متصل",
+            icon = Icons.Rounded.Devices,
+            tileColor = Color(0xFF059669),
+            testTag = "overlay_menu_connected_devices",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("devices")) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Updates" else "آپدیت و بروزرسانی",
+            icon = Icons.Rounded.SystemUpdate,
+            tileColor = Color(0xFF0E7490),
+            testTag = "overlay_menu_updates",
+            onClick = { onNavigate(AppRoute.AppUpdates) },
           ),
         )
       }
@@ -555,17 +692,21 @@ fun GlobalMenuOverlay(
           }
         }
 
-        // Centered non-scrolling 3×3 Glassmorphic Square Icon Tile Grid
+        // Scrollable 3×6 Glassmorphic Square Icon Tile Grid (all menu items + relocated About & Updates)
         BoxWithConstraints(
           modifier = Modifier.fillMaxWidth().weight(1f),
-          contentAlignment = Alignment.Center,
+          contentAlignment = Alignment.TopCenter,
         ) {
-          val gap = if (maxHeight < 420.dp) 8.dp else 12.dp
+          val gap = if (maxHeight < 420.dp) 8.dp else 10.dp
           val cellW = (maxWidth - gap * 2) / 3f
-          val cellH = (maxHeight - gap * 2) / 3f
-          val tileSize = minOf(cellW, cellH).coerceAtLeast(48.dp)
+          val tileSize = cellW.coerceIn(84.dp, 128.dp)
 
           Column(
+            modifier =
+              Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(gap),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {

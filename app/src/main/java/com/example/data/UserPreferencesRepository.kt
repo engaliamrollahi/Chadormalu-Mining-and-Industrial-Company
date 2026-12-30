@@ -207,10 +207,10 @@ enum class AvatarCategory(val titleFa: String, val titleEn: String) {
 
 data class UserPreferencesState(
   // Profile & Identity
-  val userName: String = "کاربر مهمان",
+  val userName: String = "بازدید کننده سازمانی",
   val userSector: String = "",
   val userDepartment: String = "بخش فنی و مهندسی",
-  val userRole: String = "بازدیدکننده سازمانی",
+  val userRole: String = "بازدید کننده سازمانی",
   val userSecondarySector: String = "",
   val userSecondaryDepartment: String = "",
   val userSecondaryRole: String = "",
@@ -636,16 +636,20 @@ class UserPreferencesRepository(private val context: Context) {
     secondaryDepartment: String = "",
     secondaryRole: String = "",
   ) {
+    val trimmedName = name.trim().ifEmpty { "بازدید کننده سازمانی" }
+    val resolvedGender =
+      if (gender != UserGender.UNSPECIFIED) gender
+      else com.example.util.PersianNameGenderDetector.inferGender(trimmedName)
     context.dataStore.edit { prefs ->
-      prefs[Keys.USER_NAME] = name.trim().ifEmpty { "کاربر مهمان" }
+      prefs[Keys.USER_NAME] = trimmedName
       prefs[Keys.USER_SECTOR] = sector.trim()
       prefs[Keys.USER_DEPARTMENT] = department.trim().ifEmpty { "بخش فنی و مهندسی" }
-      prefs[Keys.USER_ROLE] = role.trim().ifEmpty { "بازدیدکننده سازمانی" }
+      prefs[Keys.USER_ROLE] = role.trim().ifEmpty { "بازدید کننده سازمانی" }
       prefs[Keys.USER_SECONDARY_SECTOR] = secondarySector.trim()
       prefs[Keys.USER_SECONDARY_DEPARTMENT] = secondaryDepartment.trim()
       prefs[Keys.USER_SECONDARY_ROLE] = secondaryRole.trim()
       prefs[Keys.AVATAR_INDEX] = avatarIndex.coerceIn(0, 5)
-      prefs[Keys.USER_GENDER] = gender.name
+      prefs[Keys.USER_GENDER] = resolvedGender.name
       prefs[Keys.JALALI_BIRTH] = jalaliBirthDate
       prefs[Keys.COMPUTED_AGE] = computedAge.coerceIn(0, 120)
     }
@@ -703,11 +707,22 @@ class UserPreferencesRepository(private val context: Context) {
         prefs[Keys.USER_SECONDARY_SECTOR] = verified.secondarySector
         prefs[Keys.USER_SECONDARY_ROLE] = verified.secondaryRole
         prefs[Keys.USER_SECONDARY_DEPARTMENT] = verified.secondaryDepartment
+        val autoGender =
+          if (verified.gender != UserGender.UNSPECIFIED) verified.gender
+          else com.example.util.PersianNameGenderDetector.inferGender(verified.fullName)
+        if (autoGender != UserGender.UNSPECIFIED) {
+          prefs[Keys.USER_GENDER] = autoGender.name
+        }
       } else {
         prefs[Keys.USER_ROLE] = "پرسنل چادرملو (دسترسی کامل)"
         val currentName = prefs[Keys.USER_NAME]
-        if (currentName.isNullOrBlank() || currentName == "کاربر مهمان") {
+        if (currentName.isNullOrBlank() || currentName == "کاربر مهمان" || currentName == "بازدید کننده سازمانی") {
           prefs[Keys.USER_NAME] = "همکار پرسنل چادرملو"
+        } else {
+          val autoGender = com.example.util.PersianNameGenderDetector.inferGender(currentName)
+          if (autoGender != UserGender.UNSPECIFIED) {
+            prefs[Keys.USER_GENDER] = autoGender.name
+          }
         }
       }
     }
@@ -717,15 +732,20 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { prefs ->
       prefs[Keys.LOGIN_COMPLETED] = true
       prefs[Keys.IS_GUEST_MODE] = true
-      prefs[Keys.USER_ROLE] = "کاربر مهمان (پروفایل قفل)"
+      prefs[Keys.USER_ROLE] = "بازدید کننده سازمانی"
       prefs[Keys.USER_SECTOR] = ""
       prefs[Keys.USER_SECONDARY_SECTOR] = ""
       prefs[Keys.USER_SECONDARY_DEPARTMENT] = ""
       prefs[Keys.USER_SECONDARY_ROLE] = ""
       val currentName = prefs[Keys.USER_NAME]
-      if (currentName.isNullOrBlank() || currentName == "همکار پرسنل چادرملو" || currentName == "مهندس علی امراللهی") {
-        prefs[Keys.USER_NAME] = "کاربر مهمان"
-        prefs[Keys.USER_DEPARTMENT] = "بخش فنی و مهندسی"
+      if (
+        currentName.isNullOrBlank() ||
+        currentName == "کاربر مهمان" ||
+        currentName == "همکار پرسنل چادرملو" ||
+        currentName == "مهندس علی امراللهی"
+      ) {
+        prefs[Keys.USER_NAME] = "بازدید کننده سازمانی"
+        prefs[Keys.USER_DEPARTMENT] = "بازدید کننده سازمانی"
       }
     }
   }
