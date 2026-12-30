@@ -8,6 +8,7 @@ import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import com.example.data.AiPersona
+import com.example.data.TtsEngineMode
 import com.example.data.TtsLanguageMode
 import com.example.data.TtsVoiceGender
 import com.example.data.UserPreferencesState
@@ -60,6 +61,7 @@ object CloudTtsEngine {
   private var activeJob: Job? = null
   private var activeAudioTrack: AudioTrack? = null
   private var activeMediaPlayer: MediaPlayer? = null
+  @Volatile private var activeLocalTts: TextToSpeech? = null
   private val stopRequested = AtomicBoolean(false)
 
   private val _isSpeaking = MutableStateFlow(false)
@@ -163,6 +165,11 @@ object CloudTtsEngine {
       activeMediaPlayer?.release()
     }
     activeMediaPlayer = null
+    runCatching {
+      activeLocalTts?.stop()
+      activeLocalTts?.shutdown()
+    }
+    activeLocalTts = null
     _isSpeaking.value = false
     _statusMessage.value = ""
   }
@@ -187,9 +194,39 @@ object CloudTtsEngine {
         _isSpeaking.value = true
         val bcp47 = detectLanguageCode(clean, prefs.ttsLanguageMode)
         val voiceName = resolveVoiceName(prefs.aiPersona, prefs.ttsVoiceGender)
-        _statusMessage.value = "در حال آماده‌سازی صدای $voiceName ($bcp47)..."
 
         try {
+          if (prefs.ttsEngineMode == TtsEngineMode.OFFLINE) {
+            _statusMessage.value = "آفلاین • آماده‌سازی موتور گوینده گوشی ($bcp47)..."
+            for (i in chunks.indices) {
+              if (!isActive || stopRequested.get()) break
+              val ok =
+                speakOfflineChunk(
+                  context = appCtx,
+                  text = chunks[i],
+                  bcp47 = bcp47,
+                  speed = prefs.ttsSpeed,
+                  gender = prefs.ttsVoiceGender,
+                  statusPrefix = "آفلاین • بخش ${i + 1} از ${chunks.size}",
+                )
+              if (!ok && i == 0 && !stopRequested.get()) {
+                _statusMessage.value =
+                  if (bcp47.startsWith("fa", ignoreCase = true)) {
+                    "بسته صدای فارسی آفلاین روی این گوشی نصب نیست — می‌توانید حالت آنلاین یا نصب صدا از تنظیمات گوشی را انتخاب کنید."
+                  } else {
+                    "موتور TTS آفلاین در این دستگاه در دسترس نیست."
+                  }
+                delay(2800L)
+                break
+              }
+              if (prefs.ttsPausePerLine && i + 1 < chunks.size && !stopRequested.get()) {
+                delay(200L)
+              }
+            }
+            return@launch
+          }
+
+          _statusMessage.value = "آنلاین • آماده‌سازی صدای $voiceName ($bcp47)..."
           // Prefetch pipeline: synthesize chunk i+1 concurrently while playing chunk i
           var nextDeferred: Deferred<AudioChunkPayload?>? =
             async { synthesizeChunk(chunks[0], bcp47, voiceName, prefs.aiPersona) }
@@ -208,25 +245,35 @@ object CloudTtsEngine {
             if (!isActive || stopRequested.get()) break
 
             if (currentPayload != null && currentPayload.bytes.isNotEmpty()) {
-              _statusMessage.value = "پخش بخش ${i + 1} از ${chunks.size} • $voiceName"
+              _statusMessage.value = "آنلاین • پخش بخش ${i + 1} از ${chunks.size} ($voiceName)"
               playAudioBytes(appCtx, currentPayload, prefs.ttsSpeed)
               if (prefs.ttsPausePerLine && i + 1 < chunks.size) {
                 delay(180L)
               }
             } else {
-              // Fallback only if cloud TTS fails for this chunk
-              _statusMessage.value = "پخش جایگزین بخش ${i + 1} از ${chunks.size}"
-              speakFallbackLocalTts(appCtx, chunks[i], bcp47, prefs.ttsSpeed)
+              // Seamless automatic offline fallback when internet/VPN is unavailable
+              _statusMessage.value = "آفلاین خودکار • بخش ${i + 1} از ${chunks.size}"
+              speakOfflineChunk(
+                context = appCtx,
+                text = chunks[i],
+                bcp47 = bcp47,
+                speed = prefs.ttsSpeed,
+                gender = prefs.ttsVoiceGender,
+                statusPrefix = "آفلاین خودکار • بخش ${i + 1} از ${chunks.size}",
+              )
             }
           }
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
-          Log.w(TAG, "Cloud TTS playback error", e)
+          Log.w(TAG, "TTS playback error", e)
         } finally {
           if (!stopRequested.get()) {
             _isSpeaking.value = false
-            _statusMessage.value = ""
+            // Keep warning visible briefly only if offline pack missing
+            if (!_statusMessage.value.contains("نصب نیست") && !_statusMessage.value.contains("در دسترس نیست")) {
+              _statusMessage.value = ""
+            }
           }
         }
       }
@@ -399,44 +446,115 @@ object CloudTtsEngine {
     }
   }
 
-  private suspend fun speakFallbackLocalTts(
+  private suspend fun speakOfflineChunk(
     context: Context,
     text: String,
     bcp47: String,
     speed: Float,
-  ) {
-    withTimeoutOrNull(10_000L) {
-      suspendCancellableCoroutine { cont ->
-        var ttsRef: TextToSpeech? = null
-        ttsRef =
-          TextToSpeech(context) { status ->
-            val engine = ttsRef
-            if (status == TextToSpeech.SUCCESS && engine != null && !stopRequested.get()) {
-              val locale = Locale.forLanguageTag(bcp47)
-              engine.language = locale
+    gender: TtsVoiceGender,
+    statusPrefix: String,
+  ): Boolean {
+    val result =
+      withTimeoutOrNull(22_000L) {
+        suspendCancellableCoroutine<Boolean> { cont ->
+          var ttsRef: TextToSpeech? = null
+          ttsRef =
+            TextToSpeech(context) { status ->
+              val engine = ttsRef
+              if (status != TextToSpeech.SUCCESS || engine == null || stopRequested.get()) {
+                runCatching { engine?.shutdown() }
+                if (activeLocalTts === engine) activeLocalTts = null
+                if (cont.isActive) cont.resume(false)
+                return@TextToSpeech
+              }
+
+              activeLocalTts = engine
+              val requestedLocale = Locale.forLanguageTag(bcp47)
+              val availability = engine.isLanguageAvailable(requestedLocale)
+              val resolvedLocale =
+                when {
+                  availability >= TextToSpeech.LANG_AVAILABLE -> requestedLocale
+                  bcp47.startsWith("fa", ignoreCase = true) &&
+                    engine.isLanguageAvailable(Locale("fa")) >= TextToSpeech.LANG_AVAILABLE -> Locale("fa")
+                  else -> null
+                }
+
+              // Prefer strictly offline voice matching language and gender hint
+              val candidateVoices =
+                runCatching { engine.voices.orEmpty() }.getOrDefault(emptySet()).filter { voice ->
+                  !voice.isNetworkConnectionRequired &&
+                    (
+                      resolvedLocale != null &&
+                        voice.locale.language.equals(resolvedLocale.language, ignoreCase = true)
+                    )
+                }
+
+              val chosenVoice =
+                if (candidateVoices.isNotEmpty()) {
+                  val genderHint =
+                    if (gender == TtsVoiceGender.FEMALE) listOf("female", "fem", "woman", "f")
+                    else listOf("male", "man", "m")
+                  candidateVoices.firstOrNull { v ->
+                    val nameLower = v.name.lowercase(Locale.US)
+                    genderHint.any { hint -> nameLower.contains(hint) }
+                  } ?: candidateVoices.first()
+                } else {
+                  null
+                }
+
+              if (resolvedLocale == null && chosenVoice == null) {
+                // Attempt Persian anyway only if no network voice is forced; report clearly if unsupported
+                val faFallback = engine.setLanguage(requestedLocale)
+                if (faFallback == TextToSpeech.LANG_MISSING_DATA || faFallback == TextToSpeech.LANG_NOT_SUPPORTED) {
+                  runCatching { engine.shutdown() }
+                  if (activeLocalTts === engine) activeLocalTts = null
+                  if (cont.isActive) cont.resume(false)
+                  return@TextToSpeech
+                }
+              } else {
+                runCatching {
+                  if (chosenVoice != null) engine.voice = chosenVoice
+                  else if (resolvedLocale != null) engine.language = resolvedLocale
+                }
+              }
+
               engine.setSpeechRate(speed.coerceIn(0.6f, 1.75f))
+              engine.setPitch(if (gender == TtsVoiceGender.FEMALE) 1.08f else 0.90f)
+              _statusMessage.value = statusPrefix
+
               engine.setOnUtteranceProgressListener(
                 object : android.speech.tts.UtteranceProgressListener() {
                   override fun onStart(utteranceId: String?) {}
                   override fun onDone(utteranceId: String?) {
-                    engine.shutdown()
-                    if (cont.isActive) cont.resume(Unit)
+                    runCatching { engine.shutdown() }
+                    if (activeLocalTts === engine) activeLocalTts = null
+                    if (cont.isActive) cont.resume(true)
                   }
                   @Deprecated("Deprecated in Java")
                   override fun onError(utteranceId: String?) {
-                    engine.shutdown()
-                    if (cont.isActive) cont.resume(Unit)
+                    runCatching { engine.shutdown() }
+                    if (activeLocalTts === engine) activeLocalTts = null
+                    if (cont.isActive) cont.resume(false)
                   }
                 },
               )
-              engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "chad_fallback_${System.nanoTime()}")
-            } else {
-              engine?.shutdown()
-              if (cont.isActive) cont.resume(Unit)
+
+              val speakStatus =
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "chad_offline_${System.nanoTime()}")
+              if (speakStatus == TextToSpeech.ERROR) {
+                runCatching { engine.shutdown() }
+                if (activeLocalTts === engine) activeLocalTts = null
+                if (cont.isActive) cont.resume(false)
+              }
             }
+
+          cont.invokeOnCancellation {
+            runCatching { ttsRef?.stop() }
+            runCatching { ttsRef?.shutdown() }
+            if (activeLocalTts === ttsRef) activeLocalTts = null
           }
-        cont.invokeOnCancellation { ttsRef?.shutdown() }
+        }
       }
-    }
+    return result == true
   }
 }

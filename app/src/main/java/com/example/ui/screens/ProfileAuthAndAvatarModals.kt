@@ -79,25 +79,65 @@ import com.example.ui.theme.MapnaCyan
 import com.example.util.JalaliCalendarHelper
 import kotlin.random.Random
 
-private val departmentPresets =
-  listOf(
-    "بخش فنی و مهندسی",
-    "مجتمع صنعتی اردکان",
-    "مجتمع معدنی چادرملو",
-    "واحد نیروگاهی",
-    "کارخانه فولادسازی",
-  )
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.minimumInteractiveComponentSize
+import com.example.model.ProfileRoleCatalog
+import com.example.model.ProfileRoleGroup
+import com.example.model.ProfileSectorCategory
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditProfileJalaliDialog(
   prefs: UserPreferencesState,
+  initialFocusSecondRole: Boolean = false,
   onDismiss: () -> Unit,
-  onSave: (name: String, department: String, role: String, gender: UserGender, jalaliBirth: String, age: Int) -> Unit,
+  onSave: (
+    name: String,
+    department: String,
+    role: String,
+    gender: UserGender,
+    jalaliBirth: String,
+    age: Int,
+    sector: String,
+    secondarySector: String,
+    secondaryDepartment: String,
+    secondaryRole: String,
+  ) -> Unit,
 ) {
   var name by rememberSaveable { mutableStateOf(prefs.userName) }
-  var department by rememberSaveable { mutableStateOf(prefs.userDepartment) }
-  var role by rememberSaveable { mutableStateOf(prefs.userRole) }
+  var activeRoleTab by rememberSaveable { mutableIntStateOf(if (initialFocusSecondRole) 1 else 0) }
+
+  // Primary role state
+  var primarySectorName by rememberSaveable {
+    mutableStateOf(
+      ProfileSectorCategory.fromLabel(prefs.userSector)?.titleFa
+        ?: ProfileRoleCatalog.allUnits.firstOrNull { it.titleFa == prefs.userDepartment }?.sector?.titleFa
+        ?: ProfileSectorCategory.INDUSTRIAL.titleFa,
+    )
+  }
+  var primaryDepartment by rememberSaveable { mutableStateOf(prefs.userDepartment) }
+  var primaryRole by rememberSaveable { mutableStateOf(prefs.userRole) }
+
+  // Secondary role state
+  var hasSecondRole by rememberSaveable {
+    mutableStateOf(
+      initialFocusSecondRole ||
+        prefs.userSecondaryRole.isNotBlank() ||
+        prefs.userSecondaryDepartment.isNotBlank(),
+    )
+  }
+  var secondarySectorName by rememberSaveable {
+    mutableStateOf(
+      ProfileSectorCategory.fromLabel(prefs.userSecondarySector)?.titleFa
+        ?: ProfileRoleCatalog.allUnits.firstOrNull { it.titleFa == prefs.userSecondaryDepartment }?.sector?.titleFa
+        ?: ProfileSectorCategory.INDUSTRIAL.titleFa,
+    )
+  }
+  var secondaryDepartment by rememberSaveable { mutableStateOf(prefs.userSecondaryDepartment) }
+  var secondaryRole by rememberSaveable { mutableStateOf(prefs.userSecondaryRole) }
+
   var gender by rememberSaveable { mutableStateOf(prefs.userGender) }
 
   val parsedExisting = remember(prefs.jalaliBirthDate) { JalaliCalendarHelper.parseJalali(prefs.jalaliBirthDate) }
@@ -113,10 +153,10 @@ fun EditProfileJalaliDialog(
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text("ویرایش پروفایل و تقویم جلالی") },
+    title = { Text("ویرایش پروفایل، بخش‌ها و دو سمت سازمانی") },
     text = {
       Column(
-        modifier = Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth().heightIn(max = 500.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         OutlinedTextField(
@@ -126,29 +166,80 @@ fun EditProfileJalaliDialog(
           singleLine = true,
           modifier = Modifier.fillMaxWidth().testTag("profile_name_input"),
         )
-        OutlinedTextField(
-          value = department,
-          onValueChange = { department = it },
-          label = { Text("بخش / واحد سازمانی") },
-          singleLine = true,
+
+        // Role Slot Switcher (سمت اول / سمت دوم)
+        Row(
           modifier = Modifier.fillMaxWidth(),
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          departmentPresets.forEach { preset ->
-            FilterChip(
-              selected = department == preset,
-              onClick = { department = preset },
-              label = { Text(preset, style = MaterialTheme.typography.labelSmall) },
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          FilterChip(
+            selected = activeRoleTab == 0,
+            onClick = { activeRoleTab = 0 },
+            label = { Text("سمت اول (اصلی)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1) },
+            leadingIcon =
+              if (primaryRole.isNotBlank()) {
+                { Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(15.dp)) }
+              } else null,
+            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("role_slot_primary_tab"),
+          )
+          FilterChip(
+            selected = activeRoleTab == 1,
+            onClick = {
+              activeRoleTab = 1
+              hasSecondRole = true
+            },
+            label = { Text("سمت دوم (اختیاری)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1) },
+            leadingIcon =
+              if (hasSecondRole && secondaryRole.isNotBlank()) {
+                { Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(15.dp)) }
+              } else {
+                { Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(15.dp)) }
+              },
+            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("role_slot_secondary_tab"),
+          )
+        }
+
+        if (activeRoleTab == 0) {
+          RoleAssignmentEditorCard(
+            slotTitle = "تنظیمات سمت اول",
+            sectorName = primarySectorName,
+            onSectorChange = { primarySectorName = it },
+            department = primaryDepartment,
+            onDepartmentChange = { primaryDepartment = it },
+            role = primaryRole,
+            onRoleChange = { primaryRole = it },
+            canClear = false,
+            onClear = {},
+          )
+        } else {
+          if (hasSecondRole) {
+            RoleAssignmentEditorCard(
+              slotTitle = "تنظیمات سمت دوم",
+              sectorName = secondarySectorName,
+              onSectorChange = { secondarySectorName = it },
+              department = secondaryDepartment,
+              onDepartmentChange = { secondaryDepartment = it },
+              role = secondaryRole,
+              onRoleChange = { secondaryRole = it },
+              canClear = true,
+              onClear = {
+                secondaryRole = ""
+                secondaryDepartment = ""
+                hasSecondRole = false
+                activeRoleTab = 0
+              },
             )
+          } else {
+            OutlinedButton(
+              onClick = { hasSecondRole = true },
+              modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+            ) {
+              Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(6.dp))
+              Text("افزودن سمت دوم")
+            }
           }
         }
-        OutlinedTextField(
-          value = role,
-          onValueChange = { role = it },
-          label = { Text("سمت یا عنوان") },
-          singleLine = true,
-          modifier = Modifier.fillMaxWidth(),
-        )
 
         Text("جنسیت", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -157,7 +248,7 @@ fun EditProfileJalaliDialog(
               selected = gender == g,
               onClick = { gender = g },
               label = { Text(g.titleFa, style = MaterialTheme.typography.labelSmall) },
-              modifier = Modifier.weight(1f),
+              modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
             )
           }
         }
@@ -182,7 +273,7 @@ fun EditProfileJalaliDialog(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
               )
-              Text("سال (${jYear})", style = MaterialTheme.typography.labelSmall)
+              Text("سال ($jYear)", style = MaterialTheme.typography.labelSmall)
               Slider(value = jYear.toFloat(), onValueChange = { jYear = it.toInt() }, valueRange = 1325f..1396f)
               Text("ماه (${JalaliCalendarHelper.monthNamesFa[jMonth - 1]})", style = MaterialTheme.typography.labelSmall)
               Slider(value = jMonth.toFloat(), onValueChange = { jMonth = it.toInt() }, valueRange = 1f..12f)
@@ -211,7 +302,23 @@ fun EditProfileJalaliDialog(
       Button(
         onClick = {
           val dateStr = if (birthEnabled) "%04d/%02d/%02d".format(jYear, jMonth, jDay) else ""
-          onSave(name, department, role, gender, dateStr, calculatedAge)
+          val secSectorOut =
+            if (hasSecondRole && (secondaryRole.isNotBlank() || secondaryDepartment.isNotBlank())) secondarySectorName
+            else ""
+          val secDeptOut = if (hasSecondRole) secondaryDepartment.trim() else ""
+          val secRoleOut = if (hasSecondRole) secondaryRole.trim() else ""
+          onSave(
+            name,
+            primaryDepartment,
+            primaryRole,
+            gender,
+            dateStr,
+            calculatedAge,
+            primarySectorName,
+            secSectorOut,
+            secDeptOut,
+            secRoleOut,
+          )
         },
         modifier = Modifier.testTag("save_profile_button"),
       ) {
@@ -220,6 +327,148 @@ fun EditProfileJalaliDialog(
     },
     dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
   )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RoleAssignmentEditorCard(
+  slotTitle: String,
+  sectorName: String,
+  onSectorChange: (String) -> Unit,
+  department: String,
+  onDepartmentChange: (String) -> Unit,
+  role: String,
+  onRoleChange: (String) -> Unit,
+  canClear: Boolean,
+  onClear: () -> Unit,
+) {
+  val selectedSector = ProfileSectorCategory.fromLabel(sectorName) ?: ProfileSectorCategory.INDUSTRIAL
+  val sectorUnits = remember(selectedSector) { ProfileRoleCatalog.unitsFor(selectedSector) }
+  var roleGroup by rememberSaveable(slotTitle) { mutableStateOf(ProfileRoleGroup.ALL) }
+  var roleQuery by rememberSaveable(slotTitle) { mutableStateOf("") }
+  val filteredRoles = remember(roleGroup, roleQuery) { ProfileRoleCatalog.filterRoles(roleGroup, roleQuery) }
+
+  Surface(
+    shape = RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(10.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(slotTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        if (canClear) {
+          TextButton(onClick = onClear) {
+            Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("حذف سمت دوم", style = MaterialTheme.typography.labelSmall)
+          }
+        }
+      }
+
+      // 1. Mining vs Industrial Sector Separation
+      Text("حوزه فعالیت (معدنی / صنعتی)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ProfileSectorCategory.entries.forEach { sec ->
+          FilterChip(
+            selected = selectedSector == sec,
+            onClick = { onSectorChange(sec.titleFa) },
+            label = { Text(sec.titleFa, fontWeight = FontWeight.Bold) },
+            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("sector_chip_${sec.name.lowercase()}"),
+          )
+        }
+      }
+
+      // 2. Sub-Unit / Plant Selection
+      Text(
+        text = "واحد / زیربخش (${selectedSector.titleFa})",
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
+      OutlinedTextField(
+        value = department,
+        onValueChange = onDepartmentChange,
+        label = { Text("واحد انتخابی یا دلخواه") },
+        placeholder = { Text("مثلاً: فولادسازی - ارفع یا نیروگاه - سیکل ترکیبی سرو") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().testTag("profile_department_input"),
+      )
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        sectorUnits.forEach { unitOpt ->
+          FilterChip(
+            selected = department == unitOpt.titleFa,
+            onClick = { onDepartmentChange(unitOpt.titleFa) },
+            label = { Text(unitOpt.titleFa, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+          )
+        }
+      }
+
+      // 3. Role Title Search & Categorized Picker
+      Text("سمت سازمانی (${filteredRoles.size} عنوان)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+      OutlinedTextField(
+        value = role,
+        onValueChange = onRoleChange,
+        label = { Text("عنوان سمت انتخابی یا دلخواه") },
+        placeholder = { Text("مثلاً: مهندس برق و قدرت یا مدیر بهره‌برداری") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().testTag("profile_role_input"),
+      )
+      OutlinedTextField(
+        value = roleQuery,
+        onValueChange = { roleQuery = it },
+        placeholder = { Text("جستجو در فهرست سمت‌ها...") },
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().testTag("profile_role_search_input"),
+      )
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        ProfileRoleGroup.entries.forEach { grp ->
+          FilterChip(
+            selected = roleGroup == grp,
+            onClick = { roleGroup = grp },
+            label = { Text(grp.titleFa, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+          )
+        }
+      }
+
+      Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+        modifier = Modifier.fillMaxWidth().heightIn(max = 175.dp),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(8.dp),
+        ) {
+          FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            filteredRoles.forEach { roleOpt ->
+              FilterChip(
+                selected = role == roleOpt.titleFa,
+                onClick = { onRoleChange(roleOpt.titleFa) },
+                label = { Text(roleOpt.titleFa, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+              )
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 @Composable

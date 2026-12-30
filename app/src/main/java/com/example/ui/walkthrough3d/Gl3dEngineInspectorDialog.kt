@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import com.example.graphics.GraphicsQualityLevel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.SatelliteAlt
 import androidx.compose.material.icons.rounded.Tune
@@ -76,6 +77,7 @@ fun Gl3dEngineInspectorDialog(
   onLookSensitivityChanged: (Float) -> Unit,
   onImportGlb: () -> Unit,
   onClearGlb: () -> Unit,
+  onOpen3dContentUpdater: (() -> Unit)? = null,
   onLaunchUnityPoc: (() -> Unit)? = null,
   onDismiss: () -> Unit,
 ) {
@@ -330,6 +332,40 @@ fun Gl3dEngineInspectorDialog(
             }
           }
 
+          // 7b. In-App 3D Content Updater (GitHub 3D View Source, data-only)
+          if (onOpen3dContentUpdater != null) {
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = Color(0xFF0E2640),
+              border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.48f)),
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                  text = "بروزرسانی درون‌برنامه‌ای محتوای ۳D (گیت‌هاب)",
+                  style = MaterialTheme.typography.labelLarge,
+                  fontWeight = FontWeight.Bold,
+                  color = Color.White,
+                )
+                Text(
+                  text = "دریافت مدل‌های GLB، بافت‌های PBR و نقشه‌های جدید از پوشه 3D View Source بدون نیاز به آپدیت گوگل‌پلی",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = Color(0xFFCBD5E1),
+                )
+                Button(
+                  onClick = onOpen3dContentUpdater,
+                  colors = ButtonDefaults.buttonColors(containerColor = MapnaCyan, contentColor = Color(0xFF041423)),
+                  shape = RoundedCornerShape(12.dp),
+                  modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("gl3d_open_content_updater_btn"),
+                ) {
+                  Icon(Icons.Rounded.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
+                  Spacer(Modifier.width(6.dp))
+                  Text("بررسی و دانلود آپدیت ۳D", fontWeight = FontWeight.Bold)
+                }
+              }
+            }
+          }
+
           // 8. Isolated Unity 6 LTS URP Proof-of-Concept Launcher (honest linkage check)
           if (onLaunchUnityPoc != null) {
             val unityReport = androidx.compose.runtime.remember { com.example.walkthrough.DefaultWalkthroughLauncher.checkUnityAvailability() }
@@ -337,6 +373,7 @@ fun Gl3dEngineInspectorDialog(
               shape = RoundedCornerShape(14.dp),
               color = Color(0xFF0D2134),
               border = BorderStroke(1.dp, if (unityReport.status.isLaunchable) EmeraldEco.copy(alpha = 0.6f) else ChadormaluAmber.copy(alpha = 0.55f)),
+              modifier = Modifier.fillMaxWidth(),
             ) {
               Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(

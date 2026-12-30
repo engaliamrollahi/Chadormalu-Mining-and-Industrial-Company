@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "versionLabel": "1.0.0",
+  "updatedAt": "2026-12-30",
+  "repository": "engaliamrollahi/Chadormalu-Mining-and-Industrial-Company",
+  "branch": "main",
+  "folder": "3D View Source",
+  "descriptionFa": "منبع مرکزی مدل‌های سه‌بعدی (GLB)، بافت‌های PBR و اطلاعات نقشه‌های پیمایش ۳D چادرملو جهت بروزرسانی درون‌برنامه‌ای امن.",
+  "totalFiles": 31,
+  "totalBytes": 2919068,
+  "files": [
+    {
+      "path": "docs/ASSETS_INVENTORY.md",
+      "category": "docs",
+      "sizeBytes": 6275,
+      "sha256": "4041477ca163fb1492a7497190e599b4738ff3e1578bc938869fc8d9b7839bb4"
+    },
+    {
+      "path": "docs/asset_stats.json",
+      "category": "docs",
+      "sizeBytes": 2651,
+      "sha256": "aee7f9436658404ae3933de3c9770496edcd13eab7c474fb071d0f157a1ab7a8"
+    },
+    {
+      "path": "maps/worlds_index.json",
+      "category": "maps",
+      "sizeBytes": 1278,
+      "sha256": "528c69a604a678feb40a5d67e5f7dc6b3c58218b3cff653c4ed7caba05dcb708"
+    },
+    {
+      "path": "models/control_building_lod0.glb",
+      "category": "models",
+      "sizeBytes": 250184,
+      "sha256": "72f19c3f9b8be89942745ff490ea842b2f07d161affdfcd46241c9a21815e1cc"
+    },
+    {
+      "path": "models/electrical_cabinet_lod0.glb",
+      "category": "models",
+      "sizeBytes": 186664,
+      "sha256": "668cde57a884c5722f28cbb98124263519b3477dc58a32692980997f1446df5a"
+    },
+    {
+      "path": "models/hse_engineer_proxy_lod0.glb",
+      "category": "models",
+      "sizeBytes": 39400,
+      "sha256": "39546a74eb15dd9af9a94e2954332cda547a4f07a984e432eeec570b4a73001d"
+    },
+    {
+      "path": "models/inverter_station_lod0.glb",
+      "category": "models",
+      "sizeBytes": 207896,
+      "sha256": "c3a823a2c825f910e544af96e639fb464d0018b920e2f1dad93cbc2ec839085b"
+    },
+    {
+      "path": "models/pad_transformer_lod0.glb",
+      "category": "models",
+      "sizeBytes": 163812,
+      "sha256": "e7ed67805f139974d400132713738fe392ab2892bb45280b374b4a059a0527a3"
+    },
+    {
+      "path": "models/perimeter_fence_segment_lod0.glb",
+      "category": "models",
+      "sizeBytes": 199144,
+      "sha256": "67b5ce84ec6ceda2040d554a1aa6e5a6b28747357ff4527977c4928388943456"
+    },
+    {
+      "path": "models/pv_tracker_table_lod0.glb",
+      "category": "models",
+      "sizeBytes": 257468,
+      "sha256": "8ef1134b27f02267228a8d05d933c94d9bd655fc3576dbe18efd4abdb431e44e"
+    },
+    {
+      "path": "models/pv_tracker_table_lod1.glb",
+      "category": "models",
+      "sizeBytes": 111852,
+      "sha256": "a6489db5a495c29d1945cb18266692066b8899368bdc1e3f0d2c339f16f51d20"
+    },
+    {
+      "path": "models/service_road_cable_trench_lod0.glb",
+      "category": "models",
+      "sizeBytes": 612824,
+      "sha256": "cca1eac6d42cdc5eb8c99fd547f15e88e6ad157dd2ed5748dd54972da418edb3"
+    },
+    {
+      "path": "models/service_vehicle_proxy_lod0.glb",
+      "category": "models",
+      "sizeBytes": 124744,
+      "sha256": "998c77f3d1fa0abaeabb39f6f87a151130fa920076e4729a23e8d379dbf2b8b5"
+    },
+    {
+      "path": "textures/tex_asphalt_road_albedo.png",
+      "category": "textures",
+      "sizeBytes": 51144,
+      "sha256": "ab435bcb2f01bac0ee5dcf64a23399fd670a20dde0f5927a13aa8dfacf9ce610"
+    },
+    {
+      "path": "textures/tex_asphalt_road_mr.png",
+      "category": "textures",
+      "sizeBytes": 31621,
+      "sha256": "16073984d6a2bfe459865fc9b34b30e1a580a33728309e014088d3eee6fc00d6"
+    },
+    {
+      "path": "textures/tex_asphalt_road_normal.png",
+      "category": "textures",
+      "sizeBytes": 165365,
+      "sha256": "710a6df62562eab607d3d649fe376f937772c4bae97abf202d562b624a54a52b"
+    },
+    {
+      "path": "textures/tex_concrete_pad_albedo.png",
+      "category": "textures",
+      "sizeBytes": 33531,
+      "sha256": "d53e5b610c9b6664a704032d7a9eb6835738a86c16209bf2942b2576909bc688"
+    },
+    {
+      "path": "textures/tex_concrete_pad_mr.png",
+      "category": "textures",
+      "sizeBytes": 18702,
+      "sha256": "952f508b672810f1a2228d492ad40624478bcbe64b07939ebf9401c250aa7421"
+    },
+    {
+      "path": "textures/tex_concrete_pad_normal.png",
+      "category": "textures",
+      "sizeBytes": 59954,
+      "sha256": "1737b2760280dd91a2089c81a8bee2db9baf5934ceeea3c0a624a5d3f6bacf18"
+    },
+    {
+      "path": "textures/tex_desert_gravel_albedo.png",
+      "category": "textures",
+      "sizeBytes": 81862,
+      "sha256": "7a79fbd7e336db18374ead6ee805b756ec1179dd2bbe0922870b87ee7123faf7"
+    },
+    {
+      "path": "textures/tex_desert_gravel_mr.png",
+      "category": "textures",
+      "sizeBytes": 25201,
+      "sha256": "058a4239af80dbc00f4e358d678b12646e5777e317a7508ec2d0c203785d0f13"
+    },
+    {
+      "path": "textures/tex_desert_gravel_normal.png",
+      "category": "textures",
+      "sizeBytes": 137525,
+      "sha256": "52818ce482696ee00f54f6528a54c9ef8bc9135e1f158e675d26229cbcbb68d4"
+    },
+    {
+      "path": "textures/tex_galvanized_steel_albedo.png",
+      "category": "textures",
+      "sizeBytes": 11467,
+      "sha256": "801f830f0e4dee929637b62a4447ef395f34eaa693c0bd0c5b9db4a033ec8580"
+    },
+    {
+      "path": "textures/tex_galvanized_steel_mr.png",
+      "category": "textures",
+      "sizeBytes": 9910,
+      "sha256": "81fb5edbb26bb4dc9210a37a8688b7f456b48f2e29da9a0db56c780572d09cab"
+    },
+    {
+      "path": "textures/tex_galvanized_steel_normal.png",
+      "category": "textures",
+      "sizeBytes": 35349,
+      "sha256": "305c21e3d9d9ee473243e37da10e7244b049225074d501e675450daba24a1e40"
+    },
+    {
+      "path": "textures/tex_solar_pv_albedo.png",
+      "category": "textures",
+      "sizeBytes": 27325,
+      "sha256": "bb6768dc20ff9959bdc3eef04b0bfc8fac516182639d5e9a574102255310571d"
+    },
+    {
+      "path": "textures/tex_solar_pv_mr.png",
+      "category": "textures",
+      "sizeBytes": 16531,
+      "sha256": "6d5ef0f61ffdaa6d62b46c5040ab38182fac2dcefef0a49dd2ba323b6d16002f"
+    },
+    {
+      "path": "textures/tex_solar_pv_normal.png",
+      "category": "textures",
+      "sizeBytes": 4640,
+      "sha256": "2a447cc5ca04984217926f90bc3b70b06aed6db4c939208e1b0a82a1b3302bf4"
+    },
+    {
+      "path": "textures/tex_steel_cladding_albedo.png",
+      "category": "textures",
+      "sizeBytes": 29031,
+      "sha256": "0a2f37391393b114c0a0506cfbb3b32f1d4a7e10ba2954c6e76c2159dce7a91a"
+    },
+    {
+      "path": "textures/tex_steel_cladding_mr.png",
+      "category": "textures",
+      "sizeBytes": 14673,
+      "sha256": "b7e10256156d089efe6604350f8b5d448eb15888085f7794690943664c29878b"
+    },
+    {
+      "path": "textures/tex_steel_cladding_normal.png",
+      "category": "textures",
+      "sizeBytes": 1045,
+      "sha256": "63e73ae7f5e70ddc48c93ad2d7896b7162bb5a40a0cbe88bd0179d514e98da3e"
+    }
+  ]
+}

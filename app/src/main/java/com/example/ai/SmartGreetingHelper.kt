@@ -147,30 +147,30 @@ object SmartGreetingHelper {
 
   fun buildGreetingScript(prefs: UserPreferencesState): String {
     val displayName =
-      if (prefs.language == AppLanguage.ENGLISH) {
+      if (prefs.isGuestMode) {
+        if (prefs.language == AppLanguage.ENGLISH) "Guest" else "کاربر مهمان"
+      } else if (prefs.language == AppLanguage.ENGLISH) {
         prefs.userName.ifBlank { "Friend" }
       } else {
         toNaturalPersianName(prefs.userName)
       }
 
-    return when (prefs.language) {
-      AppLanguage.ENGLISH ->
-        "Welcome back, $displayName, to the Chadormalu Mining and Industrial Complex companion app. All systems and engineering references are ready."
-      AppLanguage.PERSIAN_FORMAL ->
-        "خوش آمدید $displayName؛ سامانه هوشمند مجتمع معدنی و صنعتی چادرملو آماده ارائه خدمات فنی و مهندسی به شماست."
-      AppLanguage.PERSIAN_CASUAL -> {
-        val young = prefs.computedAge in 1..29
-        when (prefs.userGender) {
-          UserGender.MALE ->
-            if (young) "چطوری $displayName جان! خوش اومدی به چادرملو، بریم که بترکونیم!"
-            else "ارادت مهندس $displayName! خوش اومدی، هر بخش از نیروگاه و معدن رو بخوای ردیفه."
-          UserGender.FEMALE ->
-            if (young) "سلام $displayName عزیز! خیلی خوش اومدی به سامانه چادرملو، امروز روز فوق‌العاده‌ایه!"
-            else "سلام خانم مهندس $displayName! خوش اومدید، همه‌چیز آماده گشت‌وگذار و مشاوره هوشمنده."
-          UserGender.UNSPECIFIED ->
-            "سلام $displayName عزیز! خوش اومدی به سامانه چادرملو، بریم سراغ نیروگاه‌ها و تجهیزات!"
-        }
+    val primaryRole = if (prefs.isGuestMode) "" else prefs.userRole.trim()
+    val secondaryRole = if (prefs.isGuestMode) "" else prefs.userSecondaryRole.trim()
+    val rolePhraseFa =
+      when {
+        primaryRole.isNotEmpty() && secondaryRole.isNotEmpty() -> "$primaryRole و $secondaryRole"
+        primaryRole.isNotEmpty() -> primaryRole
+        secondaryRole.isNotEmpty() -> secondaryRole
+        else -> ""
       }
+    val roleClauseFa = if (rolePhraseFa.isNotEmpty()) "، $rolePhraseFa" else ""
+    val roleClauseEn = if (rolePhraseFa.isNotEmpty()) ", $rolePhraseFa" else ""
+
+    return when (prefs.language) {
+      AppLanguage.ENGLISH -> "Welcome $displayName$roleClauseEn."
+      AppLanguage.PERSIAN_FORMAL -> "خوش آمدید $displayName$roleClauseFa."
+      AppLanguage.PERSIAN_CASUAL -> "سلام $displayName$roleClauseFa، خوش اومدید."
     }
   }
 

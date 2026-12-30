@@ -6,6 +6,10 @@ data class VerifiedPersonnelRecord(
   val fullName: String,
   val role: String,
   val department: String,
+  val sector: String = "صنعتی",
+  val secondarySector: String = "",
+  val secondaryRole: String = "",
+  val secondaryDepartment: String = "",
 )
 
 data class PersonnelLoginValidationResult(
@@ -27,8 +31,12 @@ object LoginValidationUtil {
         nationalCode = "4440101992",
         phoneNumber = "09135283922",
         fullName = "مهندس علی امراللهی",
-        role = "توسعه دهنده برنامه و مدیر نیروگاه خورشیدی",
-        department = "مدیریت نیروگاه خورشیدی و توسعه سامانه چادرملو",
+        sector = "صنعتی",
+        role = "مدیر نیروگاه خورشیدی",
+        department = "نیروگاه - خورشیدی",
+        secondarySector = "صنعتی",
+        secondaryRole = "توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو",
+        secondaryDepartment = "دفتر مرکزی / ستادی صنعتی",
       ),
     )
 

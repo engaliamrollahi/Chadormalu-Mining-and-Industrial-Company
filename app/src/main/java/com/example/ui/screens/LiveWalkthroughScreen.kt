@@ -282,6 +282,7 @@ private fun OpenWorld3dViewport(
   var customGlbModel by remember { mutableStateOf<ParsedGlbModel?>(null) }
   var glbStatusMessage by remember { mutableStateOf<String?>(null) }
   var glbWarnings by remember { mutableStateOf<List<String>>(emptyList()) }
+  var show3dContentUpdater by remember { mutableStateOf(false) }
 
   val glbPickerLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -752,6 +753,10 @@ private fun OpenWorld3dViewport(
         glbStatusMessage = null
         glbWarnings = emptyList()
       },
+      onOpen3dContentUpdater = {
+        showEngineInspector = false
+        show3dContentUpdater = true
+      },
       onLaunchUnityPoc = {
         showEngineInspector = false
         val intent =
@@ -768,6 +773,32 @@ private fun OpenWorld3dViewport(
         unityPocLauncher.launch(intent)
       },
       onDismiss = { showEngineInspector = false },
+    )
+  }
+
+  if (show3dContentUpdater) {
+    com.example.walkthrough.Walkthrough3dUpdaterDialog(
+      onLoadLocalGlb = { file ->
+        glbStatusMessage = "در حال بارگذاری ${file.name}..."
+        glbWarnings = emptyList()
+        scope.launch {
+          val parsed =
+            withContext(Dispatchers.IO) {
+              GlbGltfLoader.loadFromDocumentUri(context, android.net.Uri.fromFile(file))
+            }
+          parsed
+            .onSuccess { model ->
+              customGlbModel = model
+              val texInfo = if (model.hasEmbeddedTextures) " • بافت همراه فعال" else ""
+              glbStatusMessage = "بارگذاری موفق از آپدیت ۳D (${model.totalVertices} رأس$texInfo)"
+              glbWarnings = model.warnings
+            }
+            .onFailure { err ->
+              glbStatusMessage = "خطا در خواندن ${file.name}: ${err.localizedMessage ?: "نامشخص"}"
+            }
+        }
+      },
+      onDismiss = { show3dContentUpdater = false },
     )
   }
 

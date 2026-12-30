@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -110,6 +111,7 @@ fun SettingsScreen(
   val selectedSection = SettingsCategory.entries.firstOrNull { it.name == selectedSectionName }
 
   var pendingReset by remember { mutableStateOf(PendingResetType.NONE) }
+  var show3dUpdater by remember { mutableStateOf(false) }
   var pendingSafFormat by remember { mutableStateOf(ExportPackageFormat.APK_SINGLE) }
   var autofillStatus by remember { mutableStateOf(AutofillHelper.getStatus(context)) }
   val packageDiag = remember { AppShareExporter.inspectInstalledPackage(context) }
@@ -254,6 +256,16 @@ fun SettingsScreen(
           SettingsCategory.SPEED_BATTERY -> {
             SettingsDetailContainer {
               SettingsSpeedAndBatteryContent(prefs = prefs, appViewModel = appViewModel)
+              HorizontalDivider(color = SettingsStudioColors.SubBorder.copy(alpha = 0.7f))
+              Button(
+                onClick = { show3dUpdater = true },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SettingsStudioColors.TealActive, contentColor = Color.White),
+                modifier = Modifier.fillMaxWidth().testTag("settings_open_3d_updater_speed_btn"),
+              ) {
+                Icon(Icons.Rounded.CloudSync, contentDescription = null)
+                Text("  بروزرسانی درون‌برنامه‌ای محتوای ۳D (گیت‌هاب)", fontWeight = FontWeight.Bold)
+              }
             }
           }
 
@@ -290,6 +302,16 @@ fun SettingsScreen(
                   }
                 },
               )
+              HorizontalDivider(color = SettingsStudioColors.SubBorder.copy(alpha = 0.7f))
+              Button(
+                onClick = { show3dUpdater = true },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SettingsStudioColors.TealActive, contentColor = Color.White),
+                modifier = Modifier.fillMaxWidth().testTag("settings_open_3d_updater_export_btn"),
+              ) {
+                Icon(Icons.Rounded.CloudSync, contentDescription = null)
+                Text("  بروزرسانی محتوای ۳D از پوشه 3D View Source گیت‌هاب", fontWeight = FontWeight.Bold)
+              }
             }
           }
 
@@ -344,6 +366,13 @@ fun SettingsScreen(
           Text("انصراف", color = SettingsStudioColors.CyanAccent)
         }
       },
+    )
+  }
+
+  if (show3dUpdater) {
+    com.example.walkthrough.Walkthrough3dUpdaterDialog(
+      onLoadLocalGlb = null,
+      onDismiss = { show3dUpdater = false },
     )
   }
 }

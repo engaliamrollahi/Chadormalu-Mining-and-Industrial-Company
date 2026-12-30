@@ -1,6 +1,8 @@
 package com.example.graphics
 
 import android.opengl.GLSurfaceView
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import java.util.concurrent.atomic.AtomicBoolean
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,21 +54,33 @@ fun GraphicsBenchmarkOverlay(
   onDismissCancelled: (GraphicsBenchmarkResult) -> Unit,
 ) {
   val context = LocalContext.current
+  val mainHandler = remember { Handler(Looper.getMainLooper()) }
+  val currentOnComplete by rememberUpdatedState(onComplete)
+  val currentOnDismissCancelled by rememberUpdatedState(onDismissCancelled)
   var progress by remember { mutableFloatStateOf(0f) }
   var liveFps by remember { mutableFloatStateOf(0f) }
-  var delivered by remember { mutableStateOf(false) }
+  val delivered = remember { AtomicBoolean(false) }
+  val disposed = remember { AtomicBoolean(false) }
 
   val renderer = remember(context) {
     GraphicsBenchmarkRenderer(
       context = context.applicationContext,
       onProgress = { p, fps ->
-        progress = p
-        liveFps = fps
+        mainHandler.post {
+          if (!disposed.get() && !delivered.get()) {
+            progress = p
+            liveFps = fps
+          }
+        }
       },
       onFinished = { result ->
-        if (!delivered) {
-          delivered = true
-          if (result.cancelled) onDismissCancelled(result) else onComplete(result)
+        if (delivered.compareAndSet(false, true)) {
+          mainHandler.post {
+            if (!disposed.get()) {
+              if (result.cancelled) currentOnDismissCancelled(result)
+              else currentOnComplete(result)
+            }
+          }
         }
       },
     )
@@ -73,7 +88,9 @@ fun GraphicsBenchmarkOverlay(
 
   DisposableEffect(Unit) {
     onDispose {
+      disposed.set(true)
       renderer.requestCancel()
+      mainHandler.removeCallbacksAndMessages(null)
     }
   }
 

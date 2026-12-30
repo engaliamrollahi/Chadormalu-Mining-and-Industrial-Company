@@ -23,6 +23,7 @@ import com.example.data.FontScaleMode
 import com.example.data.GiftCodeReward
 import com.example.data.GraphicsQuality
 import com.example.data.ThemeMode
+import com.example.data.TtsEngineMode
 import com.example.data.TtsLanguageMode
 import com.example.data.TtsVoiceGender
 import com.example.data.UiCelebrationEvent
@@ -89,9 +90,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     gender: UserGender = UserGender.UNSPECIFIED,
     jalaliBirthDate: String = "",
     computedAge: Int = 0,
+    sector: String = "",
+    secondarySector: String = "",
+    secondaryDepartment: String = "",
+    secondaryRole: String = "",
   ) {
     viewModelScope.launch {
-      repository.updateProfile(name, department, role, avatarIndex, gender, jalaliBirthDate, computedAge)
+      repository.updateProfile(
+        name = name,
+        department = department,
+        role = role,
+        avatarIndex = avatarIndex,
+        gender = gender,
+        jalaliBirthDate = jalaliBirthDate,
+        computedAge = computedAge,
+        sector = sector,
+        secondarySector = secondarySector,
+        secondaryDepartment = secondaryDepartment,
+        secondaryRole = secondaryRole,
+      )
     }
   }
 
@@ -419,6 +436,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
   fun setAiPersona(persona: AiPersona) {
     viewModelScope.launch { repository.setAiPersona(persona) }
+  }
+
+  fun setTtsEngineMode(mode: TtsEngineMode) {
+    viewModelScope.launch { repository.setTtsEngineMode(mode) }
   }
 
   fun setTtsLanguageMode(mode: TtsLanguageMode) {

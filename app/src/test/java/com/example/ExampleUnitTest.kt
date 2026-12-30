@@ -223,7 +223,8 @@ class ExampleUnitTest {
     assertEquals("4440101992", validPersian.normalizedNationalCode)
     assertEquals("09135283922", validPersian.normalizedPhoneNumber)
     assertEquals("مهندس علی امراللهی", validPersian.matchedPersonnel?.fullName)
-    assertEquals("توسعه دهنده برنامه و مدیر نیروگاه خورشیدی", validPersian.matchedPersonnel?.role)
+    assertEquals("مدیر نیروگاه خورشیدی", validPersian.matchedPersonnel?.role)
+    assertEquals("توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو", validPersian.matchedPersonnel?.secondaryRole)
 
     val validAscii = LoginValidationUtil.validatePersonnelCredentials("4440101992", "09135283922")
     assertTrue(validAscii.isValid)
@@ -340,7 +341,143 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion77Through69() {
+  fun profileRoleCatalog_separatesMiningAndIndustrialAndFiltersRoles() {
+    val mining = com.example.model.ProfileRoleCatalog.unitsFor(com.example.model.ProfileSectorCategory.MINING)
+    val industrial = com.example.model.ProfileRoleCatalog.unitsFor(com.example.model.ProfileSectorCategory.INDUSTRIAL)
+    assertTrue("Expected substantial mining units", mining.size >= 10)
+    assertTrue("Expected substantial industrial units", industrial.size >= 15)
+    assertTrue(industrial.any { it.titleFa.contains("فولادسازی - ارفع") })
+    assertTrue(industrial.any { it.titleFa.contains("نیروگاه - سیکل ترکیبی سرو") })
+    assertTrue(industrial.any { it.titleFa.contains("نیروگاه - خورشیدی") })
+    assertTrue("Expected rich role catalog across categories", com.example.model.ProfileRoleCatalog.allRoles.size >= 70)
+    val managers = com.example.model.ProfileRoleCatalog.filterRoles(com.example.model.ProfileRoleGroup.MANAGEMENT, "")
+    val services = com.example.model.ProfileRoleCatalog.filterRoles(com.example.model.ProfileRoleGroup.SERVICES, "")
+    assertTrue(managers.isNotEmpty() && services.isNotEmpty())
+    val filtered = com.example.model.ProfileRoleCatalog.filterRoles(com.example.model.ProfileRoleGroup.ALL, "برق")
+    assertTrue(filtered.isNotEmpty())
+  }
+
+  @Test
+  fun loginValidation_splitsOwnerDualRolesCorrectly() {
+    val owner = com.example.util.LoginValidationUtil.findVerifiedPersonnel("4440101992", "09135283922")
+    assertNotNull("Expected verified owner record", owner)
+    assertEquals("صنعتی", owner!!.sector)
+    assertEquals("مدیر نیروگاه خورشیدی", owner.role)
+    assertEquals("نیروگاه - خورشیدی", owner.department)
+    assertEquals("صنعتی", owner.secondarySector)
+    assertEquals("توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو", owner.secondaryRole)
+    assertEquals("دفتر مرکزی / ستادی صنعتی", owner.secondaryDepartment)
+  }
+
+  @Test
+  fun smartGreeting_readsFullNameAndBothRolesAndDefaultTtsIsOffline() {
+    val prefs =
+      com.example.data.UserPreferencesState(
+        isGuestMode = false,
+        userName = "مهندس علی امراللهی",
+        userRole = "مدیر نیروگاه خورشیدی",
+        userSecondaryRole = "توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو",
+        language = com.example.data.AppLanguage.PERSIAN_FORMAL,
+      )
+    val script = com.example.ai.SmartGreetingHelper.buildGreetingScript(prefs)
+    assertTrue(script.contains("علی امراللهی"))
+    assertTrue(script.contains("مدیر نیروگاه خورشیدی"))
+    assertTrue(script.contains("توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو"))
+    assertEquals(com.example.data.TtsEngineMode.OFFLINE, prefs.ttsEngineMode)
+  }
+
+  @Test
+  fun walkthrough3dUpdater_enforcesSafeDataOnlyPathsAndParsesManifest() {
+    assertTrue(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("models/pv_tracker_table_lod0.glb"))
+    assertTrue(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("textures/tex_solar_pv_albedo.png"))
+    assertTrue(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("maps/worlds_index.json"))
+    // Reject traversal and executable payloads
+    assertFalse(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("../evil.glb"))
+    assertFalse(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("/abs/model.glb"))
+    assertFalse(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("models/patch.dex"))
+    assertFalse(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("models/app.apk"))
+    assertFalse(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("libs/libfoo.so"))
+    assertEquals(
+      "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/3D%20View%20Source/manifest.json",
+      com.example.walkthrough.Walkthrough3dContentUpdater.MANIFEST_URL,
+    )
+    val parsed =
+      com.example.walkthrough.Walkthrough3dContentUpdater.parseManifestJson(
+        """
+        {
+          "contentVersion": 2,
+          "versionLabel": "2.0.0",
+          "updatedAt": "2026-12-29",
+          "files": [
+            {"path": "models/test.glb", "category": "models", "sizeBytes": 1234, "sha256": "abcd"},
+            {"path": "models/hack.dex", "category": "models", "sizeBytes": 100, "sha256": "ffff"}
+          ]
+        }
+        """.trimIndent(),
+      )
+    assertNotNull(parsed)
+    assertEquals(2, parsed!!.contentVersion)
+    assertEquals(1, parsed.files.size)
+    assertEquals("models/test.glb", parsed.files.first().path)
+  }
+
+  @Test
+  fun homeHierarchyCatalog_resolvesIndustrialPowerSolarOmidAndMining() {
+    val rootIndustrial = com.example.model.HomeHierarchyCatalog.industrialRootNode
+    val rootMining = com.example.model.HomeHierarchyCatalog.miningRootNode
+    assertTrue("Expected industrial units including power plants", rootIndustrial.children.size >= 6)
+    assertTrue("Expected mining sub-units", rootMining.children.size >= 4)
+
+    val path =
+      com.example.model.HomeHierarchyCatalog.resolvePath(
+        listOf("division_industrial", "ind_power_plants", "power_solar_group", "solar_omid"),
+      )
+    assertEquals(4, path.size)
+    assertEquals("division_industrial", path[0].id)
+    assertEquals("ind_power_plants", path[1].id)
+    assertEquals("power_solar_group", path[2].id)
+    val omid = path[3]
+    assertEquals("solar_omid", omid.id)
+    assertTrue("Omid solar plant must expose multiple gallery photos", omid.galleryRes.size >= 3)
+    assertTrue("Omid solar plant must expose verified technical specs", omid.specs.size >= 4)
+    val solarNode = path[2]
+    assertEquals("Expected all 4 solar sites under solar_plants", 4, solarNode.children.size)
+  }
+
+  @Test
+  fun changelogRepository_containsVersion85Through69() {
+    val v85 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 85 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 85", v85)
+    assertEquals("85.0", v85!!.versionLabel)
+    assertTrue(v85.highlightsFa.isNotEmpty())
+    val v84 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 84 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 84", v84)
+    assertEquals("84.0", v84!!.versionLabel)
+    assertTrue(v84.highlightsFa.isNotEmpty())
+    val v83 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 83 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 83", v83)
+    assertEquals("83.0", v83!!.versionLabel)
+    assertTrue(v83.highlightsFa.isNotEmpty())
+    val v82 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 82 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 82", v82)
+    assertEquals("82.0", v82!!.versionLabel)
+    assertTrue(v82.highlightsFa.isNotEmpty())
+    val v81 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 81 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 81", v81)
+    assertEquals("81.0", v81!!.versionLabel)
+    assertTrue(v81.highlightsFa.isNotEmpty())
+    val v80 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 80 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 80", v80)
+    assertEquals("80.0", v80!!.versionLabel)
+    assertTrue(v80.highlightsFa.isNotEmpty())
+    val v79 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 79 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 79", v79)
+    assertEquals("79.0", v79!!.versionLabel)
+    assertTrue(v79.highlightsFa.isNotEmpty())
+    val v78 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 78 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 78", v78)
+    assertEquals("78.0", v78!!.versionLabel)
+    assertTrue(v78.highlightsFa.isNotEmpty())
     val v77 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 77 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 77", v77)
     assertEquals("77.0", v77!!.versionLabel)

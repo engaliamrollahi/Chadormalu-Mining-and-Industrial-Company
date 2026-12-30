@@ -71,12 +71,133 @@ object ChangelogRepository {
           "بنچمارک مبتنی بر شواهد صحنه واقعی Unity (`UnitySceneBenchmarkRunner`)، یکسان‌سازی ۱۰ سطح گرافیک (`UnityGraphicsPresets` ↔ `GraphicsPresetCatalog`)، کنترلر تطبیقی با هیسترزیس/تاخیر، برچسب صادقانه تایمر GPU (`UNAVAILABLE` در صورت عدم پشتیبانی) و تفکیک کامل سطح پیشنهادی، انتخابی و فعال در نسخه ۷۵.۰",
           "ممیزی انتشار و کنترل کیفیت مستقل نسخه ۷۶.۰: رفع خطای بحرانی دسترسی همزمان DataStore بین پردازش `:unity` و پردازش اصلی (انتقال نتیجه بنچمارک و سطح فعال با Intent extras)، ارسال مدت‌زمان/تعداد فریم واقعی بنچمارک، اتصال `QualityTierApplier`/`AdaptiveQualityGovernor`/`UnitySceneBenchmarkRunner` در صحنه نیروگاه، رفع فراخوانی تکراری `pause`، پاک‌سازی `&amp;` و انتشار گزارش مستند `RELEASE_QA_REPORT_v76.md`",
           "فاز ۸ — ممیزی بحرانی یکپارچه‌سازی Unity (نسخه ۷۷.۰): افزودن `com.unity.cloud.gltfast: 6.14.1` به `Packages/manifest.json`، حذف fallback خاموش به مکعب‌های اولیه در حالت تولید، ذخیره‌سازی پایدار `TerrainData`، اتصال کامل تمام رویدادهای `AndroidBridgeReceiver` در `SolarPlantGameplayBootstrap`، جلوگیری از تزریق خودکار `PocBootstrap` روی صحنه نیروگاه، تغییر خروجی `BuildAndroidExport.cs` به `ChadormaluSolarPlant.unity` همراه با اعتبارسنجی پیش از ساخت، سازگاری `UnityRuntimeBridge` با `UnityPlayerForActivityOrService` یونیتی ۶ و گزارش کامل `PHASE8_UNITY_AUDIT_REPORT_v77.md`",
+          "بازطراحی پروفایل دیجیتال و منوی شیشه‌ای سه‌خطی ۳×۳ (نسخه ۷۸.۰): انتقال «سامانه‌ها»، «نمای سه‌بعدی» و «پورتال» به ردیف دوم منوی سه‌خطی دقیقاً زیر «پروفایل» با قفل مهمان واقعی، اندازه‌بندی خودکار `BoxWithConstraints` برای جاشدن کامل هر ۹ کادر مربعی در یک صفحه بدون اسکرول با حفظ ظاهر و تم فعلی، بازطراحی صفحه پروفایل (کارت هویت گرادیانی با مونوگرام، حلقه پیشرفت انیمیشنی، شبکه KPI ۲×۲ و آکاردئون‌های پیش‌فرض‌بسته)، رفع خطای اندازه هدف لمسی دکمه TTS و ثبت صادقانه نبود Unity Editor/Android Build Support/NDK در این محیط برای فاز ۹",
+          "رفع خطای بحرانی کرش بنچمارک گرافیک در نسخه ۷۹.۰: انتقال فراخوانی‌های `onProgress` و `onFinished` از ترد پس‌زمینه `GLThread` به ترد اصلی اندروید (`Handler(Looper.getMainLooper())`) همراه با محافظت `rememberUpdatedState` و `AtomicBoolean` در `GraphicsBenchmarkOverlay` و اجرای ایمن `Toast` داخل `runOnUiThread` در `MainActivity`",
+          "ارتقای تخصصی پروفایل کاربر در نسخه ۸۰.۰: تفکیک کامل حوزه «معدنی» و «صنعتی» (شامل فولادسازی ارفع/چادرملو/غدیر/سرمد، گندله‌سازی، احیا مستقیم، نیروگاه سیکل ترکیبی سرو، خورشیدی امید/پرتو/بهاباد/خضرآباد و بخش‌های معدن)، افزودن ۸۲ عنوان سمت در ۵ گروه (مدیران، مهندسان، بهره‌برداری و نت، اداری، خدمات و حراست) با جستجوی فوری و نمایش دو کادر مجزای «سمت اول» و «سمت دوم» زیر هم کنار نام کاربر",
+          "بازطراحی یکپارچه کارت هویت پرسنل در نسخه ۸۱.۰: تفکیک رسمی دو سمت سازمانی مهندس علی امراللهی (سمت اول: «مدیر نیروگاه خورشیدی» در «نیروگاه - خورشیدی»، سمت دوم: «توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو» با مهاجرت خودکار نشست‌های قبلی)، طراحی شکیل و تمام‌عرض کادرهای سمت، و ادغام کامل حساب گوگل، همگام‌سازی ابری، OTP و Google Play Games درون همان کارت هویت پرسنل",
+          "بازطراحی جذاب و بدون فضای خالی صفحه اول در نسخه ۸۲.۰: بنر خوش‌آمدگویی مدیریتی با نشان چادرملو، نام و سمت‌های کاربر و نوار ۴ ستونه ظرفیت تولید (۱۰+ م.ت کنسانتره، ۳.۴ م.ت گندله، ۱ م.ت فولاد، ۵۰۲+ MW انرژی)، کارت‌های عریض مجتمع صنعتی و معدنی، شبکه متقارن ۲×۲ عکس‌محور واحدهای شاخص (سیکل ترکیبی سرو، خورشیدی، گندله/احیا، فولادسازی)، بنر هوش مصنوعی جمنای، شبکه ۲×۲ دسترسی سریع (با قفل مهمان واقعی) و نوار ۳ ستونه راهنما/تنظیمات/درباره",
+          "صفحه اصلی کاملاً بدون اسکرول + بنر خوش‌آمد محوشونده + موتور TTS آفلاین/آنلاین (نسخه ۸۳.۰): چیدمان وزنی تمام‌صفحه بدون هیچ اسکرول و کادر خالی، نمایش بنر خوش‌آمد فقط با اسم و فامیل و سمت پرسنل که پس از ۵ ثانیه به‌نرمی محو می‌شود، خواندن نام کامل و سمت(ها) در پیام صوتی خوش‌آمد، و افزودن موتور گوینده آفلاین اندروید (بدون اینترنت و فیلترشکن) همراه با کلید تغییر آنلاین ↔ آفلاین در تنظیمات",
+          "پوشه `3D View Source` و بروزرسانی درون‌برنامه‌ای محتوای ۳D از گیت‌هاب (نسخه ۸۴.۰): ایجاد پوشه مرتب `3D View Source` در ریشه مخزن شامل ۱۰ مدل GLB، ۱۸ بافت PBR، نقشه `worlds_index.json`، مستندات و `manifest.json` با هش SHA-256، به همراه سیستم امن بروزرسانی درون‌برنامه‌ای (مجزا از گوگل‌پلی، صرفاً داده‌های ۳D بدون کد اجرایی) با دسترسی از تنظیمات و نمای سه‌بعدی",
+          "بازطراحی کشویی و پاک‌سازی صفحه اصلی (نسخه ۸۵.۰): حذف کامل بخش‌ها از کادر استودیو جمنای تا پایین، حفظ فقط بنر خوش‌آمد محوشونده و دو کارت صنعتی/معدنی بدون اسکرول، و پیاده‌سازی بازشدن کشویی درجا (صنعت ← نیروگاه‌ها ← خورشیدی ← ۴ سایت ← مشخصات و گالری تصاویر عمومی / معدن ← ۴ بخش) با نوار مسیر و دکمه بازگشت",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 85,
+        versionLabel = "85.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "صفحه اصلی خلوت با بازشدن کشویی درجای صنعت و معدن تا مشخصات و تصاویر",
+        headlineEn = "Clean Home Screen with In-Place Sliding Drill-Down Hierarchy",
+        highlightsFa =
+          listOf(
+            "حذف کامل تمام بخش‌های پایین صفحه اصلی از کادر استودیو جمنای به پایین (حذف بنر جمنای، ماتریس دسترسی سریع ۲×۲ و نوار ۳ ستونه)؛ باقی‌ماندن فقط بنر خوش‌آمد محوشونده ۵ ثانیه‌ای و دو کارت بزرگ صنعتی و معدنی بدون اسکرول",
+            "پیاده‌سازی کاتالوگ سلسله‌مراتبی واقعی `HomeHierarchyCatalog`: مجتمع صنعتی ← ۸ واحد (از جمله نیروگاه‌ها ← خورشیدی و سیکل ترکیبی سرو ← ۴ سایت خورشیدی امید، پرتو، فروزان بهاباد و خضرآباد)، و مجتمع معدنی ← ۴ بخش (معدن روباز ساغند، سنگ‌شکن، کنسانتره و آپاتیت)",
+            "بازشدن کشویی و نرم بدون تغییر صفحه (`AnimatedContent` + `HomeBreadcrumbBar` + `BackHandler`) و نمایش گالری تصاویر عمومی واقعی، جدول مشخصات فنی و دکمه اختیاری ورود به صفحه مهندسی کامل هنگام انتخاب هر سایت مانند خورشیدی امید چادرملو",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 84,
+        versionLabel = "84.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "بروزرسانی درون‌برنامه‌ای محتوای ۳D از پوشه 3D View Source گیت‌هاب",
+        headlineEn = "In-App GitHub 3D View Source Content Updater",
+        highlightsFa =
+          listOf(
+            "ایجاد پوشه مرتب `3D View Source/` در ریشه مخزن شامل ۳۱ فایل واقعی (`models/` با ۱۰ مدل GLB، `textures/` با ۱۸ بافت PBR، `maps/worlds_index.json`، `docs/` و `manifest.json` دارای هش SHA-256 و راهنمای فارسی آپلود دستی)",
+            "پیاده‌سازی `Walkthrough3dContentUpdater` با اتصال HTTPS به `raw.githubusercontent.com` و پشتیبان GitHub Contents API، لیست مجاز پسوندهای داده (`.glb`, `.gltf`, `.json`, `.png`, `.jpg`, `.webp`, `.md`, `.txt`) بدون هیچ کد اجرایی و منطبق با قوانین گوگل‌پلی",
+            "افزودن دیالوگ `Walkthrough3dUpdaterDialog` با دکمه بررسی/دانلود/پاک‌سازی کش محلی و بارگذاری فوری مدل‌های GLB دریافت‌شده درون نمایشگر ۳D از داخل «نمای سه‌بعدی ← تنظیمات موتور» و صفحه «تنظیمات ← سرعت و باتری / اشتراک و خروجی»",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 83,
+        versionLabel = "83.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "صفحه اصلی بدون اسکرول، خوش‌آمد محوشونده و TTS آفلاین/آنلاین",
+        headlineEn = "Non-Scrolling Home, Auto-Hiding Greeting & Offline/Online TTS",
+        highlightsFa =
+          listOf(
+            "حذف کامل اسکرول در صفحه اصلی (`HomeScreen.kt`) با چیدمان وزنی `BoxWithConstraints` به‌طوری‌که تمام کارت‌های صنعتی/معدنی، واحدهای ۲×۲، بنر هوش مصنوعی جمنای، دسترسی سریع ۲×۲ و نوار ۳ ستونه پایین دقیقاً در یک صفحه بدون کادر خالی جا می‌شوند",
+            "نمایش بنر خوش‌آمدگویی فقط با نام و فامیل و سمت(های) پرسنل همراه با نوار تایمر که پس از حدود ۵ ثانیه به‌نرمی محو می‌شود و داشبورد کل فضا را پر می‌کند؛ پیام صوتی خوش‌آمد نیز دقیقاً نام کامل و سمت(ها) را می‌خواند",
+            "پیاده‌سازی واقعی موتور گوینده آفلاین (`TextToSpeech` اندروید بدون نیاز به اینترنت و فیلترشکن) در کنار حالت آنلاین جمنای با پشتیبانی خودکار پشتیبان آفلاین، به همراه سوئیچ تغییر «آنلاین ↔ آفلاین» در تنظیمات ← هوش مصنوعی و ذخیره در DataStore",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 82,
+        versionLabel = "82.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "بازطراحی کامل، جذاب و بدون فضای خالی صفحه اصلی",
+        headlineEn = "Balanced, Zero-Empty-Space Home Screen Redesign",
+        highlightsFa =
+          listOf(
+            "افزودن بنر خوش‌آمدگویی مدیریتی با نشان رسمی چادرملو، نام و سمت اول/دوم کاربر، هاله نوری محیطی و نوار ۴ ستونه ظرفیت واقعی مجتمع (۱۰+ م.ت کنسانتره، ۳.۴ م.ت گندله، ۱ م.ت فولاد و ۵۰۲+ MW انرژی)",
+            "حفظ و ارتقای دو کارت مجتمع صنعتی و معدنی در کنار شبکه متقارن ۲×۲ عکس‌محور واحدهای شاخص (نیروگاه سیکل ترکیبی سرو، نیروگاه‌های خورشیدی، گندله و احیا مستقیم، فولادسازی چادرملو)",
+            "افزودن بنر ویژه استودیوی هوش مصنوعی جمنای (۱۱ مدل شامل جمنای ۴ هلیوم)، شبکه ۲×۲ دسترسی سریع (نمای سه‌بعدی، پورتال فنی و سامانه‌ها با نشان قفل برای مهمان + نمودارهای انرژی) و نوار ۳ ستونه راهنما/تنظیمات/درباره بدون هیچ کادر خالی یا فضای پرت",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 81,
+        versionLabel = "81.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "بازطراحی کارت هویت پرسنل، ادغام گوگل/پلی‌گیمز و تفکیک دو سمت مالک",
+        headlineEn = "Unified Personnel Card, Merged Google/Play Games & Split Owner Dual Roles",
+        highlightsFa =
+          listOf(
+            "تفکیک رسمی دو سمت مهندس علی امراللهی در سوابق تاییدشده و مهاجرت خودکار DataStore برای نشست‌های قبلی: سمت اول «مدیر نیروگاه خورشیدی» (نیروگاه - خورشیدی) و سمت دوم «توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو» (دفتر مرکزی / ستادی صنعتی)",
+            "طراحی مجدد و منظم کارت هویت دیجیتال پرسنل (`ProfileIdentityCard.kt`) با نوار بالایی متالیک، آواتار ۶۴dp (عکس گوگل یا مونوگرام)، چیپ‌های کد ملی/تلفن/جنسیت و کادرهای تمام‌عرض «۰۱ • سمت اول» و «۰۲ • سمت دوم» بدون بریدگی متن",
+            "ادغام کامل بخش حساب گوگل، همگام‌سازی ابری، ورود با OTP و پیوند Google Play Games درون کارت هویت پرسنل و حذف کارت آکاردئون جداگانه گوگل برای خلوتی و جذابیت بیشتر پروفایل",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 80,
+        versionLabel = "80.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "تفکیک بخش معدنی/صنعتی، ۸۲ سمت سازمانی و پشتیبانی از دو سمت",
+        headlineEn = "Mining/Industrial Separation, 82 Roles Catalog & Dual-Role Profile",
+        highlightsFa =
+          listOf(
+            "ایجاد کاتالوگ `ProfileRoleCatalog` با تفکیک دقیق بخش‌های «معدنی» (۱۳ واحد) و «صنعتی» (۱۷ واحد شامل فولادسازی ارفع، چادرملو، غدیر، سرمد، گندله‌سازی، احیا، نیروگاه سیکل ترکیبی سرو و ۴ نیروگاه خورشیدی)",
+            "افزودن ۸۲ سمت سازمانی در ۵ دسته (مدیران و رؤسا، مهندسان، بهره‌برداری و نت، اداری و پشتیبانی، خدمات و حراست) با قابلیت جستجو و ورود عنوان دلخواه",
+            "افزودن دو کادر مجزای «سمت اول» و «سمت دوم» (سمت دوم دقیقاً زیر سمت اول) کنار نام کاربر در کارت هویت پروفایل همراه با ذخیره در DataStore",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 79,
+        versionLabel = "79.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "رفع کرش GLThread هنگام نمایش اعلان پایان بنچمارک گرافیک",
+        headlineEn = "Fix GLThread Toast Crash on Graphics Benchmark Completion",
+        highlightsFa =
+          listOf(
+            "انتقال امن تمام به‌روزرسانی‌های پیشرفت و نتیجه بنچمارک (`onProgress` / `onFinished`) از ترد `GLThread` به ترد اصلی اندروید با `Handler(Looper.getMainLooper())` در `GraphicsBenchmarkOverlay.kt`",
+            "افزودن محافظت `rememberUpdatedState`، `AtomicBoolean` و پاک‌سازی صف `mainHandler.removeCallbacksAndMessages(null)` هنگام بسته‌شدن دیالوگ برای جلوگیری از فراخوانی پس از `onDispose` یا اجرای تکراری",
+            "اجرای `Toast.makeText` درون `runOnUiThread` در `MainActivity.kt` برای حذف کامل خطای `Can't toast on a thread that has not called Looper.prepare()`",
+          ),
+      ),
+      ChangelogReleaseEntry(
+        versionNumber = 78,
+        versionLabel = "78.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-29",
+        headlineFa = "بازطراحی پروفایل، منوی شیشه‌ای ۳×۳ بدون اسکرول و قفل مهمان",
+        headlineEn = "Profile Redesign, Non-Scrolling 3x3 Glass Menu & Guest Locks",
+        highlightsFa =
+          listOf(
+            "انتقال بخش‌های «سامانه‌ها»، «نمای سه‌بعدی» و «پورتال» به ردیف دوم منوی سه‌خطی دقیقاً زیر «پروفایل» با قفل مهمان (نمایش نشان قفل در منو و مسدودسازی واقعی مسیرها توسط `GuestLockedSectionGate`)",
+            "اندازه‌بندی واکنش‌گرای شبکه ۳×۳ در `GlobalMenuOverlay` با `BoxWithConstraints` برای جاشدن هر ۹ کاشی مربعی در یک صفحه بدون نیاز به اسکرول و با حفظ کامل ظاهر و تم شیشه‌ای",
+            "بازطراحی کامل `ProfileScreen`: کارت هویت دیجیتال گرادیانی با خطوط هندسی ظریف و مونوگرام، حلقه پیشرفت انیمیشنی، شبکه ۲×۲ شاخص عملکرد، رفع محدودیت لمسی `IconButton` صوتی مربی AI و حفظ آکاردئون‌های حساب گوگل و نشان‌شده‌ها",
+            "پاسخ شفاف فاز ۹: در این محیط ابری Unity Editor (`6000.0.45f1`)، ماژول Android Build Support، Android NDK، CMake و دستگاه متصل موجود نیستند",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 77,
         versionLabel = "77.0",

@@ -168,6 +168,26 @@ enum class TtsLanguageMode(val titleFa: String, val titleEn: String, val bcp47: 
   EN_IN("انگلیسی هندی (en-IN)", "English (IN)", "en-IN"),
 }
 
+enum class TtsEngineMode(
+  val titleFa: String,
+  val titleEn: String,
+  val descFa: String,
+  val descEn: String,
+) {
+  OFFLINE(
+    "آفلاین (بدون اینترنت)",
+    "Offline (Device TTS)",
+    "اجرای محلی با موتور TTS گوشی، بدون نیاز به اینترنت و فیلترشکن",
+    "Runs locally on device without internet or VPN",
+  ),
+  ONLINE(
+    "آنلاین (جمنای ابری)",
+    "Online (Gemini Cloud)",
+    "صدای طبیعی ابری گوگل جمنای (نیازمند اینترنت، با پشتیبان خودکار آفلاین)",
+    "Natural cloud Gemini voice (requires internet, auto offline fallback)",
+  ),
+}
+
 enum class TtsVoiceGender(val titleFa: String, val titleEn: String) {
   FEMALE("صدای خانم", "Female Voice"),
   MALE("صدای آقا", "Male Voice"),
@@ -188,8 +208,12 @@ enum class AvatarCategory(val titleFa: String, val titleEn: String) {
 data class UserPreferencesState(
   // Profile & Identity
   val userName: String = "کاربر مهمان",
+  val userSector: String = "",
   val userDepartment: String = "بخش فنی و مهندسی",
   val userRole: String = "بازدیدکننده سازمانی",
+  val userSecondarySector: String = "",
+  val userSecondaryDepartment: String = "",
+  val userSecondaryRole: String = "",
   val userGender: UserGender = UserGender.UNSPECIFIED,
   val jalaliBirthDate: String = "",
   val computedAge: Int = 0,
@@ -290,6 +314,7 @@ data class UserPreferencesState(
   val aiResponseStyle: AiResponseStyle = AiResponseStyle.BALANCED,
   val aiTemperature: Float = 0.65f,
   val aiPersona: AiPersona = AiPersona.FORMAL,
+  val ttsEngineMode: TtsEngineMode = TtsEngineMode.OFFLINE,
   val ttsLanguageMode: TtsLanguageMode = TtsLanguageMode.AUTO,
   val ttsVoiceGender: TtsVoiceGender = TtsVoiceGender.FEMALE,
   val ttsSpeed: Float = 1.0f,
@@ -315,8 +340,12 @@ class UserPreferencesRepository(private val context: Context) {
 
   private object Keys {
     val USER_NAME = stringPreferencesKey("user_name")
+    val USER_SECTOR = stringPreferencesKey("user_sector")
     val USER_DEPARTMENT = stringPreferencesKey("user_department")
     val USER_ROLE = stringPreferencesKey("user_role")
+    val USER_SECONDARY_SECTOR = stringPreferencesKey("user_secondary_sector")
+    val USER_SECONDARY_DEPARTMENT = stringPreferencesKey("user_secondary_department")
+    val USER_SECONDARY_ROLE = stringPreferencesKey("user_secondary_role")
     val USER_GENDER = stringPreferencesKey("user_gender")
     val JALALI_BIRTH = stringPreferencesKey("jalali_birth")
     val COMPUTED_AGE = intPreferencesKey("computed_age")
@@ -413,6 +442,7 @@ class UserPreferencesRepository(private val context: Context) {
     val AI_STYLE = stringPreferencesKey("ai_style")
     val AI_TEMPERATURE = floatPreferencesKey("ai_temperature")
     val AI_PERSONA = stringPreferencesKey("ai_persona")
+    val TTS_ENGINE_MODE = stringPreferencesKey("tts_engine_mode")
     val TTS_LANG = stringPreferencesKey("tts_lang")
     val TTS_VOICE_GENDER = stringPreferencesKey("tts_voice_gender")
     val TTS_SPEED = floatPreferencesKey("tts_speed")
@@ -440,10 +470,37 @@ class UserPreferencesRepository(private val context: Context) {
           prefs[Keys.GRAPHICS_QUALITY_LEVEL]?.let { raw ->
             GraphicsQualityLevel.fromStorageName(raw, GraphicsQualityLevel.fromLegacyGraphicsQuality(legacyQuality))
           } ?: GraphicsQualityLevel.fromLegacyGraphicsQuality(legacyQuality)
+        val rawNat = prefs[Keys.PERSONNEL_NATIONAL_CODE] ?: ""
+        val rawPhone = prefs[Keys.PERSONNEL_PHONE_NUMBER] ?: ""
+        val rawRole = prefs[Keys.USER_ROLE] ?: "بازدیدکننده سازمانی"
+        val rawDept = prefs[Keys.USER_DEPARTMENT] ?: "بخش فنی و مهندسی"
+        val rawSector = prefs[Keys.USER_SECTOR] ?: ""
+        val rawSecSector = prefs[Keys.USER_SECONDARY_SECTOR] ?: ""
+        val rawSecDept = prefs[Keys.USER_SECONDARY_DEPARTMENT] ?: ""
+        val rawSecRole = prefs[Keys.USER_SECONDARY_ROLE] ?: ""
+        val verifiedMatch =
+          if (rawNat.isNotBlank() && rawPhone.isNotBlank()) {
+            LoginValidationUtil.findVerifiedPersonnel(rawNat, rawPhone)
+          } else null
+        val isLegacyCombinedOwnerRole =
+          verifiedMatch != null &&
+            rawSecRole.isBlank() &&
+            (rawRole.contains("توسعه دهنده") && rawRole.contains("مدیر نیروگاه خورشیدی"))
+        val resolvedSector = if (isLegacyCombinedOwnerRole) verifiedMatch.sector else rawSector
+        val resolvedDept = if (isLegacyCombinedOwnerRole) verifiedMatch.department else rawDept
+        val resolvedRole = if (isLegacyCombinedOwnerRole) verifiedMatch.role else rawRole
+        val resolvedSecSector = if (isLegacyCombinedOwnerRole) verifiedMatch.secondarySector else rawSecSector
+        val resolvedSecDept = if (isLegacyCombinedOwnerRole) verifiedMatch.secondaryDepartment else rawSecDept
+        val resolvedSecRole = if (isLegacyCombinedOwnerRole) verifiedMatch.secondaryRole else rawSecRole
+
         UserPreferencesState(
           userName = prefs[Keys.USER_NAME] ?: "کاربر مهمان",
-          userDepartment = prefs[Keys.USER_DEPARTMENT] ?: "بخش فنی و مهندسی",
-          userRole = prefs[Keys.USER_ROLE] ?: "بازدیدکننده سازمانی",
+          userSector = resolvedSector,
+          userDepartment = resolvedDept,
+          userRole = resolvedRole,
+          userSecondarySector = resolvedSecSector,
+          userSecondaryDepartment = resolvedSecDept,
+          userSecondaryRole = resolvedSecRole,
           userGender = enumOrDefault(prefs[Keys.USER_GENDER], UserGender.UNSPECIFIED),
           jalaliBirthDate = prefs[Keys.JALALI_BIRTH] ?: "",
           computedAge = prefs[Keys.COMPUTED_AGE] ?: 0,
@@ -542,6 +599,7 @@ class UserPreferencesRepository(private val context: Context) {
         aiResponseStyle = enumOrDefault(prefs[Keys.AI_STYLE], AiResponseStyle.BALANCED),
         aiTemperature = (prefs[Keys.AI_TEMPERATURE] ?: 0.65f).coerceIn(0f, 1.5f),
         aiPersona = enumOrDefault(prefs[Keys.AI_PERSONA], AiPersona.FORMAL),
+        ttsEngineMode = enumOrDefault(prefs[Keys.TTS_ENGINE_MODE], TtsEngineMode.OFFLINE),
         ttsLanguageMode = enumOrDefault(prefs[Keys.TTS_LANG], TtsLanguageMode.AUTO),
         ttsVoiceGender = enumOrDefault(prefs[Keys.TTS_VOICE_GENDER], TtsVoiceGender.FEMALE),
         ttsSpeed = (prefs[Keys.TTS_SPEED] ?: 1.0f).coerceIn(0.6f, 1.75f),
@@ -573,11 +631,19 @@ class UserPreferencesRepository(private val context: Context) {
     gender: UserGender = UserGender.UNSPECIFIED,
     jalaliBirthDate: String = "",
     computedAge: Int = 0,
+    sector: String = "",
+    secondarySector: String = "",
+    secondaryDepartment: String = "",
+    secondaryRole: String = "",
   ) {
     context.dataStore.edit { prefs ->
       prefs[Keys.USER_NAME] = name.trim().ifEmpty { "کاربر مهمان" }
+      prefs[Keys.USER_SECTOR] = sector.trim()
       prefs[Keys.USER_DEPARTMENT] = department.trim().ifEmpty { "بخش فنی و مهندسی" }
       prefs[Keys.USER_ROLE] = role.trim().ifEmpty { "بازدیدکننده سازمانی" }
+      prefs[Keys.USER_SECONDARY_SECTOR] = secondarySector.trim()
+      prefs[Keys.USER_SECONDARY_DEPARTMENT] = secondaryDepartment.trim()
+      prefs[Keys.USER_SECONDARY_ROLE] = secondaryRole.trim()
       prefs[Keys.AVATAR_INDEX] = avatarIndex.coerceIn(0, 5)
       prefs[Keys.USER_GENDER] = gender.name
       prefs[Keys.JALALI_BIRTH] = jalaliBirthDate
@@ -631,8 +697,12 @@ class UserPreferencesRepository(private val context: Context) {
       prefs[Keys.PERSONNEL_PHONE_NUMBER] = normPhone
       if (verified != null) {
         prefs[Keys.USER_NAME] = verified.fullName
+        prefs[Keys.USER_SECTOR] = verified.sector
         prefs[Keys.USER_ROLE] = verified.role
         prefs[Keys.USER_DEPARTMENT] = verified.department
+        prefs[Keys.USER_SECONDARY_SECTOR] = verified.secondarySector
+        prefs[Keys.USER_SECONDARY_ROLE] = verified.secondaryRole
+        prefs[Keys.USER_SECONDARY_DEPARTMENT] = verified.secondaryDepartment
       } else {
         prefs[Keys.USER_ROLE] = "پرسنل چادرملو (دسترسی کامل)"
         val currentName = prefs[Keys.USER_NAME]
@@ -648,6 +718,10 @@ class UserPreferencesRepository(private val context: Context) {
       prefs[Keys.LOGIN_COMPLETED] = true
       prefs[Keys.IS_GUEST_MODE] = true
       prefs[Keys.USER_ROLE] = "کاربر مهمان (پروفایل قفل)"
+      prefs[Keys.USER_SECTOR] = ""
+      prefs[Keys.USER_SECONDARY_SECTOR] = ""
+      prefs[Keys.USER_SECONDARY_DEPARTMENT] = ""
+      prefs[Keys.USER_SECONDARY_ROLE] = ""
       val currentName = prefs[Keys.USER_NAME]
       if (currentName.isNullOrBlank() || currentName == "همکار پرسنل چادرملو" || currentName == "مهندس علی امراللهی") {
         prefs[Keys.USER_NAME] = "کاربر مهمان"
@@ -1107,6 +1181,10 @@ class UserPreferencesRepository(private val context: Context) {
     context.dataStore.edit { it[Keys.AI_PERSONA] = persona.name }
   }
 
+  suspend fun setTtsEngineMode(mode: TtsEngineMode) {
+    context.dataStore.edit { it[Keys.TTS_ENGINE_MODE] = mode.name }
+  }
+
   suspend fun setTtsLanguageMode(mode: TtsLanguageMode) {
     context.dataStore.edit { it[Keys.TTS_LANG] = mode.name }
   }
@@ -1213,6 +1291,7 @@ class UserPreferencesRepository(private val context: Context) {
       prefs.remove(Keys.AI_STYLE)
       prefs.remove(Keys.AI_TEMPERATURE)
       prefs.remove(Keys.AI_PERSONA)
+      prefs.remove(Keys.TTS_ENGINE_MODE)
       prefs.remove(Keys.TTS_LANG)
       prefs.remove(Keys.TTS_VOICE_GENDER)
       prefs.remove(Keys.TTS_SPEED)

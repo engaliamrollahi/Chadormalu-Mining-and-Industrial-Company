@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -135,7 +136,7 @@ object GlobalSearchRepository {
         GlobalSearchItem(
           id = "sec_profile",
           title = "پروفایل کاربری و هاب پرسنل",
-          subtitle = "شامل پورتال (کتابخانه فنی)، پیمایش ۳بعدی و سامانه‌ها",
+          subtitle = "کارت هویت دیجیتال، شاخص عملکرد، مربی AI و همگام‌سازی ابری",
           category = GlobalSearchCategory.SECTIONS,
           keywords = "profile پروفایل حساب کاربری پرسنل دستاورد کارنامه",
           route = AppRoute.Profile,
@@ -415,6 +416,7 @@ fun GlobalMenuOverlay(
     val tiles =
       remember(isEn, isGuestMode) {
         listOf(
+          // Row 1: Home • Profile (locked for guest) • Gemini AI
           OverlayMenuTileSpec(
             title = if (isEn) "Home" else "صفحه اصلی",
             icon = Icons.Rounded.Home,
@@ -431,18 +433,44 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.Profile) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Guide" else "راهنما",
-            icon = Icons.AutoMirrored.Rounded.MenuBook,
-            tileColor = Color(0xFFF59E0B),
-            testTag = "overlay_menu_guide",
-            onClick = { onNavigate(AppRoute.Guide) },
-          ),
-          OverlayMenuTileSpec(
             title = if (isEn) "Gemini AI" else "دستیار جمنای",
             icon = Icons.Rounded.AutoAwesome,
             tileColor = Color(0xFFA855F7),
             testTag = "overlay_menu_ai",
             onClick = { onNavigate(AppRoute.AiStudio) },
+          ),
+          // Row 2 (directly beneath Profile — locked for guest): Systems • 3D View • Portal
+          OverlayMenuTileSpec(
+            title = if (isEn) "Systems" else "سامانه‌ها",
+            icon = Icons.Rounded.Language,
+            tileColor = Color(0xFF06B6D4),
+            testTag = "overlay_menu_systems",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.Systems) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "3D View" else "نمای سه‌بعدی",
+            icon = Icons.Rounded.ViewInAr,
+            tileColor = Color(0xFF14B8A6),
+            testTag = "overlay_menu_live_walkthrough",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.LiveWalkthrough) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Portal" else "پورتال",
+            icon = Icons.Rounded.AutoStories,
+            tileColor = Color(0xFFE08A00),
+            testTag = "overlay_menu_portal",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.Library) },
+          ),
+          // Row 3: Guide • Settings • About Us
+          OverlayMenuTileSpec(
+            title = if (isEn) "Guide" else "راهنما",
+            icon = Icons.AutoMirrored.Rounded.MenuBook,
+            tileColor = Color(0xFFF59E0B),
+            testTag = "overlay_menu_guide",
+            onClick = { onNavigate(AppRoute.Guide) },
           ),
           OverlayMenuTileSpec(
             title = if (isEn) "Settings" else "تنظیمات",
@@ -523,29 +551,34 @@ fun GlobalMenuOverlay(
           }
         }
 
-        // Centered 2×3 Glassmorphic Icon Tile Grid
-        Box(
+        // Centered non-scrolling 3×3 Glassmorphic Square Icon Tile Grid
+        BoxWithConstraints(
           modifier = Modifier.fillMaxWidth().weight(1f),
           contentAlignment = Alignment.Center,
         ) {
+          val gap = if (maxHeight < 420.dp) 8.dp else 12.dp
+          val cellW = (maxWidth - gap * 2) / 3f
+          val cellH = (maxHeight - gap * 2) / 3f
+          val tileSize = minOf(cellW, cellH).coerceAtLeast(48.dp)
+
           Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(gap),
+            horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            tiles.chunked(2).forEach { pair ->
+            tiles.chunked(3).forEach { rowTiles ->
               Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = Alignment.CenterVertically,
               ) {
-                pair.forEach { spec ->
+                rowTiles.forEach { spec ->
                   GlassMenuSquareTile(
                     spec = spec,
                     isDarkTheme = isDarkTheme,
+                    tileSize = tileSize,
                     onClick = {
                       onDismiss()
                       spec.onClick()
                     },
-                    modifier = Modifier.weight(1f),
                   )
                 }
               }
@@ -561,6 +594,7 @@ fun GlobalMenuOverlay(
 private fun GlassMenuSquareTile(
   spec: OverlayMenuTileSpec,
   isDarkTheme: Boolean,
+  tileSize: androidx.compose.ui.unit.Dp,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -568,55 +602,70 @@ private fun GlassMenuSquareTile(
   val tileBorder = if (isDarkTheme) Color.White.copy(alpha = 0.16f) else Color(0xFFCBD5E1)
   val titleColor = if (isDarkTheme) Color.White else Color(0xFF0F172A)
 
+  val corner = (tileSize * 0.23f).coerceIn(14.dp, 26.dp)
+  val innerPad = (tileSize * 0.09f).coerceIn(4.dp, 14.dp)
+  val innerGap = (tileSize * 0.08f).coerceIn(3.dp, 12.dp)
+  val iconBox = (tileSize * 0.44f).coerceIn(28.dp, 58.dp)
+  val iconCorner = (iconBox * 0.31f).coerceIn(8.dp, 18.dp)
+  val iconSize = (iconBox * 0.52f).coerceIn(16.dp, 30.dp)
+  val lockPad = (tileSize * 0.08f).coerceIn(4.dp, 12.dp)
+  val lockSize = (tileSize * 0.20f).coerceIn(16.dp, 22.dp)
+  val lockIconSize = (lockSize * 0.59f).coerceIn(10.dp, 13.dp)
+  val labelStyle =
+    when {
+      tileSize < 108.dp -> MaterialTheme.typography.labelSmall
+      else -> MaterialTheme.typography.titleSmall
+    }
+
   Surface(
     onClick = onClick,
-    shape = RoundedCornerShape(26.dp),
+    shape = RoundedCornerShape(corner),
     color = tileBg,
     border = BorderStroke(1.dp, tileBorder),
     shadowElevation = if (isDarkTheme) 0.dp else 4.dp,
-    modifier = modifier.aspectRatio(1.06f).minimumInteractiveComponentSize().testTag(spec.testTag),
+    modifier = modifier.minimumInteractiveComponentSize().size(tileSize).testTag(spec.testTag),
   ) {
     Box(modifier = Modifier.fillMaxSize()) {
       if (spec.showLock) {
         Surface(
           shape = CircleShape,
           color = Color(0xFFF59E0B),
-          modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).size(22.dp),
+          modifier = Modifier.align(Alignment.TopEnd).padding(lockPad).size(lockSize),
         ) {
           Box(contentAlignment = Alignment.Center) {
             Icon(
               imageVector = Icons.Rounded.Lock,
               contentDescription = "قفل مهمان",
               tint = Color(0xFF0F172A),
-              modifier = Modifier.size(13.dp),
+              modifier = Modifier.size(lockIconSize),
             )
           }
         }
       }
 
       Column(
-        modifier = Modifier.fillMaxSize().padding(14.dp),
+        modifier = Modifier.fillMaxSize().padding(innerPad),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(innerGap, Alignment.CenterVertically),
       ) {
         Surface(
-          shape = RoundedCornerShape(18.dp),
+          shape = RoundedCornerShape(iconCorner),
           color = spec.tileColor,
           shadowElevation = 6.dp,
-          modifier = Modifier.size(58.dp),
+          modifier = Modifier.size(iconBox),
         ) {
           Box(contentAlignment = Alignment.Center) {
             Icon(
               imageVector = spec.icon,
               contentDescription = spec.title,
               tint = Color.White,
-              modifier = Modifier.size(30.dp),
+              modifier = Modifier.size(iconSize),
             )
           }
         }
         Text(
           text = spec.title,
-          style = MaterialTheme.typography.titleSmall,
+          style = labelStyle,
           fontWeight = FontWeight.SemiBold,
           color = titleColor,
           textAlign = TextAlign.Center,

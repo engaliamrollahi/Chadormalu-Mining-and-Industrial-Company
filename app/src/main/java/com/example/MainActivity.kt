@@ -63,6 +63,7 @@ import com.example.graphics.GraphicsBenchmarkClassifier
 import com.example.graphics.GraphicsBenchmarkOverlay
 import com.example.ui.components.GlobalMenuOverlay
 import com.example.ui.components.GlobalSearchOverlay
+import com.example.ui.components.GuestLockedSectionGate
 import com.example.i18n.AppLocaleContext
 import com.example.i18n.LocalAppLocale
 import com.example.i18n.UiText
@@ -455,26 +456,40 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable<AppRoute.LiveWalkthrough> {
-                      LiveWalkthroughScreen(
-                        onBack = { navController.popBackStack() },
-                        globalGraphicsLevel = prefs.graphicsQualityLevel,
-                        onSelectGlobalGraphicsLevel = { lvl ->
-                          appViewModel.setGraphicsQualityLevel(lvl, isManualOverride = true)
-                        },
-                        onUnityBenchmarkCompleted = { result ->
-                          appViewModel.saveBenchmarkResult(result, applyRecommendedIfNoOverride = true)
-                        },
-                        onUnityRuntimeActiveTierChanged = { activeTier ->
-                          appViewModel.setRuntimeActiveQualityLevel(activeTier)
-                        },
-                      )
+                      if (prefs.isGuestMode) {
+                        GuestLockedSectionGate(
+                          sectionTitle = "نمای سه‌بعدی",
+                          testTagPrefix = "live_walkthrough",
+                          initialNationalCode = prefs.personnelNationalCode,
+                          initialPhoneNumber = prefs.personnelPhoneNumber,
+                          onUnlockAsPersonnel = { natCode, phone ->
+                            appViewModel.loginAsPersonnel(natCode, phone)
+                            Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
+                          },
+                          onGoToHome = { navigateToTab(AppRoute.Home) },
+                        )
+                      } else {
+                        LiveWalkthroughScreen(
+                          onBack = { navController.popBackStack() },
+                          globalGraphicsLevel = prefs.graphicsQualityLevel,
+                          onSelectGlobalGraphicsLevel = { lvl ->
+                            appViewModel.setGraphicsQualityLevel(lvl, isManualOverride = true)
+                          },
+                          onUnityBenchmarkCompleted = { result ->
+                            appViewModel.saveBenchmarkResult(result, applyRecommendedIfNoOverride = true)
+                          },
+                          onUnityRuntimeActiveTierChanged = { activeTier ->
+                            appViewModel.setRuntimeActiveQualityLevel(activeTier)
+                          },
+                        )
+                      }
                     }
 
                     composable<AppRoute.Library> {
                       LibraryScreen(
                         aiViewModel = aiViewModel,
                         appViewModel = appViewModel,
-                        isGuestLocked = false,
+                        isGuestLocked = prefs.isGuestMode,
                         initialNationalCode = prefs.personnelNationalCode,
                         initialPhoneNumber = prefs.personnelPhoneNumber,
                         onUnlockAsPersonnel = { natCode, phone ->
@@ -488,7 +503,7 @@ class MainActivity : ComponentActivity() {
                       SystemsScreen(
                         preferHttpForPortals = prefs.preferHttpForPortals,
                         onSetPreferHttpForPortals = appViewModel::setPreferHttpForPortals,
-                        isGuestLocked = false,
+                        isGuestLocked = prefs.isGuestMode,
                         initialNationalCode = prefs.personnelNationalCode,
                         initialPhoneNumber = prefs.personnelPhoneNumber,
                         onUnlockAsPersonnel = { natCode, phone ->
@@ -713,6 +728,9 @@ class MainActivity : ComponentActivity() {
                   when (targetRoute) {
                     AppRoute.Home,
                     AppRoute.Profile,
+                    AppRoute.Library,
+                    AppRoute.Systems,
+                    AppRoute.LiveWalkthrough,
                     AppRoute.Guide,
                     AppRoute.Settings,
                     AppRoute.About,
@@ -764,7 +782,9 @@ class MainActivity : ComponentActivity() {
                   } else {
                     "پیشنهاد گرافیک: ${result.recommendedLevel.titleFa} (${result.avgFps.toInt()} FPS)"
                   }
-                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                runOnUiThread {
+                  Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
               },
               onDismissCancelled = {
                 showGraphicsBenchmark = false

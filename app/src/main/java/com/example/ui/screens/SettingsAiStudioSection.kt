@@ -64,6 +64,7 @@ import com.example.data.AiPersona
 import com.example.data.AiResponseStyle
 import com.example.data.AiThinkingDepth
 import com.example.data.AppLanguage
+import com.example.data.TtsEngineMode
 import com.example.data.TtsLanguageMode
 import com.example.data.TtsVoiceGender
 import com.example.data.UserPreferencesState
@@ -93,7 +94,7 @@ internal fun SettingsAdvisorCard(
       val res =
         DualAiRepository.generateOneShot(
           prompt =
-            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۷۷.۰ — فاز ۸ ممیزی یکپارچه‌سازی Unity 6) است. وضعیت فعلی: هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=OpenGL ES 2.0 + ۱۰ سطح گرافیک یکپارچه با Unity 6 LTS (هدف=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa}، فعال=${prefs.runtimeActiveQualityLevel.tierIndex}/10، پیشنهادی=${prefs.benchmarkRecommendedLevel.tierIndex}/10، کیفیت تطبیقی=${prefs.adaptiveQualityEnabled}، منبع بنچمارک=${prefs.benchmarkSource}، بنچمارک Unity تکمیل‌شده=${prefs.unityBenchmarkCompleted}). مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
+            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۸۵.۰ — صفحه اصلی خلوت بدون بخش‌های پایین با بازشدن کشویی درجای صنعت/معدن تا نیروگاه‌ها، ۴ سایت خورشیدی، تصاویر عمومی و مشخصات + بروزرسانی درون‌برنامه‌ای محتوای ۳D از پوشه 3D View Source گیت‌هاب + بنر خوش‌آمد محوشونده + موتور TTS دوگانه آفلاین/آنلاین) است. وضعیت فعلی: گوینده=${prefs.ttsEngineMode.titleFa}، هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=OpenGL ES 2.0 + ۱۰ سطح گرافیک یکپارچه با Unity 6 LTS (هدف=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa}، فعال=${prefs.runtimeActiveQualityLevel.tierIndex}/10، پیشنهادی=${prefs.benchmarkRecommendedLevel.tierIndex}/10، کیفیت تطبیقی=${prefs.adaptiveQualityEnabled}، منبع بنچمارک=${prefs.benchmarkSource}، بنچمارک Unity تکمیل‌شده=${prefs.unityBenchmarkCompleted}). مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
           prefs = prefs,
         )
       answer = res.getOrElse { it.localizedMessage ?: "خطا در دریافت راهنمایی" }
@@ -420,10 +421,78 @@ internal fun SettingsAiAccordionContent(
   ) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.Translate, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(20.dp))
+        Icon(
+          imageVector = if (prefs.ttsEngineMode == TtsEngineMode.OFFLINE) Icons.Rounded.WifiOff else Icons.Rounded.CloudDone,
+          contentDescription = null,
+          tint = SettingsStudioColors.CyanAccent,
+          modifier = Modifier.size(20.dp),
+        )
         Column {
-          Text("گوینده داخلی هوش مصنوعی (بدون نیاز به TTS گوشی)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = SettingsStudioColors.CyanAccent)
-          Text("پخش خودکار صدای فارسی و لهجه‌های انگلیسی مستقیماً با جمنای بدون وابستگی به تنظیمات TTS گوشی", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
+          Text(
+            text = if (isEn) "Voice Engine (Offline / Online)" else "موتور گوینده صوتی (آفلاین و آنلاین)",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = SettingsStudioColors.CyanAccent,
+          )
+          Text(
+            text =
+              if (prefs.ttsEngineMode == TtsEngineMode.OFFLINE) {
+                if (isEn) "Offline mode active — works without internet or VPN" else "حالت آفلاین فعال است — بدون نیاز به اینترنت و فیلترشکن"
+              } else {
+                if (isEn) "Online Gemini TTS active — auto fallback to offline if disconnected" else "حالت آنلاین جمنای فعال است — در نبود اینترنت خودکار به آفلاین می‌رود"
+              },
+            style = MaterialTheme.typography.labelSmall,
+            color = SettingsStudioColors.MutedText,
+          )
+        }
+      }
+
+      Text(
+        text = if (isEn) "TTS Connection Mode:" else "حالت پخش صدا (تغییر آنلاین ↔ آفلاین):",
+        style = MaterialTheme.typography.labelMedium,
+        color = SettingsStudioColors.BodyText,
+      )
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TtsEngineMode.entries.forEach { mode ->
+          val selected = prefs.ttsEngineMode == mode
+          val modeIcon = if (mode == TtsEngineMode.OFFLINE) Icons.Rounded.WifiOff else Icons.Rounded.CloudDone
+          Surface(
+            onClick = { appViewModel.setTtsEngineMode(mode) },
+            shape = RoundedCornerShape(14.dp),
+            color = if (selected) SettingsStudioColors.SelectedBlueBg else SettingsStudioColors.CardBg,
+            border = BorderStroke(if (selected) 1.4.dp else 1.dp, if (selected) SettingsStudioColors.CyanAccent else SettingsStudioColors.SubBorder),
+            modifier =
+              Modifier
+                .weight(1f)
+                .minimumInteractiveComponentSize()
+                .testTag(if (mode == TtsEngineMode.OFFLINE) "tts_mode_offline_btn" else "tts_mode_online_btn"),
+          ) {
+            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                  Icon(modeIcon, contentDescription = null, tint = if (selected) SettingsStudioColors.CyanAccent else SettingsStudioColors.MutedText, modifier = Modifier.size(16.dp))
+                  Text(
+                    if (isEn) mode.titleEn else mode.titleFa,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = SettingsStudioColors.TitleText,
+                  )
+                }
+                if (selected) {
+                  Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(16.dp))
+                }
+              }
+              Text(
+                if (isEn) mode.descEn else mode.descFa,
+                style = MaterialTheme.typography.labelSmall,
+                color = SettingsStudioColors.MutedText,
+              )
+            }
+          }
         }
       }
 
