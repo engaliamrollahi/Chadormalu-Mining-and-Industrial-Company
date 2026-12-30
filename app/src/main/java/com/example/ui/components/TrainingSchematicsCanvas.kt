@@ -51,7 +51,7 @@ import com.example.model.TreeEquipmentDetail
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 enum class SchematicDiscipline(
@@ -60,7 +60,7 @@ enum class SchematicDiscipline(
   val icon: ImageVector,
   val lineColor: Color,
 ) {
-  PID("نقشه P&ID (پایپینگ و فرآیند)", "P&ID / KKS", Icons.Rounded.AccountTree, MapnaCyan),
+  PID("نقشه P&ID (پایپینگ و فرآیند)", "P&ID / KKS", Icons.Rounded.AccountTree, IndustrialCyan),
   ELECTRICAL("نقشه الکتریک (تک‌خطی SLD)", "SLD / Power", Icons.Rounded.Bolt, ChadormaluAmber),
   INSTRUMENTATION("نقشه ابزار دقیق (لوپ و تریپ)", "ISA / Loop", Icons.Rounded.Sensors, EmeraldEco),
 }

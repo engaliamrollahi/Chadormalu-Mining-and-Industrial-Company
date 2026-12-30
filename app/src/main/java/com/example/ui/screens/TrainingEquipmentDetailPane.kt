@@ -68,14 +68,14 @@ import com.example.ui.components.TrainingSchematicsBoard
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 private enum class EquipmentDetailTab(
   val title: String,
   val icon: ImageVector,
   val accentColor: Color,
 ) {
-  INTRO("معرفی و نحوه کار", Icons.Rounded.Info, MapnaCyan),
+  INTRO("معرفی و نحوه کار", Icons.Rounded.Info, IndustrialCyan),
   DATASHEET("دیتاشیت و کدگذاری", Icons.Rounded.Description, ChadormaluAmber),
   OPERATION("بهره‌برداری و تریپ", Icons.Rounded.Engineering, EmeraldEco),
   SCHEMATICS("نقشه P&ID / SLD", Icons.Rounded.Schema, IronTerracotta),
@@ -153,7 +153,7 @@ fun TrainingEquipmentDetailPane(
           DualCodeBadge(
             title = "کدگذاری چادرملو",
             code = detail.chadormaluCode,
-            accentColor = MapnaCyan,
+            accentColor = IndustrialCyan,
             onCopy = { copyText(context, "کد چادرملو", detail.chadormaluCode) },
             modifier = Modifier.weight(1f),
           )
@@ -234,7 +234,7 @@ fun TrainingEquipmentDetailPane(
         DetailInfoCard(
           title = "معرفی کامل تجهیز",
           body = detail.overview,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
         )
         DetailInfoCard(
           title = "وظیفه و نقش حیاتی در سیستم",

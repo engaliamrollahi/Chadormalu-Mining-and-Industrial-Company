@@ -1,11 +1,11 @@
 {
  "courseId": "pdf_pid_isa_symbols",
- "title": "نقشه‌خوانی صنعتی P&ID، استاندارد ISA S5.1 و علائم مپنا",
+ "title": "نقشه‌خوانی صنعتی P&ID، استاندارد ISA S5.1 و علائم استاندارد بین‌المللی",
  "totalPages": 12,
  "pages": [
   {
    "page": 1,
-   "text": "جزوه جامع نقشه‌خوانی صنعتی P&ID و علائم استاندارد ISA S5.1 (شرکت بهره‌برداری و تعمیراتی مپنا)"
+   "text": "جزوه جامع نقشه‌خوانی صنعتی P&ID و علائم استاندارد ISA S5.1 (استاندارد بین‌المللی isa.org / KKS)"
   },
   {
    "page": 2,
@@ -29,11 +29,11 @@
   },
   {
    "page": 7,
-   "text": "در جدول زیر نیز مثالهایی در این خصوص آورده شده است.\n\nدر جداول صفحات بعد نیز سیمبل ها و اختصارات مورد استفاده در سیستم نیروگاهی مپنا نشان داده شده است.\n\n7\n\n[نمونه تگ‌های متداول صفحه ۷]\n• TI: نشانگر دما (Temperature Indicator)\n• TT: ترنسمیتر دما (Temperature Transmitter)\n• TR: ثبات دما (Temperature Recorder)\n• TC: کنترلر دما (Temperature Controller)\n• PIC: کنترلر نشانگر فشار (Pressure Indicating Controller)\n• PRC: کنترلر ثبات فشار (Pressure Recording Controller)\n• LA: آلارم سطح (Level Alarm)\n• FE: المنت دبی / اریفیس پلیت (Flow Element)\n• TE: المنت دما / ترموکوپل / RTD (Temperature Element)\n• LG: گیج چشمی سطح (Level Gauge / Sight Glass)\n• AT: ترنسمیتر آنالیز شیمیایی (Analysis Transmitter)\n[ساختار نام‌گذاری کد خط و تجهیز در استاندارد مپنا]\n• کد لوله: BRnnn - fl - diam - cl - f (شاخه، شماره ردیف، کد سیال، قطر اسمی، کلاس فشار، کد عایق)\n• مثال سیالات: CWS (آب خنک‌کن رفت)، CWR (آب خنک‌کن برگشت)، DR (تخلیه/درین)، ST (بخار)"
+   "text": "در جدول زیر نیز مثالهایی در این خصوص آورده شده است.\n\nدر جداول صفحات بعد نیز سیمبل ها و اختصارات مورد استفاده در سیستم‌های نیروگاهی استاندارد نشان داده شده است.\n\n7\n\n[نمونه تگ‌های متداول صفحه ۷]\n• TI: نشانگر دما (Temperature Indicator)\n• TT: ترنسمیتر دما (Temperature Transmitter)\n• TR: ثبات دما (Temperature Recorder)\n• TC: کنترلر دما (Temperature Controller)\n• PIC: کنترلر نشانگر فشار (Pressure Indicating Controller)\n• PRC: کنترلر ثبات فشار (Pressure Recording Controller)\n• LA: آلارم سطح (Level Alarm)\n• FE: المنت دبی / اریفیس پلیت (Flow Element)\n• TE: المنت دما / ترموکوپل / RTD (Temperature Element)\n• LG: گیج چشمی سطح (Level Gauge / Sight Glass)\n• AT: ترنسمیتر آنالیز شیمیایی (Analysis Transmitter)\n[ساختار نام‌گذاری کد خط و تجهیز در استاندارد کدگذاری نیروگاهی]\n• کد لوله: BRnnn - fl - diam - cl - f (شاخه، شماره ردیف، کد سیال، قطر اسمی، کلاس فشار، کد عایق)\n• مثال سیالات: CWS (آب خنک‌کن رفت)، CWR (آب خنک‌کن برگشت)، DR (تخلیه/درین)، ST (بخار)"
   },
   {
    "page": 8,
-   "text": "[صفحه ۸ — علائم شیرها و عملگرها در P&ID مپنا]\n• Gate Valve (شیر کشویی ایزولاسیون کامل باز/بسته)\n• Globe Valve (شیر کروی تنظیم دبی و کنترل)\n• Ball Valve (شیر توپی ربع‌گرد) و Plug Valve (شیر سماوری)\n• Butterfly Valve (شیر پروانه‌ای با افت فشار کم در خطوط بزرگ آب و هوا)\n• Check Valve / NRV (شیر یک‌طرفه جلوگیری از برگشت جریان)\n• Relief / Safety Valve (شیر اطمینان فنری و وزنه ای)\n• Control Valve با عملگرهای: دیافراگمی پنوماتیک (Pneumatic Diaphragm / Spring-Return Air Fail Open یا Close)، عملگر برقی موتوردار (MOV - Motor Operated Valve)، عملگر هیدرولیک پیستونی و شیر برقی سولونوئید (Solenoid Valve 3/2 و 4/2 و 5/2)."
+   "text": "[صفحه ۸ — علائم شیرها و عملگرها در P&ID استاندارد ISA-5.1]\n• Gate Valve (شیر کشویی ایزولاسیون کامل باز/بسته)\n• Globe Valve (شیر کروی تنظیم دبی و کنترل)\n• Ball Valve (شیر توپی ربع‌گرد) و Plug Valve (شیر سماوری)\n• Butterfly Valve (شیر پروانه‌ای با افت فشار کم در خطوط بزرگ آب و هوا)\n• Check Valve / NRV (شیر یک‌طرفه جلوگیری از برگشت جریان)\n• Relief / Safety Valve (شیر اطمینان فنری و وزنه ای)\n• Control Valve با عملگرهای: دیافراگمی پنوماتیک (Pneumatic Diaphragm / Spring-Return Air Fail Open یا Close)، عملگر برقی موتوردار (MOV - Motor Operated Valve)، عملگر هیدرولیک پیستونی و شیر برقی سولونوئید (Solenoid Valve 3/2 و 4/2 و 5/2)."
   },
   {
    "page": 9,

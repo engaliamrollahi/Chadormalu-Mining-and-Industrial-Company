@@ -2,7 +2,7 @@ package com.example.model
 
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 enum class Cad3dPlantCategory(
@@ -13,7 +13,7 @@ enum class Cad3dPlantCategory(
   CCPP(
     titleFa = "نیروگاه سیکل ترکیبی سرو",
     shortTitleFa = "سیکل ترکیبی",
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
   ),
   SOLAR(
     titleFa = "نیروگاه‌های خورشیدی چادرملو",

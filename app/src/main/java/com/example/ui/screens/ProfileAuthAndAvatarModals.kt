@@ -75,7 +75,7 @@ import com.example.data.UserPreferencesState
 import com.example.model.AvatarAndAchievementCatalog
 import com.example.model.HeroGenre
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.util.JalaliCalendarHelper
 import kotlin.random.Random
 
@@ -620,7 +620,7 @@ fun ThreePartAvatarPickerDialog(
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-              Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(48.dp))
+              Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, tint = IndustrialCyan, modifier = Modifier.size(48.dp))
               Text(
                 text = "انتخاب مستقیم تصویر از گالری گوشی با Photo Picker امن اندروید (بدون نیاز به دسترسی حافظه).",
                 style = MaterialTheme.typography.bodySmall,

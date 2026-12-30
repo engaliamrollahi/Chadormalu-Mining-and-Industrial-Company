@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.adaptiveColor
 import com.example.util.ConnectedDeviceRecord
 import java.text.SimpleDateFormat
@@ -159,7 +159,7 @@ internal fun AboutConnectedDevicesAccordion(
             onClick = { if (!refreshing) onRefresh() },
             shape = RoundedCornerShape(50),
             color = pillBg,
-            border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.55f)),
+            border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.55f)),
             modifier = Modifier.testTag("connected_devices_refresh_btn"),
           ) {
             Row(

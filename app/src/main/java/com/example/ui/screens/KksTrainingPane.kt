@@ -60,7 +60,7 @@ import com.example.model.KksTrainingRepository
 import com.example.model.KksTrainingSection
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -184,7 +184,7 @@ private fun ChadormaluKksBlockSelectorCard(
   Surface(
     shape = RoundedCornerShape(18.dp),
     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f),
-    border = BorderStroke(1.2.dp, MapnaCyan.copy(alpha = 0.48f)),
+    border = BorderStroke(1.2.dp, IndustrialCyan.copy(alpha = 0.48f)),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(
@@ -195,7 +195,7 @@ private fun ChadormaluKksBlockSelectorCard(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(Icons.Rounded.AccountTree, contentDescription = null, tint = MapnaCyan)
+        Icon(Icons.Rounded.AccountTree, contentDescription = null, tint = IndustrialCyan)
         Column {
           Text(
             text = "آموزش جامع KKS نیروگاه سیکل ترکیبی چادرملو",
@@ -238,7 +238,7 @@ private fun ChadormaluKksBlockSelectorCard(
             text = "${activeUnit.blockName} — پیش‌شماره F0: ${activeUnit.kksPrefix}",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = MapnaCyan,
+            color = IndustrialCyan,
           )
           Text(
             text = activeUnit.description,
@@ -301,13 +301,13 @@ private fun KksSectionCard(
       ) {
         Surface(
           shape = RoundedCornerShape(8.dp),
-          color = MapnaCyan.copy(alpha = 0.14f),
+          color = IndustrialCyan.copy(alpha = 0.14f),
         ) {
           Text(
             text = section.sectionNumber,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = MapnaCyan,
+            color = IndustrialCyan,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
           )
         }
@@ -407,7 +407,7 @@ private fun KksSectionCard(
               style = MaterialTheme.typography.labelLarge,
               fontFamily = FontFamily.Monospace,
               fontWeight = FontWeight.Bold,
-              color = MapnaCyan,
+              color = IndustrialCyan,
             )
             section.schemeNodes.forEach { (nodeTitle, nodeDesc) ->
               Text(
@@ -507,7 +507,7 @@ private fun KksDataTable(
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     if (!title.isNullOrBlank()) {
-      Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MapnaCyan)
+      Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = IndustrialCyan)
     }
     Surface(
       shape = RoundedCornerShape(12.dp),
@@ -548,7 +548,7 @@ private fun KksDataTable(
               style = MaterialTheme.typography.labelMedium,
               fontFamily = FontFamily.Monospace,
               fontWeight = FontWeight.Bold,
-              color = MapnaCyan,
+              color = IndustrialCyan,
               modifier = Modifier.weight(0.28f),
             )
             if (row.col2.isBlank() && row.col3.isBlank()) {

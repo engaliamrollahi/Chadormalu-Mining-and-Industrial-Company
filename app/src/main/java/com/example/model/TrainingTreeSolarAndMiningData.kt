@@ -4,7 +4,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 internal fun solarTreeNode(): TrainingTreeNode =
@@ -73,7 +73,7 @@ internal fun solarTreeNode(): TrainingTreeNode =
                 summary = "ساختار داخلی مبدل، قفل‌های T درب، کلید روتاری، فیوز فشنگی قطب مثبت و رفع قطع مانیتورینگ شبکه.",
                 badgeText = "50BRU10GT001",
                 imageRes = R.drawable.img_eq_solar_inverter_1796577611695,
-                accentColor = MapnaCyan,
+                accentColor = IndustrialCyan,
                 detail =
                   TreeEquipmentDetail(
                     chadormaluCode = "CH-IND-SOLAR-INV-KAC-60TL",
@@ -262,7 +262,7 @@ internal fun solarTreeNode(): TrainingTreeNode =
                 summary = "رفع خطای قطع ارتباط ترکر با اتاق فرمان و پایش ۱۰ دیتالاگر و ایستگاه راداری Lufft.",
                 badgeText = "50CYA10CK001",
                 imageRes = R.drawable.img_eq_weather_station_1796577653773,
-                accentColor = MapnaCyan,
+                accentColor = IndustrialCyan,
                 detail =
                   TreeEquipmentDetail(
                     chadormaluCode = "CH-IND-SOLAR-MET-LFT-IPC",
@@ -450,7 +450,7 @@ internal fun steelAndArfaSubstationTreeNode(): TrainingTreeNode =
           summary = "مشخصات پست فوق‌توزیع ۲۳۰/۳۳/۶۶ کیلوولت مجاور نیروگاه سرو چادرملو در دشت اردکان.",
           badgeText = "ARFA 230kV",
           imageRes = R.drawable.img_arfa_substation,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
           detail =
             TreeEquipmentDetail(
               chadormaluCode = "CH-IND-SUBST-ARF-230KV-TRF",
@@ -538,7 +538,7 @@ internal fun buildMiningTreeChildren(): List<TrainingTreeNode> =
             summary = "مدار بسته‌ی خردایش تر همراه با هیدروسیکلون‌ها برای آزادسازی دانه‌های مگنتیت و هماتیت.",
             badgeText = "10ENB10AM001",
             imageRes = R.drawable.img_eq_mining_mill_1796577613351,
-            accentColor = MapnaCyan,
+            accentColor = IndustrialCyan,
             detail =
               TreeEquipmentDetail(
                 chadormaluCode = "CH-MIN-CONC-GRD-SAG-ML1",

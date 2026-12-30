@@ -72,7 +72,7 @@ import com.example.model.CombinedCycleSlidesRepository
 import com.example.ui.screens.DrawableBannerImage
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import kotlinx.coroutines.launch
 
 @Composable
@@ -101,7 +101,7 @@ fun CombinedCycleSlidesSection(modifier: Modifier = Modifier) {
         val (img, icon, accent) =
           when (part) {
             CcppSlidePart.PART_1 ->
-              Triple(R.drawable.img_eq_gas_turbine_1796577612988, Icons.Rounded.Bolt, MapnaCyan)
+              Triple(R.drawable.img_eq_gas_turbine_1796577612988, Icons.Rounded.Bolt, IndustrialCyan)
             CcppSlidePart.PART_2 ->
               Triple(R.drawable.img_eq_steam_acc_1796577654268, Icons.Rounded.WaterDrop, ChadormaluAmber)
             CcppSlidePart.PART_3 ->
@@ -159,7 +159,7 @@ fun CombinedCycleSlidesSection(modifier: Modifier = Modifier) {
                 badgeText = "اسلاید ${slide.slideNumber} از ${slides.size}",
                 imageRes = slide.imageRes,
                 icon = Icons.Rounded.SettingsSuggest,
-                accentColor = MapnaCyan,
+                accentColor = IndustrialCyan,
                 testTag = "ccpp_slide_tile_${slide.slideNumber}",
               )
             }
@@ -199,7 +199,7 @@ fun CombinedCycleSlidesSection(modifier: Modifier = Modifier) {
 
           LinearProgressIndicator(
             progress = { (pagerState.currentPage + 1) / slides.size.toFloat() },
-            color = MapnaCyan,
+            color = IndustrialCyan,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)),
           )
@@ -276,7 +276,7 @@ private fun CombinedCycleSlideCard(
   Surface(
     shape = RoundedCornerShape(22.dp),
     color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+    border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
     tonalElevation = 2.dp,
     modifier = Modifier.fillMaxWidth().testTag("ccpp_slide_card_${slide.slideNumber}"),
   ) {
@@ -306,7 +306,7 @@ private fun CombinedCycleSlideCard(
 
         Surface(
           shape = RoundedCornerShape(50),
-          color = MapnaCyan,
+          color = IndustrialCyan,
           modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
         ) {
           Text(
@@ -398,7 +398,7 @@ private fun CombinedCycleSlideCard(
           ) {
             Surface(
               shape = CircleShape,
-              color = MapnaCyan.copy(alpha = 0.2f),
+              color = IndustrialCyan.copy(alpha = 0.2f),
               modifier = Modifier.size(22.dp),
             ) {
               Box(contentAlignment = Alignment.Center) {
@@ -406,7 +406,7 @@ private fun CombinedCycleSlideCard(
                   text = "${idx + 1}",
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = FontWeight.Bold,
-                  color = MapnaCyan,
+                  color = IndustrialCyan,
                 )
               }
             }

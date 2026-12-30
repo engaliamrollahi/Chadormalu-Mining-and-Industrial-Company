@@ -4,7 +4,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 internal fun buildSteamAuxPdfCourses(): List<PdfTrainingCourse> =
   listOf(
@@ -15,7 +15,7 @@ internal fun buildSteamAuxPdfCourses(): List<PdfTrainingCourse> =
       pageCountBadge = "۷۹ صفحه • ۶ درس جامع",
       authorsOrOrigin = "واحد بهره‌برداری نیروگاه بخار سیکل ترکیبی چادرملو",
       overview = "تحلیل کامل سازه MAG کندانسور، داکت اگزوز و دیسک‌های انفجاری، Hotwell/VDT، پمپ‌های ۵ طبقه CEP، مخزن CRT، اجکتورهای Hogging/Holding و ۴ استریت ACC با مد ضدیخ.",
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       imageRes = R.drawable.img_eq_steam_acc_1796577654268,
       lessons =
         listOf(

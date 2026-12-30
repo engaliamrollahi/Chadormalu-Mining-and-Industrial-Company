@@ -60,7 +60,7 @@ import com.example.model.SolarFaultSop
 import com.example.model.SolarOAndMRepository
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 private enum class SolarFieldGuideTab(val title: String) {
@@ -148,7 +148,7 @@ fun SolarCombinerBoxSection(modifier: Modifier = Modifier) {
   Surface(
     shape = RoundedCornerShape(20.dp),
     color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.3f)),
+    border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.3f)),
     tonalElevation = 1.dp,
     modifier = modifier.fillMaxWidth().testTag("solar_accb_section_card"),
   ) {
@@ -160,7 +160,7 @@ fun SolarCombinerBoxSection(modifier: Modifier = Modifier) {
         Icon(
           imageVector = Icons.Rounded.ElectricalServices,
           contentDescription = null,
-          tint = MapnaCyan,
+          tint = IndustrialCyan,
           modifier = Modifier.size(20.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -341,7 +341,7 @@ private fun SolarSopAccordionItem(
             Text(
               text = sop.badge,
               style = MaterialTheme.typography.labelSmall,
-              color = MapnaCyan,
+              color = IndustrialCyan,
             )
           }
         }
@@ -520,7 +520,7 @@ private fun CombinerBoxRow(box: CombinerBoxEntry) {
         Icon(
           imageVector = Icons.Rounded.ElectricalServices,
           contentDescription = null,
-          tint = MapnaCyan,
+          tint = IndustrialCyan,
           modifier = Modifier.size(18.dp),
         )
         Column {
@@ -563,7 +563,7 @@ private fun SolarWashAndPmSection() {
       Icon(
         imageVector = Icons.Rounded.CleaningServices,
         contentDescription = null,
-        tint = MapnaCyan,
+        tint = IndustrialCyan,
         modifier = Modifier.size(18.dp),
       )
       Spacer(modifier = Modifier.width(6.dp))

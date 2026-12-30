@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import java.util.Locale
 
 @Composable
@@ -90,10 +90,10 @@ fun Gl3dEngineInspectorDialog(
     title = {
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Icon(Icons.Rounded.Tune, contentDescription = null, tint = MapnaCyan)
+          Icon(Icons.Rounded.Tune, contentDescription = null, tint = IndustrialCyan)
           Column {
             Text("موتور ۳D، دوربین و دارایی‌های GLB", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("OpenGL ES 2.0 • Cook-Torrance PBR • ACES • LOD", style = MaterialTheme.typography.labelSmall, color = MapnaCyan)
+            Text("OpenGL ES 2.0 • Cook-Torrance PBR • ACES • LOD", style = MaterialTheme.typography.labelSmall, color = IndustrialCyan)
           }
         }
       }
@@ -107,7 +107,7 @@ fun Gl3dEngineInspectorDialog(
           // 1. Live GPU & Performance Telemetry Grid
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             StatPill("FPS تخمینی", "${stats.fps}", if (stats.fps >= 45) EmeraldEco else ChadormaluAmber, Modifier.weight(1f))
-            StatPill("LOD", stats.activeLod.labelFa, MapnaCyan, Modifier.weight(1f))
+            StatPill("LOD", stats.activeLod.labelFa, IndustrialCyan, Modifier.weight(1f))
             StatPill("VRAM برآورد", String.format(Locale.US, "%.1fMB", stats.estimatedVramMb), Color(0xFFA78BFA), Modifier.weight(1f))
           }
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -134,7 +134,7 @@ fun Gl3dEngineInspectorDialog(
               "${graphicsLevel.tierIndex}/10 • ${graphicsLevel.titleFa}",
               style = MaterialTheme.typography.labelSmall,
               fontWeight = FontWeight.Bold,
-              color = MapnaCyan,
+              color = IndustrialCyan,
             )
           }
           Row(
@@ -146,8 +146,8 @@ fun Gl3dEngineInspectorDialog(
               Surface(
                 onClick = { onSelectGraphicsLevel(level) },
                 shape = RoundedCornerShape(12.dp),
-                color = if (sel) MapnaCyan.copy(alpha = 0.28f) else Color(0xFF132A45),
-                border = BorderStroke(1.2.dp, if (sel) MapnaCyan else Color(0xFF284D76)),
+                color = if (sel) IndustrialCyan.copy(alpha = 0.28f) else Color(0xFF132A45),
+                border = BorderStroke(1.2.dp, if (sel) IndustrialCyan else Color(0xFF284D76)),
                 modifier = Modifier.minimumInteractiveComponentSize().testTag("gl3d_quality_${level.name.lowercase()}"),
               ) {
                 Text(
@@ -163,7 +163,7 @@ fun Gl3dEngineInspectorDialog(
             }
           }
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatPill("وضوح", "${(activeCfg.renderResolutionScale * 100).toInt()}%", MapnaCyan, Modifier.weight(1f))
+            StatPill("وضوح", "${(activeCfg.renderResolutionScale * 100).toInt()}%", IndustrialCyan, Modifier.weight(1f))
             StatPill("فیلتر بافت", "${stats.anisotropyApplied.toInt()}x", Color(0xFF38BDF8), Modifier.weight(1f))
             StatPill("شبکه زمین", "${activeCfg.terrainGridSize}×${activeCfg.terrainGridSize}", EmeraldEco, Modifier.weight(1f))
           }
@@ -204,13 +204,13 @@ fun Gl3dEngineInspectorDialog(
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("فاصله دوربین تعقیبی", style = MaterialTheme.typography.labelMedium, color = Color.White)
-                Text(String.format(Locale.US, "%.2fx", cameraDistanceScale), style = MaterialTheme.typography.labelSmall, color = MapnaCyan, fontWeight = FontWeight.Bold)
+                Text(String.format(Locale.US, "%.2fx", cameraDistanceScale), style = MaterialTheme.typography.labelSmall, color = IndustrialCyan, fontWeight = FontWeight.Bold)
               }
               Slider(
                 value = cameraDistanceScale,
                 onValueChange = onCameraDistanceChanged,
                 valueRange = 0.65f..1.55f,
-                colors = SliderDefaults.colors(thumbColor = MapnaCyan, activeTrackColor = MapnaCyan),
+                colors = SliderDefaults.colors(thumbColor = IndustrialCyan, activeTrackColor = IndustrialCyan),
                 modifier = Modifier.testTag("gl3d_cam_distance_slider"),
               )
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -312,7 +312,7 @@ fun Gl3dEngineInspectorDialog(
           Surface(
             shape = RoundedCornerShape(14.dp),
             color = Color(0xFF0F253D),
-            border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)),
+            border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.4f)),
           ) {
             Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -320,7 +320,7 @@ fun Gl3dEngineInspectorDialog(
                 Text("وضعیت موتور و محدودیت‌های فعلی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
               }
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Icon(Icons.Rounded.Memory, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.Memory, contentDescription = null, tint = IndustrialCyan, modifier = Modifier.size(14.dp))
                 Text("Google Filament 1.82.0: تأییدشده (حدود ۱۰MB/ABI) — فعال‌نشده", style = MaterialTheme.typography.labelSmall, color = EmeraldEco)
               }
               Text(
@@ -337,7 +337,7 @@ fun Gl3dEngineInspectorDialog(
             Surface(
               shape = RoundedCornerShape(14.dp),
               color = Color(0xFF0E2640),
-              border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.48f)),
+              border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.48f)),
               modifier = Modifier.fillMaxWidth(),
             ) {
               Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -354,7 +354,7 @@ fun Gl3dEngineInspectorDialog(
                 )
                 Button(
                   onClick = onOpen3dContentUpdater,
-                  colors = ButtonDefaults.buttonColors(containerColor = MapnaCyan, contentColor = Color(0xFF041423)),
+                  colors = ButtonDefaults.buttonColors(containerColor = IndustrialCyan, contentColor = Color(0xFF041423)),
                   shape = RoundedCornerShape(12.dp),
                   modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("gl3d_open_content_updater_btn"),
                 ) {
@@ -406,7 +406,7 @@ fun Gl3dEngineInspectorDialog(
     },
     confirmButton = {
       TextButton(onClick = onDismiss, modifier = Modifier.testTag("gl3d_inspector_close")) {
-        Text("بستن", color = MapnaCyan, fontWeight = FontWeight.Bold)
+        Text("بستن", color = IndustrialCyan, fontWeight = FontWeight.Bold)
       }
     },
   )

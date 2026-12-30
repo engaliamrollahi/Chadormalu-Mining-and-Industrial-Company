@@ -226,7 +226,7 @@ fun ChadormaluTheme(
 
   val tertiaryColor =
     remember(palette, primaryColor) {
-      if (palette == AppColorPalette.CUSTOM) primaryColor else parseHexColorOrDefault(palette.accentHex, MapnaCyan)
+      if (palette == AppColorPalette.CUSTOM) primaryColor else parseHexColorOrDefault(palette.accentHex, IndustrialCyan)
     }
 
   val colorScheme =

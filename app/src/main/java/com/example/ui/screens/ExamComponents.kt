@@ -74,7 +74,7 @@ import com.example.ui.components.Elevated3DBevelCard
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 @Composable
 internal fun ExamCascadingFilterPanel(
@@ -91,7 +91,7 @@ internal fun ExamCascadingFilterPanel(
   val subSystems = ExamBankRepository.availableSubSystems(filter.systemGroup)
 
   Elevated3DBevelCard(
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     contentPadding = PaddingValues(14.dp),
     modifier = Modifier.fillMaxWidth().testTag("exam_filter_panel"),
   ) {
@@ -109,7 +109,7 @@ internal fun ExamCascadingFilterPanel(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.weight(1f),
       ) {
-        Icon(Icons.Rounded.FilterAlt, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.FilterAlt, contentDescription = null, tint = IndustrialCyan, modifier = Modifier.size(20.dp))
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = "فیلترهای تخصصی $modeLabel",
@@ -119,7 +119,7 @@ internal fun ExamCascadingFilterPanel(
           Text(
             text = filter.activePathLabel(),
             style = MaterialTheme.typography.labelSmall,
-            color = MapnaCyan,
+            color = IndustrialCyan,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
           )
@@ -463,8 +463,8 @@ private fun <T> FilterChipRowLevel(
           label = { Text(itemLabel(item)) },
           colors =
             FilterChipDefaults.filterChipColors(
-              selectedContainerColor = MapnaCyan.copy(alpha = 0.22f),
-              selectedLabelColor = MapnaCyan,
+              selectedContainerColor = IndustrialCyan.copy(alpha = 0.22f),
+              selectedLabelColor = IndustrialCyan,
             ),
           modifier = Modifier.testTag(itemTag(item)),
         )
@@ -486,7 +486,7 @@ internal fun ExamMcqQuestionCard(
   val isCorrect = selectedOptionIndex == question.correctIndex
   val accentColor =
     when {
-      !answered -> MapnaCyan
+      !answered -> IndustrialCyan
       isCorrect -> EmeraldEco
       else -> IronTerracotta
     }
@@ -639,8 +639,8 @@ internal fun ExamMcqQuestionCard(
       Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
         Surface(
           shape = RoundedCornerShape(14.dp),
-          color = (if (isCorrect) EmeraldEco else MapnaCyan).copy(alpha = 0.11f),
-          border = BorderStroke(1.dp, (if (isCorrect) EmeraldEco else MapnaCyan).copy(alpha = 0.4f)),
+          color = (if (isCorrect) EmeraldEco else IndustrialCyan).copy(alpha = 0.11f),
+          border = BorderStroke(1.dp, (if (isCorrect) EmeraldEco else IndustrialCyan).copy(alpha = 0.4f)),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -710,11 +710,11 @@ internal fun ExamDescriptiveQuestionCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }
-        Surface(shape = RoundedCornerShape(8.dp), color = MapnaCyan.copy(alpha = 0.14f)) {
+        Surface(shape = RoundedCornerShape(8.dp), color = IndustrialCyan.copy(alpha = 0.14f)) {
           Text(
             text = question.difficulty.label,
             style = MaterialTheme.typography.labelSmall,
-            color = MapnaCyan,
+            color = IndustrialCyan,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }

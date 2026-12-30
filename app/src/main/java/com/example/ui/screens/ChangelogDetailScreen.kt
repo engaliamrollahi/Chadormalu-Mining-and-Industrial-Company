@@ -32,7 +32,7 @@ import com.example.model.ChangelogRepository
 import com.example.ui.components.Elevated3DBevelCard
 import com.example.ui.components.SectionCrownHeader
 import com.example.ui.theme.ChadormaluAmber
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 @Composable
 fun ChangelogDetailScreen(
@@ -69,7 +69,7 @@ fun ChangelogDetailScreen(
         contentPadding = PaddingValues(bottom = 18.dp),
       ) {
         items(group.entries, key = { it.versionNumber }) { entry ->
-          Elevated3DBevelCard(accentColor = MapnaCyan, contentPadding = PaddingValues(14.dp)) {
+          Elevated3DBevelCard(accentColor = IndustrialCyan, contentPadding = PaddingValues(14.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.SpaceBetween,

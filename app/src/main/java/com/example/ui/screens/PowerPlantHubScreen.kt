@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.components.CompactSquareSectionCard
 import com.example.ui.components.SectionCrownHeader
 import com.example.ui.components.StaggeredEntrance
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 @Composable
@@ -56,7 +56,7 @@ fun PowerPlantHubScreen(
           title = "بخش نیروگاهی چادرملو",
           subtitle = "برای ورود به هر نیروگاه یا نمودارهای تولید، کاشی مربوطه را لمس کنید",
           icon = Icons.Rounded.Bolt,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
         )
       }
 
@@ -79,7 +79,7 @@ fun PowerPlantHubScreen(
             CompactSquareSectionCard(
               title = "نیروگاه سیکل ترکیبی",
               icon = Icons.Rounded.ElectricBolt,
-              accentColor = MapnaCyan,
+              accentColor = IndustrialCyan,
               testTag = "combined_cycle_power_plant_card",
               onClick = onCombinedCycleClick,
               modifier = Modifier.fillMaxWidth(),

@@ -71,7 +71,7 @@ import com.example.ai.CloudTtsEngine
 import com.example.data.UserPreferencesState
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 import com.example.ui.theme.adaptiveColor
 
@@ -85,22 +85,22 @@ private data class AboutFeatureSpec(
 
 private val chadormaluFeatures =
   listOf(
-    AboutFeatureSpec(1, "۱. پوشش کامل زنجیره ارزش چادرملو", "از معدن روباز ساغند، سنگ‌شکن ژیراتوری و کنسانتره ۱۰+ میلیون تنی تا گندله ۳.۴ م.ت، احیا مستقیم ۱.۵۵ م.ت و فولادسازی ۱ م.ت.", Icons.Rounded.Factory, MapnaCyan),
+    AboutFeatureSpec(1, "۱. پوشش کامل زنجیره ارزش چادرملو", "از معدن روباز ساغند، سنگ‌شکن ژیراتوری و کنسانتره ۱۰+ میلیون تنی تا گندله ۳.۴ م.ت، احیا مستقیم ۱.۵۵ م.ت و فولادسازی ۱ م.ت.", Icons.Rounded.Factory, IndustrialCyan),
     AboutFeatureSpec(2, "۲. نیروگاه خورشیدی امید و سولارواش", "۲۸٬۶۸۴ پنل Half-Cell، ۲۰۲ اینورتر KACO، ۵۰ کمباینرباکس ACCB با نقشه، ترکر DEGER، ۱۲ رویه عیب‌یابی و ربات سولارواش ۶ جکه.", Icons.Rounded.WbSunny, SolarSunGold),
     AboutFeatureSpec(3, "۳. نیروگاه سیکل ترکیبی سرو (بلوک ۱ و ۲) و Key SLD", "پوشش کامل بلوک ۱ (G11=11، G12=12، S1=10)، بلوک ۲ (G21=21، G22=22، S2=20) و مشترکات (00)؛ V94.2، بویلر HRSG و ۱۹ تریپ، BFWP، توربین بخار (SGC 01–35، TSE، FM458)، بای‌پس، MAW/MAL و ACC.", Icons.Rounded.ViewCarousel, Color(0xFF38BDF8)),
     AboutFeatureSpec(4, "۴. معرفی و نمودارهای تولید انرژی", "کارت‌های اطلاعاتی مقایسه‌ای نیروگاه‌ها به همراه نمودار ۲۴ ساعته شبانه‌روز، روند ۱۲ ماهه و سهم ظرفیت ۵۰۲ مگاواتی و پست ۲۳۰kV ارفع.", Icons.Rounded.BarChart, EmeraldEco),
     AboutFeatureSpec(5, "۵. پیمایش ۳بعدی با بروزرسانی درون‌برنامه‌ای گیت‌هاب (۱۰ سطح گرافیک)", "موتور OpenGL ES 2.0 با ۱۰ سطح گرافیکی، بنچمارک واقعی GPU، پارسر GLB و بروزرسانی امن درون‌برنامه‌ای (مجزا از گوگل‌پلی) از پوشه 3D View Source مخزن گیت‌هاب با بررسی SHA-256 برای مدل‌های GLB، بافت‌های PBR و نقشه‌های JSON.", Icons.Rounded.PhotoLibrary, ChadormaluAmber),
     AboutFeatureSpec(6, "۶. صفحه اصلی خلوت با بازشدن کشویی درجای صنعت و معدن", "فقط بنر خوش‌آمد محوشونده ۵ ثانیه‌ای (اسم، فامیل و سمت) و دو کارت صنعتی/معدنی بدون اسکرول؛ با لمس هر بخش بدون بازشدن صفحه جدید و به‌صورت کشویی زیرمجموعه‌ها با عکس (تا نیروگاه ← خورشیدی ← ۴ سایت ← مشخصات و گالری تصاویر عمومی) نمایش داده می‌شوند + منوی ۳×۳ بدون اسکرول.", Icons.Rounded.AutoStories, Color(0xFFA78BFA)),
     AboutFeatureSpec(7, "۷. اسکنر زنده و بارکدساز صنعتی", "اسکن هم‌زمان بارکد خطی و QR با دوربین (CameraX + ML Kit) و تولید برچسب QR / Code-128 توسط ZXing در بخش جستجوی تجهیزات.", Icons.Rounded.QrCodeScanner, Color(0xFFF472B6)),
-    AboutFeatureSpec(8, "۸. استودیوی کامل هوش مصنوعی گوگل (Google Gemini)", "تمام ۱۱ مدل جمنای شامل جمنای ۴ هیدروژن و جمنای ۴ هلیوم با برچسب شفاف (رایگان، پولی • پلاس، پولی • پرو و پولی • اولترا) با Firebase AI Logic + App Check و بدون نیاز به کلید API.", Icons.Rounded.SmartToy, MapnaCyan),
-    AboutFeatureSpec(9, "۹. گوینده دوگانه آفلاین و آنلاین (بدون نیاز به VPN)", "پشتیبانی کامل از حالت آفلاین (موتور TextToSpeech گوشی بدون اینترنت و فیلترشکن) و حالت آنلاین جمنای با کلید تغییر سریع در تنظیمات؛ خوش‌آمد صوتی هوشمند نام، فامیل و سمت پرسنل را می‌خواند.", Icons.Rounded.RecordVoiceOver, Color(0xFF2DD4BF)),
+    AboutFeatureSpec(8, "۸. استودیوی کامل هوش مصنوعی گوگل (Google Gemini)", "تمام ۱۱ مدل جمنای شامل جمنای ۴ هیدروژن و جمنای ۴ هلیوم با برچسب شفاف (رایگان، پولی • پلاس، پولی • پرو و پولی • اولترا) با Firebase AI Logic + App Check و بدون نیاز به کلید API.", Icons.Rounded.SmartToy, IndustrialCyan),
+    AboutFeatureSpec(9, "۹. گوینده دوگانه + بسته‌های صوتی DLC گیت‌هاب (fa/en)", "پشتیبانی از حالت آفلاین و آنلاین، همراه با مدیریت بسته‌های صوتی جداگانه (DLC داده بدون APK) برای فارسی و انگلیسی (آمریکا، بریتانیا و هند) از پوشه Voice Packs گیت‌هاب با بررسی SHA-256 و لینک نصب صدای سیستم گوشی.", Icons.Rounded.RecordVoiceOver, Color(0xFF2DD4BF)),
     AboutFeatureSpec(10, "۱۰. سامانه‌های رفاهی و سازمانی با اتوفیل گذرواژه گوگل", "دسترسی از منوی سه‌خطی (زیر پروفایل، قفل برای مهمان) به سامانه‌های ورزش چادرملو، تچاد، آسان خرید، بیمه معلم/البرز و پرتال سازمانی با پرشدن خودکار فرم ورود در دامنه‌های معتبر چادرملو.", Icons.Rounded.Language, Color(0xFF60A5FA)),
     AboutFeatureSpec(11, "۱۱. احراز هویت پرسنلی، دستگاه‌های متصل و قفل مهمان", "تطبیق دقیق پرسنل، فرم «گزارش خطا»، قفل مهمان روی پروفایل، سامانه‌ها، نمای سه‌بعدی و پورتال، و نمایش قطعی تصویر محلی استاندارد گوشی در «دستگاه های متصل».", Icons.Rounded.EmojiEvents, ChadormaluAmber),
     AboutFeatureSpec(12, "۱۲. تالار ۱۰۰ دستاورد و کارنامه مربی AI", "۱۰۰ دستاورد طبقه‌بندی‌شده با پیگیری پیشرفت، درصد تسلط بر مجتمع‌ها و تحلیل هوشمند کارنامه با پخش صوتی.", Icons.Rounded.EmojiEvents, Color(0xFFFBBF24)),
     AboutFeatureSpec(13, "۱۳. کارت هویت یکپارچه پرسنل با دو سمت، گوگل و پلی‌گیمز", "کارت هویت دیجیتال بازطراحی‌شده با تفکیک رسمی سمت اول و دوم (شامل دو سمت مجزای مالک: مدیر نیروگاه خورشیدی و توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو)، ادغام کامل حساب گوگل، همگام‌سازی ابری، OTP و Google Play Games در یک کارت، تفکیک ۱۷ واحد صنعتی و ۱۳ واحد معدنی و ۸۲ سمت سازمانی.", Icons.Rounded.Face, Color(0xFFFB7185)),
     AboutFeatureSpec(14, "۱۴. موتور موسیقی و افکت صوتی آفلاین", "۲۰ قطعه موسیقی سنتز‌شده بدون کپی‌رایت در ۵ ژانر و ۸ بسته افکت صوتی (SFX) با اسلایدر مجزای صدا و لرزش لمسی.", Icons.Rounded.MusicNote, Color(0xFFC084FC)),
     AboutFeatureSpec(15, "۱۵. تنظیمات ۸ بخشی خلوت و گرافیک ۱۰ سطحی", "۸ کاشی مربعی تنظیمات شامل انتخابگر ۱۰ سطحی گرافیک، گزارش بنچمارک واقعی GPU و بازگشت به سطح پیشنهادی؛ پیش‌فرض‌ها: تم مطابق سیستم، آب‌وهوای زنده خاموش و سرعت توربو.", Icons.Rounded.Palette, EmeraldEco),
-    AboutFeatureSpec(16, "۱۶. نسخه ۸۵.۰، بازشدن کشویی صفحه اول، آپدیت ۳D و وضعیت یونیتی", "صفحه اول خلوت بدون بخش‌های پایین و با بازشدن کشویی درجای زیرمجموعه‌های صنعت و معدن همراه عکس و مشخصات (نسخه ۸۵.۰)، پوشه 3D View Source و آپدیت درون‌برنامه‌ای محتوای ۳D (۸۴.۰)، TTS آفلاین/آنلاین (۸۳.۰) و گزارش شفاف PHASE8_UNITY_AUDIT_REPORT_v77.md.", Icons.Rounded.Share, Color(0xFF34D399)),
+    AboutFeatureSpec(16, "۱۶. نسخه ۸۸.۰، مرکز یکپارچه DLC، بسته‌های صوتی و منابع علمی", "ایجاد پوشه واحد dlc/ در گیت‌هاب (آزمون، کتابخانه، سورس سه‌بعدی و بسته‌های صوتی — ۶۶ فایل داده با هش SHA-256 و همگام‌سازی تفاضلی بدون APK مطابق قوانین گوگل‌پلی) در نسخه ۸۸.۰، بسته‌های صوتی Voice Packs (۸۷.۰)، منابع علمی عمومی (۸۶.۰) و صفحه اول کشویی (۸۵.۰).", Icons.Rounded.Share, Color(0xFF34D399)),
   )
 
 @Composable
@@ -414,11 +414,11 @@ internal fun AboutFeaturesAccordion(
           }
 
           if (aiSummaryText.isNotBlank()) {
-            Surface(shape = RoundedCornerShape(14.dp), color = MapnaCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(14.dp), color = IndustrialCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
               Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
                 Text(aiSummaryText, style = MaterialTheme.typography.bodySmall, color = titleInk, modifier = Modifier.weight(1f))
                 IconButton(onClick = { CloudTtsEngine.speak(context, aiSummaryText, prefs) }, modifier = Modifier.size(30.dp)) {
-                  Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = MapnaCyan, modifier = Modifier.size(18.dp))
+                  Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = IndustrialCyan, modifier = Modifier.size(18.dp))
                 }
               }
             }

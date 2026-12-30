@@ -1,0 +1,20 @@
+{
+  "locale": "fa-IR",
+  "phrases": [
+    {
+      "key": "welcome_generic",
+      "text": "به سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو خوش آمدید",
+      "audioFile": ""
+    },
+    {
+      "key": "pack_ready",
+      "text": "بسته صوتی فارسی آماده استفاده آفلاین است",
+      "audioFile": ""
+    },
+    {
+      "key": "offline_mode",
+      "text": "حالت گوینده آفلاین فعال شد",
+      "audioFile": ""
+    }
+  ]
+}

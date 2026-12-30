@@ -73,7 +73,7 @@ import com.example.ui.components.SectionCrownHeader
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.LocalAppVisualConfig
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.adaptiveColor
 import com.example.util.TextConvertersUtil
 import kotlinx.coroutines.launch
@@ -128,8 +128,11 @@ private val guideUsageSteps =
       summary = "در بخش تنظیمات ← هوش مصنوعی می‌توانید موتور صدا را بین «آفلاین (بدون اینترنت و فیلترشکن)» و «آنلاین (جمنای ابری)» جابه‌جا کنید.",
       tips =
         listOf(
-          "حالت آفلاین مستقیماً از موتور TTS داخلی گوشی استفاده می‌کند و بدون نیاز به اینترنت و فیلترشکن کار می‌کند (در صورت نیاز به صدای فارسی، بسته صوتی فارسی گوشی را نصب کنید).",
+          "حالت آفلاین مستقیماً از بسته‌های صوتی دانلودشده (DLC) یا موتور TTS داخلی گوشی بدون نیاز به اینترنت و فیلترشکن استفاده می‌کند.",
+          "برای دریافت بسته‌های صوتی جداگانه فارسی و لهجه‌های انگلیسی (fa-IR، en-US، en-GB، en-IN) از پوشه Voice Packs گیت‌هاب یا باز کردن نصب‌کننده صدای سیستم گوشی، به «تنظیمات ← هوش مصنوعی ← مدیریت و دانلود بسته‌های صوتی» بروید.",
           "برای دریافت سریع‌تر مدل‌های سه‌بعدی (GLB)، بافت‌ها و نقشه‌ها بدون آپدیت گوگل‌پلی، از بخش «نمای سه‌بعدی ← تنظیمات موتور» یا «تنظیمات ← سرعت و باتری / اشتراک و خروجی» گزینه «بروزرسانی درون‌برنامه‌ای محتوای ۳D (پوشه 3D View Source گیت‌هاب)» را بزنید.",
+          "در نسخه ۸۸.۰ همه بسته‌های داده قابل‌بروزرسانی (آزمون، کتابخانه فنی، فولدر سورس سه‌بعدی و بسته‌های صوتی) در «تنظیمات ← سرعت و باتری / اشتراک و خروجی ← مرکز یکپارچه بسته‌های DLC» یکجا قرار دارند و با بررسی هش SHA-256 فقط فایل‌های تغییریافته دوباره دانلود می‌شوند (فقط داده بدون APK، سازگار با گوگل‌پلی).",
+          "از نسخه ۸۶.۰ تمامی منابع بخش آموزش و «درباره ← منابع» صرفاً از وب‌سایت‌ها، استانداردها و مقالات عمومی فارسی و بین‌المللی (مانند siemens-energy.com، isa.org، vgbe.energy، civilica.com و sid.ir) انتخاب شده‌اند.",
         ),
       icon = Icons.Rounded.AutoAwesome,
     ),
@@ -204,7 +207,7 @@ fun GuideScreen(
       when (activeTab) {
         0 -> {
           // Embedded Interactive Guide AI Q&A + Core Usage Steps
-          Elevated3DBevelCard(accentColor = MapnaCyan, contentPadding = PaddingValues(14.dp)) {
+          Elevated3DBevelCard(accentColor = IndustrialCyan, contentPadding = PaddingValues(14.dp)) {
             Text(
               text = if (isEn) "Ask Guide AI Assistant" else "سؤال فوری از راهنمای هوشمند برنامه",
               style = MaterialTheme.typography.titleSmall,
@@ -242,13 +245,13 @@ fun GuideScreen(
               Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = adaptiveColor(Color.Black.copy(alpha = 0.25f), Color(0xFFF1F5F9)),
-                border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+                border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth(),
               ) {
                 Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                   Text(quickAnswer, style = MaterialTheme.typography.bodySmall, color = adaptiveColor(Color.White, Color(0xFF0F172A)), modifier = Modifier.weight(1f))
                   IconButton(onClick = { CloudTtsEngine.speak(context, quickAnswer, prefs) }, modifier = Modifier.minimumInteractiveComponentSize()) {
-                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "خواندن صوتی", tint = MapnaCyan, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "خواندن صوتی", tint = IndustrialCyan, modifier = Modifier.size(18.dp))
                   }
                 }
               }

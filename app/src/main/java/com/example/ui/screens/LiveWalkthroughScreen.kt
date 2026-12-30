@@ -93,7 +93,7 @@ import com.example.ui.walkthrough3d.GlbGltfLoader
 import com.example.ui.walkthrough3d.ParsedGlbModel
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -573,7 +573,7 @@ private fun OpenWorld3dViewport(
               onClick = onToggleLabels,
               shape = CircleShape,
               color = if (showLabels) Color(0xDC0E7490) else Color(0xB8061322),
-              border = BorderStroke(1.dp, if (showLabels) MapnaCyan else Color(0xFF475569)),
+              border = BorderStroke(1.dp, if (showLabels) IndustrialCyan else Color(0xFF475569)),
               modifier = Modifier.minimumInteractiveComponentSize().size(40.dp).testTag("walkthrough_labels_toggle"),
             ) {
               Box(contentAlignment = Alignment.Center) {
@@ -584,7 +584,7 @@ private fun OpenWorld3dViewport(
               onClick = { highAerialCamera = !highAerialCamera },
               shape = RoundedCornerShape(50),
               color = Color(0xCC061322),
-              border = BorderStroke(1.dp, if (highAerialCamera) EmeraldEco.copy(alpha = 0.72f) else MapnaCyan.copy(alpha = 0.72f)),
+              border = BorderStroke(1.dp, if (highAerialCamera) EmeraldEco.copy(alpha = 0.72f) else IndustrialCyan.copy(alpha = 0.72f)),
               modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
               Text(
@@ -592,7 +592,7 @@ private fun OpenWorld3dViewport(
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (highAerialCamera) EmeraldEco else MapnaCyan,
+                color = if (highAerialCamera) EmeraldEco else IndustrialCyan,
                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
               )
             }
@@ -847,7 +847,7 @@ private fun OpenWorld3dViewport(
             val url = String.format(Locale.US, "https://www.google.com/maps/@%.6f,%.6f,19z/data=!3m1!1e3", pLat, pLng)
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
           },
-          colors = ButtonDefaults.buttonColors(containerColor = MapnaCyan),
+          colors = ButtonDefaults.buttonColors(containerColor = IndustrialCyan),
         ) {
           Text("Google Maps")
         }
@@ -867,7 +867,7 @@ private fun OpenWorld3dViewport(
       title = {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Rounded.NearMe, contentDescription = null, tint = MapnaCyan)
+            Icon(Icons.Rounded.NearMe, contentDescription = null, tint = IndustrialCyan)
             Text("پرش سریع در ${world.shortTitleFa}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
           }
         }

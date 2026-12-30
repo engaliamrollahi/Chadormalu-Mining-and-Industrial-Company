@@ -63,7 +63,7 @@ import com.example.ui.components.SectionCrownHeader
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.viewmodel.AppViewModel
 
 @Composable
@@ -175,7 +175,7 @@ fun ExamScreen(
           selected = activeMode == ExamQuestionMode.MULTIPLE_CHOICE,
           questionCount = mcqQuestions.size,
           icon = Icons.Rounded.Checklist,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
           onClick = { selectedModeName = ExamQuestionMode.MULTIPLE_CHOICE.name },
           modifier = Modifier.weight(1f),
         )

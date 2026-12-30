@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "moduleId": "exam",
+  "version": 1,
+  "versionLabel": "1.0.0",
+  "mcqQuestionCount": 500,
+  "descriptiveQuestionCount": 500,
+  "totalQuestions": 1000,
+  "disciplines": [
+    "ELECTRICAL",
+    "MECHANICAL",
+    "CONTROL_INSTRUMENT",
+    "SOLAR",
+    "MINING_SAFETY",
+    "CCPP_OPERATIONS"
+  ],
+  "notesFa": "بسته داده آزمون‌ها (بدون فایل اجرایی APK). سوالات جدید یا بروزرسانی‌شده را می‌توانید به صورت JSON در همین پوشه آپلود کرده و manifest.json را به‌روزرسانی کنید.",
+  "customAdditions": []
+}

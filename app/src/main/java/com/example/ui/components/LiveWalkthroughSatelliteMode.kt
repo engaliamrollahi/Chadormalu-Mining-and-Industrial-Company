@@ -58,7 +58,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.model.WalkthroughWorldSpec
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -167,7 +167,7 @@ fun LiveWalkthroughSatelliteMode(
       Surface(
         shape = RoundedCornerShape(12.dp),
         color = Color(0xCC061322),
-        border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.55f)),
+        border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.55f)),
         modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
       ) {
         Text(
@@ -189,7 +189,7 @@ fun LiveWalkthroughSatelliteMode(
           Surface(
             shape = RoundedCornerShape(20.dp),
             color = Color(0xC8061322),
-            border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.45f)),
+            border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.45f)),
             modifier = Modifier.align(Alignment.BottomEnd),
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -202,7 +202,7 @@ fun LiveWalkthroughSatelliteMode(
                   )
                 },
               ) {
-                Icon(Icons.Rounded.Add, contentDescription = "بزرگ‌نمایی", tint = MapnaCyan)
+                Icon(Icons.Rounded.Add, contentDescription = "بزرگ‌نمایی", tint = IndustrialCyan)
               }
               IconButton(
                 onClick = {
@@ -213,7 +213,7 @@ fun LiveWalkthroughSatelliteMode(
                   )
                 },
               ) {
-                Icon(Icons.Rounded.Remove, contentDescription = "کوچک‌نمایی", tint = MapnaCyan)
+                Icon(Icons.Rounded.Remove, contentDescription = "کوچک‌نمایی", tint = IndustrialCyan)
               }
               IconButton(
                 onClick = {
@@ -252,10 +252,10 @@ fun LiveWalkthroughSatelliteMode(
           val url = String.format(Locale.US, "https://www.google.com/maps/@%.6f,%.6f,19z/data=!3m1!1e3", lat, lng)
           runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         },
-        border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.7f)),
+        border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.7f)),
         modifier = Modifier.weight(1f).testTag("walkthrough_open_maps_button"),
       ) {
-        Text("Google Maps", maxLines = 1, fontWeight = FontWeight.Bold, color = MapnaCyan)
+        Text("Google Maps", maxLines = 1, fontWeight = FontWeight.Bold, color = IndustrialCyan)
       }
     }
   }

@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-30",
+  "policyCompliance": "DATA_ONLY_NO_EXECUTABLE_APK_FROM_GITHUB",
+  "descriptionFa": "مرکز یکپارچه بسته‌های قابل دانلود (DLC) سوپر اپلیکیشن چادرملو — به‌روزرسانی تفاضلی (Delta) بر اساس هش SHA-256 بدون فایل اجرایی APK.",
+  "totalBytes": 3596042,
+  "totalFiles": 66,
+  "modules": [
+    {
+      "moduleId": "exam",
+      "titleFa": "بانک آزمون و سوالات (Exam DLC)",
+      "titleEn": "Exam Question Bank DLC",
+      "version": 1,
+      "versionLabel": "1.0.0",
+      "descriptionFa": "بسته داده ۵۰۰ سوال چهارگزینه‌ای و ۵۰۰ سوال تشریحی برای به‌روزرسانی مستقل سوالات بدون انتشار نسخه جدید برنامه.",
+      "deliveryMode": "DATA_ONLY_DELTA_SYNC",
+      "playDeliveryNoteFa": "فقط فایل داده JSON؛ بدون APK جداگانه.",
+      "fileCount": 1,
+      "totalBytes": 633,
+      "files": [
+        {
+          "path": "exam/exam_catalog.json",
+          "sizeBytes": 633,
+          "sha256": "8d3c7e091a45035dabc2c9d237325f627c19c87f96df1c03a24eb0e6fbad610c"
+        }
+      ]
+    },
+    {
+      "moduleId": "library",
+      "titleFa": "کتابخانه فنی و آموزشی (Library DLC)",
+      "titleEn": "Technical Library DLC",
+      "version": 1,
+      "versionLabel": "1.0.0",
+      "descriptionFa": "۱۷ فایل JSON کامل دوره‌های آموزشی، جداول مشخصات و واژه‌نامه عمومی نیروگاهی برای دانلود و به‌روزرسانی تفاضلی.",
+      "deliveryMode": "DATA_ONLY_DELTA_SYNC",
+      "playDeliveryNoteFa": "فقط فایل‌های داده JSON؛ قابل آپلود مستقیم در گیت‌هاب.",
+      "fileCount": 18,
+      "totalBytes": 607649,
+      "files": [
+        {
+          "path": "library/courses/pdf_acc_condenser.json",
+          "sizeBytes": 58356,
+          "sha256": "163eb74dfcbb7c1dcb8c2b2f451da46e199fbacc83d13e728d9e29b3f974ed80"
+        },
+        {
+          "path": "library/courses/pdf_bfwp_pump.json",
+          "sizeBytes": 17259,
+          "sha256": "d0102b653070da434b315ad5040f873112e1971b3b7da7decdb14ab028469d61"
+        },
+        {
+          "path": "library/courses/pdf_hp_lp_bypass.json",
+          "sizeBytes": 12173,
+          "sha256": "3605a845073540e00662d7b1a8a18418d8cee36d04e3a2831d9500b07934d196"
+        },
+        {
+          "path": "library/courses/pdf_hrsg_startup.json",
+          "sizeBytes": 56469,
+          "sha256": "44e255c65a6bb1b4c585fd7c30ef3187a6abd2e71db960621f399ea8c70dddf6"
+        },
+        {
+          "path": "library/courses/pdf_mal_drains.json",
+          "sizeBytes": 11844,
+          "sha256": "cf9fb65b25762dbd00ae9b4c068130809391413aed54a7d074147ae78984a1c0"
+        },
+        {
+          "path": "library/courses/pdf_maw_seal_steam.json",
+          "sizeBytes": 17789,
+          "sha256": "8304245542f12f4fe4542c8a47b3567c839909e4b2719b560ee4bed712f1df1e"
+        },
+        {
+          "path": "library/courses/pdf_omid_solar_om.json",
+          "sizeBytes": 80138,
+          "sha256": "61af02dd682e4ed70835cfccc002dcfef364c1b98bc0ea68a9ce05bfd43ea9b5"
+        },
+        {
+          "path": "library/courses/pdf_onboarding_syllabus.json",
+          "sizeBytes": 9437,
+          "sha256": "012bd385f031ba93efc608fbf19da320d28ba18e2e4fac1bec2d42c62944cf90"
+        },
+        {
+          "path": "library/courses/pdf_pid_isa_symbols.json",
+          "sizeBytes": 14491,
+          "sha256": "24a11bdb902f86303e1b487fe3a4a5c172fd758619fd03bf128c7b3293c47f22"
+        },
+        {
+          "path": "library/courses/pdf_powerplant_glossary.json",
+          "sizeBytes": 12577,
+          "sha256": "12a942ded198206e35c46d6e87388f549638018ae03f7907f0caf57198ff2d55"
+        },
+        {
+          "path": "library/courses/pdf_sld_common_gt_st.json",
+          "sizeBytes": 6284,
+          "sha256": "c1be0d0f5fc296db5b6d7fbe6c87200b918b3f7ebb8425970a120a6081259c8a"
+        },
+        {
+          "path": "library/courses/pdf_solar_theory.json",
+          "sizeBytes": 10306,
+          "sha256": "9afa6aae80812fdd836ea9a4a12ed05a484a0b5226dcb48d1287a1dca4ae3360"
+        },
+        {
+          "path": "library/courses/pdf_solar_wash.json",
+          "sizeBytes": 40563,
+          "sha256": "fc6403470c475088b92bbdd8feae7151d6d9e6b3a825b964687eb1755931fc60"
+        },
+        {
+          "path": "library/courses/pdf_st_startup_prot.json",
+          "sizeBytes": 31180,
+          "sha256": "e2c45a16d4f4246198ac6317faebc5c23cf7d2d6479d6ae37a6afeb154c749e7"
+        },
+        {
+          "path": "library/courses/pdf_st_stc_controller.json",
+          "sizeBytes": 21189,
+          "sha256": "86076393852b81a6870e816315de5b24fca97556a402b53dac433dda3d919496"
+        },
+        {
+          "path": "library/courses/pdf_st_tse_stress.json",
+          "sizeBytes": 13154,
+          "sha256": "eb053b607af0c7d26041c5735b8ea4e9e379a984aa5099b82ff24110784b21db"
+        },
+        {
+          "path": "library/courses/pdf_v94_2_ccpp.json",
+          "sizeBytes": 190011,
+          "sha256": "0b39bf9b9bb2007c0e410be4689ef77eaacd159bec24f6b86bd3ba55f1c983be"
+        },
+        {
+          "path": "library/library_index.json",
+          "sizeBytes": 4429,
+          "sha256": "bafa7543c7fc862622bb9b318f05944c1512bf264c7a4d652af3fa5bb88cbd00"
+        }
+      ]
+    },
+    {
+      "moduleId": "walkthrough_3d",
+      "titleFa": "پیمایش سه‌بعدی — فولدر سورس (3D Source DLC)",
+      "titleEn": "3D Walkthrough Source Content DLC",
+      "version": 1,
+      "versionLabel": "1.0.0",
+      "descriptionFa": "۱۰ مدل GLB، ۱۸ بافت PBR، نقشه worlds_index.json و مستندات پیمایش سه‌بعدی؛ کاربر پس از یک‌بار دانلود فقط فایل‌های تغییرکرده را بروز می‌کند.",
+      "deliveryMode": "DATA_ONLY_DELTA_SYNC",
+      "playDeliveryNoteFa": "در صورت نیاز به جداسازی کد موتور سه‌بعدی، از Google Play Feature Delivery در کنسول گوگل‌پلی استفاده کنید.",
+      "fileCount": 33,
+      "totalBytes": 2928190,
+      "files": [
+        {
+          "path": "walkthrough_3d/source/README.md",
+          "sizeBytes": 2307,
+          "sha256": "f53c03f7bc9cec2a7b2357a6601e720d17ab5f570d577624587955eac4fbc0eb"
+        },
+        {
+          "path": "walkthrough_3d/source/docs/ASSETS_INVENTORY.md",
+          "sizeBytes": 6275,
+          "sha256": "4041477ca163fb1492a7497190e599b4738ff3e1578bc938869fc8d9b7839bb4"
+        },
+        {
+          "path": "walkthrough_3d/source/docs/asset_stats.json",
+          "sizeBytes": 2651,
+          "sha256": "aee7f9436658404ae3933de3c9770496edcd13eab7c474fb071d0f157a1ab7a8"
+        },
+        {
+          "path": "walkthrough_3d/source/manifest.json",
+          "sizeBytes": 6815,
+          "sha256": "5427295636672a491c587018db1b05abe50eb160ae3a073683f7dce56d02702f"
+        },
+        {
+          "path": "walkthrough_3d/source/maps/worlds_index.json",
+          "sizeBytes": 1278,
+          "sha256": "528c69a604a678feb40a5d67e5f7dc6b3c58218b3cff653c4ed7caba05dcb708"
+        },
+        {
+          "path": "walkthrough_3d/source/models/control_building_lod0.glb",
+          "sizeBytes": 250184,
+          "sha256": "72f19c3f9b8be89942745ff490ea842b2f07d161affdfcd46241c9a21815e1cc"
+        },
+        {
+          "path": "walkthrough_3d/source/models/electrical_cabinet_lod0.glb",
+          "sizeBytes": 186664,
+          "sha256": "668cde57a884c5722f28cbb98124263519b3477dc58a32692980997f1446df5a"
+        },
+        {
+          "path": "walkthrough_3d/source/models/hse_engineer_proxy_lod0.glb",
+          "sizeBytes": 39400,
+          "sha256": "39546a74eb15dd9af9a94e2954332cda547a4f07a984e432eeec570b4a73001d"
+        },
+        {
+          "path": "walkthrough_3d/source/models/inverter_station_lod0.glb",
+          "sizeBytes": 207896,
+          "sha256": "c3a823a2c825f910e544af96e639fb464d0018b920e2f1dad93cbc2ec839085b"
+        },
+        {
+          "path": "walkthrough_3d/source/models/pad_transformer_lod0.glb",
+          "sizeBytes": 163812,
+          "sha256": "e7ed67805f139974d400132713738fe392ab2892bb45280b374b4a059a0527a3"
+        },
+        {
+          "path": "walkthrough_3d/source/models/perimeter_fence_segment_lod0.glb",
+          "sizeBytes": 199144,
+          "sha256": "67b5ce84ec6ceda2040d554a1aa6e5a6b28747357ff4527977c4928388943456"
+        },
+        {
+          "path": "walkthrough_3d/source/models/pv_tracker_table_lod0.glb",
+          "sizeBytes": 257468,
+          "sha256": "8ef1134b27f02267228a8d05d933c94d9bd655fc3576dbe18efd4abdb431e44e"
+        },
+        {
+          "path": "walkthrough_3d/source/models/pv_tracker_table_lod1.glb",
+          "sizeBytes": 111852,
+          "sha256": "a6489db5a495c29d1945cb18266692066b8899368bdc1e3f0d2c339f16f51d20"
+        },
+        {
+          "path": "walkthrough_3d/source/models/service_road_cable_trench_lod0.glb",
+          "sizeBytes": 612824,
+          "sha256": "cca1eac6d42cdc5eb8c99fd547f15e88e6ad157dd2ed5748dd54972da418edb3"
+        },
+        {
+          "path": "walkthrough_3d/source/models/service_vehicle_proxy_lod0.glb",
+          "sizeBytes": 124744,
+          "sha256": "998c77f3d1fa0abaeabb39f6f87a151130fa920076e4729a23e8d379dbf2b8b5"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_asphalt_road_albedo.png",
+          "sizeBytes": 51144,
+          "sha256": "ab435bcb2f01bac0ee5dcf64a23399fd670a20dde0f5927a13aa8dfacf9ce610"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_asphalt_road_mr.png",
+          "sizeBytes": 31621,
+          "sha256": "16073984d6a2bfe459865fc9b34b30e1a580a33728309e014088d3eee6fc00d6"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_asphalt_road_normal.png",
+          "sizeBytes": 165365,
+          "sha256": "710a6df62562eab607d3d649fe376f937772c4bae97abf202d562b624a54a52b"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_concrete_pad_albedo.png",
+          "sizeBytes": 33531,
+          "sha256": "d53e5b610c9b6664a704032d7a9eb6835738a86c16209bf2942b2576909bc688"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_concrete_pad_mr.png",
+          "sizeBytes": 18702,
+          "sha256": "952f508b672810f1a2228d492ad40624478bcbe64b07939ebf9401c250aa7421"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_concrete_pad_normal.png",
+          "sizeBytes": 59954,
+          "sha256": "1737b2760280dd91a2089c81a8bee2db9baf5934ceeea3c0a624a5d3f6bacf18"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_desert_gravel_albedo.png",
+          "sizeBytes": 81862,
+          "sha256": "7a79fbd7e336db18374ead6ee805b756ec1179dd2bbe0922870b87ee7123faf7"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_desert_gravel_mr.png",
+          "sizeBytes": 25201,
+          "sha256": "058a4239af80dbc00f4e358d678b12646e5777e317a7508ec2d0c203785d0f13"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_desert_gravel_normal.png",
+          "sizeBytes": 137525,
+          "sha256": "52818ce482696ee00f54f6528a54c9ef8bc9135e1f158e675d26229cbcbb68d4"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_galvanized_steel_albedo.png",
+          "sizeBytes": 11467,
+          "sha256": "801f830f0e4dee929637b62a4447ef395f34eaa693c0bd0c5b9db4a033ec8580"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_galvanized_steel_mr.png",
+          "sizeBytes": 9910,
+          "sha256": "81fb5edbb26bb4dc9210a37a8688b7f456b48f2e29da9a0db56c780572d09cab"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_galvanized_steel_normal.png",
+          "sizeBytes": 35349,
+          "sha256": "305c21e3d9d9ee473243e37da10e7244b049225074d501e675450daba24a1e40"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_solar_pv_albedo.png",
+          "sizeBytes": 27325,
+          "sha256": "bb6768dc20ff9959bdc3eef04b0bfc8fac516182639d5e9a574102255310571d"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_solar_pv_mr.png",
+          "sizeBytes": 16531,
+          "sha256": "6d5ef0f61ffdaa6d62b46c5040ab38182fac2dcefef0a49dd2ba323b6d16002f"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_solar_pv_normal.png",
+          "sizeBytes": 4640,
+          "sha256": "2a447cc5ca04984217926f90bc3b70b06aed6db4c939208e1b0a82a1b3302bf4"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_steel_cladding_albedo.png",
+          "sizeBytes": 29031,
+          "sha256": "0a2f37391393b114c0a0506cfbb3b32f1d4a7e10ba2954c6e76c2159dce7a91a"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_steel_cladding_mr.png",
+          "sizeBytes": 14673,
+          "sha256": "b7e10256156d089efe6604350f8b5d448eb15888085f7794690943664c29878b"
+        },
+        {
+          "path": "walkthrough_3d/source/textures/tex_steel_cladding_normal.png",
+          "sizeBytes": 1045,
+          "sha256": "63e73ae7f5e70ddc48c93ad2d7896b7162bb5a40a0cbe88bd0179d514e98da3e"
+        }
+      ]
+    },
+    {
+      "moduleId": "voice_packs",
+      "titleFa": "بسته‌های صوتی ۴ لهجه (Voice Packs DLC)",
+      "titleEn": "Voice Packs DLC (fa-IR / en-US / en-GB / en-IN)",
+      "version": 1,
+      "versionLabel": "1.0.0",
+      "descriptionFa": "بسته‌های صوتی جداگانه فارسی و انگلیسی (آمریکا، بریتانیا، هند) با تأیید SHA-256.",
+      "deliveryMode": "DATA_ONLY_DELTA_SYNC",
+      "playDeliveryNoteFa": "فقط فایل صوتی و JSON؛ بدون فایل اجرایی APK.",
+      "fileCount": 14,
+      "totalBytes": 59570,
+      "files": [
+        {
+          "path": "voice_packs/README.md",
+          "sizeBytes": 3795,
+          "sha256": "f2a1ebb7e25f3d8600d6eb2aacf9b680dc923f52979efdae1f979509ee844e92"
+        },
+        {
+          "path": "voice_packs/manifest.json",
+          "sizeBytes": 5127,
+          "sha256": "f3150de04bf9d6b71c997cce5d00470ce2f8bcf43bf66ba2dc05e43c40471497"
+        },
+        {
+          "path": "voice_packs/packs/en-GB/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "8588b73b9f41a2a5d3fa9dc2e46b9ac85d7d808ae458f0842aca625143c8f5d2"
+        },
+        {
+          "path": "voice_packs/packs/en-GB/pack_info.json",
+          "sizeBytes": 640,
+          "sha256": "8b788d0251042014fe656831040a4be8b69f01903004f7f424fd05b783cef9f1"
+        },
+        {
+          "path": "voice_packs/packs/en-GB/phrases.json",
+          "sizeBytes": 422,
+          "sha256": "66721c8c7b987b9271d5ca73ff1f8ba47f8f2dfe50b618710e03e2cd2a9f710b"
+        },
+        {
+          "path": "voice_packs/packs/en-IN/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "7e00329358a0aa2fba7b65d3313eb6476edafb878aafb93eba57fce5dfc2b648"
+        },
+        {
+          "path": "voice_packs/packs/en-IN/pack_info.json",
+          "sizeBytes": 609,
+          "sha256": "cbce75e5ecce391801ba784c7fe60f36c15b92424ff2694494b24e2230f54fdb"
+        },
+        {
+          "path": "voice_packs/packs/en-IN/phrases.json",
+          "sizeBytes": 421,
+          "sha256": "01a0bed8cdf2dbac108ab6905df2c738ff61dfd9c79a9e8358ec78df7082e88f"
+        },
+        {
+          "path": "voice_packs/packs/en-US/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "7f14fa8e88ac01764fd63729a2befc75cdbcf43c1fb2f8a7bc88bf6b93d52bf4"
+        },
+        {
+          "path": "voice_packs/packs/en-US/pack_info.json",
+          "sizeBytes": 628,
+          "sha256": "46f208e608b56177f1943fcd65f7f1d29fb5f7a4a9fffae73ff8c24411d5fbec"
+        },
+        {
+          "path": "voice_packs/packs/en-US/phrases.json",
+          "sizeBytes": 417,
+          "sha256": "da6888d6620dfedab42529138fa87e70e32dc8b2c4269eaf1110c28aa5119982"
+        },
+        {
+          "path": "voice_packs/packs/fa-IR/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "76954e6ade23a5268fc99e151e383b930328e2a46e14684a7a5e9dd1ad7b11d4"
+        },
+        {
+          "path": "voice_packs/packs/fa-IR/pack_info.json",
+          "sizeBytes": 746,
+          "sha256": "55b1fb4fa762d0c9ff89d192750ea8a45ec0634f7b8fca8dfa8e637817eee444"
+        },
+        {
+          "path": "voice_packs/packs/fa-IR/phrases.json",
+          "sizeBytes": 509,
+          "sha256": "92482aae24a29feece641ccc20f1ba317224a10c49a45415b2899b7f186b4097"
+        }
+      ]
+    }
+  ]
+}

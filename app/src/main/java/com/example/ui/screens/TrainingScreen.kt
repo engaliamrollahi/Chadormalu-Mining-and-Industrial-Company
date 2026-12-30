@@ -69,7 +69,7 @@ import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 private enum class TrainingSubSection(val title: String, val testTag: String) {
   KKS("آموزش KKS (متن کامل استاندارد)", "training_tile_kks"),
@@ -211,7 +211,7 @@ fun TrainingScreen(
       Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f),
-        border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)),
+        border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.4f)),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Row(
@@ -222,7 +222,7 @@ fun TrainingScreen(
           Icon(
             imageVector = Icons.Rounded.School,
             contentDescription = null,
-            tint = MapnaCyan,
+            tint = IndustrialCyan,
             modifier = Modifier.size(28.dp),
           )
           Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -376,13 +376,13 @@ fun TrainingScreen(
             badgeText = "نمودار درختی",
             imageRes = R.drawable.img_solar_power_plant,
             icon = Icons.Rounded.AccountTree,
-            accentColor = MapnaCyan,
+            accentColor = IndustrialCyan,
             testTag = TrainingSubSection.TREE.testTag,
           ),
           UnitSubSectionTileModel(
             key = TrainingSubSection.GLOSSARY.name,
             title = "واژه‌نامه طبقه‌بندی‌شده (۱۳۵ اصطلاح)",
-            subtitle = "واژگان عملیاتی مپنا، برق، ابزاردقیق، مکانیک و خورشیدی با تلفظ IPA",
+            subtitle = "واژگان عملیاتی نیروگاهی، برق، ابزاردقیق، مکانیک و خورشیدی با تلفظ IPA",
             summary = "جستجوی سریع بین ۱۳۵ اصطلاح نیروگاهی و صنعتی به همراه مثال عملی هوش مصنوعی",
             badgeText = "۱۳۵ اصطلاح",
             imageRes = R.drawable.img_eq_gas_turbine_1796577612988,

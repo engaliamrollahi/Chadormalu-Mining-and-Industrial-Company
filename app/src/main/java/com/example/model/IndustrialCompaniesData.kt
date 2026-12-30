@@ -6,7 +6,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 data class IndustrialCompanyProfile(
@@ -435,7 +435,7 @@ object IndustrialCompaniesRepository {
         headlineSpec = "سایت مستقل ۸۶ هکتاری تولید آهن اسفنجی و بریکت گرم در اردکان",
         summary = "شرکت هم‌گروه کچاد و غدیر در کیلومتر ۲۵ جاده اردکان - نائین با فرآیند احیای مستقیم MIDREX",
         imageRes = R.drawable.img_ghadir_dri,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         mapPin = ghadirSteelPin,
         detailContent = ghadirDetail,
       ),

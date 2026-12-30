@@ -34,7 +34,7 @@ import com.example.ui.components.CompactSquareSectionCard
 import com.example.ui.components.SectionCrownHeader
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.theme.ChadormaluAmber
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 private data class IndustrialSquareItem(
   val title: String,
@@ -60,7 +60,7 @@ fun IndustrialComplexScreen(
           IndustrialSquareItem(
             title = "بخش نیروگاهی چادرملو",
             icon = Icons.Rounded.Bolt,
-            accentColor = MapnaCyan,
+            accentColor = IndustrialCyan,
             testTag = "industrial_power_plant_option",
             onClick = onPowerPlantClick,
           ),

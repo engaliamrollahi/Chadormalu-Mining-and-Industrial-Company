@@ -4,7 +4,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 internal fun ccppTreeNode(): TrainingTreeNode =
   TrainingTreeNode(
@@ -15,7 +15,7 @@ internal fun ccppTreeNode(): TrainingTreeNode =
     summary = "۲ بلوک سیکل ترکیبی (بلوک ۱: G11/G12 [کد 11/12] + S1 [کد 10]؛ بلوک ۲: G21/G22 [کد 21/22] + S2 [کد 20]) منطبق بر کتابچه‌ها و نقشه‌های فنی.",
     badgeText = "کد CCPP",
     imageRes = R.drawable.img_combined_cycle_plant,
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     children =
       listOf(
         TrainingTreeNode(
@@ -26,7 +26,7 @@ internal fun ccppTreeNode(): TrainingTreeNode =
           summary = "تمام زیرمجموعه‌های توربین گاز زیمنس SGT5-2000E (V94.2) به صورت درخت کاشی‌شده تا سطح تک‌تجهیز.",
           badgeText = "کد TRB",
           imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
           children =
             listOf(
               sgt5GeneralOverviewNode(),
@@ -259,7 +259,7 @@ private fun lubeOilBranchNode(): TrainingTreeNode =
           summary = "ایجاد بالشتک روغن فشار بسیار بالا زیر شفت سنگین توربین تا در دور صفر و ترنینگ‌گیر اصطکاک خشک رخ ندهد.",
           badgeText = "11MBV31AP001",
           imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
           detail =
             TreeEquipmentDetail(
               chadormaluCode = "CH-IND-CCPP-TRB-LUB-PMPTRB",

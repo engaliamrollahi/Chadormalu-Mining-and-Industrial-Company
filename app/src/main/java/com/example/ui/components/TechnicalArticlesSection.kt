@@ -59,7 +59,7 @@ import com.example.model.TechnicalArticle
 import com.example.model.TechnicalArticlesRepository
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 @Composable
 fun TechnicalArticlesSection(
@@ -121,7 +121,7 @@ fun TechnicalArticlesSection(
       title = headerTitle,
       subtitle = headerSubtitle,
       icon = Icons.Rounded.Article,
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       badgeText = "${filteredArticles.size} مقاله",
     )
 
@@ -345,7 +345,7 @@ private fun ArticleReaderDialog(
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
           ) {
-            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp), tint = MapnaCyan)
+            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp), tint = IndustrialCyan)
             Spacer(Modifier.width(5.dp))
             Text("مشاهده منبع وب", style = MaterialTheme.typography.labelSmall, color = Color.White)
           }
@@ -365,7 +365,7 @@ private fun ArticleReaderDialog(
     },
     confirmButton = {
       TextButton(onClick = onDismiss, modifier = Modifier.testTag("article_dialog_close")) {
-        Text("بستن", color = MapnaCyan, fontWeight = FontWeight.Bold)
+        Text("بستن", color = IndustrialCyan, fontWeight = FontWeight.Bold)
       }
     },
   )

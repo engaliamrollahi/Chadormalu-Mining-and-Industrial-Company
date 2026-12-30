@@ -5,7 +5,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 enum class TrainingDiscipline(
@@ -22,7 +22,7 @@ enum class TrainingDiscipline(
     shortTitle = "آموزش کامل",
     subtitle = "تمامی ۲۰ دوره PDF تمام‌متن، درختواره کامل CH/KKS، برنامه بدو استخدام، واژه‌نامه و دیتاشیت",
     badgeText = "۲۰ دوره + جامع",
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     imageRes = R.drawable.img_combined_cycle_plant,
     testTag = "training_track_complete",
   ),
@@ -292,7 +292,7 @@ fun buildOnboardingSyllabusCourse(): PdfTrainingCourse =
     pageCountBadge = "۶ بخش جامع • ۳۱۲ ساعت آموزشی",
     authorsOrOrigin = "واحد آموزش و توسعه سرمایه انسانی نیروگاه چادرملو",
     overview = "نقشه راه کامل آموزش‌های عمومی و تخصصی نیروگاه چادرملو از جامعه‌پذیری و آشنایی با V94.2، SLD، ماشین‌های الکتریکی، شیرها، BOP، پمپ و کمپرسور، بهره‌برداری و مدیریت دارایی (CMMS/RCM) تا دوره‌های تخصصی عملی کنترل MAPCS، برق و مکانیک.",
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     imageRes = R.drawable.img_combined_cycle_plant,
     lessons =
       listOf(
@@ -391,7 +391,7 @@ fun PdfTrainingCourse.disciplines(): Set<TrainingDiscipline> =
       )
     "pdf_solar_theory" ->
       setOf(TrainingDiscipline.COMPLETE, TrainingDiscipline.ELECTRICAL, TrainingDiscipline.OPERATIONS)
-    "pdf_mapna_glossary" ->
+    "pdf_powerplant_glossary" ->
       TrainingDiscipline.entries.toSet()
     "pdf_sld_common_gt_st" ->
       setOf(TrainingDiscipline.COMPLETE, TrainingDiscipline.ELECTRICAL, TrainingDiscipline.OPERATIONS)
@@ -454,7 +454,7 @@ fun TrainingPdfCoursesRepository.coursesForDiscipline(discipline: TrainingDiscip
           "pdf_omid_solar_om",
           "pdf_solar_theory",
           "pdf_onboarding_syllabus",
-          "pdf_mapna_glossary",
+          "pdf_powerplant_glossary",
         )
       TrainingDiscipline.MECHANICAL ->
         listOf(

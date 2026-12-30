@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 enum class ArticleSourceCategory(
@@ -16,7 +16,7 @@ enum class ArticleSourceCategory(
   ALL(
     titleFa = "همه مقالات",
     shortLabel = "همه",
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     sourceUrl = "",
   ),
   KORDIZADE_CM(

@@ -58,7 +58,7 @@ import com.example.model.Cad3dBlueprintsRepository
 import com.example.model.Cad3dPlantCategory
 import com.example.ui.components.Cad3dBlueprintViewer
 import com.example.ui.components.SubSectionBackBar
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 private enum class Cad3dFilter(val label: String, val testTag: String) {
@@ -129,7 +129,7 @@ fun Cad3dBlueprintsGalleryPane(
         Surface(
           shape = RoundedCornerShape(18.dp),
           color = MaterialTheme.colorScheme.surface,
-          border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+          border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Row(
@@ -139,14 +139,14 @@ fun Cad3dBlueprintsGalleryPane(
           ) {
             Surface(
               shape = RoundedCornerShape(14.dp),
-              color = MapnaCyan.copy(alpha = 0.14f),
+              color = IndustrialCyan.copy(alpha = 0.14f),
               modifier = Modifier.size(48.dp),
             ) {
               Box(contentAlignment = Alignment.Center) {
                 Icon(
                   Icons.Rounded.ViewInAr,
                   contentDescription = null,
-                  tint = MapnaCyan,
+                  tint = IndustrialCyan,
                   modifier = Modifier.size(26.dp),
                 )
               }
@@ -178,7 +178,7 @@ fun Cad3dBlueprintsGalleryPane(
             val chipColor =
               when (filter) {
                 Cad3dFilter.ALL -> MaterialTheme.colorScheme.primary
-                Cad3dFilter.CCPP -> MapnaCyan
+                Cad3dFilter.CCPP -> IndustrialCyan
                 Cad3dFilter.SOLAR -> SolarSunGold
               }
             val chipIcon =

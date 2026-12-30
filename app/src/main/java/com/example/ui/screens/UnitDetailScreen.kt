@@ -42,7 +42,7 @@ import com.example.model.UnitDetailContent
 import com.example.ui.components.GoogleMapsLocationCard
 import com.example.ui.components.StaggeredEntrance
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 enum class PowerEstimatorMode {
@@ -66,7 +66,7 @@ fun UnitDetailScreen(
   val accentColor =
     when (estimatorMode) {
       PowerEstimatorMode.SOLAR, PowerEstimatorMode.SOLAR_FIXED -> SolarSunGold
-      PowerEstimatorMode.COMBINED_CYCLE -> MapnaCyan
+      PowerEstimatorMode.COMBINED_CYCLE -> IndustrialCyan
       PowerEstimatorMode.NONE -> EmeraldEco
     }
   val headerIcon =

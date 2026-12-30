@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "contentPack": "Chadormalu 3D View Source",
+  "updatedAt": "2026-12-30",
+  "note": "Metadata index for Chadormalu 3D walkthrough worlds. Safe data-only JSON.",
+  "worlds": [
+    {
+      "id": "omid_solar",
+      "titleFa": "نیروگاه خورشیدی امید (۱۰ MW)",
+      "lat": 32.3137,
+      "lng": 54.0273,
+      "defaultModel": "models/pv_tracker_table_lod0.glb"
+    },
+    {
+      "id": "sarv_ccpp",
+      "titleFa": "نیروگاه سیکل ترکیبی سرو (۴۹۲ MW)",
+      "lat": 32.3149,
+      "lng": 54.0252,
+      "defaultModel": "models/control_building_lod0.glb"
+    },
+    {
+      "id": "pellet_dri",
+      "titleFa": "گندله‌سازی و احیا مستقیم اردکان",
+      "lat": 32.3239,
+      "lng": 53.9721,
+      "defaultModel": "models/control_building_lod0.glb"
+    },
+    {
+      "id": "steel_arfa",
+      "titleFa": "فولادسازی چادرملو و پست ارفع",
+      "lat": 32.3198,
+      "lng": 54.0188,
+      "defaultModel": "models/pad_transformer_lod0.glb"
+    },
+    {
+      "id": "mining_complex",
+      "titleFa": "مجتمع معدنی چادرملو (ساغند)",
+      "lat": 32.281,
+      "lng": 55.5125,
+      "defaultModel": "models/service_vehicle_proxy_lod0.glb"
+    }
+  ]
+}

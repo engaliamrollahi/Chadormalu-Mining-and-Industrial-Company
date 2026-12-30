@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.example.R
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 data class GoogleMapPin(
@@ -328,7 +328,7 @@ object SolarPlantsPortfolioRepository {
         areaHectares = "۱۵ هکتار",
         locationSummary = "اردکان • جوار مجتمع صنعتی چادرملو",
         imageRes = R.drawable.img_solar_parto,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         mapPin = partoMapPin,
         quickSpecs =
           listOf(

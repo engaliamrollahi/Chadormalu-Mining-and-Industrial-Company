@@ -84,7 +84,7 @@ import com.example.model.EquipmentDatasheetRepository
 import com.example.model.EquipmentItem
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 private val BannerPlaceholderPainter = ColorPainter(Color(0xFF152233))
 
@@ -244,7 +244,7 @@ fun EquipmentDatasheetPane(
     Surface(
       shape = RoundedCornerShape(16.dp),
       color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-      border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+      border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Row(
@@ -255,7 +255,7 @@ fun EquipmentDatasheetPane(
         Icon(
           imageVector = Icons.Rounded.Verified,
           contentDescription = null,
-          tint = MapnaCyan,
+          tint = IndustrialCyan,
           modifier = Modifier.size(20.dp),
         )
         Text(
@@ -404,7 +404,7 @@ private fun DatasheetCard(
             text = "${item.code}  |  KKS: ${item.siemensKksCode}",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = MapnaCyan,
+            color = IndustrialCyan,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
           )

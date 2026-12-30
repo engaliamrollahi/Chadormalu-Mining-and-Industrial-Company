@@ -73,7 +73,7 @@ import com.example.ui.components.NotPersonnelErrorBanner
 import com.example.ui.components.PersonnelErrorReportDialog
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.util.LoginValidationUtil
 
 private enum class LoginAccessType {
@@ -230,7 +230,7 @@ fun LoginScreen(
                 },
                 label = { Text("کد ملی (۱۰ رقمی)") },
                 placeholder = { Text("۱۰ رقمی") },
-                leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = MapnaCyan) },
+                leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = IndustrialCyan) },
                 isError = nationalCodeError != null,
                 supportingText = nationalCodeError?.let { err -> { Text(err) } },
                 singleLine = true,
@@ -260,7 +260,7 @@ fun LoginScreen(
                 },
                 label = { Text("شماره همراه (۱۱ رقمی)") },
                 placeholder = { Text("۱۱ رقمی با ۰۹") },
-                leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = MapnaCyan) },
+                leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = IndustrialCyan) },
                 isError = phoneNumberError != null,
                 supportingText = phoneNumberError?.let { err -> { Text(err) } },
                 singleLine = true,

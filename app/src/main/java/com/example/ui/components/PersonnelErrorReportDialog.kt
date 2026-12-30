@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.adaptiveColor
 import com.example.util.LoginValidationUtil
 
@@ -143,15 +143,15 @@ fun PersonnelErrorReportDialog(
           value = nationalCode,
           onValueChange = { nationalCode = LoginValidationUtil.normalizeDigits(it).take(10) },
           label = { Text("کد ملی وارد شده") },
-          leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = MapnaCyan) },
+          leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = IndustrialCyan) },
           singleLine = true,
           colors =
             OutlinedTextFieldDefaults.colors(
               focusedTextColor = titleInk,
               unfocusedTextColor = titleInk,
-              focusedBorderColor = MapnaCyan,
+              focusedBorderColor = IndustrialCyan,
               unfocusedBorderColor = borderInk,
-              focusedLabelColor = MapnaCyan,
+              focusedLabelColor = IndustrialCyan,
               unfocusedLabelColor = labelInk,
             ),
           modifier = Modifier.fillMaxWidth().testTag("report_error_national_code_input"),
@@ -161,15 +161,15 @@ fun PersonnelErrorReportDialog(
           value = phoneNumber,
           onValueChange = { phoneNumber = LoginValidationUtil.normalizeDigits(it).take(11) },
           label = { Text("شماره همراه وارد شده") },
-          leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = MapnaCyan) },
+          leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = IndustrialCyan) },
           singleLine = true,
           colors =
             OutlinedTextFieldDefaults.colors(
               focusedTextColor = titleInk,
               unfocusedTextColor = titleInk,
-              focusedBorderColor = MapnaCyan,
+              focusedBorderColor = IndustrialCyan,
               unfocusedBorderColor = borderInk,
-              focusedLabelColor = MapnaCyan,
+              focusedLabelColor = IndustrialCyan,
               unfocusedLabelColor = labelInk,
             ),
           modifier = Modifier.fillMaxWidth().testTag("report_error_phone_input"),

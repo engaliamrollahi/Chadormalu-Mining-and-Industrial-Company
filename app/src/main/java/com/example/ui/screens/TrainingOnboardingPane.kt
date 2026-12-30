@@ -44,7 +44,7 @@ import com.example.model.OnboardingSyllabusRepository
 import com.example.model.TrainingDiscipline
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 @Composable
 internal fun TrainingOnboardingPane(
@@ -115,7 +115,7 @@ private fun OnboardingModuleCard(
   onOpenRelatedPdfCourse: (String) -> Unit,
   onAskAiModule: (OnboardingSyllabusModule) -> Unit,
 ) {
-  val accent = if (module.isSpecialized) ChadormaluAmber else MapnaCyan
+  val accent = if (module.isSpecialized) ChadormaluAmber else IndustrialCyan
   Surface(
     shape = RoundedCornerShape(18.dp),
     color = MaterialTheme.colorScheme.surface,

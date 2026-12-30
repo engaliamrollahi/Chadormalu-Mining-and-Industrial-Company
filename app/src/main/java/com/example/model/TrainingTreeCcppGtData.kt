@@ -4,7 +4,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 internal fun fuelBranchNode(): TrainingTreeNode =
   TrainingTreeNode(
@@ -98,7 +98,7 @@ internal fun airIntakeAndSurgeBranchNode(): TrainingTreeNode =
     summary = "حفاظت قلب کمپرسور ۱۶ طبقه V94.2 در برابر ریزگرد کویری اردکان، یخ‌زدگی و پدیده مخرب سرج.",
     badgeText = "کد AIR / MBL",
     imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     children =
       listOf(
         TrainingTreeNode(
@@ -109,7 +109,7 @@ internal fun airIntakeAndSurgeBranchNode(): TrainingTreeNode =
           summary = "فیلتراسیون هوای ورودی، مکانیزم تمیزکاری بادی خودکار و دریچه انفجاری ۱۸۰۰ پاسکال.",
           badgeText = "11MBL10AT001",
           imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
           detail =
             TreeEquipmentDetail(
               chadormaluCode = "CH-IND-CCPP-TRB-AIR-PLS",
@@ -192,7 +192,7 @@ internal fun ccwAndIgnitionAndTsiBranchNode(): TrainingTreeNode =
           summary = "انتقال گرمای روغن روانکاری و ژنراتور به هوا با آب دمین و ضدیخ در محیط خشک کویر.",
           badgeText = "11MPR10AP001",
           imageRes = R.drawable.img_eq_steam_acc_1796577654268,
-          accentColor = MapnaCyan,
+          accentColor = IndustrialCyan,
           detail =
             TreeEquipmentDetail(
               chadormaluCode = "CH-IND-CCPP-TRB-CCW-PMP",
@@ -296,7 +296,7 @@ internal fun sgt5GeneralOverviewNode(): TrainingTreeNode =
     summary = "معماری کلی توربین گاز ۱۶۶ مگاواتی V94.2 شامل کمپرسور، محفظه احتراق هیبرید Low-NOx، پره‌های IGV و حفاظت OTC.",
     badgeText = "SGT5-2000E",
     imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     detail =
       TreeEquipmentDetail(
         chadormaluCode = "CH-IND-CCPP-TRB-SYS-SGT5",

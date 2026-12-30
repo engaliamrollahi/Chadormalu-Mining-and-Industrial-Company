@@ -5,7 +5,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 data class PdfLessonSection(
@@ -39,7 +39,7 @@ object TrainingPdfCoursesRepository {
         pageCountBadge = "۱۷۱ صفحه • ۲۲ درس",
         authorsOrOrigin = "واحد بهره‌برداری و آموزش نیروگاه سیکل ترکیبی (چادرملو)",
         overview = "پوشش جامع اصول ترمودینامیک، ساختار مکانیکی، سیستم‌های کمکی لوب‌اویل، هیدرولیک، سوخت، هوا، آب و تمام رویه‌های بهره‌برداری SGC و تریپ‌ها.",
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         imageRes = R.drawable.img_combined_cycle_plant,
         lessons =
           listOf(
@@ -297,12 +297,12 @@ object TrainingPdfCoursesRepository {
           ),
       ),
       PdfTrainingCourse(
-        id = "pdf_mapna_glossary",
-        title = "دوره ۵: مرجع واژگان فنی و غیرفنی نیروگاهی مپنا و صنعتی (PDF 4 صفحه)",
-        sourceDocumentTitle = "اصطلاحات غیرفنی نیروگاهی مپنا (۶۳ اصطلاح) + واژگان تخصصی V94.2 و خورشیدی (جمع ۹۸)",
+        id = "pdf_powerplant_glossary",
+        title = "دوره ۵: مرجع واژگان فنی و غیرفنی نیروگاهی و صنعتی (IEC / KKS)",
+        sourceDocumentTitle = "اصطلاحات عمومی نیروگاهی (vgbe.energy / KKS) + واژگان تخصصی V94.2 و خورشیدی (جمع ۹۸)",
         pageCountBadge = "۴ صفحه + مکمل • ۹۸ اصطلاح",
-        authorsOrOrigin = "مرجع واژگان عملیاتی مپنا و بهره‌برداری چادرملو",
-        overview = "تمام ۶۳ اصطلاح رسمی نیروگاهی (از 3000 RPM و ACC تا Work Permit و Standstill) همراه با اصطلاحات اختصاصی V94.2، سولار و معدن، آماده جستجو با تلفظ IPA.",
+        authorsOrOrigin = "مراجع بین‌المللی KKS / RDS-PP و منابع عمومی مهندسی نیروگاه",
+        overview = "تمام ۶۳ اصطلاح استاندارد نیروگاهی (از 3000 RPM و ACC تا Work Permit و Standstill) همراه با اصطلاحات اختصاصی V94.2، سولار و معدن، آماده جستجو با تلفظ IPA.",
         accentColor = IronTerracotta,
         imageRes = R.drawable.img_arfa_substation,
         lessons =
@@ -313,7 +313,7 @@ object TrainingPdfCoursesRepository {
               summary = "تفکیک ۹۸ اصطلاح در ۶ شاخه: سیکل ترکیبی، خورشیدی، بویلر/بخار، مکانیک/سوخت، برق/ابزاردقیق و معدن/HSE.",
               keyPoints =
                 listOf(
-                  "شامل تمام ۶۳ واژه غیرفنی دفترچه مپنا نظیر CCR، LCC، Rack In/Out، Isolating، LOTO، Turning Gear، ECA و EPC.",
+                  "شامل تمام ۶۳ واژه عمومی نیروگاهی نظیر CCR، LCC، Rack In/Out، Isolating، LOTO، Turning Gear، ECA و EPC.",
                   "افزوده‌شدن ۲۲ واژه عملیاتی V94.2 و تجهیزات خورشیدی: IGV، OTC، Humming، Premix، Blow-Off، First Trip، 2oo3، MLD، EK-S1 7-8 و ۵-راهه سولارواش.",
                   "از تب «واژه‌نامه طبقه‌بندی‌شده» در همین بخش آموزش می‌توانید تمام اصطلاحات را بر حسب تخصص فیلتر کرده یا از AI مثال عملی بخواهید.",
                 ),

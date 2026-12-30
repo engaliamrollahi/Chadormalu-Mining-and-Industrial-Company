@@ -200,6 +200,22 @@ object CloudTtsEngine {
             _statusMessage.value = "آفلاین • آماده‌سازی موتور گوینده گوشی ($bcp47)..."
             for (i in chunks.indices) {
               if (!isActive || stopRequested.get()) break
+              val localClip = VoicePackDlcManager.findLocalPhraseAudio(appCtx, bcp47, chunks[i])
+              val playedFromDlc =
+                if (localClip != null) {
+                  _statusMessage.value = "بسته صوتی DLC ($bcp47) • پخش بخش ${i + 1} از ${chunks.size}"
+                  val bytes = runCatching { localClip.readBytes() }.getOrNull()
+                  if (bytes != null && bytes.isNotEmpty()) {
+                    playViaMediaPlayer(appCtx, bytes, localClip.extension.ifBlank { "wav" }, prefs.ttsSpeed)
+                    true
+                  } else false
+                } else false
+              if (playedFromDlc) {
+                if (prefs.ttsPausePerLine && i + 1 < chunks.size && !stopRequested.get()) {
+                  delay(200L)
+                }
+                continue
+              }
               val ok =
                 speakOfflineChunk(
                   context = appCtx,
@@ -212,7 +228,7 @@ object CloudTtsEngine {
               if (!ok && i == 0 && !stopRequested.get()) {
                 _statusMessage.value =
                   if (bcp47.startsWith("fa", ignoreCase = true)) {
-                    "بسته صدای فارسی آفلاین روی این گوشی نصب نیست — می‌توانید حالت آنلاین یا نصب صدا از تنظیمات گوشی را انتخاب کنید."
+                    "بسته صدای فارسی آفلاین روی این گوشی نصب نیست — از «مدیریت بسته‌های صوتی DLC» یا صدای سیستم گوشی نصب کنید."
                   } else {
                     "موتور TTS آفلاین در این دستگاه در دسترس نیست."
                   }

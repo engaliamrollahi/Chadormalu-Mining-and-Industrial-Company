@@ -40,7 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.model.GoogleMapPin
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 fun openGoogleMapPin(context: Context, pin: GoogleMapPin) {
   val primaryIntent = Intent(Intent.ACTION_VIEW, Uri.parse(pin.mapsUrl))
@@ -64,7 +64,7 @@ fun copyGoogleMapLink(context: Context, pin: GoogleMapPin) {
 @Composable
 fun GoogleMapsLocationCard(
   pin: GoogleMapPin,
-  accentColor: Color = MapnaCyan,
+  accentColor: Color = IndustrialCyan,
   compact: Boolean = false,
   modifier: Modifier = Modifier,
 ) {

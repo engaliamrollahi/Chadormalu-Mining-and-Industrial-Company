@@ -6,7 +6,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 import kotlin.math.PI
 import kotlin.math.abs
@@ -52,7 +52,7 @@ data class WalkthroughStructure(
   val height: Float,
   val roofColor: Color,
   val wallColor: Color,
-  val accentColor: Color = MapnaCyan,
+  val accentColor: Color = IndustrialCyan,
   val angleDeg: Float = 0f,
   val collidable: Boolean = true,
   val label: String? = null,
@@ -94,7 +94,7 @@ data class WalkthroughPoi(
   val safetyTipFa: String,
   val x: Float,
   val y: Float,
-  val accentColor: Color = MapnaCyan,
+  val accentColor: Color = IndustrialCyan,
 )
 
 data class WalkthroughWorldSpec(
@@ -194,7 +194,7 @@ object LiveWalkthroughRepository {
         height = 68f,
         roofColor = Color(0xFF94A3B8),
         wallColor = Color(0xFF64748B),
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         collidable = false,
       )
     }
@@ -294,42 +294,42 @@ object LiveWalkthroughRepository {
           // Security Gatehouse right on the divided entrance boulevard
           WalkthroughStructure("m_gate", WalkthroughStructureKind.GATE_HOUSE, 28f, 248f, 34f, 14f, 16f, Color(0xFFE2E8F0), Color(0xFFCBD5E1), EmeraldEco, label = "نگهبانی ورودی"),
           // Iconic double rows of BLUE-ROOF covered staff parking canopies!
-          WalkthroughStructure("m_park_l1", WalkthroughStructureKind.PARKING_CANOPY, 82f, 165f, 16f, 54f, 11f, Color(0xFF1D6FC2), Color(0xFF475569), MapnaCyan),
-          WalkthroughStructure("m_park_l2", WalkthroughStructureKind.PARKING_CANOPY, 82f, 224f, 16f, 44f, 11f, Color(0xFF1D6FC2), Color(0xFF475569), MapnaCyan),
-          WalkthroughStructure("m_park_r1", WalkthroughStructureKind.PARKING_CANOPY, 108f, 165f, 16f, 54f, 11f, Color(0xFF1E40AF), Color(0xFF475569), MapnaCyan),
-          WalkthroughStructure("m_park_r2", WalkthroughStructureKind.PARKING_CANOPY, 108f, 224f, 16f, 44f, 11f, Color(0xFF1E40AF), Color(0xFF475569), MapnaCyan),
-          WalkthroughStructure("m_park_blue_shed", WalkthroughStructureKind.BLUE_SHED, 130f, 232f, 22f, 34f, 18f, Color(0xFF1D4ED8), Color(0xFFE2E8F0), MapnaCyan, label = "پارکینگ مسقف"),
+          WalkthroughStructure("m_park_l1", WalkthroughStructureKind.PARKING_CANOPY, 82f, 165f, 16f, 54f, 11f, Color(0xFF1D6FC2), Color(0xFF475569), IndustrialCyan),
+          WalkthroughStructure("m_park_l2", WalkthroughStructureKind.PARKING_CANOPY, 82f, 224f, 16f, 44f, 11f, Color(0xFF1D6FC2), Color(0xFF475569), IndustrialCyan),
+          WalkthroughStructure("m_park_r1", WalkthroughStructureKind.PARKING_CANOPY, 108f, 165f, 16f, 54f, 11f, Color(0xFF1E40AF), Color(0xFF475569), IndustrialCyan),
+          WalkthroughStructure("m_park_r2", WalkthroughStructureKind.PARKING_CANOPY, 108f, 224f, 16f, 44f, 11f, Color(0xFF1E40AF), Color(0xFF475569), IndustrialCyan),
+          WalkthroughStructure("m_park_blue_shed", WalkthroughStructureKind.BLUE_SHED, 130f, 232f, 22f, 34f, 18f, Color(0xFF1D4ED8), Color(0xFFE2E8F0), IndustrialCyan, label = "پارکینگ مسقف"),
 
           // Rahyar Training & Research Center (SE distinctive angled buildings!)
           WalkthroughStructure("m_rahyar_1", WalkthroughStructureKind.BUILDING, 198f, 102f, 48f, 22f, 22f, Color(0xFFDDD2C0), Color(0xFFC2B29A), EmeraldEco, angleDeg = -28f, label = "مرکز رهیار"),
           WalkthroughStructure("m_rahyar_2", WalkthroughStructureKind.BUILDING, 240f, 132f, 42f, 20f, 20f, Color(0xFFDDD2C0), Color(0xFFC2B29A), EmeraldEco, angleDeg = 52f),
-          WalkthroughStructure("m_rahyar_3", WalkthroughStructureKind.BLUE_SHED, 178f, 156f, 38f, 20f, 18f, Color(0xFF0284C7), Color(0xFFE2E8F0), MapnaCyan, angleDeg = 32f),
+          WalkthroughStructure("m_rahyar_3", WalkthroughStructureKind.BLUE_SHED, 178f, 156f, 38f, 20f, 18f, Color(0xFF0284C7), Color(0xFFE2E8F0), IndustrialCyan, angleDeg = 32f),
 
           // Arfa Iron and Steel (SW industrial complex)
           WalkthroughStructure("m_arfa_eaf", WalkthroughStructureKind.TURBINE_HALL, -162f, 88f, 112f, 52f, 52f, Color(0xFF64748B), Color(0xFF475569), IronTerracotta, label = "فولاد ارفع"),
           WalkthroughStructure("m_arfa_ccm", WalkthroughStructureKind.TURBINE_HALL, -225f, 12f, 86f, 40f, 40f, Color(0xFF94A3B8), Color(0xFF64748B), IronTerracotta),
-          WalkthroughStructure("m_arfa_wh", WalkthroughStructureKind.BLUE_SHED, -278f, 74f, 44f, 76f, 30f, Color(0xFF1D6FC2), Color(0xFFCBD5E1), MapnaCyan),
+          WalkthroughStructure("m_arfa_wh", WalkthroughStructureKind.BLUE_SHED, -278f, 74f, 44f, 76f, 30f, Color(0xFF1D6FC2), Color(0xFFCBD5E1), IndustrialCyan),
           WalkthroughStructure("m_arfa_dome", WalkthroughStructureKind.DOME, -120f, 168f, 48f, 48f, 34f, Color(0xFFB5A58E), Color(0xFF9E8D76), ChadormaluAmber),
           WalkthroughStructure("m_arfa_thick", WalkthroughStructureKind.THICKENER, -182f, 168f, 42f, 42f, 16f, Color(0xFF0E7490), Color(0xFFCBD5E1), Color(0xFF22D3EE)),
 
           // Ghadir Iranian Iron & Steel (NW sector)
-          WalkthroughStructure("m_ghadir_wh", WalkthroughStructureKind.BLUE_SHED, -110f, -125f, 92f, 44f, 34f, Color(0xFF1D6FC2), Color(0xFFE2E8F0), MapnaCyan, label = "انبار فولاد غدیر"),
+          WalkthroughStructure("m_ghadir_wh", WalkthroughStructureKind.BLUE_SHED, -110f, -125f, 92f, 44f, 34f, Color(0xFF1D6FC2), Color(0xFFE2E8F0), IndustrialCyan, label = "انبار فولاد غدیر"),
           WalkthroughStructure("m_ghadir_dri", WalkthroughStructureKind.FURNACE_TOWER, -242f, -142f, 42f, 42f, 72f, Color(0xFFCBD5E1), Color(0xFF64748B), ChadormaluAmber, label = "احیا مستقیم غدیر"),
           WalkthroughStructure("m_ghadir_hall", WalkthroughStructureKind.TURBINE_HALL, -180f, -88f, 74f, 36f, 38f, Color(0xFF94A3B8), Color(0xFF64748B), IronTerracotta),
 
           // Ardakan Pelletizing & Chadormalu Steelmaking Core (North)
           WalkthroughStructure("m_pellet_1", WalkthroughStructureKind.TURBINE_HALL, -112f, -268f, 118f, 52f, 52f, Color(0xFF475569), Color(0xFF334155), ChadormaluAmber, label = "گندله‌سازی اردکان"),
           WalkthroughStructure("m_pellet_2", WalkthroughStructureKind.FURNACE_TOWER, 8f, -280f, 46f, 46f, 78f, Color(0xFF94A3B8), Color(0xFF475569), IronTerracotta, label = "مگامدول DRI"),
-          WalkthroughStructure("m_pellet_blue", WalkthroughStructureKind.BLUE_SHED, 98f, -268f, 88f, 44f, 32f, Color(0xFF0284C7), Color(0xFFCBD5E1), MapnaCyan),
+          WalkthroughStructure("m_pellet_blue", WalkthroughStructureKind.BLUE_SHED, 98f, -268f, 88f, 44f, 32f, Color(0xFF0284C7), Color(0xFFCBD5E1), IndustrialCyan),
           WalkthroughStructure("m_pellet_pond1", WalkthroughStructureKind.WATER_POND, 178f, -315f, 48f, 36f, 4f, Color(0xFF0D4D4A), Color(0xFF475569), Color(0xFF2DD4BF), collidable = false),
           WalkthroughStructure("m_pellet_pond2", WalkthroughStructureKind.WATER_POND, 232f, -315f, 48f, 36f, 4f, Color(0xFF0F3D5E), Color(0xFF475569), Color(0xFF38BDF8), collidable = false),
 
           // Sarv CCPP (East center, twin tanks + main turbine/HRSG block)
           WalkthroughStructure("m_sarv_t1", WalkthroughStructureKind.CYLINDRICAL_TANK, 305f, -52f, 36f, 36f, 34f, Color(0xFFECE2CE), Color(0xFFDFD3BC), ChadormaluAmber, label = "مخازن سرو"),
           WalkthroughStructure("m_sarv_t2", WalkthroughStructureKind.CYLINDRICAL_TANK, 348f, -52f, 36f, 36f, 36f, Color(0xFFECE2CE), Color(0xFFDFD3BC), ChadormaluAmber),
-          WalkthroughStructure("m_sarv_gt", WalkthroughStructureKind.TURBINE_HALL, 336f, -158f, 78f, 38f, 44f, Color(0xFFE2E8F0), Color(0xFF94A3B8), MapnaCyan, label = "سیکل ترکیبی سرو"),
+          WalkthroughStructure("m_sarv_gt", WalkthroughStructureKind.TURBINE_HALL, 336f, -158f, 78f, 38f, 44f, Color(0xFFE2E8F0), Color(0xFF94A3B8), IndustrialCyan, label = "سیکل ترکیبی سرو"),
           WalkthroughStructure("m_sarv_acc", WalkthroughStructureKind.ACC_BANK, 382f, -118f, 44f, 48f, 30f, Color(0xFF64748B), Color(0xFF475569), Color(0xFF38BDF8)),
-          WalkthroughStructure("m_sarv_sub", WalkthroughStructureKind.SUBSTATION_BAY, 332f, 48f, 92f, 74f, 16f, Color(0xFF94A3B8), Color(0xFF64748B), MapnaCyan, label = "پست ۴۰۰kV سرو"),
+          WalkthroughStructure("m_sarv_sub", WalkthroughStructureKind.SUBSTATION_BAY, 332f, 48f, 92f, 74f, 16f, Color(0xFF94A3B8), Color(0xFF64748B), IndustrialCyan, label = "پست ۴۰۰kV سرو"),
         ) +
           angledSolarBand("m_omid_pv1", 482f, -205f, count = 6, rowLen = 84f, rowDepth = 10f, stepX = 0f, stepY = 18f, angleDeg = -28f) +
           angledSolarBand("m_omid_pv2", 482f, -310f, count = 5, rowLen = 84f, rowDepth = 10f, stepX = 0f, stepY = 18f, angleDeg = -28f) +
@@ -340,9 +340,9 @@ object LiveWalkthroughRepository {
           WalkthroughPoi("m_poi_gate", "گیت ورودی و پارکینگ مسقف آبی", "CH-GATE-01", "ورودی اصلی", "بلوار دوقلوی درخت‌کاری‌شده ورودی مجتمع صنعتی چادرملو پس از میدان قطره‌ای جاده اردکان-نائین، همراه با پارکینگ مسقف آبی پرسنل.", listOf("مسیر" to "محور عطراباد ← بلوار شمالی", "پارکینگ" to "۲ ردیف سایبان آبی"), "حداکثر سرعت مجاز در بلوار ورودی ۴۰ کیلومتر بر ساعت است.", 52f, 224f, EmeraldEco),
           WalkthroughPoi("m_poi_rahyar", "مرکز آموزش و پژوهش رهیار", "CH-EDU-01", "آموزش و پژوهش", "ساختمان‌ها و محوطه هندسی زاویه‌دار مرکز آموزش تخصصی و پژوهش‌های فنی چادرملو در ضلع جنوب‌شرقی بلوار اصلی.", listOf("موقعیت" to "ضلع جنوب‌شرقی مجتمع", "کاربری" to "کلاس‌های فنی و کارگاهی"), "در مسیرهای عابر پیاده محوطه آموزشی حق تقدم با فراگیران است.", 202f, 136f, EmeraldEco),
           WalkthroughPoi("m_poi_arfa", "کارخانه آهن و فولاد ارفع", "CH-IND-ARFA", "فولادسازی", "واحد ذوب قوس الکتریکی (EAF)، ریخته‌گری مداوم، گنبد انبار مواد و شبکه راه‌های داخلی ضلع غربی مجتمع چادرملو.", listOf("موقعیت" to "ضلع غربی بلوار اصلی", "واحدها" to "ذوب، CCM و تیکنر"), "ورود به محوطه ذوب نیازمند لباس ضدحریق و کلاه ایمنی است.", -162f, 128f, IronTerracotta),
-          WalkthroughPoi("m_poi_ghadir", "آهن و فولاد غدیر ایرانیان (واحد انبارها)", "CH-IND-GHD", "احیا مستقیم و انبار", "واحد انبارهای آبی و مجتمع احیای مستقیم غدیر ایرانیان در شمال‌غربی بلوار اصلی مجتمع چادرملو.", listOf("بخش" to "واحد انبارها و DRI", "موقعیت" to "شمال فولاد ارفع"), "در نزدیکی انبارها به تردد لیفتراک‌ها و جرثقیل‌ها دقت کنید.", -155f, -102f, MapnaCyan),
+          WalkthroughPoi("m_poi_ghadir", "آهن و فولاد غدیر ایرانیان (واحد انبارها)", "CH-IND-GHD", "احیا مستقیم و انبار", "واحد انبارهای آبی و مجتمع احیای مستقیم غدیر ایرانیان در شمال‌غربی بلوار اصلی مجتمع چادرملو.", listOf("بخش" to "واحد انبارها و DRI", "موقعیت" to "شمال فولاد ارفع"), "در نزدیکی انبارها به تردد لیفتراک‌ها و جرثقیل‌ها دقت کنید.", -155f, -102f, IndustrialCyan),
           WalkthroughPoi("m_poi_pellet", "گندله‌سازی اردکان و کارخانجات فولاد", "CH-IND-PEL", "تولید مرکزی", "قلب صنعتی مجتمع شامل گندله‌سازی ۳.۴ میلیون تنی اردکان، مگامدول DRI چادرملو و حوضچه‌های ذخیره آب صنعتی.", listOf("ظرفیت گندله" to "۳.۴ میلیون تن/سال", "DRI" to "۱.۵۵ میلیون تن/سال"), "در محوطه فرآیندی استفاده از ماسک گردوغبار و گوشی ایمنی الزامی است.", -52f, -218f, ChadormaluAmber),
-          WalkthroughPoi("m_poi_sarv", "نیروگاه سیکل ترکیبی سرو و پست ۴۰۰kV", "CH-IND-CCPP", "نیروگاه", "واحدهای گازی و بخار ۴۹۲ MW سرو، مخازن استوانه‌ای دوگانه، کندانسور هوایی ACC و پست ۴۰۰/۲۳۰/۶۳kV سرو.", listOf("ظرفیت" to "۴۹۲ MW ISO", "پست برق" to "400/230/63 kV"), "رعایت حریم فشارقوی و مجوز کار PTW پیش از ورود به پست و توربین ضروری است.", 330f, -92f, MapnaCyan),
+          WalkthroughPoi("m_poi_sarv", "نیروگاه سیکل ترکیبی سرو و پست ۴۰۰kV", "CH-IND-CCPP", "نیروگاه", "واحدهای گازی و بخار ۴۹۲ MW سرو، مخازن استوانه‌ای دوگانه، کندانسور هوایی ACC و پست ۴۰۰/۲۳۰/۶۳kV سرو.", listOf("ظرفیت" to "۴۹۲ MW ISO", "پست برق" to "400/230/63 kV"), "رعایت حریم فشارقوی و مجوز کار PTW پیش از ورود به پست و توربین ضروری است.", 330f, -92f, IndustrialCyan),
           WalkthroughPoi("m_poi_solar", "نیروگاه خورشیدی امید ۱ و ۲", "50PVS", "انرژی پاک", "مزارع خورشیدی چادرملو در ضلع شرقی مجتمع صنعتی با ردیف‌های مورب ردیاب تک‌محوره و پنل‌های Half-Cell.", listOf("ظرفیت" to "۱۰+۱۰ MW", "جهت‌گیری" to "مورب موازی"), "از عبور نزدیک ردیاب‌های در حال چرخش و تابلوهای DC بدون عایق خودداری کنید.", 452f, -210f, SolarSunGold),
         ),
     )
@@ -369,7 +369,7 @@ object LiveWalkthroughRepository {
       vehicleNameFa = "خودرو گشت بهره‌برداری سرو",
       groundBaseColor = Color(0xFFD9BE98),
       groundAccentColor = Color(0xFFC6A97F),
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       defaultZoom = 1.38f,
       apronRects =
         listOf(
@@ -416,17 +416,17 @@ object LiveWalkthroughRepository {
           WalkthroughStructure("s_tank_2", WalkthroughStructureKind.CYLINDRICAL_TANK, 34f, 208f, 44f, 44f, 44f, Color(0xFFEDE2CC), Color(0xFFDCCCAE), ChadormaluAmber, label = "مخزن ۲"),
           // Blue roof control/workshop buildings along central corridor
           WalkthroughStructure("s_ctrl_1", WalkthroughStructureKind.BUILDING, 128f, -14f, 34f, 24f, 22f, Color(0xFFEEE3CE), Color(0xFFD4C5AB), ChadormaluAmber),
-          WalkthroughStructure("s_ctrl_blue", WalkthroughStructureKind.BLUE_SHED, 124f, 22f, 32f, 22f, 20f, Color(0xFF1D6FC2), Color(0xFFF1F5F9), MapnaCyan, label = "ساختمان آبی"),
+          WalkthroughStructure("s_ctrl_blue", WalkthroughStructureKind.BLUE_SHED, 124f, 22f, 32f, 22f, 20f, Color(0xFF1D6FC2), Color(0xFFF1F5F9), IndustrialCyan, label = "ساختمان آبی"),
           WalkthroughStructure("s_ctrl_2", WalkthroughStructureKind.BUILDING, 134f, 56f, 42f, 20f, 20f, Color(0xFFEEE3CE), Color(0xFFD4C5AB), EmeraldEco),
           // Main Gas Turbine Halls (G11/G12) + HRSG + ACC bank ("Work")
-          WalkthroughStructure("s_gt_1", WalkthroughStructureKind.TURBINE_HALL, 92f, -155f, 84f, 36f, 46f, Color(0xFFE2E8F0), Color(0xFF94A3B8), MapnaCyan, label = "توربین V94.2"),
+          WalkthroughStructure("s_gt_1", WalkthroughStructureKind.TURBINE_HALL, 92f, -155f, 84f, 36f, 46f, Color(0xFFE2E8F0), Color(0xFF94A3B8), IndustrialCyan, label = "توربین V94.2"),
           WalkthroughStructure("s_hrsg_1", WalkthroughStructureKind.HRSG_BLOCK, 118f, -206f, 44f, 28f, 66f, Color(0xFF94A3B8), Color(0xFF64748B), Color(0xFF38BDF8), label = "HRSG"),
           WalkthroughStructure("s_acc", WalkthroughStructureKind.ACC_BANK, 178f, -152f, 48f, 74f, 32f, Color(0xFF475569), Color(0xFF334155), Color(0xFF38BDF8), label = "ACC"),
           // Iconic long blue-roof building NW (matches Sarv_CCPP!)
-          WalkthroughStructure("s_nw_blue", WalkthroughStructureKind.BLUE_SHED, -172f, -182f, 112f, 32f, 30f, Color(0xFF1E5ED8), Color(0xFFE2E8F0), MapnaCyan, label = "سالن تأسیسات غربی"),
+          WalkthroughStructure("s_nw_blue", WalkthroughStructureKind.BLUE_SHED, -172f, -182f, 112f, 32f, 30f, Color(0xFF1E5ED8), Color(0xFFE2E8F0), IndustrialCyan, label = "سالن تأسیسات غربی"),
           // West industrial yard buildings
           WalkthroughStructure("s_wy_1", WalkthroughStructureKind.BUILDING, -178f, 24f, 42f, 28f, 22f, Color(0xFFCBD5E1), Color(0xFF94A3B8), EmeraldEco),
-          WalkthroughStructure("s_wy_2", WalkthroughStructureKind.BLUE_SHED, -172f, 88f, 38f, 26f, 22f, Color(0xFF0284C7), Color(0xFFE2E8F0), MapnaCyan),
+          WalkthroughStructure("s_wy_2", WalkthroughStructureKind.BLUE_SHED, -172f, 88f, 38f, 26f, 22f, Color(0xFF0284C7), Color(0xFFE2E8F0), IndustrialCyan),
           WalkthroughStructure("s_wy_3", WalkthroughStructureKind.SUBSTATION_SKID, -212f, 152f, 46f, 26f, 20f, Color(0xFFE2E8F0), Color(0xFFCBD5E1), ChadormaluAmber),
           // Gatehouse at bottom junction
           WalkthroughStructure("s_gate", WalkthroughStructureKind.GATE_HOUSE, 56f, 245f, 22f, 16f, 16f, Color(0xFFE2E8F0), Color(0xFFCBD5E1), EmeraldEco),
@@ -437,9 +437,9 @@ object LiveWalkthroughRepository {
       pois =
         listOf(
           WalkthroughPoi("sp_tanks", "مخازن دوقلوی ذخیره نیروگاه سرو", "00MBN10BB001", "ذخیره‌سازی", "دو مخزن استوانه‌ای بزرگ داخل حوضچه حفاظتی ضلع جنوبی نیروگاه سیکل ترکیبی سرو.", listOf("چیدمان" to "۲ مخزن در حوضچه Bund", "کاربری" to "سوخت جایگزین و آب"), "در اطراف مخازن استعمال دخانیات و ابزار جرقه‌زا ممنوع است.", 8f, 148f, ChadormaluAmber),
-          WalkthroughPoi("sp_ctrl", "ساختمان آبی و اتاق‌های پشتیبانی", "00UKA10", "بهره‌برداری", "محوطه ساختمان‌های اداری، انبار ابزار و اتاق‌های کنترل در امتداد جاده اصلی درخت‌کاری‌شده.", listOf("موقعیت" to "شرق بلوار درخت‌کاری‌شده", "دسترسی" to "مستقیم به بلوک اصلی"), "سرعت مجاز تردد خودرو در محوطه داخلی ۲۰ km/h است.", 102f, 22f, MapnaCyan),
-          WalkthroughPoi("sp_work", "بلوک اصلی توربین V94.2، HRSG و ACC", "11MBA / 10MAW", "تولید اصلی", "سالن توربین‌های گازی زیمنس، بویلرهای بازیاب حرارت و بانک کندانسور هوایی (ACC) در ضلع شمال‌شرقی.", listOf("توان کل" to "۴۹۲ MW ISO", "توربین گاز" to "SGT5-2000E"), "استفاده از گوشی ایمنی و کلاه در تمام بخش‌های بلوک اصلی ضروری است.", 125f, -108f, MapnaCyan),
-          WalkthroughPoi("sp_nw", "سالن تأسیسات آبی شمال‌غربی", "00UKA25", "پشتیبانی فنی", "سوله کشیده آبی‌رنگ در ضلع شمال‌غربی سایت نیروگاه جهت تعمیرات و نگهداری تجهیزات.", listOf("سقف" to "آبی صنعتی", "موقعیت" to "ضلع شمال‌غربی"), "هنگام عبور از مسیرهای انبار به تردد جرثقیل و لیفتراک توجه کنید.", -172f, -142f, MapnaCyan),
+          WalkthroughPoi("sp_ctrl", "ساختمان آبی و اتاق‌های پشتیبانی", "00UKA10", "بهره‌برداری", "محوطه ساختمان‌های اداری، انبار ابزار و اتاق‌های کنترل در امتداد جاده اصلی درخت‌کاری‌شده.", listOf("موقعیت" to "شرق بلوار درخت‌کاری‌شده", "دسترسی" to "مستقیم به بلوک اصلی"), "سرعت مجاز تردد خودرو در محوطه داخلی ۲۰ km/h است.", 102f, 22f, IndustrialCyan),
+          WalkthroughPoi("sp_work", "بلوک اصلی توربین V94.2، HRSG و ACC", "11MBA / 10MAW", "تولید اصلی", "سالن توربین‌های گازی زیمنس، بویلرهای بازیاب حرارت و بانک کندانسور هوایی (ACC) در ضلع شمال‌شرقی.", listOf("توان کل" to "۴۹۲ MW ISO", "توربین گاز" to "SGT5-2000E"), "استفاده از گوشی ایمنی و کلاه در تمام بخش‌های بلوک اصلی ضروری است.", 125f, -108f, IndustrialCyan),
+          WalkthroughPoi("sp_nw", "سالن تأسیسات آبی شمال‌غربی", "00UKA25", "پشتیبانی فنی", "سوله کشیده آبی‌رنگ در ضلع شمال‌غربی سایت نیروگاه جهت تعمیرات و نگهداری تجهیزات.", listOf("سقف" to "آبی صنعتی", "موقعیت" to "ضلع شمال‌غربی"), "هنگام عبور از مسیرهای انبار به تردد جرثقیل و لیفتراک توجه کنید.", -172f, -142f, IndustrialCyan),
           WalkthroughPoi("sp_omid", "نیروگاه خورشیدی امید (حاشیه شرقی)", "50PVS10", "نیروگاه خورشیدی", "ردیف‌های پنل فتوولتائیک نیروگاه خورشیدی امید که دقیقاً در امتداد ضلع شرقی سرو قرار دارند.", listOf("ظرفیت" to "۱۰ MW", "مجاورت" to "ضلع شرقی جاده سرو"), "تردد داخل مزرعه خورشیدی با هماهنگی اتاق فرمان انجام شود.", 285f, -20f, SolarSunGold),
         ),
     )
@@ -496,7 +496,7 @@ object LiveWalkthroughRepository {
       structures =
         listOf(
           // Omid 1 SW blue-roof control/inverter station (matches Solar_2 screenshot!)
-          WalkthroughStructure("o1_ctrl", WalkthroughStructureKind.BLUE_SHED, -282f, 202f, 42f, 24f, 22f, Color(0xFF1D6FC2), Color(0xFFF1F5F9), MapnaCyan, label = "کنترل امید ۱"),
+          WalkthroughStructure("o1_ctrl", WalkthroughStructureKind.BLUE_SHED, -282f, 202f, 42f, 24f, 22f, Color(0xFF1D6FC2), Color(0xFFF1F5F9), IndustrialCyan, label = "کنترل امید ۱"),
           // Omid 1 scattered small inverter skids
           WalkthroughStructure("o1_inv1", WalkthroughStructureKind.SUBSTATION_SKID, -198f, -182f, 14f, 12f, 14f, Color(0xFFF1F5F9), Color(0xFFCBD5E1), SolarSunGold),
           WalkthroughStructure("o1_inv2", WalkthroughStructureKind.SUBSTATION_SKID, -188f, -34f, 14f, 12f, 14f, Color(0xFFF1F5F9), Color(0xFFCBD5E1), SolarSunGold),
@@ -521,7 +521,7 @@ object LiveWalkthroughRepository {
       pois =
         listOf(
           WalkthroughPoi("op_omid1", "نیروگاه خورشیدی امید ۱ (۱۰ MW)", "50PVS-OMID1", "ردیاب تک‌محوره", "آرایه‌های مورب NW-SE در دو بخش شمالی و جنوبی با جاده میانی افقی و ساختمان کنترل آبی در گوشه جنوب‌غربی.", listOf("پنل‌ها" to "۲۸٬۶۸۴ عدد", "ردیاب" to "DEGER EKS1"), "در نزدیکی استرینگ‌های DC هنگام آفتاب‌تابش احتیاط کنید.", -175f, 16f, SolarSunGold),
-          WalkthroughPoi("op_o1_ctrl", "ساختمان آبی کنترل و اینورتر امید ۱", "50BRU-01", "اتاق کنترل", "ایستگاه جمع‌آوری توان، تابلوهای ACCB و مانیتورینگ اینورترهای KACO در گوشه جنوب‌غربی سایت امید ۱.", listOf("اینورتر" to "۲۰۲ واحد KACO", "ACCB" to "۵۰ تابلو"), "پیش از کار روی تابلوهای AC/DC مجوز LOTO دریافت کنید.", -272f, 168f, MapnaCyan),
+          WalkthroughPoi("op_o1_ctrl", "ساختمان آبی کنترل و اینورتر امید ۱", "50BRU-01", "اتاق کنترل", "ایستگاه جمع‌آوری توان، تابلوهای ACCB و مانیتورینگ اینورترهای KACO در گوشه جنوب‌غربی سایت امید ۱.", listOf("اینورتر" to "۲۰۲ واحد KACO", "ACCB" to "۵۰ تابلو"), "پیش از کار روی تابلوهای AC/DC مجوز LOTO دریافت کنید.", -272f, 168f, IndustrialCyan),
           WalkthroughPoi("op_omid2", "نیروگاه خورشیدی امید ۲ (پرتو • ۱۰ MW)", "50PVS-OMID2", "پایه ثابت", "بلوک‌های مورب NE-SW با جاده سرتاسری داخلی و مسیر گردش ربات شستشو مطابق نقشه گوگل.", listOf("ظرفیت" to "۱۰ MW AC", "آرایش" to "ردیف‌های موازی مورب"), "در جاده مرکزی مراقب عبور خودروهای خدماتی و سولارواش باشید.", 185f, 12f, ChadormaluAmber),
           WalkthroughPoi("op_ponds", "حوضچه‌های ذخیره آب شمال‌شرقی امید ۲", "50GCA-POND", "تأمین آب شستشو", "دو حوضچه تاریک ذخیره و ته‌نشینی آب جهت شستشوی دوره‌ای پنل‌های خورشیدی در گوشه شمال‌شرقی سایت.", listOf("تعداد" to "۲ حوضچه", "کاربری" to "ذخیره آب سولارواش"), "لبه حوضچه‌ها لغزنده است؛ فاصله ایمن را حفظ کنید.", 225f, -155f, Color(0xFF2DD4BF)),
         ),
@@ -586,11 +586,11 @@ object LiveWalkthroughRepository {
         listOf(
           // Iconic beige control & relay building at north end of east bay!
           WalkthroughStructure("sub_relay_n", WalkthroughStructureKind.BUILDING, 24f, -162f, 24f, 44f, 24f, Color(0xFFEEE0C2), Color(0xFFD9C7A3), ChadormaluAmber, label = "اتاق رله و کنترل"),
-          WalkthroughStructure("sub_aux_ne", WalkthroughStructureKind.BUILDING, 195f, -172f, 42f, 16f, 20f, Color(0xFFEEE0C2), Color(0xFFD9C7A3), MapnaCyan),
+          WalkthroughStructure("sub_aux_ne", WalkthroughStructureKind.BUILDING, 195f, -172f, 42f, 16f, 20f, Color(0xFFEEE0C2), Color(0xFFD9C7A3), IndustrialCyan),
           // West 400kV parallel gantry bays
-          WalkthroughStructure("sub_400_1", WalkthroughStructureKind.SUBSTATION_BAY, -118f, -108f, 148f, 34f, 28f, Color(0xFFCBD5E1), Color(0xFF64748B), MapnaCyan),
-          WalkthroughStructure("sub_400_2", WalkthroughStructureKind.SUBSTATION_BAY, -118f, -52f, 148f, 34f, 28f, Color(0xFFCBD5E1), Color(0xFF64748B), MapnaCyan),
-          WalkthroughStructure("sub_400_3", WalkthroughStructureKind.SUBSTATION_BAY, -118f, 4f, 148f, 34f, 28f, Color(0xFFCBD5E1), Color(0xFF64748B), MapnaCyan),
+          WalkthroughStructure("sub_400_1", WalkthroughStructureKind.SUBSTATION_BAY, -118f, -108f, 148f, 34f, 28f, Color(0xFFCBD5E1), Color(0xFF64748B), IndustrialCyan),
+          WalkthroughStructure("sub_400_2", WalkthroughStructureKind.SUBSTATION_BAY, -118f, -52f, 148f, 34f, 28f, Color(0xFFCBD5E1), Color(0xFF64748B), IndustrialCyan),
+          WalkthroughStructure("sub_400_3", WalkthroughStructureKind.SUBSTATION_BAY, -118f, 4f, 148f, 34f, 28f, Color(0xFFCBD5E1), Color(0xFF64748B), IndustrialCyan),
           // East 230/63kV bay rows + transformers
           WalkthroughStructure("sub_230_1", WalkthroughStructureKind.SUBSTATION_BAY, 64f, -96f, 118f, 34f, 24f, Color(0xFFCBD5E1), Color(0xFF64748B), Color(0xFF38BDF8)),
           WalkthroughStructure("sub_230_2", WalkthroughStructureKind.SUBSTATION_BAY, 64f, -32f, 118f, 34f, 24f, Color(0xFFCBD5E1), Color(0xFF64748B), Color(0xFF38BDF8)),
@@ -616,7 +616,7 @@ object LiveWalkthroughRepository {
           lampPosts("sub", listOf(-10f to 180f, -10f to 65f, -10f to -65f, -10f to -175f, 138f to 0f)),
       pois =
         listOf(
-          WalkthroughPoi("sub_p_400", "کلیدخانه ۴۰۰ کیلوولت (ضلع غربی)", "00BCC-400", "فشارقوی", "بی‌های موازی ۴۰۰kV با گانتری‌های فولادی، بریکرهای SF6 و خطوط اتصال به نیروگاه سرو.", listOf("سطح ولتاژ" to "۴۰۰ kV", "تعداد ردیف" to "۳ بی اصلی"), "خطر قوس الکتریکی و ولتاژ القایی؛ فاصله ایمنی را رعایت کنید.", -118f, 35f, MapnaCyan),
+          WalkthroughPoi("sub_p_400", "کلیدخانه ۴۰۰ کیلوولت (ضلع غربی)", "00BCC-400", "فشارقوی", "بی‌های موازی ۴۰۰kV با گانتری‌های فولادی، بریکرهای SF6 و خطوط اتصال به نیروگاه سرو.", listOf("سطح ولتاژ" to "۴۰۰ kV", "تعداد ردیف" to "۳ بی اصلی"), "خطر قوس الکتریکی و ولتاژ القایی؛ فاصله ایمنی را رعایت کنید.", -118f, 35f, IndustrialCyan),
           WalkthroughPoi("sub_p_230", "کلیدخانه ۲۳۰/۶۳ کیلوولت و جاده نردبانی", "00BBE-230", "انتقال", "شبکه منظم ۶ خیابان عرضی برای دسترسی به بریکرها، ترانسفورماتورهای جریان و ولتاژ و باس‌های خروجی.", listOf("سطح ولتاژ" to "230 / 63 kV", "آرایش" to "نردبانی ۶ ردیفه"), "قبل از نزدیک‌شدن به هر بی وضعیت ایزولاتورها و کلید زمین را بررسی کنید.", 64f, 65f, Color(0xFF38BDF8)),
           WalkthroughPoi("sub_p_ctrl", "ساختمان اتاق رله، کنترل و حفاظت", "00CYA-SUB", "مرکز فرمان", "ساختمان بژرنگ شمال پست شامل رله‌های دیفرانسیل، دیستانس، اسکادا و باتری‌خانه DC.", listOf("موقعیت" to "انتهای شمالی جاده اصلی", "حفاظت" to "رله‌های دیجیتال"), "ورود به اتاق رله تنها با مجوز دیسپاچینگ مجاز است.", 24f, -118f, ChadormaluAmber),
         ),
@@ -667,17 +667,17 @@ object LiveWalkthroughRepository {
         listOf(
           WalkthroughStructure("mine_crusher", WalkthroughStructureKind.BUILDING, -32f, 92f, 44f, 34f, 38f, Color(0xFFCBD5E1), Color(0xFF64748B), ChadormaluAmber, label = "سنگ‌شکن"),
           WalkthroughStructure("mine_conveyor", WalkthroughStructureKind.CONVEYOR, 38f, 28f, 118f, 14f, 22f, Color(0xFFE2E8F0), Color(0xFF475569), IronTerracotta, collidable = false),
-          WalkthroughStructure("mine_sag_hall", WalkthroughStructureKind.TURBINE_HALL, 134f, -46f, 112f, 54f, 52f, Color(0xFFE2E8F0), Color(0xFF94A3B8), MapnaCyan, label = "آسیاب SAG/Ball"),
+          WalkthroughStructure("mine_sag_hall", WalkthroughStructureKind.TURBINE_HALL, 134f, -46f, 112f, 54f, 52f, Color(0xFFE2E8F0), Color(0xFF94A3B8), IndustrialCyan, label = "آسیاب SAG/Ball"),
           WalkthroughStructure("mine_dome", WalkthroughStructureKind.DOME, 86f, -158f, 68f, 68f, 48f, Color(0xFFE2E8F0), Color(0xFFCBD5E1), ChadormaluAmber, label = "گنبد کنسانتره"),
           WalkthroughStructure("mine_thick_1", WalkthroughStructureKind.THICKENER, 190f, 78f, 56f, 56f, 20f, Color(0xFF0E7490), Color(0xFFCBD5E1), Color(0xFF22D3EE), label = "تیکنر ۱"),
           WalkthroughStructure("mine_thick_2", WalkthroughStructureKind.THICKENER, 252f, 38f, 52f, 52f, 20f, Color(0xFF0E7490), Color(0xFFCBD5E1), Color(0xFF22D3EE), label = "تیکنر ۲"),
-          WalkthroughStructure("mine_office", WalkthroughStructureKind.BLUE_SHED, -10f, -68f, 48f, 28f, 24f, Color(0xFF1D6FC2), Color(0xFFE2E8F0), MapnaCyan, label = "دفتر فنی معدن"),
+          WalkthroughStructure("mine_office", WalkthroughStructureKind.BLUE_SHED, -10f, -68f, 48f, 28f, 24f, Color(0xFF1D6FC2), Color(0xFFE2E8F0), IndustrialCyan, label = "دفتر فنی معدن"),
         ) +
           lampPosts("mine", listOf(-25f to 148f, 78f to 118f, 165f to 82f, 54f to -18f, 132f to -108f)),
       pois =
         listOf(
           WalkthroughPoi("poi_mine_crusher", "سنگ‌شکن اولیه ژیراتوری", "CH-MIN-CRU", "خردایش", "دریافت سنگ‌آهن خام از دامپتراک‌ها با ظرفیت تا ۱٬۶۰۰ تن در ساعت.", listOf("ظرفیت" to "۱۶۰۰ تن/ساعت", "ذخیره معدن" to "۳۲۰ میلیون تن"), "در محدوده تخلیه دامپتراک‌ها احتیاط کامل الزامی است.", -32f, 132f, ChadormaluAmber),
-          WalkthroughPoi("poi_mine_conc", "سالن آسیاب SAG/Ball و تغلیظ", "CH-MIN-CON", "فرآوری", "تولید سالانه بیش از ۱۰ میلیون تن کنسانتره سنگ‌آهن با جداکننده‌های مغناطیسی.", listOf("تولید سالانه" to "+۱۰ میلیون تن", "فناوری" to "LIMS / WHIMS"), "حفاظ گوش، عینک و ماسک گردوغبار اجباری است.", 134f, -4f, MapnaCyan),
+          WalkthroughPoi("poi_mine_conc", "سالن آسیاب SAG/Ball و تغلیظ", "CH-MIN-CON", "فرآوری", "تولید سالانه بیش از ۱۰ میلیون تن کنسانتره سنگ‌آهن با جداکننده‌های مغناطیسی.", listOf("تولید سالانه" to "+۱۰ میلیون تن", "فناوری" to "LIMS / WHIMS"), "حفاظ گوش، عینک و ماسک گردوغبار اجباری است.", 134f, -4f, IndustrialCyan),
           WalkthroughPoi("poi_mine_thick", "تیکنرهای بازیافت آب صنعتی", "CH-MIN-THK", "بازیافت آب", "بازگردانی حداکثری آب فرآیندی به مدار تولید در اقلیم کویری.", listOf("کاربری" to "کاهش مصرف آب خام"), "روی پل گردان تیکنر حتماً از نرده‌های ایمنی استفاده کنید.", 190f, 118f, Color(0xFF22D3EE)),
         ),
     )

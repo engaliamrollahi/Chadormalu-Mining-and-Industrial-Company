@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ai.CloudTtsEngine
 import com.example.ai.DualAiRepository
+import com.example.ai.VoicePackDlcDialog
 import com.example.data.AiPersona
 import com.example.data.AiResponseStyle
 import com.example.data.AiThinkingDepth
@@ -94,7 +96,7 @@ internal fun SettingsAdvisorCard(
       val res =
         DualAiRepository.generateOneShot(
           prompt =
-            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۸۵.۰ — صفحه اصلی خلوت بدون بخش‌های پایین با بازشدن کشویی درجای صنعت/معدن تا نیروگاه‌ها، ۴ سایت خورشیدی، تصاویر عمومی و مشخصات + بروزرسانی درون‌برنامه‌ای محتوای ۳D از پوشه 3D View Source گیت‌هاب + بنر خوش‌آمد محوشونده + موتور TTS دوگانه آفلاین/آنلاین) است. وضعیت فعلی: گوینده=${prefs.ttsEngineMode.titleFa}، هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=OpenGL ES 2.0 + ۱۰ سطح گرافیک یکپارچه با Unity 6 LTS (هدف=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa}، فعال=${prefs.runtimeActiveQualityLevel.tierIndex}/10، پیشنهادی=${prefs.benchmarkRecommendedLevel.tierIndex}/10، کیفیت تطبیقی=${prefs.adaptiveQualityEnabled}، منبع بنچمارک=${prefs.benchmarkSource}، بنچمارک Unity تکمیل‌شده=${prefs.unityBenchmarkCompleted}). مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
+            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۸۸.۰ — مرکز یکپارچه بسته‌های DLC در پوشه dlc/ گیت‌هاب با همگام‌سازی تفاضلی SHA-256 برای آزمون، کتابخانه، سورس ۳D و بسته‌های صوتی بدون فایل اجرایی APK + منابع کاملاً بر پایه وب‌سایت‌ها و مقالات علمی عمومی + صفحه اصلی خلوت کشویی + موتور TTS دوگانه آفلاین/آنلاین) است. وضعیت فعلی: گوینده=${prefs.ttsEngineMode.titleFa}، هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=OpenGL ES 2.0 + ۱۰ سطح گرافیک یکپارچه با Unity 6 LTS (هدف=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa}، فعال=${prefs.runtimeActiveQualityLevel.tierIndex}/10، پیشنهادی=${prefs.benchmarkRecommendedLevel.tierIndex}/10، کیفیت تطبیقی=${prefs.adaptiveQualityEnabled}، منبع بنچمارک=${prefs.benchmarkSource}، بنچمارک Unity تکمیل‌شده=${prefs.unityBenchmarkCompleted}). مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
           prefs = prefs,
         )
       answer = res.getOrElse { it.localizedMessage ?: "خطا در دریافت راهنمایی" }
@@ -227,6 +229,7 @@ internal fun SettingsAiAccordionContent(
   val isEn = prefs.language == AppLanguage.ENGLISH
   val isSpeaking by CloudTtsEngine.isSpeaking.collectAsStateWithLifecycle()
   val ttsStatus by CloudTtsEngine.statusMessage.collectAsStateWithLifecycle()
+  var showVoiceDlcDialog by rememberSaveable { mutableStateOf(false) }
 
   // Live VPN Status Banner inside AI Card (matching Screenshot 1)
   val vpnAccent =
@@ -509,6 +512,22 @@ internal fun SettingsAiAccordionContent(
       }
       Text("تلفظ اصیل فارسی معیار حتی روی گوشی‌های بدون TTS فارسی", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
 
+      OutlinedButton(
+        onClick = { showVoiceDlcDialog = true },
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, SettingsStudioColors.CyanAccent.copy(alpha = 0.55f)),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = SettingsStudioColors.SubCardBg, contentColor = SettingsStudioColors.TitleText),
+        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("open_voice_dlc_btn"),
+      ) {
+        Icon(Icons.Rounded.CloudDownload, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+          if (isEn) "Manage Voice Pack DLCs (GitHub)" else "مدیریت و دانلود بسته‌های صوتی فارسی/انگلیسی (DLC گیت‌هاب)",
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
+        )
+      }
+
       Text("جنسیت صدای گوینده:", style = MaterialTheme.typography.labelMedium, color = SettingsStudioColors.BodyText)
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TtsVoiceGender.entries.forEach { gender ->
@@ -659,5 +678,9 @@ internal fun SettingsAiAccordionContent(
     Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
     Spacer(Modifier.width(6.dp))
     Text("بازنشانی تنظیمات هوش مصنوعی به پیش‌فرض", style = MaterialTheme.typography.labelMedium, color = SettingsStudioColors.BodyText)
+  }
+
+  if (showVoiceDlcDialog) {
+    VoicePackDlcDialog(onDismiss = { showVoiceDlcDialog = false })
   }
 }

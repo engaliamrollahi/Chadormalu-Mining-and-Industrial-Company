@@ -61,7 +61,7 @@ import com.example.model.HourlyGenerationPoint
 import com.example.model.MonthlyGenerationPoint
 import com.example.model.PowerPlantFilter
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 import kotlin.math.roundToInt
 
@@ -96,7 +96,7 @@ fun HourlyGenerationChartCard(
   val showCcpp = filter != PowerPlantFilter.SOLAR
 
   Elevated3DBevelCard(
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     contentPadding = PaddingValues(14.dp),
     modifier = modifier.testTag("hourly_generation_chart_card"),
   ) {
@@ -117,7 +117,7 @@ fun HourlyGenerationChartCard(
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
       if (showCcpp) {
         ChartLegendItem(
-          color = MapnaCyan,
+          color = IndustrialCyan,
           label = if (isEnglish) "Sarv CCPP (MW / 492)" else "سیکل ترکیبی سرو (MW)",
         )
       }
@@ -167,7 +167,7 @@ fun HourlyGenerationChartCard(
                 text = "⚡ ${activePoint.ccppMw.roundToInt()} MW",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = MapnaCyan,
+                color = IndustrialCyan,
               )
             }
           }
@@ -229,7 +229,7 @@ fun HourlyGenerationChartCard(
                 val y = padVTop + chartH * (1f - norm)
                 Offset(x, y)
               }
-            drawSmoothSeries(ccppPts, padVTop + chartH, MapnaCyan)
+            drawSmoothSeries(ccppPts, padVTop + chartH, IndustrialCyan)
           }
 
           // Draw Solar Curve (10 MW scale)
@@ -256,7 +256,7 @@ fun HourlyGenerationChartCard(
           if (showCcpp) {
             val ccppY = padVTop + chartH * (1f - (pt.ccppMw / 500f).coerceIn(0f, 1f) * progress)
             drawCircle(color = Color.White, radius = 6.dp.toPx(), center = Offset(selX, ccppY))
-            drawCircle(color = MapnaCyan, radius = 4.dp.toPx(), center = Offset(selX, ccppY))
+            drawCircle(color = IndustrialCyan, radius = 4.dp.toPx(), center = Offset(selX, ccppY))
           }
           if (showSolar) {
             val solarY = padVTop + chartH * (1f - (pt.solarMw / 10f).coerceIn(0f, 1f) * progress)
@@ -365,7 +365,7 @@ fun MonthlyGenerationBarChartCard(
           selected = !showSolarFocus,
           onClick = { showSolarFocus = false },
           label = { Text(if (isEnglish) "Combined Cycle (GWh)" else "سیکل ترکیبی (GWh)") },
-          colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MapnaCyan.copy(alpha = 0.22f)),
+          colors = FilterChipDefaults.filterChipColors(selectedContainerColor = IndustrialCyan.copy(alpha = 0.22f)),
           modifier = Modifier.minimumInteractiveComponentSize().testTag("monthly_toggle_ccpp"),
         )
         FilterChip(
@@ -384,7 +384,7 @@ fun MonthlyGenerationBarChartCard(
       Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-        border = BorderStroke(1.dp, (if (effectiveSolar) SolarSunGold else MapnaCyan).copy(alpha = 0.4f)),
+        border = BorderStroke(1.dp, (if (effectiveSolar) SolarSunGold else IndustrialCyan).copy(alpha = 0.4f)),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Row(
@@ -415,7 +415,7 @@ fun MonthlyGenerationBarChartCard(
               else "${activeMonth.ccppGwh.roundToInt()} GWh",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = if (effectiveSolar) SolarSunGold else MapnaCyan,
+            color = if (effectiveSolar) SolarSunGold else IndustrialCyan,
           )
         }
       }
@@ -461,7 +461,7 @@ fun MonthlyGenerationBarChartCard(
             val left = idx * slotW + (slotW - barW) / 2f
             val top = topPad + (chartH - barH)
             val isSelected = idx == safeIdx
-            val baseColor = if (effectiveSolar) SolarSunGold else MapnaCyan
+            val baseColor = if (effectiveSolar) SolarSunGold else IndustrialCyan
             val brush =
               if (isSelected) {
                 Brush.verticalGradient(listOf(EmeraldEco, baseColor))

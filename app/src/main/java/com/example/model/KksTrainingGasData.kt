@@ -6,7 +6,7 @@ internal fun buildGasTurbineKksSections(): List<KksTrainingSection> =
       id = "kks_chadormalu_plant_layout",
       sectionNumber = "بخش ۰",
       title = "پیش‌شماره واقعی بلوک‌ها و واحدهای نیروگاه سیکل ترکیبی سرو چادرملو",
-      subtitle = "تطبیق استاندارد KKS زیمنس / مپنا با بلوک ۱ (G11, G12, S1) و بلوک ۲ (G21, G22, S2)",
+      subtitle = "تطبیق استاندارد بین‌المللی KKS (IEC 81346) با بلوک ۱ (G11, G12, S1) و بلوک ۲ (G21, G22, S2)",
       category = KksCategory.CHADORMLU_BLOCKS,
       paragraphs =
         listOf(

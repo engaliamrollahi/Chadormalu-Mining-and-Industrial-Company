@@ -213,7 +213,7 @@ object EquipmentCatalog {
         category = EquipmentCategory.POWER,
         location = "نیروگاه سیکل ترکیبی سرو چادرملو — بلوک ۱ (G11/G12: کد 11/12) و بلوک ۲ (G21/G22: کد 21/22)",
         capacityOrRating = "۲ × ۱۶۶ مگاوات (۳۰۰۰ rpm • کمپرسور ۱۶ طبقه • اگزوز ۵۴۱°C)",
-        manufacturerOrType = "توربین گاز سنگین دوگانه‌سوز زیمنس / مپنا V94.2",
+        manufacturerOrType = "توربین گاز سنگین دوگانه‌سوز Siemens Energy SGT5-2000E (V94.2)",
         description =
           "توربین گازی تک‌شفت ۱۶۶ مگاواتی با ۲ محفظه احتراق سیلویی و ۸ برنر هیبرید (Premix/Diffusion) و ژنراتور ۲۰kV.",
         imageRes = R.drawable.img_eq_gas_turbine_1796577612988,

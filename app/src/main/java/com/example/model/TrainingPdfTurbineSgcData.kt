@@ -4,7 +4,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 internal fun buildTurbineSgcPdfCourses(): List<PdfTrainingCourse> =
   listOf(
@@ -13,9 +13,9 @@ internal fun buildTurbineSgcPdfCourses(): List<PdfTrainingCourse> =
       title = "دوره ۱۴: استارت‌آپ توربین بخار (SGC 01–35)، مجوز Release، ۴ حفاظت اصلی و Hood Spray (۹۱ صفحه)",
       sourceDocumentTitle = "جزوه SGC Turbine Release (۱۰ص) + برنامه استارت توربین بخار، حفاظت‌ها و LP Hood Spray (۸۱ص)",
       pageCountBadge = "۹۱ صفحه • ۶ درس جامع",
-      authorsOrOrigin = "استاندارد بهره‌برداری مپنا / زیمنس — نیروگاه سیکل ترکیبی چادرملو",
+      authorsOrOrigin = "استانداردهای بین‌المللی بهره‌برداری توربین بخار — نیروگاه سیکل ترکیبی چادرملو",
       overview = "پوشش خط‌به‌خط تمام ۱۳ شرط مجوز SGC Release، مراحل ۱ تا ۳۵ راه‌اندازی توربین بخار در سیستم‌های 10MAY/10MAA/10MKC (بلوک ۲: 20)، چهار حفاظت سخت‌افزاری اصلی و کنترل کامل ۹ نازل LP Hood Spray.",
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       imageRes = R.drawable.img_eq_steam_acc_1796577654268,
       lessons =
         listOf(

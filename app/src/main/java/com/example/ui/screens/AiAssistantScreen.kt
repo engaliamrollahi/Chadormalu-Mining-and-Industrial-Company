@@ -52,7 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ai.CloudTtsEngine
 import com.example.ai.GoogleAiSubscriptionHelper
 import com.example.data.UserPreferencesState
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AiResponseState
 import com.example.viewmodel.ChatMessage
@@ -374,7 +374,7 @@ private fun ChatBubble(
               Icon(
                 imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                 contentDescription = "خواندن صوتی پاسخ با Cloud AI TTS",
-                tint = MapnaCyan,
+                tint = IndustrialCyan,
                 modifier = Modifier.size(18.dp),
               )
             }

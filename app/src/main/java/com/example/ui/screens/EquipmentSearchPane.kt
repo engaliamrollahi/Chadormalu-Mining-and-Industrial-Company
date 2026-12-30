@@ -71,7 +71,7 @@ import com.example.model.EquipmentDatasheetRepository
 import com.example.model.EquipmentItem
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.util.BarcodeBitmapGenerator
 import com.example.util.BarcodeOutputType
 
@@ -191,7 +191,7 @@ fun EquipmentSearchPane(
                 Icon(
                   imageVector = Icons.Rounded.QrCodeScanner,
                   contentDescription = "بازکردن بارکدخوان",
-                  tint = MapnaCyan,
+                  tint = IndustrialCyan,
                 )
               }
             }
@@ -213,8 +213,8 @@ fun EquipmentSearchPane(
               label = { Text(std.title, style = MaterialTheme.typography.labelSmall) },
               colors =
                 FilterChipDefaults.filterChipColors(
-                  selectedContainerColor = MapnaCyan.copy(alpha = 0.2f),
-                  selectedLabelColor = MapnaCyan,
+                  selectedContainerColor = IndustrialCyan.copy(alpha = 0.2f),
+                  selectedLabelColor = IndustrialCyan,
                 ),
               modifier = Modifier.testTag("coding_std_${std.name}"),
             )
@@ -360,8 +360,8 @@ private fun EquipmentCard(
         if (codingFilter != CodingStandardFilter.SIEMENS_KKS) {
           Surface(
             shape = RoundedCornerShape(8.dp),
-            color = MapnaCyan.copy(alpha = 0.13f),
-            border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+            color = IndustrialCyan.copy(alpha = 0.13f),
+            border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth(),
           ) {
             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
@@ -369,7 +369,7 @@ private fun EquipmentCard(
                 text = "کد چادرملو: ${item.code}",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = MapnaCyan,
+                color = IndustrialCyan,
               )
               Text(
                 text = item.chadormaluBreakdown,
@@ -524,7 +524,7 @@ private fun BarcodeGeneratorPane(
             label = { Text("کد چادرملو (CH-*)", style = MaterialTheme.typography.labelMedium) },
             colors =
               FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MapnaCyan,
+                selectedContainerColor = IndustrialCyan,
                 selectedLabelColor = Color(0xFF0A141E),
               ),
             modifier = Modifier.weight(1f),

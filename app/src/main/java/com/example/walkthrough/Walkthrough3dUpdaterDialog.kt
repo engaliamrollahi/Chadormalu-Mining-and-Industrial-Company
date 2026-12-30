@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -84,10 +84,10 @@ fun Walkthrough3dUpdaterDialog(
     title = {
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = MapnaCyan)
+          Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = IndustrialCyan)
           Column {
             Text("بروزرسانی درون‌برنامه‌ای ۳D", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("مخزن گیت‌هاب • پوشه ${Walkthrough3dContentUpdater.SOURCE_FOLDER_NAME}", style = MaterialTheme.typography.labelSmall, color = MapnaCyan)
+            Text("مخزن گیت‌هاب • پوشه ${Walkthrough3dContentUpdater.SOURCE_FOLDER_NAME}", style = MaterialTheme.typography.labelSmall, color = IndustrialCyan)
           }
         }
       }
@@ -131,7 +131,7 @@ fun Walkthrough3dUpdaterDialog(
           Surface(
             shape = RoundedCornerShape(14.dp),
             color = Color(0xFF132A45),
-            border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+            border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth(),
           ) {
             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -145,7 +145,7 @@ fun Walkthrough3dUpdaterDialog(
                   "${localSummary.fileCount} فایل • ${Walkthrough3dContentUpdater.formatBytes(localSummary.totalBytes)}",
                   style = MaterialTheme.typography.labelMedium,
                   fontWeight = FontWeight.Bold,
-                  color = MapnaCyan,
+                  color = IndustrialCyan,
                 )
               }
             }
@@ -165,7 +165,7 @@ fun Walkthrough3dUpdaterDialog(
               }
             },
             enabled = !isChecking && !isDownloading,
-            colors = ButtonDefaults.buttonColors(containerColor = MapnaCyan, contentColor = Color(0xFF041423)),
+            colors = ButtonDefaults.buttonColors(containerColor = IndustrialCyan, contentColor = Color(0xFF041423)),
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("updater_3d_check_btn"),
           ) {
@@ -267,7 +267,7 @@ fun Walkthrough3dUpdaterDialog(
                 enabled = onLoadLocalGlb != null,
                 shape = RoundedCornerShape(12.dp),
                 color = Color(0xFF102238),
-                border = BorderStroke(0.8.dp, MapnaCyan.copy(alpha = 0.3f)),
+                border = BorderStroke(0.8.dp, IndustrialCyan.copy(alpha = 0.3f)),
                 modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
               ) {
                 Row(
@@ -275,7 +275,7 @@ fun Walkthrough3dUpdaterDialog(
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                  Icon(Icons.Rounded.ViewInAr, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(18.dp))
+                  Icon(Icons.Rounded.ViewInAr, contentDescription = null, tint = IndustrialCyan, modifier = Modifier.size(18.dp))
                   Column(modifier = Modifier.weight(1f)) {
                     Text(file.name, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(Walkthrough3dContentUpdater.formatBytes(file.length()), style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
@@ -334,7 +334,7 @@ fun Walkthrough3dUpdaterDialog(
         enabled = !isDownloading,
         modifier = Modifier.testTag("updater_3d_close_btn"),
       ) {
-        Text("بستن", color = MapnaCyan, fontWeight = FontWeight.Bold)
+        Text("بستن", color = IndustrialCyan, fontWeight = FontWeight.Bold)
       }
     },
   )

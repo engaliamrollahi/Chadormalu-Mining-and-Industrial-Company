@@ -84,7 +84,7 @@ import com.example.model.UnitDetailContent
 import com.example.ui.components.GuestLockedSectionGate
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.adaptiveColor
 import com.example.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
@@ -301,7 +301,7 @@ fun ProfileScreen(
           }
 
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ProfileKpiTile(Icons.Rounded.Explore, MapnaCyan, "$visitedCount/$totalUnits", if (isEn) "Units" else "واحدها", Modifier.weight(1f))
+            ProfileKpiTile(Icons.Rounded.Explore, IndustrialCyan, "$visitedCount/$totalUnits", if (isEn) "Units" else "واحدها", Modifier.weight(1f))
             ProfileKpiTile(Icons.Rounded.Quiz, Color(0xFF38BDF8), "$examAccuracy٪ (${prefs.examsAnswered})", if (isEn) "Accuracy" else "دقت آزمون", Modifier.weight(1f))
           }
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -370,7 +370,7 @@ fun ProfileScreen(
                   Icon(
                     Icons.AutoMirrored.Rounded.VolumeUp,
                     contentDescription = "پخش صوتی",
-                    tint = MapnaCyan,
+                    tint = IndustrialCyan,
                     modifier = Modifier.size(20.dp),
                   )
                 }
@@ -471,7 +471,7 @@ private fun MasteryProgressRing(progress: Float) {
         style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
       )
       drawArc(
-        brush = Brush.sweepGradient(listOf(EmeraldEco, MapnaCyan, EmeraldEco)),
+        brush = Brush.sweepGradient(listOf(EmeraldEco, IndustrialCyan, EmeraldEco)),
         startAngle = -90f,
         sweepAngle = animatedSweep,
         useCenter = false,

@@ -62,7 +62,7 @@ import com.example.model.WalkthroughDayPhase
 import com.example.model.WalkthroughWorldSpec
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -396,7 +396,7 @@ fun WalkthroughCameraControlsColumn(
         Icon(
           Icons.Rounded.Layers,
           contentDescription = if (aerialOverlayEnabled) "تغییر به نمای ۳بعدی تعقیبی" else "تغییر به نمای هوایی ۳بعدی",
-          tint = if (aerialOverlayEnabled) EmeraldEco else MapnaCyan,
+          tint = if (aerialOverlayEnabled) EmeraldEco else IndustrialCyan,
           modifier = Modifier.size(20.dp),
         )
       }
@@ -407,10 +407,10 @@ fun WalkthroughCameraControlsColumn(
         Icon(Icons.AutoMirrored.Rounded.RotateRight, contentDescription = "چرخش دوربین به راست", tint = Color.White, modifier = Modifier.size(20.dp))
       }
       IconButton(onClick = onZoomIn, modifier = Modifier.testTag("walkthrough_zoom_in_button")) {
-        Icon(Icons.Rounded.Add, contentDescription = "بزرگ‌نمایی", tint = MapnaCyan, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.Add, contentDescription = "بزرگ‌نمایی", tint = IndustrialCyan, modifier = Modifier.size(20.dp))
       }
       IconButton(onClick = onZoomOut, modifier = Modifier.testTag("walkthrough_zoom_out_button")) {
-        Icon(Icons.Rounded.Remove, contentDescription = "کوچک‌نمایی", tint = MapnaCyan, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.Remove, contentDescription = "کوچک‌نمایی", tint = IndustrialCyan, modifier = Modifier.size(20.dp))
       }
     }
   }
@@ -502,12 +502,12 @@ fun WalkthroughActionButtonsCluster(
           onClick = onOpenFastTravel,
           shape = CircleShape,
           color = Color(0xDC0F2136),
-          border = BorderStroke(1.2.dp, MapnaCyan.copy(alpha = 0.78f)),
+          border = BorderStroke(1.2.dp, IndustrialCyan.copy(alpha = 0.78f)),
           shadowElevation = 6.dp,
           modifier = Modifier.size(48.dp).testTag("walkthrough_teleport_button"),
         ) {
           Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.NearMe, contentDescription = "پرش سریع به بخش‌ها", tint = MapnaCyan, modifier = Modifier.size(21.dp))
+            Icon(Icons.Rounded.NearMe, contentDescription = "پرش سریع به بخش‌ها", tint = IndustrialCyan, modifier = Modifier.size(21.dp))
           }
         }
 

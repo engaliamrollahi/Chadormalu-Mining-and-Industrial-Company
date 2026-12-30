@@ -7,8 +7,8 @@ import androidx.core.graphics.toColorInt
 val DeepNavy = Color(0xFF0E1E2B)
 val SlateSteel = Color(0xFF15293A)
 val CobaltAccent = Color(0xFF1D4E89)
-val MapnaCyan = Color(0xFF2EA8E0)
-val MapnaDeepBlue = Color(0xFF0F3556)
+val IndustrialCyan = Color(0xFF2EA8E0)
+val IndustrialDeepBlue = Color(0xFF0F3556)
 
 val ChadormaluAmber = Color(0xFFE5A93B)
 val MoltenGold = Color(0xFFF5B731)

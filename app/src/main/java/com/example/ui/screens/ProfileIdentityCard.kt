@@ -73,7 +73,7 @@ import com.example.model.ProfileRoleCatalog
 import com.example.model.ProfileSectorCategory
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.adaptiveColor
 import com.example.util.LoginValidationUtil
 
@@ -103,14 +103,14 @@ internal fun UnifiedPersonnelIdentityCard(
           adaptiveColor(Color(0xFF091B30), Color(0xFFE9F2FC)),
         ),
     )
-  val borderColor = adaptiveColor(MapnaCyan.copy(alpha = 0.36f), Color(0xFFC5D7EB))
+  val borderColor = adaptiveColor(IndustrialCyan.copy(alpha = 0.36f), Color(0xFFC5D7EB))
   val dividerColor = adaptiveColor(Color.White.copy(alpha = 0.11f), Color(0xFFD6E3F1))
   val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
   val subInk = adaptiveColor(Color(0xFFBAE6FD), Color(0xFF0369A1))
   val mutedInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF475569))
   val statusColor = if (prefs.isGuestMode) ChadormaluAmber else EmeraldEco
-  val stripeColor = adaptiveColor(Color.White.copy(alpha = 0.035f), MapnaCyan.copy(alpha = 0.055f))
-  val orbColor = adaptiveColor(MapnaCyan.copy(alpha = 0.14f), MapnaCyan.copy(alpha = 0.09f))
+  val stripeColor = adaptiveColor(Color.White.copy(alpha = 0.035f), IndustrialCyan.copy(alpha = 0.055f))
+  val orbColor = adaptiveColor(IndustrialCyan.copy(alpha = 0.14f), IndustrialCyan.copy(alpha = 0.09f))
 
   val initials =
     remember(prefs.userName) {
@@ -170,7 +170,7 @@ internal fun UnifiedPersonnelIdentityCard(
           Modifier
             .fillMaxWidth()
             .height(4.dp)
-            .background(Brush.horizontalGradient(listOf(MapnaCyan, EmeraldEco, ChadormaluAmber))),
+            .background(Brush.horizontalGradient(listOf(IndustrialCyan, EmeraldEco, ChadormaluAmber))),
       )
 
       Column(
@@ -350,7 +350,7 @@ internal fun UnifiedPersonnelIdentityCard(
             sector = primarySectorEnum,
             roleText = prefs.userRole,
             departmentText = prefs.userDepartment,
-            accent = MapnaCyan,
+            accent = IndustrialCyan,
             onClick = onEditClick,
             testTag = "profile_primary_role_box",
           )
@@ -644,7 +644,7 @@ private fun ExecutiveRoleBox(
   val sectorColor =
     when (sector) {
       ProfileSectorCategory.MINING -> ChadormaluAmber
-      ProfileSectorCategory.INDUSTRIAL -> MapnaCyan
+      ProfileSectorCategory.INDUSTRIAL -> IndustrialCyan
       null -> accent
     }
 
@@ -745,7 +745,7 @@ private fun PersonnelInfoChip(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-      Icon(icon, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(12.dp))
+      Icon(icon, contentDescription = null, tint = IndustrialCyan, modifier = Modifier.size(12.dp))
       Text(
         text = if (label.isNotBlank()) "$label: $text" else text,
         style = MaterialTheme.typography.labelSmall,

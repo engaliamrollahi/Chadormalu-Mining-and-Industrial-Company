@@ -126,7 +126,7 @@ internal fun buildGridAndPidChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "sld_4",
-      pageRefBadge = "دوره ۶ • مدرک MP-ACC-EM-02-E00-100 — بلوک بخار 2GTG/1STG و ACC",
+      pageRefBadge = "دوره ۶ • معماری عمومی — بلوک بخار 2GTG/1STG و ACC",
       objectives =
         listOf(
           "شناخت دو باس ۶.۶kV بلوک بخار (10BBE01/02) برای پمپ‌های سنگین BFWP و CEP",
@@ -260,11 +260,11 @@ internal fun buildGridAndPidChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "pid_4",
-      pageRefBadge = "دوره ۷ • صفحات ۱۱ تا ۱۲ از ۱۲ — شیرآلات، اکچویتورها، کد لوله و مپنا KKS",
+      pageRefBadge = "دوره ۷ • صفحات ۱۱ تا ۱۲ از ۱۲ — شیرآلات، اکچویتورها، کد لوله و استاندارد KKS",
       objectives =
         listOf(
           "تشخیص انواع شیرهای صنعتی (Gate، Globe، Ball، Butterfly، Check، Control) در نقشه",
-          "تفسیر کد لوله پایپینگ و قالب نام‌گذاری تجهیزات مپنا (XY-MBA10 AAD02)",
+          "تفسیر کد لوله پایپینگ و قالب نام‌گذاری استاندارد تجهیزات (XY-MBA10 AAD02)",
         ),
       sections =
         listOf(
@@ -279,11 +279,11 @@ internal fun buildGridAndPidChapters(): List<PdfFullChapterDocument> =
               ),
           ),
           PdfContentSection(
-            heading = "۴.۲ فرمت کد لوله پایپینگ و کد تجهیز مپنا",
+            heading = "۴.۲ فرمت کد لوله پایپینگ و کد استاندارد تجهیز",
             paragraphs =
               listOf(
                 "روی هر خط لوله در P&ID برچسبی به صورت BRnnn-fl-diam-cl-f نوشته می‌شود که از چپ به راست شامل شماره شاخه، کد سیال (مانند CWS آب خنک‌کن رفت، CWR آب برگشت، DR درین)، قطر اسمی بر حسب اینچ یا میلی‌متر، کلاس فشار فلنج (Class 150/300/900#) و نوع عایق‌بندی حرارتی یا محافظت پرسنلی است.",
-                "در نقشه‌های مپنا کد تجهیزات قالب ثابت XY-MBA10 AAD02 دارد؛ بخش XY نشانگر بلوک، MBA10 سامانه توربین و AAD02 نوع تجهیز و شماره سریال است.",
+                "در نقشه‌های استاندارد نیروگاهی کد تجهیزات قالب ثابت XY-MBA10 AAD02 دارد؛ بخش XY نشانگر بلوک، MBA10 سامانه توربین و AAD02 نوع تجهیز و شماره سریال است.",
               ),
           ),
         ),

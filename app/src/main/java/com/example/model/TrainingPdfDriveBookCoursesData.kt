@@ -2,7 +2,7 @@ package com.example.model
 
 import com.example.R
 import com.example.ui.theme.ChadormaluAmber
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 internal fun buildDriveCcppNotebookCourse(): PdfTrainingCourse =
   PdfTrainingCourse(
@@ -12,7 +12,7 @@ internal fun buildDriveCcppNotebookCourse(): PdfTrainingCourse =
     pageCountBadge = "۲۶۸ صفحه • ۷ فصل عملیاتی",
     authorsOrOrigin = "جزوه جامع مهندسی نیروگاه سیکل ترکیبی (مبانی ترمودینامیک تا حفاظت و سنکرون)",
     overview = "انتقال کامل مطالب ۲۶۸ صفحه جزوه دست‌نویس نیروگاهی شامل تبدیل واحدها و فشار ارتفاع یزد، ساختار KKS، لوب‌اویل و ریست ۱۰ دقیقه‌ای، برق ژنراتور ۲۰۰MVA و SFC، کارت‌های ابزاردقیق FUM، تحریک AVR/PSS و نگهداری پیش‌گویانه CBM.",
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     imageRes = R.drawable.img_combined_cycle_plant,
     lessons =
       listOf(
@@ -106,18 +106,18 @@ internal fun buildDriveCcppNotebookCourse(): PdfTrainingCourse =
 internal fun buildDriveGasTurbineBookCourse(): PdfTrainingCourse =
   PdfTrainingCourse(
     id = "pdf_drive_gas_book",
-    title = "دوره ۱۸: کتاب جامع آموزش بهره‌برداری از توربین گاز مپنا O&M (۳۶۹ صفحه)",
-    sourceDocumentTitle = "آموزش بهره‌برداری از توربین گاز V94.2 / MGT-70 — مرجع تخصصی مپنا (۳۶۹ صفحه)",
+    title = "دوره ۱۸: مرجع جامع آموزش بهره‌برداری از توربین گاز SGT5-2000E (V94.2)",
+    sourceDocumentTitle = "مستندات رسمی siemens-energy.com و مقالات عمومی مهندسی بهره‌برداری SGT5-2000E (V94.2)",
     pageCountBadge = "۳۶۹ صفحه • ۱۶ فصل + پیوست",
-    authorsOrOrigin = "شرکت بهره‌برداری و تعمیراتی مپنا (O&M) — مرجع جامع ۱۶ فصلی",
-    overview = "ترجمه و تدوین کامل ۱۶ فصل مرجع بهره‌برداری توربین گاز V94.2 به همراه پیوست کاتالوگ اختصارات مپنا: از تاریخچه، KKS (بلوک ۱: 11/12 و بلوک ۲: 21/22)، ساختار کمپرسور و احتراق تا ایر اینتک 11MBL10، IGV و Blow-Off، آب خنک‌کن 11MPR، پلتون 11MBV، Swash Plate 11MBX، سوخت‌های 11MBP/11MBN و OverSpeed ۳۲۴۰ دور.",
+    authorsOrOrigin = "منابع عمومی فنی بین‌المللی (siemens-energy.com / vgbe.energy / civilica.com)",
+    overview = "ترجمه و تدوین کامل ۱۶ فصل مرجع بهره‌برداری توربین گاز V94.2 به همراه پیوست کاتالوگ اختصارات بین‌المللی: از تاریخچه، KKS (بلوک ۱: 11/12 و بلوک ۲: 21/22)، ساختار کمپرسور و احتراق تا ایر اینتک 11MBL10، IGV و Blow-Off، آب خنک‌کن 11MPR، پلتون 11MBV، Swash Plate 11MBX، سوخت‌های 11MBP/11MBN و OverSpeed ۳۲۴۰ دور.",
     accentColor = ChadormaluAmber,
     imageRes = R.drawable.img_eq_gas_turbine_1796577612988,
     lessons =
       listOf(
         PdfLessonSection(
           id = "drv_gt_1",
-          title = "فصل ۱: تاریخچه توربین گاز و سیستم نام‌گذاری KKS و آلارم‌های مپنا",
+          title = "فصل ۱: تاریخچه توربین گاز، سیستم نام‌گذاری KKS و دسته‌بندی آلارم‌ها",
           summary = "سیر تاریخی ۱۷۹۱ تا ورود به ایران (۱۳۴۳ طرشت)، مقایسه V94.2/V94.3 و کدهای KKS.",
           keyPoints =
             listOf(
@@ -128,7 +128,7 @@ internal fun buildDriveGasTurbineBookCourse(): PdfTrainingCourse =
         ),
         PdfLessonSection(
           id = "drv_gt_2",
-          title = "فصل ۲ و ۳: معرفی فنی V94.2 / MGT-70 و ساختار مکانیکی روتور و کیسینگ",
+          title = "فصل ۲ و ۳: معرفی فنی SGT5-2000E (V94.2) و ساختار مکانیکی روتور و کیسینگ",
           summary = "نسبت فشار حدود ۱۰ بار، خلأ مخزن تا -۱۵ mbar، سوخت مایع ۷۵/۸۵ بار، کمپرسور ۱۶ و توربین ۴ طبقه.",
           keyPoints =
             listOf(
@@ -203,7 +203,7 @@ internal fun buildDriveGasTurbineBookCourse(): PdfTrainingCourse =
             listOf(
               "کنترلر توربین توان مکانیکی مجاز را روی ۱۷۳ MW (WPGR) محدود کرده و حفاظت افزایش سرعت (Overspeed) را در ۳٬۲۴۰ rpm (معادل فرکانس پیک‌آپ ۱۸۰۰ Hz در سرعت نامی) با انتخاب سخت‌افزاری ۲ از ۳ اجرا می‌کند.",
               "پایش فعال نوسان احتراق (Humming) بلافاصله پس از ورود به محدوده فرکانس بحرانی جهت تغییر مد سوخت و حفاظت پره‌های داغ توربین عمل می‌نماید.",
-              "پیوست ۱ شامل کاتالوگ جامع اختصارات فنی مپنا (از ACC و ATT تا WPGR و ZV) جهت همسان‌سازی خوانش نقشه‌ها و صفحه‌های WinCC/DCS است.",
+              "پیوست ۱ شامل کاتالوگ جامع اختصارات فنی بین‌المللی (از ACC و ATT تا WPGR و ZV) جهت همسان‌سازی خوانش نقشه‌ها و صفحه‌های WinCC/DCS است.",
             ),
           relatedEquipmentCode = "CH-IND-CCPP-TRB-IGN-VAP",
         ),

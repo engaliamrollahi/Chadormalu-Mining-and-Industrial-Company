@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "moduleId": "library",
+  "courseCount": 17,
+  "courses": [
+    {
+      "file": "pdf_acc_condenser.json",
+      "courseId": "pdf_acc_condenser",
+      "title": "کولینگ اصلی و کندانسور هوایی ACC و سیستم خلأ",
+      "totalPages": 79,
+      "sizeBytes": 58356
+    },
+    {
+      "file": "pdf_bfwp_pump.json",
+      "courseId": "pdf_bfwp_pump",
+      "title": "راه‌اندازی و حفاظت پمپ تغذیه بویلر دوفشاره (BFWP)",
+      "totalPages": 20,
+      "sizeBytes": 17259
+    },
+    {
+      "file": "pdf_hp_lp_bypass.json",
+      "courseId": "pdf_hp_lp_bypass",
+      "title": "سیستم بای‌پس فشارقوی و فشارپایین (HP & LP Bypass)",
+      "totalPages": 34,
+      "sizeBytes": 12173
+    },
+    {
+      "file": "pdf_hrsg_startup.json",
+      "courseId": "pdf_hrsg_startup",
+      "title": "آماده‌سازی، راه‌اندازی و بهره‌برداری از بویلر بازیاب HRSG",
+      "totalPages": 75,
+      "sizeBytes": 56469
+    },
+    {
+      "file": "pdf_mal_drains.json",
+      "courseId": "pdf_mal_drains",
+      "title": "سیستم درین و تخلیه کندانس توربین بخار (MAL)",
+      "totalPages": 25,
+      "sizeBytes": 11844
+    },
+    {
+      "file": "pdf_maw_seal_steam.json",
+      "courseId": "pdf_maw_seal_steam",
+      "title": "سیستم بخار آب‌بند و گلند استیم (MAW / Seal Steam)",
+      "totalPages": 26,
+      "sizeBytes": 17789
+    },
+    {
+      "file": "pdf_omid_solar_om.json",
+      "courseId": "pdf_omid_solar_om",
+      "title": "کتابچه راهنمای نگهداری و بهره‌برداری تجهیزات نیروگاه خورشیدی امید",
+      "totalPages": 47,
+      "sizeBytes": 80138
+    },
+    {
+      "file": "pdf_onboarding_syllabus.json",
+      "courseId": "pdf_onboarding_syllabus",
+      "title": "سرفصل‌های دوره آموزشی بدو استخدام نیروگاه چادرملو (کامل — بدون مدرسین)",
+      "totalPages": 6,
+      "sizeBytes": 9437
+    },
+    {
+      "file": "pdf_pid_isa_symbols.json",
+      "courseId": "pdf_pid_isa_symbols",
+      "title": "نقشه‌خوانی صنعتی P&ID، استاندارد ISA S5.1 و علائم استاندارد بین‌المللی",
+      "totalPages": 12,
+      "sizeBytes": 14491
+    },
+    {
+      "file": "pdf_powerplant_glossary.json",
+      "courseId": "pdf_powerplant_glossary",
+      "title": "واژه‌نامه عمومی نیروگاهی (۶۳ اصطلاح پایه و عملیاتی)",
+      "totalPages": 4,
+      "sizeBytes": 12577
+    },
+    {
+      "file": "pdf_sld_common_gt_st.json",
+      "courseId": "pdf_sld_common_gt_st",
+      "title": "نقشه‌های تک‌خطی برق (Key SLD Common، GT 11-12 و Steam SLD)",
+      "totalPages": 4,
+      "sizeBytes": 6284
+    },
+    {
+      "file": "pdf_solar_theory.json",
+      "courseId": "pdf_solar_theory",
+      "title": "فیزیک فتوولتائیک و نیروگاه‌های حرارتی خورشیدی (جزوه دست‌نویس ۸ صفحه)",
+      "totalPages": 8,
+      "sizeBytes": 10306
+    },
+    {
+      "file": "pdf_solar_wash.json",
+      "courseId": "pdf_solar_wash",
+      "title": "کتابچه راهنمای نگهداری و بهره‌برداری دستگاه سولارواش",
+      "totalPages": 22,
+      "sizeBytes": 40563
+    },
+    {
+      "file": "pdf_st_startup_prot.json",
+      "courseId": "pdf_st_startup_prot",
+      "title": "استارت‌آپ توربین بخار (SGC Turbine Release + SGC 01-35 + Hood Spray)",
+      "totalPages": 91,
+      "sizeBytes": 31180
+    },
+    {
+      "file": "pdf_st_stc_controller.json",
+      "courseId": "pdf_st_stc_controller",
+      "title": "کنترلر دیجیتال توربین بخار (STC / FM458) و Start-Up Device",
+      "totalPages": 39,
+      "sizeBytes": 21189
+    },
+    {
+      "file": "pdf_st_tse_stress.json",
+      "courseId": "pdf_st_tse_stress",
+      "title": "سامانه کنترل تنش حرارتی توربین بخار (TSE / WIN_TS)",
+      "totalPages": 30,
+      "sizeBytes": 13154
+    },
+    {
+      "file": "pdf_v94_2_ccpp.json",
+      "courseId": "pdf_v94_2_ccpp",
+      "title": "بهره‌برداری عمومی و تخصصی توربین گاز V94.2 / SGT5-2000E",
+      "totalPages": 171,
+      "sizeBytes": 190011
+    }
+  ]
+}

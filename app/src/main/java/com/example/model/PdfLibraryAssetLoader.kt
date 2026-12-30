@@ -131,7 +131,7 @@ object PdfLibraryAssetLoader {
           "th_3" -> listOf(1..3, 8..8)
           else -> null
         }
-      "pdf_mapna_glossary" -> listOf(1..4)
+      "pdf_powerplant_glossary" -> listOf(1..4)
       "pdf_sld_common_gt_st" ->
         when (lessonId) {
           "sld_1" -> listOf(1..1)
@@ -240,7 +240,7 @@ object PdfLibraryAssetLoader {
       "pdf_omid_solar_om",
       "pdf_solar_wash",
       "pdf_solar_theory",
-      "pdf_mapna_glossary",
+      "pdf_powerplant_glossary",
       "pdf_sld_common_gt_st",
       "pdf_pid_isa_symbols",
       "pdf_acc_condenser",

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoAwesomeMotion
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.FontDownload
@@ -112,6 +113,7 @@ fun SettingsScreen(
 
   var pendingReset by remember { mutableStateOf(PendingResetType.NONE) }
   var show3dUpdater by remember { mutableStateOf(false) }
+  var showDlcHub by remember { mutableStateOf(false) }
   var pendingSafFormat by remember { mutableStateOf(ExportPackageFormat.APK_SINGLE) }
   var autofillStatus by remember { mutableStateOf(AutofillHelper.getStatus(context)) }
   val packageDiag = remember { AppShareExporter.inspectInstalledPackage(context) }
@@ -266,6 +268,15 @@ fun SettingsScreen(
                 Icon(Icons.Rounded.CloudSync, contentDescription = null)
                 Text("  بروزرسانی درون‌برنامه‌ای محتوای ۳D (گیت‌هاب)", fontWeight = FontWeight.Bold)
               }
+              Button(
+                onClick = { showDlcHub = true },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SettingsStudioColors.CyanAccent, contentColor = Color(0xFF04131E)),
+                modifier = Modifier.fillMaxWidth().testTag("settings_open_dlc_hub_speed_btn"),
+              ) {
+                Icon(Icons.Rounded.AutoAwesomeMotion, contentDescription = null)
+                Text("  مرکز یکپارچه بسته‌های DLC (گیت‌هاب)", fontWeight = FontWeight.Bold)
+              }
             }
           }
 
@@ -311,6 +322,15 @@ fun SettingsScreen(
               ) {
                 Icon(Icons.Rounded.CloudSync, contentDescription = null)
                 Text("  بروزرسانی محتوای ۳D از پوشه 3D View Source گیت‌هاب", fontWeight = FontWeight.Bold)
+              }
+              Button(
+                onClick = { showDlcHub = true },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SettingsStudioColors.CyanAccent, contentColor = Color(0xFF04131E)),
+                modifier = Modifier.fillMaxWidth().testTag("settings_open_dlc_hub_export_btn"),
+              ) {
+                Icon(Icons.Rounded.AutoAwesomeMotion, contentDescription = null)
+                Text("  مرکز یکپارچه بسته‌های DLC (پوشه dlc گیت‌هاب)", fontWeight = FontWeight.Bold)
               }
             }
           }
@@ -373,6 +393,12 @@ fun SettingsScreen(
     com.example.walkthrough.Walkthrough3dUpdaterDialog(
       onLoadLocalGlb = null,
       onDismiss = { show3dUpdater = false },
+    )
+  }
+
+  if (showDlcHub) {
+    com.example.dlc.DlcHubDialog(
+      onDismiss = { showDlcHub = false },
     )
   }
 }

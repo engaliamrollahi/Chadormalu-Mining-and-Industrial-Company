@@ -6,7 +6,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 
 enum class PowerPlantFilter(val titleFa: String, val titleEn: String) {
@@ -129,7 +129,7 @@ object PowerPlantAnalyticsRepository {
         engineeringSummaryEn =
           "Commissioned Sep 2024 by CPG Pars with 14,930 × 670W modules, 80 × 125kW inverters, 40 combiner boxes, and 4 substations + 20kV switchgear.",
         imageRes = R.drawable.img_solar_parto,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         route = AppSectionRoute.SOLAR_POWER_PLANT,
         mapPin = SolarPlantsPortfolioRepository.partoMapPin,
       ),
@@ -225,7 +225,7 @@ object PowerPlantAnalyticsRepository {
         engineeringSummaryEn =
           "Combines two 166 MW gas turbines, two HRSG heat-recovery boilers, and one 160 MW steam turbine with dry ACC condensers and VM600 protection.",
         imageRes = R.drawable.img_combined_cycle_plant,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         route = AppSectionRoute.COMBINED_CYCLE_POWER_PLANT,
         mapPin = IndustrialCompaniesRepository.sarvCcppPin,
       ),
@@ -267,7 +267,7 @@ object PowerPlantAnalyticsRepository {
 
   val capacityBreakdownSlices: List<CapacitySlice> =
     listOf(
-      CapacitySlice("gt1", "توربین گاز ۱ سرو", "Sarv Gas Turbine 1", 166f, MapnaCyan),
+      CapacitySlice("gt1", "توربین گاز ۱ سرو", "Sarv Gas Turbine 1", 166f, IndustrialCyan),
       CapacitySlice("gt2", "توربین گاز ۲ سرو", "Sarv Gas Turbine 2", 166f, Color(0xFF0284C7)),
       CapacitySlice("st1", "توربین بخار سرو", "Sarv Steam Turbine", 160f, EmeraldEco),
       CapacitySlice("sol3", "خورشیدی امید+پرتو+بهاباد", "Omid+Parto+Bahabad (3×10 MW)", 30f, SolarSunGold),
@@ -276,7 +276,7 @@ object PowerPlantAnalyticsRepository {
 
   val efficiencyBenchmarks: List<Triple<String, Float, Color>> =
     listOf(
-      Triple("سیکل ترکیبی سرو (گاز + بخار HRSG)", 0.56f, MapnaCyan),
+      Triple("سیکل ترکیبی سرو (گاز + بخار HRSG)", 0.56f, IndustrialCyan),
       Triple("توربین گاز چرخه ساده (مقایسه مرجع)", 0.35f, ChadormaluAmber),
       Triple("راندمان سیستم خورشیدی امید (ترکر + پنل)", 0.22f, SolarSunGold),
       Triple("ضریب دسترسی سالانه بلوک نیروگاهی", 0.93f, EmeraldEco),

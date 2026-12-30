@@ -266,8 +266,8 @@ internal fun buildSolarGlossaryAndNotebookChapters(): List<PdfFullChapterDocumen
     ),
     PdfFullChapterDocument(
       lessonId = "gl_1",
-      pageRefBadge = "دوره ۵ • کل واژگان ۴ص مپنا و مکمل چادرملو",
-      objectives = listOf("تسلط بر ۶۳ واژه رسمی غیرفنی/عملیاتی دفترچه مپنا و تکمیلی‌های ۱۳۵ اصطلاحی"),
+      pageRefBadge = "دوره ۵ • واژگان پایه نیروگاهی (vgbe.energy / KKS) و مکمل چادرملو",
+      objectives = listOf("تسلط بر ۶۳ واژه عمومی و عملیاتی نیروگاهی و تکمیلی‌های ۱۳۵ اصطلاحی"),
       sections =
         listOf(
           PdfContentSection(

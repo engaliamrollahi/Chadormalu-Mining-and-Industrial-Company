@@ -79,7 +79,7 @@ import com.example.ui.components.MonthlyGenerationBarChartCard
 import com.example.ui.components.SectionCrownHeader
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 import kotlinx.coroutines.launch
 
@@ -125,7 +125,7 @@ fun PowerPlantsShowcaseScreen(
       )
 
       // Top Summary KPI Banner
-      Elevated3DBevelCard(accentColor = MapnaCyan, contentPadding = PaddingValues(16.dp)) {
+      Elevated3DBevelCard(accentColor = IndustrialCyan, contentPadding = PaddingValues(16.dp)) {
         Text(
           text =
             tr(
@@ -154,7 +154,7 @@ fun PowerPlantsShowcaseScreen(
             label = if (isEn) "Total Portfolio" else "سبد کل نیروگاهی",
             value = "۶۲۲ MW",
             subLabel = "۱۳۰ + ۴۹۲ MW",
-            color = MapnaCyan,
+            color = IndustrialCyan,
             modifier = Modifier.weight(1f),
           )
           ShowcaseKpiTile(
@@ -232,7 +232,7 @@ fun PowerPlantsShowcaseScreen(
         title = if (isEn) "Energy Generation & Capacity Charts" else "نمودارهای تعاملی تولید انرژی",
         subtitle = if (isEn) "Hourly profile, monthly output & 622 MW mix" else "پروفیل ۲۴ ساعته، مقایسه ۱۲ ماهه و سهم ظرفیت ۶۲۲ مگاواتی",
         icon = Icons.Rounded.ShowChart,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
       )
 
       HourlyGenerationChartCard(
@@ -314,7 +314,7 @@ fun PowerPlantsShowcaseScreen(
                 onClick = { CloudTtsEngine.speak(context, aiInsight, prefs) },
                 modifier = Modifier.minimumInteractiveComponentSize(),
               ) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی تحلیل", tint = MapnaCyan)
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی تحلیل", tint = IndustrialCyan)
               }
             }
           }

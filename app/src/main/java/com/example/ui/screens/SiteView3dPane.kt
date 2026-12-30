@@ -78,7 +78,7 @@ import com.example.ui.components.SiteView3dLiveSatelliteView
 import com.example.ui.components.SubSectionBackBar
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import java.util.Locale
 
 private enum class View3dMode(val labelFa: String, val testTag: String) {
@@ -137,7 +137,7 @@ private fun SiteView3dGallery(
     Surface(
       shape = RoundedCornerShape(18.dp),
       color = Color(0xFF0E2238),
-      border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)),
+      border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.4f)),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Row(
@@ -147,11 +147,11 @@ private fun SiteView3dGallery(
       ) {
         Surface(
           shape = RoundedCornerShape(12.dp),
-          color = MapnaCyan.copy(alpha = 0.18f),
+          color = IndustrialCyan.copy(alpha = 0.18f),
           modifier = Modifier.size(44.dp),
         ) {
           Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Public, contentDescription = null, tint = MapnaCyan, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Public, contentDescription = null, tint = IndustrialCyan, modifier = Modifier.size(24.dp))
           }
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -178,7 +178,7 @@ private fun SiteView3dGallery(
       CategoryFilterPill(
         label = "همه ($allCount)",
         selected = activeCategory == null,
-        accent = MapnaCyan,
+        accent = IndustrialCyan,
         testTag = "view3d_filter_all",
         onClick = { onSelectCategory(null) },
       )
@@ -472,8 +472,8 @@ private fun SiteView3dDetail(
             Surface(
               onClick = { tileMode = id },
               shape = RoundedCornerShape(10.dp),
-              color = if (active) MapnaCyan.copy(alpha = 0.24f) else Color(0xFF11263D),
-              border = BorderStroke(1.dp, if (active) MapnaCyan else Color(0xFF284664)),
+              color = if (active) IndustrialCyan.copy(alpha = 0.24f) else Color(0xFF11263D),
+              border = BorderStroke(1.dp, if (active) IndustrialCyan else Color(0xFF284664)),
               modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
               Row(
@@ -481,7 +481,7 @@ private fun SiteView3dDetail(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
               ) {
-                Icon(Icons.Rounded.Layers, contentDescription = null, tint = if (active) MapnaCyan else Color(0xFF94A3B8), modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.Layers, contentDescription = null, tint = if (active) IndustrialCyan else Color(0xFF94A3B8), modifier = Modifier.size(14.dp))
                 Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
               }
             }
@@ -553,7 +553,7 @@ private fun SiteView3dDetail(
     ) {
       Button(
         onClick = { openExternalUrl(context, site.googleEarth3dUrl, "Google Earth") },
-        colors = ButtonDefaults.buttonColors(containerColor = MapnaCyan, contentColor = Color(0xFF071522)),
+        colors = ButtonDefaults.buttonColors(containerColor = IndustrialCyan, contentColor = Color(0xFF071522)),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("view3d_open_earth_btn"),
       ) {

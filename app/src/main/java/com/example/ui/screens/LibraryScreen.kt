@@ -42,7 +42,7 @@ import com.example.ui.components.SubSectionBackBar
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AppViewModel
 
@@ -269,7 +269,7 @@ private fun LibraryQuickToolsSquareGrid(
       MiniSquareMenuTile(
         title = "نمای سه بعدی",
         icon = Icons.Rounded.Public,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         testTag = LibraryToolTab.VIEW_3D.testTag,
         onClick = onOpenView3d,
         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -298,7 +298,7 @@ private fun LibraryQuickToolsSquareGrid(
       MiniSquareMenuTile(
         title = "جستجو و بارکد",
         icon = Icons.Rounded.QrCodeScanner,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         testTag = LibraryToolTab.SEARCH.testTag,
         onClick = onOpenSearch,
         modifier = Modifier.weight(1f).fillMaxHeight(),

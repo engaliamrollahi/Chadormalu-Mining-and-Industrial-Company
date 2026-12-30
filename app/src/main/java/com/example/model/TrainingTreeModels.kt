@@ -67,7 +67,7 @@ object TrainingTreeRepository {
         summary = "ساختار درختی کامل مجتمع‌های صنعتی و نیروگاهی اردکان از کل پلنت تا تک‌تجهیز همراه با کد دوگانه، دیتاشیت و سه نقشه مهندسی.",
         badgeText = "کد IND",
         imageRes = com.example.R.drawable.img_combined_cycle_plant,
-        accentColor = com.example.ui.theme.MapnaCyan,
+        accentColor = com.example.ui.theme.IndustrialCyan,
         children = buildIndustrialTreeChildren(),
       ),
       TrainingTreeNode(

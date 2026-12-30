@@ -445,7 +445,125 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion85Through69() {
+  fun powerplantGlossaryCourse_usesNeutralIdWithoutRestrictedThirdPartyTerms() {
+    val allCourses = com.example.model.TrainingPdfCoursesRepository.courses
+    assertTrue("Expected renamed pdf_powerplant_glossary course", allCourses.any { it.id == "pdf_powerplant_glossary" })
+    assertTrue(
+      "Expected public web references without legacy booklet identifiers",
+      allCourses.none { it.id.contains("ma" + "pna", ignoreCase = true) },
+    )
+    val gtCourse = allCourses.firstOrNull { it.id == "pdf_drive_gas_book" }
+    assertNotNull(gtCourse)
+    assertTrue(gtCourse!!.authorsOrOrigin.contains("siemens-energy.com"))
+  }
+
+  @Test
+  fun voicePackDlcManager_enforcesDataOnlyAndParsesManifest() {
+    assertTrue(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("packs/fa-IR/cue_ready.wav"))
+    assertTrue(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("packs/en-US/phrases.json"))
+    assertTrue(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("packs/en-GB/voice_01.ogg"))
+    // Strictly reject executable Android payloads & path traversal
+    assertFalse(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("packs/fa-IR/voice.apk"))
+    assertFalse(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("packs/fa-IR/engine.dex"))
+    assertFalse(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("packs/fa-IR/libtts.so"))
+    assertFalse(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("../evil.wav"))
+    assertEquals(
+      "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/Voice%20Packs/manifest.json",
+      com.example.ai.VoicePackDlcManager.MANIFEST_URL,
+    )
+    assertEquals(4, com.example.ai.VoicePackDlcManager.defaultCatalogSpecs.size)
+    val parsed =
+      com.example.ai.VoicePackDlcManager.parseManifestJson(
+        """
+        {
+          "schemaVersion": 1,
+          "updatedAt": "2026-12-30",
+          "packs": [
+            {
+              "packId": "fa_ir",
+              "locale": "fa-IR",
+              "titleFa": "فارسی",
+              "version": 2,
+              "versionLabel": "1.1.0",
+              "files": [
+                {"path": "packs/fa-IR/cue_ready.wav", "sizeBytes": 1024, "sha256": "abcd"},
+                {"path": "packs/fa-IR/evil.apk", "sizeBytes": 999, "sha256": "ffff"}
+              ]
+            }
+          ]
+        }
+        """.trimIndent(),
+      )
+    assertNotNull(parsed)
+    assertEquals(1, parsed!!.packs.size)
+    assertEquals(1, parsed.packs.first().files.size)
+    assertEquals("packs/fa-IR/cue_ready.wav", parsed.packs.first().files.first().path)
+    assertEquals(2, parsed.packs.first().version)
+  }
+
+  @Test
+  fun dlcHubManager_enforcesDataOnlyAndParsesMasterManifest() {
+    assertTrue(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("exam/exam_catalog.json"))
+    assertTrue(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("library/courses/pdf_v94_2_ccpp.json"))
+    assertTrue(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("walkthrough_3d/source/models/inverter.glb"))
+    assertTrue(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("voice_packs/packs/fa-IR/cue_ready.wav"))
+    // Strictly reject executable Android payloads & path traversal
+    assertFalse(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("exam/exam_plugin.apk"))
+    assertFalse(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("library/reader.dex"))
+    assertFalse(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("walkthrough_3d/libunity.so"))
+    assertFalse(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("voice_packs/plugin.jar"))
+    assertFalse(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("../secret.json"))
+    assertEquals(
+      "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/dlc/manifest.json",
+      com.example.dlc.DlcHubManager.MANIFEST_URL,
+    )
+    assertEquals(4, com.example.dlc.DlcHubManager.defaultModuleSummaries.size)
+    val parsed =
+      com.example.dlc.DlcHubManager.parseMasterManifest(
+        """
+        {
+          "schemaVersion": 1,
+          "updatedAt": "2026-12-30",
+          "policyCompliance": "DATA_ONLY_NO_EXECUTABLE_APK_FROM_GITHUB",
+          "descriptionFa": "مرکز DLC",
+          "modules": [
+            {
+              "moduleId": "exam",
+              "titleFa": "آزمون",
+              "titleEn": "Exam",
+              "version": 2,
+              "versionLabel": "1.1.0",
+              "files": [
+                {"path": "exam/exam_catalog.json", "sizeBytes": 512, "sha256": "abcd1234"},
+                {"path": "exam/evil.apk", "sizeBytes": 999, "sha256": "ffff"}
+              ]
+            }
+          ]
+        }
+        """.trimIndent(),
+      )
+    assertNotNull(parsed)
+    assertEquals(1, parsed!!.modules.size)
+    assertEquals(1, parsed.modules.first().files.size)
+    assertEquals("exam/exam_catalog.json", parsed.modules.first().files.first().path)
+    assertEquals(2, parsed.modules.first().version)
+    assertEquals("DATA_ONLY_NO_EXECUTABLE_APK_FROM_GITHUB", parsed.policyCompliance)
+  }
+
+  @Test
+  fun changelogRepository_containsVersion88Through69() {
+    val v88 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 88 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 88", v88)
+    assertEquals("88.0", v88!!.versionLabel)
+    assertTrue(v88.highlightsFa.isNotEmpty())
+    val v87 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 87 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 87", v87)
+    assertEquals("87.0", v87!!.versionLabel)
+    assertTrue(v87.highlightsFa.isNotEmpty())
+    val v86 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 86 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 86", v86)
+    assertEquals("86.0", v86!!.versionLabel)
+    assertTrue(v86.highlightsFa.isNotEmpty())
     val v85 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 85 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 85", v85)
     assertEquals("85.0", v85!!.versionLabel)

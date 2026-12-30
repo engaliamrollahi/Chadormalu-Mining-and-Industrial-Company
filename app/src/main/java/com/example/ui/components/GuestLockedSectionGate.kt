@@ -52,7 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.util.LoginValidationUtil
 
 @Composable
@@ -144,7 +144,7 @@ fun GuestLockedSectionGate(
             notPersonnelError = null
           },
           label = { Text("کد ملی پرسنل (۱۰ رقمی)") },
-          leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = MapnaCyan) },
+          leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = IndustrialCyan) },
           isError = natError != null,
           supportingText = natError?.let { err -> { Text(err) } },
           singleLine = true,
@@ -163,7 +163,7 @@ fun GuestLockedSectionGate(
             notPersonnelError = null
           },
           label = { Text("شماره همراه پرسنل (۱۱ رقمی)") },
-          leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = MapnaCyan) },
+          leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = IndustrialCyan) },
           isError = phoneError != null,
           supportingText = phoneError?.let { err -> { Text(err) } },
           singleLine = true,

@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 enum class SystemPortalCategory(
   val title: String,
@@ -45,7 +45,7 @@ enum class SystemPortalCategory(
     badgeText = "۲ سامانه سازمانی",
     imageRes = R.drawable.img_steel_plant,
     icon = Icons.Rounded.Business,
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     testTag = "systems_category_organizational",
   ),
 }
@@ -67,7 +67,7 @@ enum class InsuranceCompany(
     badgeText = "۲ بخش (اصلی + پورتال)",
     imageRes = R.drawable.img_system_vachad,
     icon = Icons.Rounded.LocalHospital,
-    accentColor = MapnaCyan,
+    accentColor = IndustrialCyan,
     testTag = "insurance_company_moallem",
   ),
   ALBORZ(
@@ -136,7 +136,7 @@ object ChadormaluSystemsRepository {
         description = "سوپراپلیکیشن تچاد (تعاونی مصرف کارکنان چادرملو) برای خرید اقساطی، سفرکارت و پرونده رفاهی",
         imageRes = R.drawable.img_system_tachad,
         icon = Icons.Rounded.Apps,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
       ),
       ChadormaluSystemPortal(
         id = "asan",
@@ -167,7 +167,7 @@ object ChadormaluSystemsRepository {
         description = "صفحه اصلی بیمه معلم برای مشاهده اخبار، بیمه‌نامه‌ها، استعلام و راهنمای خدمات بیمه‌ای",
         imageRes = R.drawable.img_system_vachad,
         icon = Icons.Rounded.Public,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
       ),
       ChadormaluSystemPortal(
         id = "insurance_moallem_portal",
@@ -251,7 +251,7 @@ object ChadormaluSystemsRepository {
         description = "درگاه سازمانی مجتمع صنعتی چادرملو برای دسترسی به اطلاعیه‌ها، واحدهای مجتمع و خدمات پرسنلی",
         imageRes = R.drawable.img_steel_plant,
         icon = Icons.Rounded.Business,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
       ),
       ChadormaluSystemPortal(
         id = "chadormalu_portal",

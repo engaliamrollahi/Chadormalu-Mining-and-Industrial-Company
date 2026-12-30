@@ -84,7 +84,7 @@ import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.LocalAppVisualConfig
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 import com.example.ui.theme.adaptiveColor
 import kotlinx.coroutines.delay
@@ -332,7 +332,7 @@ private fun HomeWelcomeGreetingBanner(
   val mutedInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
   val bgStart = adaptiveColor(Color(0xFF0E233C), Color(0xFFFFFFFF))
   val bgEnd = adaptiveColor(Color(0xFF09172A), Color(0xFFEFF6FF))
-  val borderTint = adaptiveColor(MapnaCyan.copy(alpha = 0.48f), Color(0xFF0284C7).copy(alpha = 0.30f))
+  val borderTint = adaptiveColor(IndustrialCyan.copy(alpha = 0.48f), Color(0xFF0284C7).copy(alpha = 0.30f))
 
   val fullName =
     if (isGuestMode) "کاربر مهمان گرامی"
@@ -363,7 +363,7 @@ private fun HomeWelcomeGreetingBanner(
         drawCircle(
           brush =
             Brush.radialGradient(
-              colors = listOf(MapnaCyan.copy(alpha = 0.22f), Color.Transparent),
+              colors = listOf(IndustrialCyan.copy(alpha = 0.22f), Color.Transparent),
               center = Offset(size.width * 0.1f, size.height * 0.5f),
               radius = size.width * 0.35f,
             ),
@@ -451,7 +451,7 @@ private fun HomeWelcomeGreetingBanner(
               Modifier
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
                 .fillMaxHeight()
-                .background(Brush.horizontalGradient(listOf(MapnaCyan, SolarSunGold, ChadormaluAmber))),
+                .background(Brush.horizontalGradient(listOf(IndustrialCyan, SolarSunGold, ChadormaluAmber))),
           )
         }
       }
@@ -469,7 +469,7 @@ private fun HomeBreadcrumbBar(
   Surface(
     shape = RoundedCornerShape(14.dp),
     color = adaptiveColor(Color(0xFF0E2036), Color(0xFFF1F5F9)),
-    border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.35f)),
+    border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
     modifier = Modifier.fillMaxWidth().testTag("home_breadcrumb_bar"),
   ) {
     Row(
@@ -480,7 +480,7 @@ private fun HomeBreadcrumbBar(
       Surface(
         onClick = onBack,
         shape = RoundedCornerShape(10.dp),
-        color = MapnaCyan.copy(alpha = 0.18f),
+        color = IndustrialCyan.copy(alpha = 0.18f),
         modifier = Modifier.minimumInteractiveComponentSize().testTag("home_slide_back_btn"),
       ) {
         Row(
@@ -488,7 +488,7 @@ private fun HomeBreadcrumbBar(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-          Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "بازگشت", tint = MapnaCyan, modifier = Modifier.size(16.dp))
+          Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "بازگشت", tint = IndustrialCyan, modifier = Modifier.size(16.dp))
           Text("بازگشت", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = adaptiveColor(Color.White, Color(0xFF0F172A)))
         }
       }
@@ -501,7 +501,7 @@ private fun HomeBreadcrumbBar(
         pathNodes.forEachIndexed { idx, node ->
           val isLast = idx == pathNodes.lastIndex
           if (idx > 0) {
-            Text("›", color = MapnaCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+            Text("›", color = IndustrialCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
           }
           Text(
             text = node.title,

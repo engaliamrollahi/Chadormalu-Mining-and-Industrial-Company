@@ -54,7 +54,7 @@ import com.example.ui.components.UnitSubSectionTilesGrid
 import com.example.ui.components.animatedAuroraGlow
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.util.AutofillHelper
 
 private const val KEY_INSURANCE_ENTRY = "welfare_insurance_entry"
@@ -226,7 +226,7 @@ private fun SystemsCategoryHub(
           shape = RoundedCornerShape(22.dp),
           color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-          modifier = Modifier.fillMaxWidth().animatedAuroraGlow(MapnaCyan, ChadormaluAmber),
+          modifier = Modifier.fillMaxWidth().animatedAuroraGlow(IndustrialCyan, ChadormaluAmber),
         ) {
           Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),

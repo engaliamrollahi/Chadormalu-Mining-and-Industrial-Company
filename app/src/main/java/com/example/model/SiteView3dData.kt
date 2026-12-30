@@ -6,7 +6,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 import java.util.Locale
 
@@ -15,7 +15,7 @@ enum class SiteView3dCategory(
   val shortTitleFa: String,
   val accentColor: Color,
 ) {
-  POWER_PLANTS("نیروگاه‌های چادرملو", "نیروگاه‌ها", MapnaCyan),
+  POWER_PLANTS("نیروگاه‌های چادرملو", "نیروگاه‌ها", IndustrialCyan),
   STEEL_INDUSTRY("صنعتی، فولاد و پست‌ها", "صنعتی و فولاد", EmeraldEco),
   MINING("معدن و کارخانه تغلیظ", "معدن", ChadormaluAmber),
 }
@@ -140,7 +140,7 @@ object SiteView3dRepository {
         mapPin = IndustrialCompaniesRepository.sarvCcppPin,
         aerialRenderRes = R.drawable.img_aerial3d_sarv_exact_1798137999654,
         defaultZoom = 17,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         hotspots = sarvExactHotspots,
         isExactSatelliteRender = true,
       ),
@@ -166,7 +166,7 @@ object SiteView3dRepository {
         mapPin = SolarPlantsPortfolioRepository.partoMapPin,
         aerialRenderRes = R.drawable.img_aerial3d_solar_omid_1798061713119,
         defaultZoom = 17,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         hotspots = solarOverviewItems,
         isExactSatelliteRender = false,
       ),
@@ -212,7 +212,7 @@ object SiteView3dRepository {
           ),
         aerialRenderRes = R.drawable.img_aerial3d_steel_substation_1798061715806,
         defaultZoom = 18,
-        accentColor = MapnaCyan,
+        accentColor = IndustrialCyan,
         hotspots = steelSubstationOverviewItems,
         isExactSatelliteRender = false,
       ),

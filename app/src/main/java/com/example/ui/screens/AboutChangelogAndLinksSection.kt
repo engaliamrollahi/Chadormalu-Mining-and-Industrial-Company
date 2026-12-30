@@ -72,7 +72,7 @@ import com.example.model.ChangelogRepository
 import com.example.ui.components.PlayDeltaUpdateCard
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.adaptiveColor
 import com.example.util.PlayInAppUpdateController
 
@@ -213,11 +213,11 @@ internal fun AboutChangelogAccordion(
           }
 
           if (changelogAiOutput.isNotBlank()) {
-            Surface(shape = RoundedCornerShape(14.dp), color = MapnaCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(14.dp), color = IndustrialCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
               Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
                 Text(changelogAiOutput, style = MaterialTheme.typography.bodySmall, color = titleInk, modifier = Modifier.weight(1f))
                 IconButton(onClick = { CloudTtsEngine.speak(context, changelogAiOutput, prefs) }, modifier = Modifier.size(30.dp)) {
-                  Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = MapnaCyan, modifier = Modifier.size(18.dp))
+                  Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = IndustrialCyan, modifier = Modifier.size(18.dp))
                 }
               }
             }
@@ -465,11 +465,11 @@ internal fun AboutPrivacyAccordion(
           }
 
           if (aiSummaryText.isNotBlank()) {
-            Surface(shape = RoundedCornerShape(14.dp), color = MapnaCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, MapnaCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(14.dp), color = IndustrialCyan.copy(alpha = 0.14f), border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.4f)), modifier = Modifier.fillMaxWidth()) {
               Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
                 Text(aiSummaryText, style = MaterialTheme.typography.bodySmall, color = titleInk, modifier = Modifier.weight(1f))
                 IconButton(onClick = { CloudTtsEngine.speak(context, aiSummaryText, prefs) }, modifier = Modifier.size(30.dp)) {
-                  Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = MapnaCyan, modifier = Modifier.size(18.dp))
+                  Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "پخش صوتی", tint = IndustrialCyan, modifier = Modifier.size(18.dp))
                 }
               }
             }

@@ -2,18 +2,18 @@ package com.example.model
 
 import com.example.R
 import com.example.ui.theme.ChadormaluAmber
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 internal fun buildElectricalAndPidPdfCourses(): List<PdfTrainingCourse> =
   listOf(
     PdfTrainingCourse(
       id = "pdf_sld_common_gt_st",
       title = "دوره ۶: نقشه‌های تک‌خطی برق (Key SLD Common، G11/12 و بلوک بخار 2GTG/1STG)",
-      sourceDocumentTitle = "نقشه‌های Key SLD Common، GT 11-12/21-22 و Steam SLD (MP-ACC-EM-02-E00-100)",
+      sourceDocumentTitle = "نقشه‌های Key SLD Common، GT 11-12/21-22 و Steam Key SLD (ساختار عمومی بلوک بخار)",
       pageCountBadge = "۳ نقشه مرجع SLD • ۴ درس",
       authorsOrOrigin = "مستندات مهندسی برق نیروگاه سیکل ترکیبی (کدگذاری ۶.۶kV، ۴۰۰V و ۲۲۰/۲۴V DC)",
       overview = "تحلیل جامع توزیع برق مصرف داخلی Common، شینه‌های ۶.۶kV و ۴۰۰V توربین‌های گاز G11/G12 (11/12) و G21/G22 (21/22)، بویلرهای HRSG، واحد بخار S1/S2 (10/20) و کندانسور هوایی ACC.",
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       imageRes = R.drawable.img_eq_substation_tx_1796577611826,
       lessons =
         listOf(
@@ -56,7 +56,7 @@ internal fun buildElectricalAndPidPdfCourses(): List<PdfTrainingCourse> =
           PdfLessonSection(
             id = "sld_4",
             title = "درس ۴: نقشه تک‌خطی بلوک بخار 2GTG/1STG و کندانسور هوایی ACC",
-            summary = "مدرک MP-ACC-EM-02-E00-100: تابلوهای 10BBE01/02، 10BFA–F، 10BJA–E و 10BMA/B.",
+            summary = "معماری عمومی بلوک بخار: تابلوهای 10BBE01/02، 10BFA–F، 10BJA–E و 10BMA/B.",
             keyPoints =
               listOf(
                 "واحد بخار STG دارای دو باس ۶.۶kV اصلی 10BBE01 و 10BBE02 جهت تغذیه پمپ‌های سنگین BFWP و CEP است.",
@@ -69,11 +69,11 @@ internal fun buildElectricalAndPidPdfCourses(): List<PdfTrainingCourse> =
     ),
     PdfTrainingCourse(
       id = "pdf_pid_isa_symbols",
-      title = "دوره ۷: نقشه خوانی مهندسی P&ID، استاندارد ISA S5.1 و علائم مپنا (۱۲ صفحه)",
+      title = "دوره ۷: نقشه‌خوانی مهندسی P&ID و استاندارد بین‌المللی ANSI/ISA-5.1",
       sourceDocumentTitle = "جزوه جامع نقشه‌خوانی صنعتی P&ID و استاندارد کدگذاری ابزاردقیق ISA S5.1",
       pageCountBadge = "۱۲ صفحه • ۵ درس کلیدی",
       authorsOrOrigin = "آموزش تخصصی نقشه‌خوانی پایپینگ و ابزاردقیق نیروگاهی",
-      overview = "شناخت انواع نقشه‌های فرآیندی از BFD تا P&ID، نحوه قرائت دایره‌های ابزاردقیق، جدول کامل ۲۶ حرفی ISA S5.1، نماد شیرها، خطوط و کد تجهیزات مپنا.",
+      overview = "شناخت انواع نقشه‌های فرآیندی از BFD تا P&ID، نحوه قرائت دایره‌های ابزاردقیق، جدول کامل ۲۶ حرفی ISA S5.1، نماد شیرها، خطوط و ساختار استاندارد کد تجهیزات.",
       accentColor = ChadormaluAmber,
       imageRes = R.drawable.img_combined_cycle_plant,
       lessons =
@@ -117,13 +117,13 @@ internal fun buildElectricalAndPidPdfCourses(): List<PdfTrainingCourse> =
           ),
           PdfLessonSection(
             id = "pid_4",
-            title = "درس ۴: علائم شیرها، عملگرها، اریفیس، ونتوری و مبدل‌های مپنا",
+            title = "درس ۴: علائم شیرها، عملگرها، اریفیس، ونتوری و مبدل‌های استاندارد P&ID",
             summary = "شناسایی Gate، Globe، Ball، Butterfly، Check Valve، اکچویتور پنوماتیک/موتوری و کد لوله.",
             keyPoints =
               listOf(
                 "کد خط پایپینگ استاندارد: BRnnn-fl-diam-cl-f (نوع شاخه، شماره ردیف، کد سیال، قطر اسمی، کلاس فشار و نوع عایق‌بندی؛ مانند CWS آب خنک‌کن رفت، CWR برگشت، DR تخلیه).",
                 "اکچویتور دیافراگمی (نیم‌دایره بالا) پنوماتیک، علامت M داخل دایره عملگر برقی (MOV) و نشان پیستون عملگر هیدرولیک.",
-                "نام‌گذاری تجهیزات در نقشه‌های مپنا طبق قالب XY-MBA10 AAD02 برای شناسایی دقیق سیستم، زیرسیستم، کلاس و شماره تجهیز.",
+                "نام‌گذاری تجهیزات در نقشه‌های استاندارد نیروگاهی طبق قالب XY-MBA10 AAD02 برای شناسایی دقیق سیستم، زیرسیستم، کلاس و شماره تجهیز.",
               ),
             relatedEquipmentCode = "CH-IND-CCPP-STM-BPP-HPLP",
           ),

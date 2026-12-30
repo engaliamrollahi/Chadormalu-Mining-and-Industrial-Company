@@ -4,7 +4,7 @@ import com.example.R
 import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.MapnaCyan
+import com.example.ui.theme.IndustrialCyan
 
 internal fun hrsgExpandedBranchChildren(): List<TrainingTreeNode> =
   listOf(
@@ -89,7 +89,7 @@ internal fun steamTurbineSubSystemsChildren(): List<TrainingTreeNode> =
       summary = "توالی کامل راه‌اندازی از چک آماده بودن و ۱۷۱۷rpm تا ۵۰.۲۰Hz سنکرون و خنک‌کاری Windage اگزوز LP.",
       badgeText = "10MYA / SGC",
       imageRes = R.drawable.img_eq_steam_acc_1796577654268,
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       detail =
         TreeEquipmentDetail(
           chadormaluCode = "CH-IND-CCPP-STM-TRB-SGC",
@@ -288,7 +288,7 @@ internal fun steamTurbineSubSystemsChildren(): List<TrainingTreeNode> =
       summary = "تجهیزات کامل ایجاد خلأ (Hogging ~120 mbar & Holding)، تخلیه VDT (300–2340mm) و پمپ ۵ طبقه CEP (860 m³/h).",
       badgeText = "CEP / CRT / 10MAJ",
       imageRes = R.drawable.img_eq_steam_acc_1796577654268,
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       detail =
         TreeEquipmentDetail(
           chadormaluCode = "CH-IND-CCPP-STM-ACC-VCM",
@@ -386,18 +386,18 @@ internal fun electricalSldBranchChildren(): List<TrainingTreeNode> =
       id = "IND_CCPP_ELC_SLD_BLK",
       codeSegment = "CH-IND-CCPP-ELC-SLD-BLK",
       title = "نقشه تک‌خطی بلوک ۱ (G11/12, S1) و بلوک ۲ (G21/22, S2)",
-      subtitle = "کد زیمنس: MP-ACC-EM-02-E00-100 • 10BBE01/02 (S1) • 11/12BBE (G11/12) • بلوک ۲: 20/21/22",
+      subtitle = "ساختار Key SLD • 10BBE01/02 (S1) • 11/12BBE (G11/12) • بلوک ۲: 20/21/22",
       summary = "توزیع کامل مصرف داخلی واحدهای گازی (11/12 و 21/22)، بویلرهای HRSG و واحدهای بخار S1/S2 و ACC.",
       badgeText = "10BBE / 11-12BBE",
       imageRes = R.drawable.img_eq_substation_tx_1796577611826,
-      accentColor = MapnaCyan,
+      accentColor = IndustrialCyan,
       detail =
         TreeEquipmentDetail(
           chadormaluCode = "CH-IND-CCPP-ELC-SLD-BLK",
           siemensKksCode = "10BBE01-02 / 10BFA-F / 11BBE / 12BBE",
           codeBreakdown = "CH ← IND ← CCPP ← ELC ← SLD ← BLK(بلوک ۱ و بلوک ۲ نیروگاه)",
           kksBreakdown = "10BBE01/02(MV بخار S1) • 10BFC–F(ACC) • 11/12BBE(E-Cont G11/12) • 11/12BJA-B(HRSG) • بلوک۲: 20BBE و 21/22BBE",
-          overview = "نقشه کلان 2GTG/1STG (مدرک MP-ACC-EM-02-E00-100) معماری کامل برق داخلی واحدهای گازی بلوک ۱ (G11=11، G12=12) و واحد بخار S1 (کد 10) و به همین ترتیب بلوک ۲ (G21=21، G22=22 و S2=20) را نمایش می‌دهد.",
+          overview = "نقشه کلان 2GTG/1STG (معماری عمومی بلوک بخار) معماری کامل برق داخلی واحدهای گازی بلوک ۱ (G11=11، G12=12) و واحد بخار S1 (کد 10) و به همین ترتیب بلوک ۲ (G21=21، G22=22 و S2=20) را نمایش می‌دهد.",
           roleInSystem = "ایجاد افزونگی (Redundancy) صددرصدی در باس‌های A و B برای تداوم تولید بلوک‌های ۱ و ۲ در بروز خطای تک‌فیدر.",
           workingPrinciple = "در هر واحد گازی (11/12 در بلوک ۱ و 21/22 در بلوک ۲): باس 6.6kV 11BBE/12BBE و 11/12BAC01/BBT11 برق کمکی و 11/12BJA-B بویلر HRSG را تامین می‌کنند (DC: 11/12BUB–E). در واحد بخار S1 (کد 10 و S2 کد 20): باس 6.6kV 10BBE01/02 به تابلوهای 10BFA/B، 10BFC–F (۴ گروه ACC)، 10BJA–E، 10BMA/B، 10BRA (UPS) و 10BUB–G (DC) منشعب می‌شود.",
           operationNotes =

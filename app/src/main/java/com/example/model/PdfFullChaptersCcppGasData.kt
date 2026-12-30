@@ -309,27 +309,27 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
         ),
     ),
 
-    // ================= دوره ۱۸: کتاب جامع توربین گاز مپنا O&M (۳۶۹ صفحه) =================
+    // ================= دوره ۱۸: مرجع جامع توربین گاز SGT5-2000E / V94.2 =================
     PdfFullChapterDocument(
       lessonId = "drv_gt_1",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۱ (صفحات ۱ تا ۳۸)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۱ (صفحات ۱ تا ۳۸)",
       objectives =
         listOf(
-          "مرور تاریخچه توسعه توربین‌های گاز از ۱۷۹۱ تا ورود به ایران (۱۳۴۳ طرشت) و تکامل V94.2 / MGT-70",
-          "ترجمه کامل کاتالوگ خطاها (Description of Fault Alarms) و قواعد دقیق KKS مپنا",
+          "مرور تاریخچه توسعه توربین‌های گاز از ۱۷۹۱ تا ورود به ایران (۱۳۴۳ طرشت) و تکامل SGT5-2000E (V94.2)",
+          "ترجمه کامل کاتالوگ خطاها (Description of Fault Alarms) و قواعد استاندارد بین‌المللی KKS",
         ),
       sections =
         listOf(
           PdfContentSection(
-            heading = "۱.۱ سیر تکامل توربین‌های گاز و نسل‌های زیمنس/مپنا",
+            heading = "۱.۱ سیر تکامل توربین‌های گاز و نسل‌های توربین گاز سنگین کلاس E",
             paragraphs =
               listOf(
-                "در فصل اول کتاب ۳۶۹ صفحه‌ای مپنا، توسعه چرخه برایتون از ثبت اختراع جان باربر در ۱۷۹۱، توربین نیروگاهی ۱۹۳۹ نوشاتل سوئیس تا ورود اولین واحدهای گازی به ایران (نیروگاه طرشت تهران در سال ۱۳۴۳) و سپس بومی‌سازی سری V94.2 به عنوان MGT-70 بررسی شده است.",
+                "در مرور منابع عمومی فنی توربین گاز V94.2، توسعه چرخه برایتون از ثبت اختراع جان باربر در ۱۷۹۱، توربین نیروگاهی ۱۹۳۹ نوشاتل سوئیس تا ورود اولین واحدهای گازی به ایران (نیروگاه طرشت تهران در سال ۱۳۴۳) و تکامل سری SGT5-2000E (V94.2) بررسی شده است.",
                 "همچنین مقایسه ساختاری V94.2 (دو سیلوی عمودی و روتور دیسکی Tie-Rod، دمای TIT پایین‌تر و تعمیرات بسیار منعطف‌تر) با نسل حلقوی V94.3 تشریح می‌گردد.",
               ),
             specs =
               listOf(
-                PdfSpecRow("کدهای برقی KKS در جداول مپنا", "GQ / GS / BS / GT", "GQ سوکت برق • GS حسگر وزن • BS شاسی • GT ترانس"),
+                PdfSpecRow("کدهای برقی استاندارد KKS", "GQ / GS / BS / GT", "GQ سوکت برق • GS حسگر وزن • BS شاسی • GT ترانس"),
                 PdfSpecRow("فلسفه Description of Fault Alarms", "ترجمه استاندارد CCR", "تفکیک دقیق آلارم‌های فرآیندی، ابزاردقیق و حفاظتی"),
               ),
           ),
@@ -341,10 +341,10 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "drv_gt_2",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۲ و ۳ (صفحات ۳۹ تا ۹۵)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۲ و ۳ (صفحات ۳۹ تا ۹۵)",
       objectives =
         listOf(
-          "درک کامل نقشه برش عرضی توربین MGT-70، فشارهای مرجع عملیاتی و ساختار میله کششی روتور",
+          "درک کامل نقشه برش عرضی توربین SGT5-2000E (V94.2)، فشارهای مرجع عملیاتی و ساختار میله کششی روتور",
         ),
       sections =
         listOf(
@@ -352,7 +352,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
             heading = "۲.۱ ساختار مکانیکی روتور، یاتاقان‌ها و پوسته دو تکه",
             paragraphs =
               listOf(
-                "فصل ۲ و ۳ کتاب مپنا جزئیات مهندسی روتور یکپارچه (۱۶ دیسک کمپرسور + شفت میانی توخالی + ۴ دیسک توربین که با یک میله کششی مرکزی عظیم Tie-Rod پیش‌تنش شده‌اند) و پوسته افقی دوتکه (Upper/Lower Casing) را شرح می‌دهد.",
+                "بخش ساختار مکانیکی توربین V94.2 جزئیات مهندسی روتور یکپارچه (۱۶ دیسک کمپرسور + شفت میانی توخالی + ۴ دیسک توربین که با یک میله کششی مرکزی عظیم Tie-Rod پیش‌تنش شده‌اند) و پوسته افقی دوتکه (Upper/Lower Casing) را شرح می‌دهد.",
               ),
             specs =
               listOf(
@@ -369,7 +369,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "drv_gt_3",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۴ (صفحات ۹۶ تا ۱۳۸)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۴ (صفحات ۹۶ تا ۱۳۸)",
       objectives =
         listOf(
           "تشریح کامل ساختمان سیلوی چپ/راست (MBM11/21)، کاشی‌کاری سرامیکی و پایش Humming",
@@ -380,12 +380,12 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
             heading = "۳.۱ محفظه احتراق سیلویی MBM11/21 و کنترل نوسان Humming",
             paragraphs =
               listOf(
-                "کتاب مپنا در فصل ۴ جداره داخلی محفظه احتراق را شامل ردیف‌های آجر نسوز (Refractory Ceramic Tiles) معلق با فضای انبساط حرارتی، دریچه بازدید آدم‌رو (Manhole) و خط انتقال هوای سرد از پوسته بیرونی به بالای برنرها شرح می‌دهد.",
+                "منابع فنی احتراق توربین V94.2 جداره داخلی محفظه احتراق را شامل ردیف‌های آجر نسوز (Refractory Ceramic Tiles) معلق با فضای انبساط حرارتی، دریچه بازدید آدم‌رو (Manhole) و خط انتقال هوای سرد از پوسته بیرونی به بالای برنرها شرح می‌دهد.",
               ),
             specs =
               listOf(
                 PdfSpecRow("ترنسمیترهای Humming", "MBM11/21 CP102–103", "فعال‌سازی پایش حساس بالای ۲٬۸۲۰ rpm (+۲۰ rpm)"),
-                PdfSpecRow("مهلت رفع خطای سنسور Humming", "حداکثر ۲۴ ساعت", "در صورت خرابی نقاط اندازه‌گیری طبق رویه مپنا"),
+                PdfSpecRow("مهلت رفع خطای سنسور Humming", "حداکثر ۲۴ ساعت", "در صورت خرابی نقاط اندازه‌گیری طبق دستورالعمل عمومی بهره‌برداری"),
               ),
           ),
         ),
@@ -396,7 +396,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "drv_gt_4",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۵ و ۶ (صفحات ۱۳۹ تا ۱۸۶)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۵ و ۶ (صفحات ۱۳۹ تا ۱۸۶)",
       objectives =
         listOf(
           "مقادیر دقیق اختلاف فشار پالس‌جت MBL10، آستانه‌های دقیق EA1 و EA2 و حفاظت ضدسرج",
@@ -404,7 +404,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
       sections =
         listOf(
           PdfContentSection(
-            heading = "۴.۱ خانه فیلتر MBL10 و دقیق‌ترین مقادیر Blow-Off کتاب مپنا",
+            heading = "۴.۱ خانه فیلتر MBL10 و دقیق‌ترین مقادیر Blow-Off مرجع توربین V94.2",
             specs =
               listOf(
                 PdfSpecRow("افت فشار فیلتر تمیز / پالس‌جت", "۲ mbar تمیز ← ۸ تا ۱۰ mbar پالس", "کاهش فشار هوای پالس‌جت از ۱۰ bar به ۷ bar"),
@@ -425,7 +425,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "drv_gt_5",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۷ تا ۱۰ (صفحات ۱۸۷ تا ۲۴۴)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۷ تا ۱۰ (صفحات ۱۸۷ تا ۲۴۴)",
       objectives =
         listOf(
           "یادگیری توالی درین MBA18، اصول شستشوی آفلاین کمپرسور (۸–۱۰h) و مدار آب خنک‌کن MPR",
@@ -449,7 +449,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "drv_gt_6",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۱۱ و ۱۲ (صفحات ۲۴۵ تا ۲۹۵)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۱۱ و ۱۲ (صفحات ۲۴۵ تا ۲۹۵)",
       objectives =
         listOf(
           "تشریح چرخ پلتون ۶ نازله ترنینگ‌گیر، پمپ‌های جکینگ ۱۴۰/۲۱۰ bar و پمپ Swash Plate هیدرولیک",
@@ -478,7 +478,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "drv_gt_7",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۱۳ تا ۱۵ (صفحات ۲۹۶ تا ۳۳۸)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۱۳ تا ۱۵ (صفحات ۲۹۶ تا ۳۳۸)",
       objectives =
         listOf(
           "تسلط بر توالی استارت گاز SGC ۳۴–۵۶، مقادیر دقیق تریپ سوخت مایع MBN و جرقه پروپان",
@@ -507,15 +507,15 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
     ),
     PdfFullChapterDocument(
       lessonId = "drv_gt_8",
-      pageRefBadge = "دوره ۱۸ (کتاب مپنا ۳۶۹ص) • فصل ۱۶ و پیوست ۱ (صفحات ۳۳۹ تا ۳۶۹)",
+      pageRefBadge = "دوره ۱۸ (مرجع V94.2) • فصل ۱۶ و پیوست ۱ (صفحات ۳۳۹ تا ۳۶۹)",
       objectives =
         listOf(
-          "شناخت حفاظت افزایش سرعت ۳۲۴۰ rpm (۱۸۰۰ Hz)، محدودکننده ۱۷۳ MW و کاتالوگ اختصارات مپنا",
+          "شناخت حفاظت افزایش سرعت ۳۲۴۰ rpm (۱۸۰۰ Hz)، محدودکننده ۱۷۳ MW و کاتالوگ اختصارات مهندسی نیروگاهی",
         ),
       sections =
         listOf(
           PdfContentSection(
-            heading = "۸.۱ حفاظت Overspeed و کاتالوگ اختصارات مهندسی مپنا",
+            heading = "۸.۱ حفاظت Overspeed و کاتالوگ اختصارات مهندسی نیروگاهی",
             specs =
               listOf(
                 PdfSpecRow("سقف توان مکانیکی WPGR", "۱۷۳ MW", "محدودکننده حرارتی و گشتاور شفت در هوای سرد"),
@@ -523,7 +523,7 @@ internal fun buildCcppAndGasBookChapters(): List<PdfFullChapterDocument> =
               ),
             steps =
               listOf(
-                "پیوست ۱ شامل دایره‌المعارف کامل اختصارات نیروگاهی مپنا: ACC (کندانسور هوایی)، ATT (تست خودکار شیر)، AVR، FCO (تغییر سوخت)، IGV، OTC (دمای خروجی توربین)، SFC (مبدل استارت)، SGC، TSI و WPGR است.",
+                "پیوست ۱ شامل دایره‌المعارف کامل اختصارات استاندارد نیروگاهی: ACC (کندانسور هوایی)، ATT (تست خودکار شیر)، AVR، FCO (تغییر سوخت)، IGV، OTC (دمای خروجی توربین)، SFC (مبدل استارت)، SGC، TSI و WPGR است.",
               ),
           ),
         ),

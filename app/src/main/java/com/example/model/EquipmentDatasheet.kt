@@ -165,7 +165,7 @@ object EquipmentDatasheetRepository {
       EquipmentDatasheet(
         equipmentCode = "CH-IND-CCPP-TRB-SYS-SGT5",
         modelName = "Siemens SGT5-2000E (V94.2) Heavy-Duty Gas Turbine (166 MW)",
-        manufacturer = "Siemens Energy / MAPNA",
+        manufacturer = "Siemens Energy (SGT5-2000E / V94.2)",
         standardOrCode = "ISO 2314 / 50 Hz • KKS: 11MBA10AM001 (G11/12=11/12 • G21/22=21/22)",
         summary = "توربین گاز تک‌شفت ۱۶۶ مگاواتی با کمپرسور ۱۶ طبقه (نسبت فشار ۱۲:۱)، ۲ محفظه احتراق سیلویی، ۸ برنر هیبرید و ۶ زون دمایی اگزوز.",
         specs =
