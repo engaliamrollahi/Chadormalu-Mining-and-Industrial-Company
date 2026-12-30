@@ -37,8 +37,8 @@ object VoicePackDlcManager {
   const val REPO_OWNER = "engaliamrollahi"
   const val REPO_NAME = "Chadormalu-Mining-and-Industrial-Company"
   const val DEFAULT_BRANCH = "main"
-  const val SOURCE_FOLDER_NAME = "Voice Packs"
-  private const val SOURCE_FOLDER_ENCODED = "Voice%20Packs"
+  const val SOURCE_FOLDER_NAME = "dlc/voice_packs"
+  private const val SOURCE_FOLDER_ENCODED = "dlc/voice_packs"
   private const val LOCAL_DIR_NAME = "voice_packs"
   private const val LOCAL_MANIFEST_FILE = "local_voice_manifest.json"
   private const val MAX_SINGLE_FILE_BYTES = 25L * 1024L * 1024L
@@ -279,7 +279,11 @@ object VoicePackDlcManager {
         val item = el as? JsonObject ?: continue
         val text = (item["text"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
         val audioFileName = (item["audioFile"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-        if (text.isNotEmpty() && audioFileName.isNotEmpty() && text.equals(normalizedQuery, ignoreCase = true)) {
+        if (text.isNotEmpty() &&
+          audioFileName.isNotEmpty() &&
+          !audioFileName.equals("cue_ready.wav", ignoreCase = true) &&
+          text.equals(normalizedQuery, ignoreCase = true)
+        ) {
           val rel = "packs/$locale/$audioFileName"
           val resolved = resolveSafeTargetFile(root, rel) ?: continue
           if (resolved.exists() && resolved.isFile) return resolved

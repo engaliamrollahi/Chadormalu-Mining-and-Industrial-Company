@@ -82,12 +82,27 @@ object ChangelogRepository {
           "اصلاح کامل منابع و ارجاعات علمی در نسخه ۸۶.۰: حذف تمامی نام‌ها، کدهای اسناد و کتابچه‌های اختصاصی شرکت‌های ثالث از کل برنامه، دوره‌های آموزشی، داده‌های JSON و شناسه‌های کد، و جایگزینی منابع با وب‌سایت‌ها و مقالات عمومی فارسی و بین‌المللی (siemens-energy.com، isa.org، vgbe.energy، civilica.com، sid.ir، kordizade.com و ahanmadan.com)",
           "بسته‌های صوتی جداگانه (DLC) فارسی و انگلیسی از گیت‌هاب (نسخه ۸۷.۰): ایجاد پوشه `Voice Packs/` در ریشه مخزن شامل ساختار ۴ لهجه (`fa-IR`، `en-US`، `en-GB`، `en-IN`)، `manifest.json` با هش SHA-256 و راهنمای آپلود، همراه با مدیر دانلود درون‌برنامه‌ای امن (داده صوتی بدون فایل اجرایی APK، سازگار با گوگل‌پلی) و دکمه نصب صدای سیستم گوشی",
           "مرکز یکپارچه بسته‌های DLC با همگام‌سازی تفاضلی (نسخه ۸۸.۰): ایجاد پوشه `dlc/` در ریشه مخزن شامل ۴ ماژول داده (`exam`، `library`، `walkthrough_3d/source` و `voice_packs` — مجموعاً ۶۶ فایل با هش SHA-256) همراه با `DlcHubManager` و `DlcHubDialog` در تنظیمات؛ کاملاً بدون فایل اجرایی APK مطابق سیاست DCL گوگل‌پلی",
+          "اصلاح کامل گوینده آنلاین/آفلاین + ارتقای منوی سه‌خطی + مرتب‌سازی پوشه‌های گیت‌هاب (نسخه ۸۹.۰): افزودن دکمه‌های `DLC Manager` و `خروج` به منوی سه‌خطی، انتقال کامل `3D View Source` و `Voice Packs` به داخل `dlc/` و گزارش‌های ممیزی به `docs/reports/`، نوشتن راهنمای ۰ تا ۱۰۰ `Readme.MD` داخل تمام پوشه‌ها، بازگرداندن پیش‌فرض گوینده آنلاین با تلاش مجدد بدون `languageCode` و تشخیص خودکار WAV/OGG/MP3/PCM و رفع باگ اجرای آفلاین `TextToSpeech` روی ترد اصلی اندروید",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 89,
+        versionLabel = "89.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2026-12-30",
+        headlineFa = "رفع کامل ایراد TTS آنلاین و آفلاین، دکمه‌های DLC Manager و خروج در منوی سه‌خطی و مرتب‌سازی کامل گیت‌هاب",
+        headlineEn = "TTS Online/Offline Fix, 3-Line Menu DLC Manager & Exit, Unified dlc/ Repo Layout & Folder Readmes",
+        highlightsFa =
+          listOf(
+            "رفع کامل باگ‌های گوینده دوگانه (`CloudTtsEngine`): مقداردهی اولیه و بازاستفاده از `TextToSpeech` آفلاین روی ترد اصلی (`Dispatchers.Main`)، بازگرداندن حالت پیش‌فرض به «آنلاین (جمنای ابری)» با پشتیبان خودکار آفلاین، تلاش مجدد خودکار بدون `languageCode`، تشخیص فرمت از بایت‌های ابتدایی (`RIFF/OggS/ID3/fLaC/PCM`)، انتظار تخلیه کامل بافر `AudioTrack` و جلوگیری از پخش زنگ تست `cue_ready.wav` به‌جای صدای واقعی",
+            "افزودن دو دکمه واضح **`DLC Manager`** (بازکردن مستقیم مرکز یکپارچه بسته‌های DLC) و **`خروج`** (با دیالوگ تأیید خروج) به پایین شبکه ۳×۳ در منوی شیشه‌ای سه‌خطی",
+            "مرتب‌سازی نهایی مخزن گیت‌هاب: حذف پوشه‌های تکراری `3D View Source` و `Voice Packs` از صفحه اصلی و تجمیع کامل داخل `dlc/` (مجموعاً ۶۸ فایل تأییدشده با SHA-256)، انتقال گزارش‌های ممیزی به `docs/reports/`، نوشتن فایل `Readme.MD` آموزشی ۰ تا ۱۰۰ در تمام پوشه‌ها و افزودن بخش «توضیح مخصوص برنامه‌نویس» به انتهای `Readme.MD` اصلی",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 88,
         versionLabel = "88.0",

@@ -17,6 +17,11 @@
       "totalBytes": 12819,
       "files": [
         {
+          "path": "packs/fa-IR/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "76954e6ade23a5268fc99e151e383b930328e2a46e14684a7a5e9dd1ad7b11d4"
+        },
+        {
           "path": "packs/fa-IR/pack_info.json",
           "sizeBytes": 746,
           "sha256": "55b1fb4fa762d0c9ff89d192750ea8a45ec0634f7b8fca8dfa8e637817eee444"
@@ -25,11 +30,6 @@
           "path": "packs/fa-IR/phrases.json",
           "sizeBytes": 509,
           "sha256": "92482aae24a29feece641ccc20f1ba317224a10c49a45415b2899b7f186b4097"
-        },
-        {
-          "path": "packs/fa-IR/cue_ready.wav",
-          "sizeBytes": 11564,
-          "sha256": "76954e6ade23a5268fc99e151e383b930328e2a46e14684a7a5e9dd1ad7b11d4"
         }
       ]
     },
@@ -46,6 +46,11 @@
       "totalBytes": 12609,
       "files": [
         {
+          "path": "packs/en-US/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "7f14fa8e88ac01764fd63729a2befc75cdbcf43c1fb2f8a7bc88bf6b93d52bf4"
+        },
+        {
           "path": "packs/en-US/pack_info.json",
           "sizeBytes": 628,
           "sha256": "46f208e608b56177f1943fcd65f7f1d29fb5f7a4a9fffae73ff8c24411d5fbec"
@@ -54,11 +59,6 @@
           "path": "packs/en-US/phrases.json",
           "sizeBytes": 417,
           "sha256": "da6888d6620dfedab42529138fa87e70e32dc8b2c4269eaf1110c28aa5119982"
-        },
-        {
-          "path": "packs/en-US/cue_ready.wav",
-          "sizeBytes": 11564,
-          "sha256": "7f14fa8e88ac01764fd63729a2befc75cdbcf43c1fb2f8a7bc88bf6b93d52bf4"
         }
       ]
     },
@@ -75,6 +75,11 @@
       "totalBytes": 12626,
       "files": [
         {
+          "path": "packs/en-GB/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "8588b73b9f41a2a5d3fa9dc2e46b9ac85d7d808ae458f0842aca625143c8f5d2"
+        },
+        {
           "path": "packs/en-GB/pack_info.json",
           "sizeBytes": 640,
           "sha256": "8b788d0251042014fe656831040a4be8b69f01903004f7f424fd05b783cef9f1"
@@ -83,11 +88,6 @@
           "path": "packs/en-GB/phrases.json",
           "sizeBytes": 422,
           "sha256": "66721c8c7b987b9271d5ca73ff1f8ba47f8f2dfe50b618710e03e2cd2a9f710b"
-        },
-        {
-          "path": "packs/en-GB/cue_ready.wav",
-          "sizeBytes": 11564,
-          "sha256": "8588b73b9f41a2a5d3fa9dc2e46b9ac85d7d808ae458f0842aca625143c8f5d2"
         }
       ]
     },
@@ -104,6 +104,11 @@
       "totalBytes": 12594,
       "files": [
         {
+          "path": "packs/en-IN/cue_ready.wav",
+          "sizeBytes": 11564,
+          "sha256": "7e00329358a0aa2fba7b65d3313eb6476edafb878aafb93eba57fce5dfc2b648"
+        },
+        {
           "path": "packs/en-IN/pack_info.json",
           "sizeBytes": 609,
           "sha256": "cbce75e5ecce391801ba784c7fe60f36c15b92424ff2694494b24e2230f54fdb"
@@ -112,11 +117,6 @@
           "path": "packs/en-IN/phrases.json",
           "sizeBytes": 421,
           "sha256": "01a0bed8cdf2dbac108ab6905df2c738ff61dfd9c79a9e8358ec78df7082e88f"
-        },
-        {
-          "path": "packs/en-IN/cue_ready.wav",
-          "sizeBytes": 11564,
-          "sha256": "7e00329358a0aa2fba7b65d3313eb6476edafb878aafb93eba57fce5dfc2b648"
         }
       ]
     }

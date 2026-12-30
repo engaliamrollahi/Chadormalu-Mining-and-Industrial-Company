@@ -37,8 +37,8 @@ object Walkthrough3dContentUpdater {
   const val REPO_OWNER = "engaliamrollahi"
   const val REPO_NAME = "Chadormalu-Mining-and-Industrial-Company"
   const val DEFAULT_BRANCH = "main"
-  const val SOURCE_FOLDER_NAME = "3D View Source"
-  private const val SOURCE_FOLDER_ENCODED = "3D%20View%20Source"
+  const val SOURCE_FOLDER_NAME = "dlc/walkthrough_3d/source"
+  private const val SOURCE_FOLDER_ENCODED = "dlc/walkthrough_3d/source"
   private const val LOCAL_DIR_NAME = "3d_view_source"
   private const val LOCAL_MANIFEST_FILE = "local_manifest.json"
   private const val MAX_SINGLE_FILE_BYTES = 25L * 1024L * 1024L

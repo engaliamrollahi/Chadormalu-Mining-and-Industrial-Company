@@ -321,7 +321,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().testTag("settings_open_3d_updater_export_btn"),
               ) {
                 Icon(Icons.Rounded.CloudSync, contentDescription = null)
-                Text("  بروزرسانی محتوای ۳D از پوشه 3D View Source گیت‌هاب", fontWeight = FontWeight.Bold)
+                Text("  بروزرسانی محتوای ۳D از مسیر dlc/walkthrough_3d/source گیت‌هاب", fontWeight = FontWeight.Bold)
               }
               Button(
                 onClick = { showDlcHub = true },

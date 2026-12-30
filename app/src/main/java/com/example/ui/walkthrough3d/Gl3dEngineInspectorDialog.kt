@@ -348,7 +348,7 @@ fun Gl3dEngineInspectorDialog(
                   color = Color.White,
                 )
                 Text(
-                  text = "دریافت مدل‌های GLB، بافت‌های PBR و نقشه‌های جدید از پوشه 3D View Source بدون نیاز به آپدیت گوگل‌پلی",
+                  text = "دریافت مدل‌های GLB، بافت‌های PBR و نقشه‌های جدید از پوشه dlc/walkthrough_3d/source بدون نیاز به آپدیت گوگل‌پلی",
                   style = MaterialTheme.typography.labelSmall,
                   color = Color(0xFFCBD5E1),
                 )

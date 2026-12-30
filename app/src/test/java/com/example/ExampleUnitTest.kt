@@ -370,7 +370,7 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun smartGreeting_readsFullNameAndBothRolesAndDefaultTtsIsOffline() {
+  fun smartGreeting_readsFullNameAndBothRolesAndDefaultTtsIsOnline() {
     val prefs =
       com.example.data.UserPreferencesState(
         isGuestMode = false,
@@ -383,7 +383,7 @@ class ExampleUnitTest {
     assertTrue(script.contains("علی امراللهی"))
     assertTrue(script.contains("مدیر نیروگاه خورشیدی"))
     assertTrue(script.contains("توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو"))
-    assertEquals(com.example.data.TtsEngineMode.OFFLINE, prefs.ttsEngineMode)
+    assertEquals(com.example.data.TtsEngineMode.ONLINE, prefs.ttsEngineMode)
   }
 
   @Test
@@ -398,7 +398,7 @@ class ExampleUnitTest {
     assertFalse(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("models/app.apk"))
     assertFalse(com.example.walkthrough.Walkthrough3dContentUpdater.isSafeRelativeAssetPath("libs/libfoo.so"))
     assertEquals(
-      "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/3D%20View%20Source/manifest.json",
+      "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/dlc/walkthrough_3d/source/manifest.json",
       com.example.walkthrough.Walkthrough3dContentUpdater.MANIFEST_URL,
     )
     val parsed =
@@ -468,7 +468,7 @@ class ExampleUnitTest {
     assertFalse(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("packs/fa-IR/libtts.so"))
     assertFalse(com.example.ai.VoicePackDlcManager.isSafeRelativeAssetPath("../evil.wav"))
     assertEquals(
-      "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/Voice%20Packs/manifest.json",
+      "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/dlc/voice_packs/manifest.json",
       com.example.ai.VoicePackDlcManager.MANIFEST_URL,
     )
     assertEquals(4, com.example.ai.VoicePackDlcManager.defaultCatalogSpecs.size)
@@ -551,7 +551,23 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion88Through69() {
+  fun cloudTtsEngine_detectsAudioContainerMagicBytes() {
+    val wavBytes = "RIFF\u0024\u0000\u0000\u0000WAVEfmt ".toByteArray(Charsets.ISO_8859_1)
+    assertEquals("wav", com.example.ai.CloudTtsEngine.detectAudioFormat("audio/pcm", wavBytes))
+    val oggBytes = "OggS\u0000\u0002\u0000\u0000".toByteArray(Charsets.ISO_8859_1)
+    assertEquals("ogg", com.example.ai.CloudTtsEngine.detectAudioFormat("application/octet-stream", oggBytes))
+    val mp3Bytes = "ID3\u0003\u0000\u0000".toByteArray(Charsets.ISO_8859_1)
+    assertEquals("mp3", com.example.ai.CloudTtsEngine.detectAudioFormat("audio/raw", mp3Bytes))
+    val pcmBytes = ByteArray(16) { 1 }
+    assertEquals("pcm", com.example.ai.CloudTtsEngine.detectAudioFormat("audio/L16;codec=pcm;rate=24000", pcmBytes))
+  }
+
+  @Test
+  fun changelogRepository_containsVersion89Through69() {
+    val v89 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 89 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 89", v89)
+    assertEquals("89.0", v89!!.versionLabel)
+    assertTrue(v89.highlightsFa.isNotEmpty())
     val v88 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 88 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 88", v88)
     assertEquals("88.0", v88!!.versionLabel)

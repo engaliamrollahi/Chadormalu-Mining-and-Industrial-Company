@@ -11,6 +11,12 @@
   "totalBytes": 2919068,
   "files": [
     {
+      "path": "Readme.MD",
+      "category": "docs",
+      "sizeBytes": 1859,
+      "sha256": "9d215063654e409afda6527938ef7848d1074a25f5a3ca0907c7bca9b87d8542"
+    },
+    {
       "path": "docs/ASSETS_INVENTORY.md",
       "category": "docs",
       "sizeBytes": 6275,

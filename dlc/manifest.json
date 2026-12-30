@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-30",
   "policyCompliance": "DATA_ONLY_NO_EXECUTABLE_APK_FROM_GITHUB",
-  "descriptionFa": "مرکز یکپارچه بسته‌های قابل دانلود (DLC) سوپر اپلیکیشن چادرملو — به‌روزرسانی تفاضلی (Delta) بر اساس هش SHA-256 بدون فایل اجرایی APK.",
+  "descriptionFa": "مرکز یکپارچه بسته‌های داده DLC چادرملو شامل آزمون، کتابخانه، سورس سه‌بعدی و بسته‌های صوتی (بدون فایل اجرایی APK).",
   "totalBytes": 3596042,
   "totalFiles": 66,
   "modules": [
@@ -15,9 +15,14 @@
       "descriptionFa": "بسته داده ۵۰۰ سوال چهارگزینه‌ای و ۵۰۰ سوال تشریحی برای به‌روزرسانی مستقل سوالات بدون انتشار نسخه جدید برنامه.",
       "deliveryMode": "DATA_ONLY_DELTA_SYNC",
       "playDeliveryNoteFa": "فقط فایل داده JSON؛ بدون APK جداگانه.",
-      "fileCount": 1,
-      "totalBytes": 633,
+      "fileCount": 2,
+      "totalBytes": 2054,
       "files": [
+        {
+          "path": "exam/Readme.MD",
+          "sizeBytes": 1421,
+          "sha256": "97b24187b7be1fc015094adbac117d1e85c975aabb60a43e6c387718f0993033"
+        },
         {
           "path": "exam/exam_catalog.json",
           "sizeBytes": 633,
@@ -34,9 +39,19 @@
       "descriptionFa": "۱۷ فایل JSON کامل دوره‌های آموزشی، جداول مشخصات و واژه‌نامه عمومی نیروگاهی برای دانلود و به‌روزرسانی تفاضلی.",
       "deliveryMode": "DATA_ONLY_DELTA_SYNC",
       "playDeliveryNoteFa": "فقط فایل‌های داده JSON؛ قابل آپلود مستقیم در گیت‌هاب.",
-      "fileCount": 18,
-      "totalBytes": 607649,
+      "fileCount": 19,
+      "totalBytes": 608985,
       "files": [
+        {
+          "path": "library/Readme.MD",
+          "sizeBytes": 1336,
+          "sha256": "a8b32b16335f7f67dabfc6d031dc3fac86ed9380ee0a18fbb3103ae654ceded3"
+        },
+        {
+          "path": "library/library_index.json",
+          "sizeBytes": 4429,
+          "sha256": "bafa7543c7fc862622bb9b318f05944c1512bf264c7a4d652af3fa5bb88cbd00"
+        },
         {
           "path": "library/courses/pdf_acc_condenser.json",
           "sizeBytes": 58356,
@@ -121,17 +136,12 @@
           "path": "library/courses/pdf_v94_2_ccpp.json",
           "sizeBytes": 190011,
           "sha256": "0b39bf9b9bb2007c0e410be4689ef77eaacd159bec24f6b86bd3ba55f1c983be"
-        },
-        {
-          "path": "library/library_index.json",
-          "sizeBytes": 4429,
-          "sha256": "bafa7543c7fc862622bb9b318f05944c1512bf264c7a4d652af3fa5bb88cbd00"
         }
       ]
     },
     {
       "moduleId": "walkthrough_3d",
-      "titleFa": "پیمایش سه‌بعدی — فولدر سورس (3D Source DLC)",
+      "titleFa": "پیمایش سه‌بعدی — فولدر سورس (dlc/walkthrough_3d/source)",
       "titleEn": "3D Walkthrough Source Content DLC",
       "version": 1,
       "versionLabel": "1.0.0",
@@ -139,12 +149,17 @@
       "deliveryMode": "DATA_ONLY_DELTA_SYNC",
       "playDeliveryNoteFa": "در صورت نیاز به جداسازی کد موتور سه‌بعدی، از Google Play Feature Delivery در کنسول گوگل‌پلی استفاده کنید.",
       "fileCount": 33,
-      "totalBytes": 2928190,
+      "totalBytes": 2927916,
       "files": [
         {
-          "path": "walkthrough_3d/source/README.md",
-          "sizeBytes": 2307,
-          "sha256": "f53c03f7bc9cec2a7b2357a6601e720d17ab5f570d577624587955eac4fbc0eb"
+          "path": "walkthrough_3d/source/Readme.MD",
+          "sizeBytes": 1859,
+          "sha256": "9d215063654e409afda6527938ef7848d1074a25f5a3ca0907c7bca9b87d8542"
+        },
+        {
+          "path": "walkthrough_3d/source/manifest.json",
+          "sizeBytes": 6989,
+          "sha256": "5c8b0f632885d236f5ded9d37dc42837dd3b01bba65ea0142cbf27620e7b6e93"
         },
         {
           "path": "walkthrough_3d/source/docs/ASSETS_INVENTORY.md",
@@ -155,11 +170,6 @@
           "path": "walkthrough_3d/source/docs/asset_stats.json",
           "sizeBytes": 2651,
           "sha256": "aee7f9436658404ae3933de3c9770496edcd13eab7c474fb071d0f157a1ab7a8"
-        },
-        {
-          "path": "walkthrough_3d/source/manifest.json",
-          "sizeBytes": 6815,
-          "sha256": "5427295636672a491c587018db1b05abe50eb160ae3a073683f7dce56d02702f"
         },
         {
           "path": "walkthrough_3d/source/maps/worlds_index.json",
@@ -310,7 +320,7 @@
     },
     {
       "moduleId": "voice_packs",
-      "titleFa": "بسته‌های صوتی ۴ لهجه (Voice Packs DLC)",
+      "titleFa": "بسته‌های صوتی ۴ لهجه (dlc/voice_packs)",
       "titleEn": "Voice Packs DLC (fa-IR / en-US / en-GB / en-IN)",
       "version": 1,
       "versionLabel": "1.0.0",
@@ -318,17 +328,17 @@
       "deliveryMode": "DATA_ONLY_DELTA_SYNC",
       "playDeliveryNoteFa": "فقط فایل صوتی و JSON؛ بدون فایل اجرایی APK.",
       "fileCount": 14,
-      "totalBytes": 59570,
+      "totalBytes": 58085,
       "files": [
         {
-          "path": "voice_packs/README.md",
-          "sizeBytes": 3795,
-          "sha256": "f2a1ebb7e25f3d8600d6eb2aacf9b680dc923f52979efdae1f979509ee844e92"
+          "path": "voice_packs/Readme.MD",
+          "sizeBytes": 2311,
+          "sha256": "2641cb866b69d21cccc34e96c1e18528949af391e20011684c5807fe91eb3001"
         },
         {
           "path": "voice_packs/manifest.json",
-          "sizeBytes": 5127,
-          "sha256": "f3150de04bf9d6b71c997cce5d00470ce2f8bcf43bf66ba2dc05e43c40471497"
+          "sizeBytes": 5126,
+          "sha256": "822dead3c351f2ce5fa68634304a63b1d99a8bcae0fce32c2480aac9a1c5221f"
         },
         {
           "path": "voice_packs/packs/en-GB/cue_ready.wav",

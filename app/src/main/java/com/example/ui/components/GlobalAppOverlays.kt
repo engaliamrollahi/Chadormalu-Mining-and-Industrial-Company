@@ -36,8 +36,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoAwesomeMotion
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
@@ -403,6 +405,8 @@ fun GlobalMenuOverlay(
   isGuestMode: Boolean,
   onDismiss: () -> Unit,
   onNavigate: (AppRoute) -> Unit,
+  onOpenDlcManager: () -> Unit = {},
+  onExitApp: () -> Unit = {},
   onToggleTheme: () -> Unit,
   onToggleLanguage: () -> Unit,
 ) {
@@ -582,6 +586,78 @@ fun GlobalMenuOverlay(
                   )
                 }
               }
+            }
+          }
+        }
+
+        // Bottom Quick Actions: DLC Manager + Exit
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Surface(
+            onClick = {
+              onDismiss()
+              onOpenDlcManager()
+            },
+            shape = RoundedCornerShape(16.dp),
+            color = if (isDarkTheme) Color(0xFF0E7490).copy(alpha = 0.28f) else Color(0xFFE0F2FE),
+            border = BorderStroke(1.dp, Color(0xFF22D3EE).copy(alpha = if (isDarkTheme) 0.55f else 0.7f)),
+            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("overlay_menu_dlc_manager"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+              horizontalArrangement = Arrangement.Center,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.AutoAwesomeMotion,
+                contentDescription = "DLC Manager",
+                tint = if (isDarkTheme) Color(0xFF67E8F9) else Color(0xFF0369A1),
+                modifier = Modifier.size(20.dp),
+              )
+              Spacer(Modifier.width(8.dp))
+              Text(
+                text = "DLC Manager",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (isDarkTheme) Color.White else Color(0xFF0C4A6E),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+          }
+
+          Surface(
+            onClick = {
+              onDismiss()
+              onExitApp()
+            },
+            shape = RoundedCornerShape(16.dp),
+            color = if (isDarkTheme) Color(0xFF7F1D1D).copy(alpha = 0.35f) else Color(0xFFFEE2E2),
+            border = BorderStroke(1.dp, Color(0xFFF87171).copy(alpha = if (isDarkTheme) 0.6f else 0.75f)),
+            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("overlay_menu_exit"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+              horizontalArrangement = Arrangement.Center,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
+                contentDescription = if (isEn) "Exit app" else "خروج از برنامه",
+                tint = if (isDarkTheme) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
+                modifier = Modifier.size(20.dp),
+              )
+              Spacer(Modifier.width(8.dp))
+              Text(
+                text = if (isEn) "Exit" else "خروج",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (isDarkTheme) Color(0xFFFECACA) else Color(0xFF991B1B),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
             }
           }
         }

@@ -180,6 +180,7 @@ class MainActivity : ComponentActivity() {
 
       var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
       var showExitConfirm by remember { mutableStateOf(false) }
+      var showGlobalDlcHub by remember { mutableStateOf(false) }
       var activeCelebration by remember { mutableStateOf<UiCelebrationEvent?>(null) }
       var showGraphicsBenchmark by rememberSaveable { mutableStateOf(false) }
       var autoBenchmarkAttempted by rememberSaveable { mutableStateOf(false) }
@@ -738,6 +739,8 @@ class MainActivity : ComponentActivity() {
                     else -> navController.navigate(targetRoute)
                   }
                 },
+                onOpenDlcManager = { showGlobalDlcHub = true },
+                onExitApp = { showExitConfirm = true },
                 onToggleTheme = {
                   appViewModel.setThemeMode(if (isDarkTheme) ThemeMode.LIGHT else ThemeMode.DARK)
                 },
@@ -806,6 +809,12 @@ class MainActivity : ComponentActivity() {
               dismissButton = {
                 TextButton(onClick = { showExitConfirm = false }) { Text("ماندن در برنامه") }
               },
+            )
+          }
+
+          if (showGlobalDlcHub) {
+            com.example.dlc.DlcHubDialog(
+              onDismiss = { showGlobalDlcHub = false },
             )
           }
         }

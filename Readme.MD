@@ -9,13 +9,13 @@
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=flat-square&logo=jetpackcompose)
 ![AI](https://img.shields.io/badge/AI-Google%20Gemini%20(Firebase%20AI%20Logic)-0E7490?style=flat-square)
 ![ABI](https://img.shields.io/badge/ABI-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-0284C7?style=flat-square)
-![Version](https://img.shields.io/badge/Version-88.0-D97706?style=flat-square)
+![Version](https://img.shields.io/badge/Version-89.0-D97706?style=flat-square)
 
 ---
 
 ## ✨ معرفی کلی
 
-**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. در نسخه **88.0** پوشه واحد [`dlc/`](dlc/README.md) در ریشه مخزن گیت‌هاب شامل ۴ ماژول داده (`exam`، `library`، `walkthrough_3d/source` و `voice_packs` — مجموعاً **۶۶ فایل** با هش `SHA-256`) ایجاد شد و **مرکز یکپارچه بسته‌های DLC** با همگام‌سازی تفاضلی (بدون دانلود APK، کاملاً سازگار با سیاست DCL گوگل‌پلی) به تنظیمات اضافه شد. در نسخه **87.0** نیز پوشه [`Voice Packs/`](Voice%20Packs/README.md) ایجاد شده بود.
+**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. این برنامه همراه هوشمند آشنایی، آموزش فنی و عملیات روزمره مجتمع‌های معدنی و صنعتی چادرملو است و شامل **منوی شیشه‌ای ۳×۳ همراه با دکمه‌های `DLC Manager` و `خروج`**، صفحه اصلی خلوت و کشویی، پروفایل دیجیتال دُوسمتی، گوینده دوگانه آنلاین/آفلاین (اصلاح‌شده در **89.0**)، استودیوی ۱۱ مدل هوش مصنوعی گوگل جمنای و پیمایش زنده سه‌بعدی است. تمام محتوای قابل‌بروزرسانی نیز درون پوشه واحد [`dlc/`](dlc/Readme.MD) تجمیع شده است.
 
 ---
 
@@ -130,19 +130,20 @@
 - **محیط و دارایی‌های ماژولار نیروگاه خورشیدی (نسخه ۷۲.۰):** تولید تکرارپذیر **۱۰ مدل `.glb`** (۷٬۵۹۶ رأس، ۳٬۳۸۴ مثلث، ۱.۹۹ مگابایت خارج از APK اندروید) و **۱۸ بافت PBR** شامل میز ردیاب خورشیدی `LOD0`/`LOD1`، اینورتر، ترانسفورماتور، تابلو برق، ساختمان کنترل O&M، حصار پیرامونی و جاده/ترنچ کابل به همراه ۲ پروکسی استاتیک بدون ریگ (`service_vehicle_proxy_lod0.glb` و `hse_engineer_proxy_lod0.glb`). اسکریپت‌های Unity (`SolarPlantAssetPostprocessor.cs`، `SolarPlantLayoutConfig.cs`، `SolarPlantAssembler.cs`، `SolarPlantEnvironmentBuilder.cs`) برای واردسازی ASTC، چیدمان پارامتری (`REPRESENTATIVE_LAYOUT_NOT_SURVEYED`)، `LODGroup`، GPU Instancing و بررسی اعتبار با `GlbGltfLoader` (`SolarPlantAssetsValidationTest`) آماده شدند؛ نصب `com.unity.cloud.gltfast` و بررسی بصری نهایی نیازمند Unity 6 LTS خارجی است. جزئیات کامل در [`unity_project/Assets/_Chadormalu/Art/ASSETS_INVENTORY.md`](unity_project/Assets/_Chadormalu/Art/ASSETS_INVENTORY.md).
 - **کنترل سوم‌شخص، تعامل با تجهیزات و خودروی خدماتی (نسخه ۷۳.۰):** تفکیک کامل `MobileTouchInput` (جوی‌استیک لمسی، حساسیت قابل تنظیم و ریست امن هنگام Pause/Focus)، `PlayerMotor` (`SphereCast` grounded، شیب، coyote/jump buffer)، `CharacterAnimationDriver` (صادقانه بدون فریب کپسول)، `ThirdPersonCameraController` (برخورد `SphereCast`)، چارچوب تعامل `IInteractable`/`InteractionScanner`/`InteractionPanelUI` (داده آزمایشی `DEMO DATA`) و `ServiceVehicleController` (رانندگی/فرمان/خروج امن با گزارش `HasRiggedWheels = false` برای پروکسی). همچنین قرارداد JSON نسخه ۱ گسترش یافت، باگ همزمانی Pause/Focus در `AndroidBridgeReceiver` اصلاح شد و تست‌های `GameplayLogicTests.cs` (اجرانشده در این کانتینر بدون Unity Editor) و گزارش پذیرش [`GAMEPLAY_ACCEPTANCE_REPORT.md`](unity_project/GAMEPLAY_ACCEPTANCE_REPORT.md) ثبت شدند.
 - **بنچمارک واقعی Unity، ۱۰ سطح یکپارچه و کیفیت تطبیقی (نسخه ۷۵.۰):** یکسان‌سازی `UnityGraphicsPresets.cs` و `GraphicsPresetCatalog` برای ۱۰ سطح صعودی، افزودن `UnitySceneBenchmarkRunner.cs` (گرم‌کردن ۲۴ فریم، پیمایش ۴ زاویه، `p50`/`p95`/`p99`، امتیاز پایداری، برچسب صادقانه `UNAVAILABLE` تایمر GPU، لغو ایمن)، کنترلر تطبیقی اختیاری (`AdaptiveQualityGovernor.cs` / `AdaptiveQualityPolicy.kt` با هیسترزیس ۳/۶ و تاخیر ۸/۱۵ ثانیه)، تفکیک کامل وضعیت پیشنهادی/انتخابی/فعال در DataStore و حفظ تست OpenGL ES اندروید صرفاً به‌عنوان تشخیص پایه عمومی: [`BENCHMARK_AND_ADAPTIVE_QUALITY_REPORT.md`](unity_project/BENCHMARK_AND_ADAPTIVE_QUALITY_REPORT.md).
-- **مرکز یکپارچه بسته‌های DLC با همگام‌سازی تفاضلی (نسخه ۸۸.۰):** ایجاد پوشه واحد [`dlc/`](dlc/README.md) در ریشه مخزن گیت‌هاب شامل ۴ ماژول داده (`exam`، `library`، `walkthrough_3d/source` و `voice_packs` — ۶۶ فایل با هش `SHA-256`) همراه با `DlcHubManager` و `DlcHubDialog` در تنظیمات؛ کاملاً بدون فایل اجرایی `.apk/.dex/.so` مطابق سیاست DCL گوگل‌پلی (برای جداسازی کد اجرایی در گوگل‌پلی می‌توان از Google Play Feature Delivery در قالب `AAB` استفاده کرد).
-- **بسته‌های صوتی جداگانه DLC از گیت‌هاب (نسخه ۸۷.۰):** ایجاد پوشه [`Voice Packs/`](Voice%20Packs/README.md) شامل ۴ بسته (`fa-IR`، `en-US`، `en-GB`، `en-IN`) با `manifest.json` دارای هش `SHA-256`، `pack_info.json`، `phrases.json` و زنگ تأیید کوتاه `cue_ready.wav` + پیاده‌سازی `VoicePackDlcManager` و `VoicePackDlcDialog` (صرفاً داده صوتی بدون APK، سازگار با گوگل‌پلی) و دکمه نصب صدای سیستم گوشی.
+- **رفع کامل گوینده آنلاین/آفلاین، منوی DLC/خروج و مرتب‌سازی گیت‌هاب (نسخه ۸۹.۰):** بازگرداندن پیش‌فرض TTS به «آنلاین (جمنای ابری)» همراه با تلاش مجدد خودکار بدون `languageCode`، تشخیص بایت‌های فرمت (`WAV/OGG/MP3/FLAC/PCM`) و تخلیه کامل بافر `AudioTrack`؛ بازسازی `TextToSpeech` آفلاین روی ترد اصلی اندروید (`Dispatchers.Main`) با بازاستفاده از یک نمونه؛ افزودن دکمه‌های **`DLC Manager`** و **`خروج`** به منوی سه‌خطی؛ انتقال `3D View Source` و `Voice Packs` به داخل [`dlc/`](dlc/Readme.MD) و گزارش‌های ممیزی به [`docs/reports/`](docs/reports/Readme.MD)؛ و نوشتن فایل `Readme.MD` آموزشی ۰ تا ۱۰۰ در تمام پوشه‌های مخزن.
+- **مرکز یکپارچه بسته‌های DLC با همگام‌سازی تفاضلی (نسخه ۸۸.۰):** ایجاد پوشه واحد [`dlc/`](dlc/Readme.MD) در ریشه مخزن گیت‌هاب شامل ۴ ماژول داده (`exam`، `library`، `walkthrough_3d/source` و `voice_packs` — ۶۸ فایل با هش `SHA-256`) همراه با `DlcHubManager` و `DlcHubDialog`؛ کاملاً بدون فایل اجرایی `.apk/.dex/.so` مطابق سیاست DCL گوگل‌پلی (برای جداسازی کد اجرایی در گوگل‌پلی می‌توان از Google Play Feature Delivery در قالب `AAB` استفاده کرد).
+- **بسته‌های صوتی جداگانه DLC از گیت‌هاب (نسخه ۸۷.۰ — منتقل‌شده به [`dlc/voice_packs/`](dlc/voice_packs/Readme.MD)):** ساختار ۴ بسته (`fa-IR`، `en-US`، `en-GB`، `en-IN`) با `manifest.json` دارای هش `SHA-256`، `pack_info.json`، `phrases.json` و زنگ تست کوتاه `cue_ready.wav` + پیاده‌سازی `VoicePackDlcManager` و `VoicePackDlcDialog` (صرفاً داده صوتی بدون APK) و دکمه نصب صدای سیستم گوشی.
 - **پاک‌سازی کامل ارجاعات شرکت‌های ثالث و به‌روزرسانی منابع علمی (نسخه ۸۶.۰):** حذف تمامی نام‌ها، کدهای مدرک و کتابچه‌های اختصاصی شرکت‌های ثالث از کد، فایل‌های `assets/pdf_library/` و منابع (تغییر نام واژه‌نامه داخلی به `pdf_powerplant_glossary.json` و شناسه‌های رنگ به `IndustrialCyan`/`IndustrialDeepBlue`) و جایگزینی منابع با وب‌سایت‌ها و مقالات عمومی فارسی و بین‌المللی (`siemens-energy.com`، `isa.org`، `vgbe.energy`، `civilica.com` و `sid.ir`).
 - **صفحه اصلی خلوت با بازشدن کشویی درجا (نسخه ۸۵.۰):** حذف کامل بخش‌ها از کادر استودیو جمنای تا پایین، باقی‌ماندن فقط بنر خوش‌آمد محوشونده ۵ ثانیه‌ای و دو کارت بزرگ صنعتی/معدنی بدون اسکرول، و پیمایش کشویی درون همان صفحه (صنعت ← ۸ واحد از جمله نیروگاه‌ها ← خورشیدی/سیکل ترکیبی ← ۴ سایت ← مشخصات و گالری تصاویر عمومی؛ معدن ← ۴ بخش) همراه با نوار مسیر (`HomeBreadcrumbBar`) و پشتیبانی دکمه بازگشت.
-- **پوشه `3D View Source` و بروزرسانی درون‌برنامه‌ای گیت‌هاب (نسخه ۸۴.۰):** ایجاد پوشه [`3D View Source/`](3D%20View%20Source/README.md) با ۳۱ فایل واقعی (۱۰ مدل `.glb`، ۱۸ بافت PBR، `maps/worlds_index.json`، مستندات و `manifest.json` دارای هش `SHA-256`) و پیاده‌سازی `Walkthrough3dContentUpdater` (HTTPS، صرفاً پسوندهای داده بدون کد اجرایی منطبق با قوانین گوگل‌پلی، پشتیبان GitHub Contents API و بارگذاری مستقیم مدل‌های GLB دریافت‌شده).
+- **پوشه سورس ۳D و بروزرسانی درون‌برنامه‌ای گیت‌هاب (نسخه ۸۴.۰ — منتقل‌شده به [`dlc/walkthrough_3d/source/`](dlc/walkthrough_3d/source/Readme.MD)):** ۳۳ فایل واقعی (۱۰ مدل `.glb`، ۱۸ بافت PBR، `maps/worlds_index.json`، مستندات و `manifest.json` دارای هش `SHA-256`) و پیاده‌سازی `Walkthrough3dContentUpdater` (HTTPS، صرفاً پسوندهای داده بدون کد اجرایی منطبق با قوانین گوگل‌پلی).
 - **صفحه اصلی بدون اسکرول، خوش‌آمد محوشونده و TTS آفلاین/آنلاین (نسخه ۸۳.۰):** چیدمان وزنی تمام‌صفحه `BoxWithConstraints` بدون اسکرول و بدون کادر خالی، بنر خوش‌آمد فقط با نام، فامیل و سمت پرسنل که پس از ~۵ ثانیه به‌نرمی محو می‌شود، خواندن نام کامل و سمت(ها) در پیام خوش‌آمد، و افزودن موتور گوینده آفلاین اندروید (بدون اینترنت و فیلترشکن) به همراه کلید تغییر آنلاین ↔ آفلاین در تنظیمات.
 - **بازطراحی جذاب و بدون فضای خالی صفحه اول (نسخه ۸۲.۰):** بنر خوش‌آمدگویی مدیریتی با نشان رسمی چادرملو، نام و سمت اول/دوم کاربر و نوار ۴ ستونه ظرفیت تولید (۱۰+ م.ت کنسانتره، ۳.۴ م.ت گندله، ۱ م.ت فولاد، ۵۰۲+ MW انرژی)، دو کارت مجتمع صنعتی و معدنی، شبکه متقارن ۲×۲ عکس‌محور واحدهای شاخص (سیکل ترکیبی سرو، خورشیدی، گندله/احیا، فولادسازی)، بنر هوش مصنوعی جمنای، دسترسی سریع ۲×۲ (با قفل مهمان واقعی) و نوار ۳ ستونه راهنما/تنظیمات/درباره.
 - **کارت هویت یکپارچه پرسنل و تفکیک دو سمت مالک (نسخه ۸۱.۰):** تفکیک رسمی دو سمت مهندس علی امراللهی (سمت اول: «مدیر نیروگاه خورشیدی» در «نیروگاه - خورشیدی»، سمت دوم: «توسعه‌دهنده و برنامه‌نویس سوپر اپلیکیشن چادرملو» همراه با مهاجرت خودکار نشست‌های قبلی)، طراحی مجدد کارت پرسنل با کادرهای تمام‌عرض ۰۱ و ۰۲ و ادغام کامل حساب گوگل، همگام‌سازی ابری، OTP و Google Play Games درون همان کارت.
 - **پروفایل دُوسمتی و تفکیک معدنی/صنعتی (نسخه ۸۰.۰):** افزودن `ProfileRoleCatalog` (۱۳ واحد معدنی، ۱۷ واحد صنعتی شامل فولادسازی - ارفع/چادرملو/غدیر/سرمد، گندله‌سازی، احیا، نیروگاه - سیکل ترکیبی سرو و ۴ نیروگاه خورشیدی + ۸۲ سمت سازمانی در ۵ دسته با جستجو و عنوان دلخواه)، دو کادر مجزای «سمت اول» و «سمت دوم» زیر هم کنار نام کاربر و ذخیره در DataStore.
 - **رفع کرش بنچمارک گرافیک روی GLThread (نسخه ۷۹.۰):** انتقال امن `onProgress` و `onFinished` از `GLThread` به ترد اصلی (`Handler(Looper.getMainLooper())`) با `rememberUpdatedState` و `AtomicBoolean` در `GraphicsBenchmarkOverlay.kt`، پاک‌سازی صف هندلر در `onDispose` و نمایش `Toast` داخل `runOnUiThread` در `MainActivity.kt`.
 - **بازطراحی پروفایل، منوی ۳×۳ بدون اسکرول و وضعیت فاز ۹ (نسخه ۷۸.۰):** کارت هویت دیجیتال گرادیانی با مونوگرام، حلقه پیشرفت انیمیشنی و شبکه KPI ۲×۲ در پروفایل؛ انتقال «سامانه‌ها»، «نمای سه‌بعدی» و «پورتال» به ردیف دوم منوی سه‌خطی (زیر پروفایل، قفل واقعی برای مهمان در مسیرها و آیکون قفل روی کاشی‌ها)؛ جای‌گیری کل ۹ کاشی مربعی در یک صفحه بدون اسکرول با `BoxWithConstraints`؛ رفع هدف لمسی دکمه صوتی مربی AI و ثبت صادقانه نبود Unity Editor (`6000.0.45f1`)، Android Build Support و NDK در این محیط برای فاز ۹.
-- **فاز ۸ — ممیزی بحرانی یکپارچه‌سازی Unity 6 (نسخه ۷۷.۰ — وضعیت: NOT PRODUCTION-READY تا Export و تست دستگاه):** افزودن `com.unity.cloud.gltfast: 6.14.1`، حذف fallback خاموش در حالت تولید، ذخیره‌سازی پایدار `TerrainData`، انتقال Export و `EditorBuildSettings` به `ChadormaluSolarPlant.unity` با اعتبارسنجی پیش از ساخت، مهار تزریق خودکار `PocBootstrap`، اتصال کامل `AndroidBridgeReceiver` در `SolarPlantGameplayBootstrap` و پشتیبانی `UnityPlayerForActivityOrService` در `UnityRuntimeBridge.kt`. جزئیات در [`PHASE8_UNITY_AUDIT_REPORT_v77.md`](PHASE8_UNITY_AUDIT_REPORT_v77.md).
-- **ممیزی انتشار و رفع ایرادات تکرارپذیر (نسخه ۷۶.۰ — وضعیت: آماده انتشار نهایی نیست تا تأیید Unity/NDK/دستگاه):** رفع نوشتن مستقیم DataStore از پردازش `:unity`، تکمیل فیلدهای مدت/تعداد فریم بنچمارک در قرارداد پل JSON، رفع `pause` دوگانه، تکمیل اتصال کنترلرهای کیفیت و بنچمارک در `SolarPlantEnvironmentBuilder.cs` و پاک‌سازی کاراکترهای `&amp;` در کامنت‌های C#. گزارش کامل شواهد در [`RELEASE_QA_REPORT_v76.md`](RELEASE_QA_REPORT_v76.md).
+- **فاز ۸ — ممیزی بحرانی یکپارچه‌سازی Unity 6 (نسخه ۷۷.۰ — وضعیت: NOT PRODUCTION-READY تا Export و تست دستگاه):** افزودن `com.unity.cloud.gltfast: 6.14.1`، حذف fallback خاموش در حالت تولید، ذخیره‌سازی پایدار `TerrainData`، انتقال Export و `EditorBuildSettings` به `ChadormaluSolarPlant.unity` با اعتبارسنجی پیش از ساخت، مهار تزریق خودکار `PocBootstrap`، اتصال کامل `AndroidBridgeReceiver` در `SolarPlantGameplayBootstrap` و پشتیبانی `UnityPlayerForActivityOrService` در `UnityRuntimeBridge.kt`. جزئیات در [`docs/reports/PHASE8_UNITY_AUDIT_REPORT_v77.md`](docs/reports/PHASE8_UNITY_AUDIT_REPORT_v77.md).
+- **ممیزی انتشار و رفع ایرادات تکرارپذیر (نسخه ۷۶.۰ — وضعیت: آماده انتشار نهایی نیست تا تأیید Unity/NDK/دستگاه):** رفع نوشتن مستقیم DataStore از پردازش `:unity`، تکمیل فیلدهای مدت/تعداد فریم بنچمارک در قرارداد پل JSON، رفع `pause` دوگانه، تکمیل اتصال کنترلرهای کیفیت و بنچمارک در `SolarPlantEnvironmentBuilder.cs` و پاک‌سازی کاراکترهای `&amp;` در کامنت‌های C#. گزارش کامل شواهد در [`docs/reports/RELEASE_QA_REPORT_v76.md`](docs/reports/RELEASE_QA_REPORT_v76.md).
 - **کالیبراسیون بصری URP، بافت‌های اصلاح‌شده و ابزار اعتبارسنجی (نسخه ۷۴.۰):** رفع لبه‌های تیز در `tex_desert_gravel_*` (سنگ‌ریزه smoothstep و موج باد) و افزودن غبار حاشیه جاده در `tex_asphalt_road_*`، کالیبراسیون ۱۴ ماده PBR (`SolarPlantMaterialLibrary`)، کنترل انتخابی ویژگی‌های URP (`SolarPlantVisualQualityController` شامل سایه/بایاس، `ReflectionProbe`، HDR/ACES، FXAA/SMAA، مه و ذرات گردوغبار محدودشده؛ SSAO غیرفعال پیش‌فرض)، تنظیم `FOV=54°/60°` و نسبت ایمن `near/far=0.18/420m` (کاهش Z-fighting) و ابزار ثبت ۴ زاویه ثابت قبل/بعد (`VisualValidationCaptureTool`). اسکرین‌شات واقعی Unity و پروفایل سخت‌افزاری تا اجرای روی دستگاه **تأییدنشده** است: [`VISUAL_QUALITY_AND_PROFILING_REPORT.md`](unity_project/VISUAL_QUALITY_AND_PROFILING_REPORT.md).
 
 ### 🌍 نمای سه بعدی مجتمع‌ها و سایت‌ها (نسخه ۵۵)
@@ -208,6 +209,41 @@
 - 💬 **تلگرام ارتباط مستقیم:** [@EngAliAmr](https://t.me/EngAliAmr)
 - 📦 **انتشارها و دانلود نسخه‌ها (GitHub Releases):** [github.com/EngAliAmrollahi/ChadormaluApp/releases](https://github.com/EngAliAmrollahi/ChadormaluApp/releases)
 - ☕ **حمایت مالی (کافه‌تی):** [coffeete.ir/EngAliAmrollahi](https://coffeete.ir/EngAliAmrollahi)
+
+---
+
+## 👨‍💻 توضیح مخصوص برنامه‌نویس (راهنمای ۰ تا ۱۰۰ مخزن)
+
+این بخش برای برنامه‌نویسان (حتی **مبتدی‌ها**) نوشته شده تا از صفر تا صد ساختار پروژه، کدنویسی، آپدیت محتوا و کامپایل کردن را یاد بگیرند. هر پوشه اصلی مخزن یک فایل **`Readme.MD`** اختصاصی دارد:
+
+### 🗂️ نقشه مرتب پوشه‌های گیت‌هاب
+| پوشه | توضیح | راهنمای ۰ تا ۱۰۰ |
+| :--- | :--- | :--- |
+| `app/` | ماژول اصلی برنامه اندروید (کد، تصاویر، تنظیمات بیلد) | [app/Readme.MD](app/Readme.MD) |
+| `app/src/main/java/com/example/` | کل کدهای Kotlin و Jetpack Compose | [example/Readme.MD](app/src/main/java/com/example/Readme.MD) |
+| `app/src/main/assets/` | داده‌های JSON آفلاین باندل‌شده داخل APK | [assets/Readme.MD](app/src/main/assets/Readme.MD) |
+| `dlc/` | **تمام** بسته‌های قابل‌بروزرسانی (آزمون، کتابخانه، سورس ۳D، صوت) | [dlc/Readme.MD](dlc/Readme.MD) |
+| `docs/` | اسکرین‌شات‌ها، معماری یونیتی و گزارش‌های ممیزی (`reports/`) | [docs/Readme.MD](docs/Readme.MD) |
+| `gradle/` | تنظیمات نسخه کتابخانه‌ها و Gradle Wrapper | [gradle/Readme.MD](gradle/Readme.MD) |
+| `unity_project/` | پروژه مستقل Unity 6 LTS + URP | [unity_project/Readme.MD](unity_project/Readme.MD) |
+| `public/` | دارایی‌های ایستا برای پیش‌نمایش وب | [public/Readme.MD](public/Readme.MD) |
+
+### ⚡ کامپایل سریع در ۴ قدم
+1. **Android Studio** را باز کنید و پوشه اصلی مخزن را انتخاب نمایید (`File ← Open`).
+2. صبر کنید تا **Gradle Sync** تمام شود (اینترنت برقرار باشد).
+3. برای ساخت فایل نصبی تستی (`APK`):
+   ```bash
+   ./gradlew :app:assembleDebug
+   ```
+4. برای اجرای تمام تست‌های خودکار پروژه:
+   ```bash
+   ./gradlew :app:testDebugUnitTest
+   ```
+5. برای ساخت نسخه نهایی گوگل‌پلی (`AAB`):
+   ```bash
+   ./gradlew :app:bundleRelease
+   ```
+*(هرگز `applicationId`، `namespace` و `signingConfigs` در `app/build.gradle.kts` را تغییر ندهید.)*
 
 ---
 

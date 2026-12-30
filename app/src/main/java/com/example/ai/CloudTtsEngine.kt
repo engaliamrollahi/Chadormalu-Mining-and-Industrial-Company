@@ -5,7 +5,10 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import com.example.data.AiPersona
 import com.example.data.TtsEngineMode
@@ -23,6 +26,7 @@ import com.google.firebase.ai.type.generationConfig
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -39,7 +43,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.coroutines.resume
 
 private const val TAG = "CloudTtsEngine"
 private const val TTS_MODEL = "gemini-3.1-flash-tts-preview"
@@ -51,13 +54,18 @@ data class AudioChunkPayload(
 )
 
 /**
- * Built-in Cloud AI TTS engine powered by Firebase AI Logic (`gemini-3.1-flash-tts-preview`).
- * Supports chunked parallel pre-fetching so long multi-line texts read 100% seamlessly
- * without needing any local Persian TTS pack on the user's device.
+ * Dual Online + Offline TTS engine:
+ * - Online: Firebase AI Logic (`gemini-3.1-flash-tts-preview`) with chunked prefetching,
+ *   magic-byte format detection (WAV/OGG/MP3/FLAC vs raw PCM16), and automatic retry without
+ *   `languageCode` when preview endpoints reject explicit locale hints.
+ * - Offline: Reuses a single Android `TextToSpeech` instance initialized on the **Main thread**
+ *   (fixes silent failure/timeout from binding TTS off-Looper), checks registered real DLC speech
+ *   clips first, prefers offline device voices, and falls back to any matching installed voice.
  */
 object CloudTtsEngine {
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
   private var activeJob: Job? = null
   private var activeAudioTrack: AudioTrack? = null
   private var activeMediaPlayer: MediaPlayer? = null
@@ -101,6 +109,55 @@ object CloudTtsEngine {
   }
 
   /**
+   * Detects audio container format from file magic bytes before trusting MIME headers.
+   * Returns `"wav"`, `"ogg"`, `"mp3"`, `"flac"`, or `"pcm"`.
+   */
+  fun detectAudioFormat(mimeType: String, bytes: ByteArray): String {
+    if (bytes.size >= 12 &&
+      bytes[0] == 'R'.code.toByte() &&
+      bytes[1] == 'I'.code.toByte() &&
+      bytes[2] == 'F'.code.toByte() &&
+      bytes[3] == 'F'.code.toByte() &&
+      bytes[8] == 'W'.code.toByte() &&
+      bytes[9] == 'A'.code.toByte() &&
+      bytes[10] == 'V'.code.toByte() &&
+      bytes[11] == 'E'.code.toByte()
+    ) {
+      return "wav"
+    }
+    if (bytes.size >= 4 &&
+      bytes[0] == 'O'.code.toByte() &&
+      bytes[1] == 'g'.code.toByte() &&
+      bytes[2] == 'g'.code.toByte() &&
+      bytes[3] == 'S'.code.toByte()
+    ) {
+      return "ogg"
+    }
+    if (bytes.size >= 4 &&
+      bytes[0] == 'f'.code.toByte() &&
+      bytes[1] == 'L'.code.toByte() &&
+      bytes[2] == 'a'.code.toByte() &&
+      bytes[3] == 'C'.code.toByte()
+    ) {
+      return "flac"
+    }
+    if (bytes.size >= 3 &&
+      ((bytes[0] == 'I'.code.toByte() && bytes[1] == 'D'.code.toByte() && bytes[2] == '3'.code.toByte()) ||
+        ((bytes[0].toInt() and 0xFF) == 0xFF && (bytes[1].toInt() and 0xE0) == 0xE0))
+    ) {
+      return "mp3"
+    }
+    val mime = mimeType.lowercase(Locale.US)
+    return when {
+      mime.contains("wav") -> "wav"
+      mime.contains("ogg") || mime.contains("opus") -> "ogg"
+      mime.contains("mp3") || mime.contains("mpeg") -> "mp3"
+      mime.contains("flac") -> "flac"
+      else -> "pcm"
+    }
+  }
+
+  /**
    * Splits arbitrarily long multi-line text into balanced chunks (~220 chars) so
    * chunk `i+1` is synthesized in parallel while chunk `i` is playing.
    */
@@ -130,7 +187,6 @@ object CloudTtsEngine {
             bucket.clear()
           }
           if (clean.length > 260) {
-            // Hard wrap ultra-long clause
             var start = 0
             while (start < clean.length) {
               val end = (start + 220).coerceAtMost(clean.length)
@@ -150,6 +206,20 @@ object CloudTtsEngine {
     return result
   }
 
+  private fun shutdownLocalTtsSafely(engine: TextToSpeech?) {
+    if (engine == null) return
+    val block = Runnable {
+      runCatching { engine.stop() }
+      runCatching { engine.shutdown() }
+      if (activeLocalTts === engine) activeLocalTts = null
+    }
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+      block.run()
+    } else {
+      mainHandler.post(block)
+    }
+  }
+
   fun stop() {
     stopRequested.set(true)
     activeJob?.cancel()
@@ -165,11 +235,7 @@ object CloudTtsEngine {
       activeMediaPlayer?.release()
     }
     activeMediaPlayer = null
-    runCatching {
-      activeLocalTts?.stop()
-      activeLocalTts?.shutdown()
-    }
-    activeLocalTts = null
+    shutdownLocalTtsSafely(activeLocalTts)
     _isSpeaking.value = false
     _statusMessage.value = ""
   }
@@ -194,105 +260,336 @@ object CloudTtsEngine {
         _isSpeaking.value = true
         val bcp47 = detectLanguageCode(clean, prefs.ttsLanguageMode)
         val voiceName = resolveVoiceName(prefs.aiPersona, prefs.ttsVoiceGender)
+        var keepWarningVisible = false
 
         try {
           if (prefs.ttsEngineMode == TtsEngineMode.OFFLINE) {
-            _statusMessage.value = "آفلاین • آماده‌سازی موتور گوینده گوشی ($bcp47)..."
-            for (i in chunks.indices) {
-              if (!isActive || stopRequested.get()) break
-              val localClip = VoicePackDlcManager.findLocalPhraseAudio(appCtx, bcp47, chunks[i])
-              val playedFromDlc =
-                if (localClip != null) {
-                  _statusMessage.value = "بسته صوتی DLC ($bcp47) • پخش بخش ${i + 1} از ${chunks.size}"
-                  val bytes = runCatching { localClip.readBytes() }.getOrNull()
-                  if (bytes != null && bytes.isNotEmpty()) {
-                    playViaMediaPlayer(appCtx, bytes, localClip.extension.ifBlank { "wav" }, prefs.ttsSpeed)
-                    true
-                  } else false
-                } else false
-              if (playedFromDlc) {
-                if (prefs.ttsPausePerLine && i + 1 < chunks.size && !stopRequested.get()) {
-                  delay(200L)
-                }
-                continue
-              }
-              val ok =
-                speakOfflineChunk(
-                  context = appCtx,
-                  text = chunks[i],
-                  bcp47 = bcp47,
-                  speed = prefs.ttsSpeed,
-                  gender = prefs.ttsVoiceGender,
-                  statusPrefix = "آفلاین • بخش ${i + 1} از ${chunks.size}",
-                )
-              if (!ok && i == 0 && !stopRequested.get()) {
-                _statusMessage.value =
-                  if (bcp47.startsWith("fa", ignoreCase = true)) {
-                    "بسته صدای فارسی آفلاین روی این گوشی نصب نیست — از «مدیریت بسته‌های صوتی DLC» یا صدای سیستم گوشی نصب کنید."
-                  } else {
-                    "موتور TTS آفلاین در این دستگاه در دسترس نیست."
-                  }
-                delay(2800L)
-                break
-              }
-              if (prefs.ttsPausePerLine && i + 1 < chunks.size && !stopRequested.get()) {
-                delay(200L)
-              }
-            }
-            return@launch
-          }
-
-          _statusMessage.value = "آنلاین • آماده‌سازی صدای $voiceName ($bcp47)..."
-          // Prefetch pipeline: synthesize chunk i+1 concurrently while playing chunk i
-          var nextDeferred: Deferred<AudioChunkPayload?>? =
-            async { synthesizeChunk(chunks[0], bcp47, voiceName, prefs.aiPersona) }
-
-          for (i in chunks.indices) {
-            if (!isActive || stopRequested.get()) break
-
-            val currentPayload = nextDeferred?.await()
-            nextDeferred =
-              if (i + 1 < chunks.size) {
-                async { synthesizeChunk(chunks[i + 1], bcp47, voiceName, prefs.aiPersona) }
-              } else {
-                null
-              }
-
-            if (!isActive || stopRequested.get()) break
-
-            if (currentPayload != null && currentPayload.bytes.isNotEmpty()) {
-              _statusMessage.value = "آنلاین • پخش بخش ${i + 1} از ${chunks.size} ($voiceName)"
-              playAudioBytes(appCtx, currentPayload, prefs.ttsSpeed)
-              if (prefs.ttsPausePerLine && i + 1 < chunks.size) {
-                delay(180L)
-              }
-            } else {
-              // Seamless automatic offline fallback when internet/VPN is unavailable
-              _statusMessage.value = "آفلاین خودکار • بخش ${i + 1} از ${chunks.size}"
-              speakOfflineChunk(
+            keepWarningVisible =
+              !speakOfflineSession(
                 context = appCtx,
-                text = chunks[i],
+                chunks = chunks,
                 bcp47 = bcp47,
                 speed = prefs.ttsSpeed,
                 gender = prefs.ttsVoiceGender,
-                statusPrefix = "آفلاین خودکار • بخش ${i + 1} از ${chunks.size}",
+                pausePerLine = prefs.ttsPausePerLine,
+                statusPrefix = "آفلاین",
               )
+            return@launch
+          }
+
+          // ONLINE mode with chunk prefetch + automatic offline fallback
+          _statusMessage.value = "آنلاین • آماده‌سازی صدای $voiceName ($bcp47)..."
+          var lastCloudError = ""
+          var nextDeferred: Deferred<Pair<AudioChunkPayload?, String>>? =
+            async { synthesizeChunk(chunks[0], bcp47, voiceName, prefs.aiPersona) }
+
+          var offlineEngine: TextToSpeech? = null
+          try {
+            for (i in chunks.indices) {
+              if (!isActive || stopRequested.get()) break
+
+              val (currentPayload, err) = nextDeferred?.await() ?: (null to "")
+              if (err.isNotBlank()) lastCloudError = err
+
+              nextDeferred =
+                if (i + 1 < chunks.size) {
+                  async { synthesizeChunk(chunks[i + 1], bcp47, voiceName, prefs.aiPersona) }
+                } else {
+                  null
+                }
+
+              if (!isActive || stopRequested.get()) break
+
+              if (currentPayload != null && currentPayload.bytes.isNotEmpty()) {
+                _statusMessage.value = "آنلاین • پخش بخش ${i + 1} از ${chunks.size} ($voiceName)"
+                playAudioBytes(appCtx, currentPayload, prefs.ttsSpeed)
+                if (prefs.ttsPausePerLine && i + 1 < chunks.size && !stopRequested.get()) {
+                  delay(180L)
+                }
+              } else {
+                // Fallback to real Android TTS on Main thread
+                val hint = if (lastCloudError.isNotBlank()) " ($lastCloudError)" else ""
+                _statusMessage.value = "آفلاین خودکار • بخش ${i + 1} از ${chunks.size}$hint"
+                if (offlineEngine == null) {
+                  offlineEngine = initLocalTtsOnMain(appCtx)
+                }
+                val ok =
+                  if (offlineEngine != null) {
+                    speakChunkWithEngine(
+                      engine = offlineEngine,
+                      text = chunks[i],
+                      bcp47 = bcp47,
+                      speed = prefs.ttsSpeed,
+                      gender = prefs.ttsVoiceGender,
+                      allowNetworkVoice = true,
+                    )
+                  } else {
+                    false
+                  }
+                if (!ok && i == 0 && !stopRequested.get()) {
+                  keepWarningVisible = true
+                  _statusMessage.value =
+                    if (bcp47.startsWith("fa", ignoreCase = true)) {
+                      "خطای گوینده آنلاین${hint} و نبود صدای فارسی روی گوشی — اینترنت را بررسی کنید یا صدای فارسی را در تنظیمات TTS گوشی نصب نمایید."
+                    } else {
+                      "خطای گوینده آنلاین${hint} و عدم دسترسی به TTS آفلاین گوشی."
+                    }
+                  delay(3200L)
+                  break
+                }
+                if (prefs.ttsPausePerLine && i + 1 < chunks.size && !stopRequested.get()) {
+                  delay(180L)
+                }
+              }
             }
+          } finally {
+            shutdownLocalTtsSafely(offlineEngine)
           }
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
-          Log.w(TAG, "TTS playback error", e)
+          Log.e(TAG, "TTS playback error", e)
+          keepWarningVisible = true
+          _statusMessage.value = "خطا در پخش صوت: ${e.localizedMessage ?: "نامشخص"}"
         } finally {
           if (!stopRequested.get()) {
             _isSpeaking.value = false
-            // Keep warning visible briefly only if offline pack missing
-            if (!_statusMessage.value.contains("نصب نیست") && !_statusMessage.value.contains("در دسترس نیست")) {
+            if (!keepWarningVisible) {
               _statusMessage.value = ""
             }
           }
         }
       }
+  }
+
+  private suspend fun speakOfflineSession(
+    context: Context,
+    chunks: List<String>,
+    bcp47: String,
+    speed: Float,
+    gender: TtsVoiceGender,
+    pausePerLine: Boolean,
+    statusPrefix: String,
+  ): Boolean {
+    _statusMessage.value = "$statusPrefix • آماده‌سازی موتور گوینده گوشی ($bcp47)..."
+    var tts: TextToSpeech? = null
+    var anySpoke = false
+    try {
+      for (i in chunks.indices) {
+        if (stopRequested.get()) break
+
+        // Only play genuine registered phrase speech clips (never cue_ready.wav)
+        val localClip = VoicePackDlcManager.findLocalPhraseAudio(context, bcp47, chunks[i])
+        if (localClip != null) {
+          _statusMessage.value = "بسته صوتی DLC ($bcp47) • پخش بخش ${i + 1} از ${chunks.size}"
+          val bytes = runCatching { localClip.readBytes() }.getOrNull()
+          if (bytes != null && bytes.isNotEmpty()) {
+            playViaMediaPlayer(context, bytes, localClip.extension.ifBlank { "wav" }, speed)
+            anySpoke = true
+            if (pausePerLine && i + 1 < chunks.size && !stopRequested.get()) delay(200L)
+            continue
+          }
+        }
+
+        if (tts == null) {
+          tts = initLocalTtsOnMain(context)
+        }
+        val engine = tts
+        if (engine == null) {
+          _statusMessage.value = "موتور TTS سیستم روی این گوشی آماده نشد — سرویس Google Speech Services را بررسی کنید."
+          delay(2500L)
+          return false
+        }
+
+        _statusMessage.value = "$statusPrefix • پخش بخش ${i + 1} از ${chunks.size} ($bcp47)"
+        val ok =
+          speakChunkWithEngine(
+            engine = engine,
+            text = chunks[i],
+            bcp47 = bcp47,
+            speed = speed,
+            gender = gender,
+            allowNetworkVoice = false,
+          )
+        if (ok) {
+          anySpoke = true
+        } else if (i == 0 && !stopRequested.get()) {
+          _statusMessage.value =
+            if (bcp47.startsWith("fa", ignoreCase = true)) {
+              "صدای فارسی روی موتور TTS این گوشی نصب نیست — از تنظیمات گوشی (Speech/TTS) زبان فارسی را دانلود کنید یا حالت «آنلاین (جمنای ابری)» را فعال نمایید."
+            } else {
+              "صدای آفلاین ($bcp47) روی این گوشی نصب نیست — از تنظیمات TTS گوشی دانلود کنید."
+            }
+          delay(3200L)
+          return false
+        }
+
+        if (pausePerLine && i + 1 < chunks.size && !stopRequested.get()) {
+          delay(200L)
+        }
+      }
+      return anySpoke
+    } finally {
+      shutdownLocalTtsSafely(tts)
+    }
+  }
+
+  private suspend fun initLocalTtsOnMain(context: Context): TextToSpeech? =
+    withTimeoutOrNull(12_000L) {
+      withContext(Dispatchers.Main) {
+        suspendCancellableCoroutine<TextToSpeech?> { cont ->
+          var ref: TextToSpeech? = null
+          val resumed = AtomicBoolean(false)
+          try {
+            ref =
+              TextToSpeech(context) { status ->
+                val engine = ref
+                if (resumed.compareAndSet(false, true)) {
+                  if (status == TextToSpeech.SUCCESS && engine != null && !stopRequested.get()) {
+                    activeLocalTts = engine
+                    if (cont.isActive) cont.resume(engine)
+                  } else {
+                    Log.w(TAG, "Local TextToSpeech init failed: status=$status")
+                    runCatching { engine?.shutdown() }
+                    if (cont.isActive) cont.resume(null)
+                  }
+                }
+              }
+          } catch (e: Exception) {
+            Log.e(TAG, "Local TextToSpeech constructor threw", e)
+            if (resumed.compareAndSet(false, true) && cont.isActive) {
+              cont.resume(null)
+            }
+          }
+
+          cont.invokeOnCancellation {
+            shutdownLocalTtsSafely(ref)
+          }
+        }
+      }
+    }
+
+  private suspend fun speakChunkWithEngine(
+    engine: TextToSpeech,
+    text: String,
+    bcp47: String,
+    speed: Float,
+    gender: TtsVoiceGender,
+    allowNetworkVoice: Boolean,
+  ): Boolean =
+    withTimeoutOrNull(30_000L) {
+      withContext(Dispatchers.Main) {
+        if (stopRequested.get()) return@withContext false
+
+        val configured = configureLocaleAndVoice(engine, bcp47, gender, allowNetworkVoice)
+        if (!configured) return@withContext false
+
+        runCatching {
+          engine.setSpeechRate(speed.coerceIn(0.6f, 1.75f))
+          engine.setPitch(if (gender == TtsVoiceGender.FEMALE) 1.06f else 0.92f)
+        }
+
+        suspendCancellableCoroutine<Boolean> { cont ->
+          val utteranceId = "chad_tts_${System.nanoTime()}"
+          val done = AtomicBoolean(false)
+          engine.setOnUtteranceProgressListener(
+            object : UtteranceProgressListener() {
+              override fun onStart(id: String?) {}
+              override fun onDone(id: String?) {
+                if (id == utteranceId && done.compareAndSet(false, true) && cont.isActive) {
+                  cont.resume(true)
+                }
+              }
+              @Deprecated("Deprecated in Java")
+              override fun onError(id: String?) {
+                if (id == utteranceId && done.compareAndSet(false, true) && cont.isActive) {
+                  cont.resume(false)
+                }
+              }
+              override fun onError(id: String?, errorCode: Int) {
+                Log.w(TAG, "Offline TTS utterance error code=$errorCode")
+                if (id == utteranceId && done.compareAndSet(false, true) && cont.isActive) {
+                  cont.resume(false)
+                }
+              }
+            },
+          )
+
+          val speakStatus = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+          if (speakStatus == TextToSpeech.ERROR) {
+            Log.w(TAG, "TextToSpeech.speak returned ERROR")
+            if (done.compareAndSet(false, true) && cont.isActive) {
+              cont.resume(false)
+            }
+          }
+
+          cont.invokeOnCancellation {
+            runCatching { engine.stop() }
+          }
+        }
+      }
+    } == true
+
+  private fun configureLocaleAndVoice(
+    engine: TextToSpeech,
+    bcp47: String,
+    gender: TtsVoiceGender,
+    allowNetworkVoice: Boolean,
+  ): Boolean {
+    val requestedLocale = Locale.forLanguageTag(bcp47)
+    val altLocales =
+      buildList {
+        add(requestedLocale)
+        if (bcp47.startsWith("fa", ignoreCase = true)) {
+          add(Locale("fa", "IR"))
+          add(Locale("fa"))
+        } else {
+          add(Locale(requestedLocale.language))
+        }
+      }.distinct()
+
+    val targetLangCode = requestedLocale.language.lowercase(Locale.US)
+    val voices = runCatching { engine.voices.orEmpty() }.getOrDefault(emptySet())
+    val matchingOffline =
+      voices.filter { v ->
+        !v.isNetworkConnectionRequired && v.locale.language.lowercase(Locale.US) == targetLangCode
+      }
+    val matchingAny =
+      if (allowNetworkVoice) {
+        voices.filter { v -> v.locale.language.lowercase(Locale.US) == targetLangCode }
+      } else {
+        emptyList()
+      }
+
+    val pool = matchingOffline.ifEmpty { matchingAny }
+    val genderHint =
+      if (gender == TtsVoiceGender.FEMALE) listOf("female", "fem", "woman", "f-")
+      else listOf("male", "man", "m-")
+
+    val chosenVoice =
+      if (pool.isNotEmpty()) {
+        pool.firstOrNull { v ->
+          val lower = v.name.lowercase(Locale.US)
+          genderHint.any { hint -> lower.contains(hint) }
+        } ?: pool.first()
+      } else {
+        null
+      }
+
+    if (chosenVoice != null) {
+      val setRes = runCatching { engine.setVoice(chosenVoice) }.getOrDefault(TextToSpeech.ERROR)
+      if (setRes != TextToSpeech.ERROR) return true
+    }
+
+    for (loc in altLocales) {
+      val avail = runCatching { engine.isLanguageAvailable(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+      if (avail >= TextToSpeech.LANG_AVAILABLE) {
+        val setRes = runCatching { engine.setLanguage(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        if (setRes >= TextToSpeech.LANG_AVAILABLE) return true
+      }
+    }
+
+    return false
   }
 
   @OptIn(PublicPreviewAPI::class)
@@ -301,41 +598,73 @@ object CloudTtsEngine {
     languageCode: String,
     voiceName: String,
     persona: AiPersona,
-  ): AudioChunkPayload? =
-    withTimeoutOrNull(18_000L) {
-      runCatching {
-        val model =
-          Firebase.ai.generativeModel(
-            modelName = TTS_MODEL,
-            generationConfig =
-              generationConfig {
-                responseModalities = listOf(ResponseModality.AUDIO)
-                speechConfig =
-                  SpeechConfig(
-                    voice = Voice(voiceName),
-                    languageCode = languageCode,
-                  )
-              },
-          )
-        val prompt =
-          "لطفاً دقیقاً متن زیر را بدون افزودن کلمه اضافی با لحن ${persona.titleFa} بخوان:\n$chunkText"
-        val response = model.generateContent(prompt)
-        val audioPart =
-          response.candidates
-            .firstOrNull()
-            ?.content
-            ?.parts
-            ?.filterIsInstance<InlineDataPart>()
-            ?.firstOrNull { it.mimeType.startsWith("audio/") }
+  ): Pair<AudioChunkPayload?, String> =
+    withTimeoutOrNull(22_000L) {
+      // Attempt 1: with explicit languageCode
+      val firstAttempt = invokeGeminiTts(chunkText, voiceName, languageCode, persona)
+      if (firstAttempt.first != null) return@withTimeoutOrNull firstAttempt
 
-        if (audioPart != null && audioPart.inlineData.isNotEmpty()) {
-          AudioChunkPayload(audioPart.inlineData, audioPart.mimeType)
+      // Attempt 2: retry without languageCode in case preview endpoint rejects explicit locale
+      Log.w(TAG, "Cloud TTS attempt 1 failed (${firstAttempt.second}), retrying without languageCode")
+      invokeGeminiTts(chunkText, voiceName, null, persona)
+    } ?: (null to "زمان انتظار تمام شد")
+
+  @OptIn(PublicPreviewAPI::class)
+  private suspend fun invokeGeminiTts(
+    chunkText: String,
+    voiceName: String,
+    languageCode: String?,
+    persona: AiPersona,
+  ): Pair<AudioChunkPayload?, String> =
+    try {
+      val speechCfg =
+        if (languageCode.isNullOrBlank()) {
+          SpeechConfig(voice = Voice(voiceName))
         } else {
-          null
+          SpeechConfig(voice = Voice(voiceName), languageCode = languageCode)
         }
-      }.onFailure {
-        Log.w(TAG, "Cloud TTS synthesis failed for chunk", it)
-      }.getOrNull()
+      val model =
+        Firebase.ai.generativeModel(
+          modelName = TTS_MODEL,
+          generationConfig =
+            generationConfig {
+              responseModalities = listOf(ResponseModality.AUDIO)
+              speechConfig = speechCfg
+            },
+        )
+      val langHint =
+        if (languageCode?.startsWith("fa", ignoreCase = true) == true) "به زبان فارسی معیار"
+        else "exactly as written"
+      val prompt =
+        "متن زیر را دقیقاً بدون افزودن یا حذف کلمه ($langHint) با لحن ${persona.titleFa} بخوان:\n$chunkText"
+      val response = model.generateContent(prompt)
+      val audioPart =
+        response.candidates
+          .firstOrNull()
+          ?.content
+          ?.parts
+          ?.filterIsInstance<InlineDataPart>()
+          ?.firstOrNull { it.mimeType.startsWith("audio/") }
+
+      if (audioPart != null && audioPart.inlineData.isNotEmpty()) {
+        AudioChunkPayload(audioPart.inlineData, audioPart.mimeType) to ""
+      } else {
+        null to "پاسخ صوتی خالی از سرور"
+      }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Log.e(TAG, "Cloud TTS synthesis failed (lang=$languageCode, voice=$voiceName)", e)
+      val rawMsg = e.localizedMessage.orEmpty()
+      val friendly =
+        when {
+          rawMsg.contains("App Check", ignoreCase = true) || rawMsg.contains("403") -> "خطای مجوز App Check"
+          rawMsg.contains("429") || rawMsg.contains("quota", ignoreCase = true) -> "محدودیت سهمیه سرور"
+          rawMsg.contains("400") -> "خطای پارامتر صدا"
+          rawMsg.contains("Unable to resolve host", ignoreCase = true) || rawMsg.contains("timeout", ignoreCase = true) -> "عدم دسترسی به اینترنت"
+          else -> "عدم پاسخ سرور صوتی"
+        }
+      null to friendly
     }
 
   private suspend fun playAudioBytes(
@@ -344,19 +673,12 @@ object CloudTtsEngine {
     speed: Float,
   ) =
     withContext(Dispatchers.IO) {
-      val mime = payload.mimeType.lowercase()
-      if (mime.contains("pcm") || mime.contains("l16") || mime == "audio/raw") {
-        val sampleRate = extractSampleRateFromMime(mime) ?: DEFAULT_PCM_SAMPLE_RATE
+      val fmt = detectAudioFormat(payload.mimeType, payload.bytes)
+      if (fmt == "pcm") {
+        val sampleRate = extractSampleRateFromMime(payload.mimeType) ?: DEFAULT_PCM_SAMPLE_RATE
         playPcm16Mono(payload.bytes, sampleRate, speed)
       } else {
-        val ext =
-          when {
-            mime.contains("wav") -> "wav"
-            mime.contains("ogg") -> "ogg"
-            mime.contains("mp3") || mime.contains("mpeg") -> "mp3"
-            else -> "wav"
-          }
-        playViaMediaPlayer(context, payload.bytes, ext, speed)
+        playViaMediaPlayer(context, payload.bytes, fmt, speed)
       }
     }
 
@@ -374,7 +696,7 @@ object CloudTtsEngine {
         effectiveRate,
         AudioFormat.CHANNEL_OUT_MONO,
         AudioFormat.ENCODING_PCM_16BIT,
-      ).coerceAtLeast(4096)
+      ).coerceAtLeast(8192)
 
     val track =
       AudioTrack.Builder()
@@ -407,7 +729,16 @@ object CloudTtsEngine {
         offset += written
       }
       if (!stopRequested.get()) {
-        track.stop()
+        // Wait for remaining buffered PCM frames to drain before releasing AudioTrack
+        val totalFrames = (pcmBytes.size / 2).toLong()
+        val maxWaitMs = ((totalFrames * 1000L) / effectiveRate).coerceIn(150L, 4_000L) + 180L
+        val deadline = System.currentTimeMillis() + maxWaitMs
+        while (!stopRequested.get() && System.currentTimeMillis() < deadline) {
+          val head = runCatching { track.playbackHeadPosition.toLong() }.getOrDefault(totalFrames)
+          if (head >= totalFrames - 64L) break
+          Thread.sleep(25L)
+        }
+        runCatching { track.stop() }
       }
     } finally {
       runCatching { track.release() }
@@ -460,117 +791,5 @@ object CloudTtsEngine {
       activeMediaPlayer = null
       runCatching { tempFile.delete() }
     }
-  }
-
-  private suspend fun speakOfflineChunk(
-    context: Context,
-    text: String,
-    bcp47: String,
-    speed: Float,
-    gender: TtsVoiceGender,
-    statusPrefix: String,
-  ): Boolean {
-    val result =
-      withTimeoutOrNull(22_000L) {
-        suspendCancellableCoroutine<Boolean> { cont ->
-          var ttsRef: TextToSpeech? = null
-          ttsRef =
-            TextToSpeech(context) { status ->
-              val engine = ttsRef
-              if (status != TextToSpeech.SUCCESS || engine == null || stopRequested.get()) {
-                runCatching { engine?.shutdown() }
-                if (activeLocalTts === engine) activeLocalTts = null
-                if (cont.isActive) cont.resume(false)
-                return@TextToSpeech
-              }
-
-              activeLocalTts = engine
-              val requestedLocale = Locale.forLanguageTag(bcp47)
-              val availability = engine.isLanguageAvailable(requestedLocale)
-              val resolvedLocale =
-                when {
-                  availability >= TextToSpeech.LANG_AVAILABLE -> requestedLocale
-                  bcp47.startsWith("fa", ignoreCase = true) &&
-                    engine.isLanguageAvailable(Locale("fa")) >= TextToSpeech.LANG_AVAILABLE -> Locale("fa")
-                  else -> null
-                }
-
-              // Prefer strictly offline voice matching language and gender hint
-              val candidateVoices =
-                runCatching { engine.voices.orEmpty() }.getOrDefault(emptySet()).filter { voice ->
-                  !voice.isNetworkConnectionRequired &&
-                    (
-                      resolvedLocale != null &&
-                        voice.locale.language.equals(resolvedLocale.language, ignoreCase = true)
-                    )
-                }
-
-              val chosenVoice =
-                if (candidateVoices.isNotEmpty()) {
-                  val genderHint =
-                    if (gender == TtsVoiceGender.FEMALE) listOf("female", "fem", "woman", "f")
-                    else listOf("male", "man", "m")
-                  candidateVoices.firstOrNull { v ->
-                    val nameLower = v.name.lowercase(Locale.US)
-                    genderHint.any { hint -> nameLower.contains(hint) }
-                  } ?: candidateVoices.first()
-                } else {
-                  null
-                }
-
-              if (resolvedLocale == null && chosenVoice == null) {
-                // Attempt Persian anyway only if no network voice is forced; report clearly if unsupported
-                val faFallback = engine.setLanguage(requestedLocale)
-                if (faFallback == TextToSpeech.LANG_MISSING_DATA || faFallback == TextToSpeech.LANG_NOT_SUPPORTED) {
-                  runCatching { engine.shutdown() }
-                  if (activeLocalTts === engine) activeLocalTts = null
-                  if (cont.isActive) cont.resume(false)
-                  return@TextToSpeech
-                }
-              } else {
-                runCatching {
-                  if (chosenVoice != null) engine.voice = chosenVoice
-                  else if (resolvedLocale != null) engine.language = resolvedLocale
-                }
-              }
-
-              engine.setSpeechRate(speed.coerceIn(0.6f, 1.75f))
-              engine.setPitch(if (gender == TtsVoiceGender.FEMALE) 1.08f else 0.90f)
-              _statusMessage.value = statusPrefix
-
-              engine.setOnUtteranceProgressListener(
-                object : android.speech.tts.UtteranceProgressListener() {
-                  override fun onStart(utteranceId: String?) {}
-                  override fun onDone(utteranceId: String?) {
-                    runCatching { engine.shutdown() }
-                    if (activeLocalTts === engine) activeLocalTts = null
-                    if (cont.isActive) cont.resume(true)
-                  }
-                  @Deprecated("Deprecated in Java")
-                  override fun onError(utteranceId: String?) {
-                    runCatching { engine.shutdown() }
-                    if (activeLocalTts === engine) activeLocalTts = null
-                    if (cont.isActive) cont.resume(false)
-                  }
-                },
-              )
-
-              val speakStatus =
-                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "chad_offline_${System.nanoTime()}")
-              if (speakStatus == TextToSpeech.ERROR) {
-                runCatching { engine.shutdown() }
-                if (activeLocalTts === engine) activeLocalTts = null
-                if (cont.isActive) cont.resume(false)
-              }
-            }
-
-          cont.invokeOnCancellation {
-            runCatching { ttsRef?.stop() }
-            runCatching { ttsRef?.shutdown() }
-            if (activeLocalTts === ttsRef) activeLocalTts = null
-          }
-        }
-      }
-    return result == true
   }
 }
