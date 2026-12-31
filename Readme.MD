@@ -335,7 +335,7 @@ apksigner verify --print-certs ChadormaluSuperApp.apk
 | `docs/` | اسکرین‌شات‌ها، معماری یونیتی و گزارش‌های ممیزی (`reports/`) | [docs/Readme.MD](docs/Readme.MD) |
 | `help/` | **آموزش کامل ۰ تا ۱۰۰:** خروجی یونیتی روی ویندوز، اندروید استودیو، منوها و آپدیت `dlc/` | [help/Readme.MD](help/Readme.MD) |
 | `gradle/` | تنظیمات نسخه کتابخانه‌ها و Gradle Wrapper | [gradle/Readme.MD](gradle/Readme.MD) |
-| `unity_project/` | پروژه مستقل Unity 6 LTS + URP | [unity_project/Readme.MD](unity_project/Readme.MD) |
+| `unity_project/` | پروژه مستقل Unity (`2022.1.24f1` / `6 LTS` + URP) • **[دانلود مستقیم `unity_project.zip`](unity_project.zip)** | [unity_project/Readme.MD](unity_project/Readme.MD) |
 | `public/` | دارایی‌های ایستا برای پیش‌نمایش وب | [public/Readme.MD](public/Readme.MD) |
 
 ### ⚡ کامپایل سریع در ۴ قدم

@@ -276,7 +276,12 @@ namespace Chadormalu.Editor
         public static int CountMissingScriptsInActiveScene()
         {
             int count = 0;
-            foreach (var go in UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+#if UNITY_2022_2_OR_NEWER
+            var objects = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+#else
+            var objects = UnityEngine.Object.FindObjectsOfType<GameObject>(true);
+#endif
+            foreach (var go in objects)
             {
                 count += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
             }

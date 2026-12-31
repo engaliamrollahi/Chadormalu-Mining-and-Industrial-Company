@@ -42,7 +42,12 @@ namespace Chadormalu.Editor
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+#if UNITY_6000_0_OR_NEWER
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
+#else
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+            Debug.LogWarning("[Chadormalu] Exporting with Unity < 6: targetSdkVersion set to AndroidApiLevelAuto for local compatibility. For Google Play release (targetSdk 36 + 16KB page-size), export with Unity 6 LTS.");
+#endif
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             EditorUserBuildSettings.exportAsGoogleAndroidProject = true;
@@ -84,19 +89,19 @@ namespace Chadormalu.Editor
             }
 
             var missingComponents = new List<string>();
-            if (UnityEngine.Object.FindFirstObjectByType<AndroidBridgeReceiver>() == null) missingComponents.Add(nameof(AndroidBridgeReceiver));
-            if (UnityEngine.Object.FindFirstObjectByType<SolarPlantGameplayBootstrap>() == null) missingComponents.Add(nameof(SolarPlantGameplayBootstrap));
-            if (UnityEngine.Object.FindFirstObjectByType<MobileTouchInput>() == null) missingComponents.Add(nameof(MobileTouchInput));
-            if (UnityEngine.Object.FindFirstObjectByType<PlayerMotor>() == null) missingComponents.Add(nameof(PlayerMotor));
-            if (UnityEngine.Object.FindFirstObjectByType<CharacterAnimationDriver>() == null) missingComponents.Add(nameof(CharacterAnimationDriver));
-            if (UnityEngine.Object.FindFirstObjectByType<ThirdPersonCameraController>() == null) missingComponents.Add(nameof(ThirdPersonCameraController));
-            if (UnityEngine.Object.FindFirstObjectByType<ServiceVehicleController>() == null) missingComponents.Add(nameof(ServiceVehicleController));
-            if (UnityEngine.Object.FindFirstObjectByType<InteractionScanner>() == null) missingComponents.Add(nameof(InteractionScanner));
-            if (UnityEngine.Object.FindFirstObjectByType<InteractionPanelUI>() == null) missingComponents.Add(nameof(InteractionPanelUI));
-            if (UnityEngine.Object.FindFirstObjectByType<QualityTierApplier>() == null) missingComponents.Add(nameof(QualityTierApplier));
-            if (UnityEngine.Object.FindFirstObjectByType<SolarPlantVisualQualityController>() == null) missingComponents.Add(nameof(SolarPlantVisualQualityController));
-            if (UnityEngine.Object.FindFirstObjectByType<AdaptiveQualityGovernor>() == null) missingComponents.Add(nameof(AdaptiveQualityGovernor));
-            if (UnityEngine.Object.FindFirstObjectByType<UnitySceneBenchmarkRunner>() == null) missingComponents.Add(nameof(UnitySceneBenchmarkRunner));
+            if (FindOne<AndroidBridgeReceiver>() == null) missingComponents.Add(nameof(AndroidBridgeReceiver));
+            if (FindOne<SolarPlantGameplayBootstrap>() == null) missingComponents.Add(nameof(SolarPlantGameplayBootstrap));
+            if (FindOne<MobileTouchInput>() == null) missingComponents.Add(nameof(MobileTouchInput));
+            if (FindOne<PlayerMotor>() == null) missingComponents.Add(nameof(PlayerMotor));
+            if (FindOne<CharacterAnimationDriver>() == null) missingComponents.Add(nameof(CharacterAnimationDriver));
+            if (FindOne<ThirdPersonCameraController>() == null) missingComponents.Add(nameof(ThirdPersonCameraController));
+            if (FindOne<ServiceVehicleController>() == null) missingComponents.Add(nameof(ServiceVehicleController));
+            if (FindOne<InteractionScanner>() == null) missingComponents.Add(nameof(InteractionScanner));
+            if (FindOne<InteractionPanelUI>() == null) missingComponents.Add(nameof(InteractionPanelUI));
+            if (FindOne<QualityTierApplier>() == null) missingComponents.Add(nameof(QualityTierApplier));
+            if (FindOne<SolarPlantVisualQualityController>() == null) missingComponents.Add(nameof(SolarPlantVisualQualityController));
+            if (FindOne<AdaptiveQualityGovernor>() == null) missingComponents.Add(nameof(AdaptiveQualityGovernor));
+            if (FindOne<UnitySceneBenchmarkRunner>() == null) missingComponents.Add(nameof(UnitySceneBenchmarkRunner));
             if (Camera.main == null) missingComponents.Add("MainCamera");
 
             if (missingComponents.Count > 0)
@@ -104,13 +109,13 @@ namespace Chadormalu.Editor
                 throw new InvalidOperationException("Export blocked: missing required components in scene: " + string.Join(", ", missingComponents));
             }
 
-            var terrain = UnityEngine.Object.FindFirstObjectByType<Terrain>();
+            var terrain = FindOne<Terrain>();
             if (terrain == null || terrain.terrainData == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(terrain.terrainData)))
             {
                 throw new InvalidOperationException("Export blocked: Terrain is missing or its TerrainData asset is not persisted on disk.");
             }
 
-            foreach (var go in UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var go in FindAllGameObjectsIncludingInactive())
             {
                 if (go.name.Contains("Fallback"))
                 {
@@ -124,7 +129,7 @@ namespace Chadormalu.Editor
                 throw new InvalidOperationException($"Export blocked: GameObject '{BridgeProtocol.BridgeGameObjectName}' not found.");
             }
 
-            var bootstrap = UnityEngine.Object.FindFirstObjectByType<SolarPlantGameplayBootstrap>();
+            var bootstrap = FindOne<SolarPlantGameplayBootstrap>();
             if (bootstrap.playerMotor == null || bootstrap.serviceVehicle == null || bootstrap.bridgeReceiver == null ||
                 bootstrap.qualityApplier == null || bootstrap.adaptiveGovernor == null || bootstrap.benchmarkRunner == null)
             {
@@ -133,6 +138,24 @@ namespace Chadormalu.Editor
 
             SolarPlantEnvironmentBuilder.RegisterProductionSceneInBuildSettings();
             Debug.Log($"[Chadormalu] Pre-flight validation passed for '{ProductionScenePath}'.");
+        }
+
+        private static T FindOne<T>() where T : UnityEngine.Object
+        {
+#if UNITY_2022_2_OR_NEWER
+            return UnityEngine.Object.FindFirstObjectByType<T>();
+#else
+            return UnityEngine.Object.FindObjectOfType<T>();
+#endif
+        }
+
+        private static GameObject[] FindAllGameObjectsIncludingInactive()
+        {
+#if UNITY_2022_2_OR_NEWER
+            return UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+#else
+            return UnityEngine.Object.FindObjectsOfType<GameObject>(true);
+#endif
         }
 
         private static void VerifyGlTFastDeclared()

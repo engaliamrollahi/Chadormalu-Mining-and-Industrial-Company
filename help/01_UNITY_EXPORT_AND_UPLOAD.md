@@ -32,13 +32,15 @@
 ## گام ۲: بررسی نصب بودن تمام پیش‌نیازها در Unity Hub
 
 1. **Unity Hub** را باز کنید و به بخش **Installs** بروید.
-2. نسخه پروژه در `unity_project/ProjectSettings/ProjectVersion.txt` مقدار **`6000.0.45f1` (Unity 6 LTS)** است.
+2. پروژه اکنون با **حالت سازگاری دوطرفه (`2022.1.24f1` و Unity 6 LTS)** تنظیم شده است (`unity_project/ProjectSettings/ProjectVersion.txt` روی **`2022.1.24f1`** و `URP` روی **`13.1.9`** پین شده‌اند؛ اگر بعداً روی Unity 6 LTS باز کردید کافی است `URP` را به `17.0.3` برگردانید).
    - روی دکمه چرخ‌دنده (⚙️) کنار نسخه یونیتی بزنید ← **`Add modules`**.
 3. تیک همه موارد زیر باید **روشن (Installed)** باشد:
    - ✅ **Android Build Support**
      - ✅ **OpenJDK**
      - ✅ **Android SDK & NDK Tools**
 4. برای بررسی مسیرها، بعد از باز شدن Unity Editor از منوی **`Edit → Preferences → External Tools`** مطمئن شوید گزینه‌های `JDK`، `Android SDK`، `Android NDK` و `Gradle` همگی روی **Installed with Unity (recommended)** هستند و هشدار قرمز ندارد.
+
+> **یادآوری صادقانه:** خروجی `2022.1.24f1` برای تست و اتصال اولیه به برنامه کاملاً مناسب است، اما برای انتشار نهایی در Google Play (`targetSdk = 36` و الزام 16KB Page Size) در آینده از **Unity 6 LTS (`6000.0.x`)** استفاده کنید.
 
 ---
 
@@ -49,10 +51,10 @@
    ```text
    C:\ChadormaluApp\unity_project
    ```
-3. نسخه Editor را روی **`6000.0.45f1`** تنظیم کرده و روی نام پروژه کلیک کنید تا باز شود.
+3. نسخه Editor را روی **`2022.1.24f1`** (یا در صورت ارتقای آینده `6000.0.x`) تنظیم کرده و روی نام پروژه کلیک کنید تا باز شود.
 4. **اولین اجرا چند دقیقه طول می‌کشد** تا یونیتی پکیج‌ها را دانلود و ایندکس کند:
-   - پکیج **`com.unity.cloud.gltfast` نسخه `6.14.1`** از قبل در `Packages/manifest.json` ثبت شده است.
-   - پکیج **`com.unity.render-pipelines.universal` نسخه `17.0.3`** از قبل ثبت شده است.
+   - پکیج **`com.unity.cloud.gltfast` نسخه `6.14.1`** از قبل در `Packages/manifest.json` ثبت شده است (سازگار با `2021.3.46f1+`).
+   - پکیج **`com.unity.render-pipelines.universal` نسخه `13.1.9`** (مخصوص `2022.1.24f1`) از قبل ثبت شده است.
    - منتظر بمانید تا نوار پیشرفت پایین صفحه کاملاً تمام شود.
 
 ---

@@ -22,14 +22,23 @@ namespace Chadormalu.Gameplay
         private int _perfFrames;
         private float _perfAccumMs;
 
+        private static T FindOne<T>() where T : Object
+        {
+#if UNITY_2022_2_OR_NEWER
+            return FindFirstObjectByType<T>();
+#else
+            return FindObjectOfType<T>();
+#endif
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureBootstrapExists()
         {
             // Never auto-inject the legacy minimal PoC scene when the production solar plant scene is loaded.
-            if (FindFirstObjectByType<SolarPlantGameplayBootstrap>() != null) return;
+            if (FindOne<SolarPlantGameplayBootstrap>() != null) return;
             var activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (activeScene.name.Contains("SolarPlant")) return;
-            if (FindFirstObjectByType<PocBootstrap>() != null) return;
+            if (FindOne<PocBootstrap>() != null) return;
             var go = GameObject.Find(BridgeProtocol.BridgeGameObjectName) ?? new GameObject(BridgeProtocol.BridgeGameObjectName);
             if (go.GetComponent<AndroidBridgeReceiver>() == null) go.AddComponent<AndroidBridgeReceiver>();
             if (go.GetComponent<QualityTierApplier>() == null) go.AddComponent<QualityTierApplier>();
@@ -43,7 +52,7 @@ namespace Chadormalu.Gameplay
         {
             if (bridgeReceiver == null) bridgeReceiver = GetComponent<AndroidBridgeReceiver>() ?? gameObject.AddComponent<AndroidBridgeReceiver>();
             if (qualityApplier == null) qualityApplier = GetComponent<QualityTierApplier>() ?? gameObject.AddComponent<QualityTierApplier>();
-            if (visualQualityController == null) visualQualityController = FindFirstObjectByType<SolarPlantVisualQualityController>();
+            if (visualQualityController == null) visualQualityController = FindOne<SolarPlantVisualQualityController>();
             if (adaptiveGovernor == null) adaptiveGovernor = GetComponent<AdaptiveQualityGovernor>() ?? gameObject.AddComponent<AdaptiveQualityGovernor>();
             if (benchmarkRunner == null) benchmarkRunner = GetComponent<UnitySceneBenchmarkRunner>() ?? gameObject.AddComponent<UnitySceneBenchmarkRunner>();
             if (sceneBuilder == null) sceneBuilder = GetComponent<PocSceneBuilder>() ?? gameObject.AddComponent<PocSceneBuilder>();

@@ -40,8 +40,8 @@
 
 ```text
 unity_project/
-├── Packages/manifest.json              # پکیج‌های glTFast 6.14.1 و URP 17.0.3
-├── ProjectSettings/ProjectVersion.txt  # نسخه Unity: 6000.0.45f1
+├── Packages/manifest.json              # پکیج‌های glTFast 6.14.1 و URP 13.1.9 (مناسب 2022.1.24f1)
+├── ProjectSettings/ProjectVersion.txt  # نسخه Unity: 2022.1.24f1 (دارای #if سازگار با Unity 6 LTS)
 ├── Tools/generate_solar_plant_assets.py # اسکریپت پایتون برای تولید مجدد مدل‌ها و بافت‌ها
 └── Assets/_Chadormalu/
     ├── Art/

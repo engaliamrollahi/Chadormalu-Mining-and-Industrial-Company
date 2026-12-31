@@ -30,7 +30,12 @@ namespace Chadormalu.Editor
             int transparentCount = 0;
             int totalRenderers = 0;
 
-            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+#if UNITY_2022_2_OR_NEWER
+            var renderers = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+#else
+            var renderers = UnityEngine.Object.FindObjectsOfType<Renderer>();
+#endif
+            foreach (var r in renderers)
             {
                 totalRenderers++;
                 var mats = r.sharedMaterials;
