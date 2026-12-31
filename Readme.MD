@@ -1,21 +1,68 @@
 <div dir="rtl">
 
+<div align="center">
+
 # 🏭 سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو (کچاد)
 
-**همراه هوشمند مهندسی، آموزشی و عملیاتی مجتمع‌های معدنی و صنعتی چادرملو با منوی شیشه‌ای ۳×۳ بدون اسکرول (پروفایل، سامانه‌ها، نمای سه‌بعدی و پورتال قفل برای مهمان)، پروفایل دیجیتال بازطراحی‌شده، تنظیمات ۸ بخشی و استودیوی هوش مصنوعی گوگل (Google Gemini).**
+**همراه هوشمند مهندسی، آموزشی و عملیاتی مجتمع‌های معدنی و صنعتی چادرملو با منوی شیشه‌ای ۳×۶، پروفایل دیجیتال دُوسمتی، مرکز آپدیت و `DLC` درون‌برنامه‌ای، پیمایش سه‌بعدی با مقیاس واقعی گوگل‌مپ و استودیوی هوش مصنوعی گوگل (Google Gemini).**
 
-![Platform](https://img.shields.io/badge/Platform-Android%20(API%2024%2B)-1A9E5B?style=flat-square&logo=android)
-![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=flat-square&logo=kotlin)
-![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=flat-square&logo=jetpackcompose)
-![AI](https://img.shields.io/badge/AI-Google%20Gemini%20(Firebase%20AI%20Logic)-0E7490?style=flat-square)
-![ABI](https://img.shields.io/badge/ABI-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-0284C7?style=flat-square)
-![Version](https://img.shields.io/badge/Version-93.0-D97706?style=flat-square)
+*کاوش صنعتی، آموزش فنی، آمار تولید، اخبار آنلاین و ابزارهای روزمره پرسنل — همگی یکجا، بومی و سریع.*
+
+<p>
+  <img src="https://img.shields.io/badge/Platform-Android%20(API%2024%2B)-1A9E5B?style=flat-square&logo=android" alt="Platform Android" />
+  <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF?style=flat-square&logo=kotlin" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=flat-square&logo=jetpackcompose" alt="Jetpack Compose" />
+  <img src="https://img.shields.io/badge/AI-Google%20Gemini%20(Firebase%20AI%20Logic)-0E7490?style=flat-square" alt="Google Gemini" />
+  <img src="https://img.shields.io/badge/ABI-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-0284C7?style=flat-square" alt="Supported ABIs" />
+  <img src="https://img.shields.io/badge/Version-93.0-D97706?style=flat-square" alt="Version 93.0" />
+  <img src="https://img.shields.io/badge/Updates-GitHub%20%2B%20Play%20In--App-0F172A?style=flat-square&logo=github" alt="Updates" />
+  <img src="https://img.shields.io/badge/DLC-Data%20Only%20(SHA--256)-10B981?style=flat-square" alt="DLC SHA-256" />
+</p>
+
+<p>
+  <a href="#-دانلود-و-نصب-download"><b>📥 دانلود</b></a> •
+  <a href="#-ویژگیهای-کلیدی-در-یک-نگاه"><b>🚀 ویژگی‌ها</b></a> •
+  <a href="#-تصاویر-و-اسکرینشات-بخشهای-اصلی-برنامه"><b>📸 اسکرین‌شات‌ها</b></a> •
+  <a href="#-امنیت-و-بررسی-اصالت-apk"><b>🔐 امنیت APK</b></a> •
+  <a href="#-معماری-و-فناوریها-tech-stack"><b>🛠️ فناوری‌ها</b></a> •
+  <a href="#-توضیح-مخصوص-برنامهنویس-راهنمای-۰-تا-۱۰۰-مخزن"><b>👨‍💻 راهنمای برنامه‌نویس</b></a>
+</p>
+
+</div>
 
 ---
 
 ## ✨ معرفی کلی
 
 **سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. این برنامه همراه هوشمند آشنایی، آموزش فنی و عملیات روزمره مجتمع‌های معدنی و صنعتی چادرملو است و شامل **مقیاس واقعی پیمایش سه‌بعدی بر اساس گوگل‌مپ تا ۴.۴×۳.۹ کیلومتر با فاصله‌گذاری استاندارد ساختمان‌ها و زوم ماهواره‌ای خودکار z14..z16 (نسخه 93.0)**، تشخیص خودکار جنسیت پرسنل، استودیوی بازطراحی‌شده هوش مصنوعی با سوالات شخصی‌سازی‌شده بر اساس سمت(ها)، یکپارچه‌سازی کاربر مهمان با «بازدید کننده سازمانی»، کارت‌های رنگی هماهنگ با تنظیمات در سامانه‌ها (بدون کادر متنی بالا)/پورتال/راهنما/تنظیمات و کشوی خلوت «ابزارها» در نمای سه‌بعدی، منوی شیشه‌ای کامل ۳×۶ (با بخش مستقل «آپدیت و بروزرسانی»، «درباره توسعه دهنده» و دکمه‌های `DLC Manager` و `خروج`)، **نمودارهای تعاملی آمار تولید سالانه**، **تور مجازی و گالری پانوراما** و **اخبار و اطلاعیه‌های آنلاین** است. تمام محتوای قابل‌بروزرسانی نیز درون پوشه واحد [`dlc/`](dlc/Readme.MD) تجمیع شده است.
+
+---
+
+## 📥 دانلود و نصب (Download)
+
+| منبع رسمی | نوع بسته | توضیح |
+| :--- | :---: | :--- |
+| **[GitHub Releases](https://github.com/EngAliAmrollahi/ChadormaluApp/releases)** | `APK` / `AAB` | دریافت مستقیم آخرین نسخه و بررسی تاریخچه انتشارها |
+| **Google Play In-App Updates** | `AAB` (Split ABI/DPI) | بروزرسانی سبک و خودکار درون‌برنامه‌ای از طریق پلی‌استور (`com.aistudio.chadormalu.kmpqxz`) |
+| **مرکز محتوای [`dlc/`](dlc/Readme.MD)** | فقط داده (`JSON`/`GLB`/`PNG`/`WAV`) | همگام‌سازی تفاضلی آزمون، کتابخانه، سورس ۳D، بسته‌های صوتی و اخبار با هش `SHA-256` |
+
+> **نکته:** صفحه «آپدیت و بروزرسانی» در منوی سه‌خطی برنامه به‌صورت زنده آخرین نسخه گیت‌هاب، وضعیت آپدیت گوگل‌پلی، لینک فروشگاه‌ها و میانبر `DLC Manager` را در یک جا نمایش می‌دهد.
+
+---
+
+## 🔐 امنیت و بررسی اصالت APK
+
+برای اطمینان از اصالت فایل نصب‌شده و سلامت محتوای بروزرسانی‌شده، برنامه و مخزن از استانداردهای امنیتی زیر پیروی می‌کنند:
+
+- **عدم دانلود کد اجرایی از گیت‌هاب:** بخش `dlc/` و آپدیت‌های محتوای ۳D/صوتی/اخبار صرفاً فایل‌های داده ایمن (`.json`، `.glb`، `.png`، `.jpg`، `.wav`، `.ogg`، `.mp3`) هستند و هر فایل پیش از استفاده با هش `SHA-256` و اتصال امن `HTTPS` بررسی می‌شود؛ دانلود فایل‌های اجرایی `.apk/.dex/.jar/.so` از داخل برنامه مسدود است.
+- **بدون کلید API داخل کلاینت:** هوش مصنوعی Google Gemini و گوینده صوتی Cloud TTS از طریق **Firebase AI Logic + App Check** متصل می‌شوند.
+- **بررسی گواهی امضای APK با دستور `apksigner`:** برای تأیید امضای رسمی فایل دانلودشده (و مقایسه با اثرانگشت گواهی **Play App Signing** در گوگل‌پلی کنسول یا کلید امضای شما)، دستور زیر را اجرا کنید:
+
+```bash
+apksigner verify --print-certs ChadormaluSuperApp.apk
+```
+
+<sub><i>برای حفظ شفافیت، مقدار اثرانگشت `SHA-256` / `SHA-1` در اینجا به‌صورت دستی یا فرضی درج نشده است؛ همیشه خروجی واقعی دستور بالا را با گواهی رسمی منتشرشده در Play Console تطبیق دهید.</i></sub>
 
 ---
 
@@ -92,6 +139,43 @@
 </table>
 
 </div>
+
+---
+
+## 🚀 ویژگی‌های کلیدی (در یک نگاه)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🧭 کاوش هوشمند و ناوبری بدون شلوغی</b><br />
+      صفحه اصلی تمام‌صفحه بدون اسکرول با بازشدن کشویی درجای بخش‌های صنعت و معدن، نوار مسیر و منوی شیشه‌ای ۳×۶ شامل پروفایل، سامانه‌ها، نمای ۳بعدی، پورتال، راهنما، تنظیمات، مرکز آپدیت و دکمه‌های `DLC Manager` و `خروج`.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔄 بروزرسانی درون‌برنامه‌ای و `DLC Hub`</b><br />
+      بررسی زنده نسخه‌های گیت‌هاب، ادغام Play In-App Updates و همگام‌سازی تفاضلی داده‌های آزمون، کتابخانه، سورس سه‌بعدی، بسته‌های صوتی و فید اخبار با بررسی هش `SHA-256`.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🎨 طراحی یکپارچه Material 3 و شخصی‌سازی</b><br />
+      هماهنگی تمام کارت‌ها و آیکون‌های گرادیانی رنگی در سامانه‌ها، پورتال، راهنما و تنظیمات با `LocalAppVisualConfig`؛ پشتیبانی تم روشن/تاریک/سیستم، ۱۱ پالت رنگی، ۵ استایل کادر و ۶ فونت باندل‌شده + فونت دلخواه.
+    </td>
+    <td width="50%" valign="top">
+      <b>🤖 استودیوی جمنای سمت‌محور و TTS دوگانه</b><br />
+      ۱۱ مدل Google Gemini با سوالات شخصی‌سازی‌شده بر اساس سمت اول و دوم (و حالت «بازدید کننده سازمانی»)، به‌همراه گوینده آنلاین Cloud TTS و موتور آفلاین Android TTS.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🌍 پیمایش سه‌بعدی واقعی و آمار تعاملی</b><br />
+      ۵ نقشه سه‌بعدی با مقیاس واقعی کیلومتری گوگل‌مپ (تا `4.4×3.9 km`)، سیستم گرافیکی ۱۰ سطحی، نمودارهای تعاملی تولید سالانه، تور مجازی پانوراما و اخبار آنلاین.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔐 پروفایل دُوسمتی و احراز هویت امن</b><br />
+      تشخیص خودکار جنسیت از نام فارسی/انگلیسی هنگام ورود، دو سمت سازمانی مجزا، ذخیره امن در Google Password Manager و اتوفیل فقط در دامنه‌های معتبر چادرملو.
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -198,6 +282,18 @@
 
 ---
 
+## 📋 نیازمندی‌ها و سازگاری (Requirements)
+
+| مشخصه | مقدار |
+| :--- | :--- |
+| **حداقل نسخه اندروید** | Android 7.0 (API 24) |
+| **نسخه هدف (Target SDK)** | Android 16 (API 36) |
+| **معماری‌های پردازنده (ABI)** | `arm64-v8a` • `armeabi-v7a` • `x86` • `x86_64` |
+| **موتور گرافیکی فعلی / آتی** | OpenGL ES 2.0 (فعال) • Unity 6 LTS URP با Vulkan / OpenGL ES 3.0 (اختیاری پس از Export `:unityLibrary`) |
+| **دسترسی‌های حساس** | فقط در زمان نیاز: دوربین (اسکنر QR/بارکد)؛ انتخاب تصویر با Photo Picker بدون نیاز به دسترسی فضای ذخیره‌سازی |
+
+---
+
 ## 🛠️ معماری و فناوری‌ها (Tech Stack)
 
 - **زبان و رابط کاربری:** Kotlin + Jetpack Compose + Material 3 + Navigation Compose (Type-Safe Routes + `BackHandler`)
@@ -213,6 +309,14 @@
 - 💬 **تلگرام ارتباط مستقیم:** [@EngAliAmr](https://t.me/EngAliAmr)
 - 📦 **انتشارها و دانلود نسخه‌ها (GitHub Releases):** [github.com/EngAliAmrollahi/ChadormaluApp/releases](https://github.com/EngAliAmrollahi/ChadormaluApp/releases)
 - ☕ **حمایت مالی (کافه‌تی):** [coffeete.ir/EngAliAmrollahi](https://coffeete.ir/EngAliAmrollahi)
+
+---
+
+## 🤝 مشارکت، گزارش خطا و بروزرسانی محتوا
+
+- **گزارش مشکل یا پیشنهاد:** از بخش **Issues** در گیت‌هاب یا فرم داخلی «گزارش خطا» و تلگرام توسعه‌دهنده استفاده کنید.
+- **بروزرسانی محتوای بدون نیاز به کامپایل:** فایل‌های آزمون، کتابخانه، مدل‌های ۳D، بسته‌های صوتی و فید اخبار (`dlc/news/news_feed.json`) را درون پوشه [`dlc/`](dlc/Readme.MD) ویرایش کرده و هش `SHA-256` آن را در `manifest.json` به‌روزرسانی کنید.
+- **ارسال تغییرات کد:** قبل از ثبت Pull Request، حتماً از پاس‌شدن تست‌ها با `./gradlew :app:testDebugUnitTest` مطمئن شوید.
 
 ---
 
@@ -248,6 +352,11 @@
    ./gradlew :app:bundleRelease
    ```
 *(هرگز `applicationId`، `namespace` و `signingConfigs` در `app/build.gradle.kts` را تغییر ندهید.)*
+
+### 🎮 راهنمای خروجی گرفتن از Unity 6 LTS (`:unityLibrary`)
+1. پوشه [`unity_project/`](unity_project/README_UNITY_POC.md) را با **Unity 6 LTS (`6000.0.45f1` + ماژول Android Build Support / NDK / IL2CPP)** روی کامپیوتر باز کنید.
+2. در **Project Settings → Player → Android** مقدار `Color Space = Linear`، `Graphics APIs = Vulkan / OpenGLES3`، `Target API = 36`، `Scripting Backend = IL2CPP` و `Architecture = ARM64` را تنظیم کنید (نام بسته کتابخانه را `com.unity3d.player` بگذارید و `applicationId` اپلیکیشن اصلی را تغییر ندهید).
+3. از منوی **Chadormalu → Export Android unityLibrary** خروجی `:unityLibrary` را بسازید و داخل ریشه مخزن گیت‌هاب یا فایل فشرده قرار دهید تا به `settings.gradle.kts` و `app/build.gradle.kts` متصل شود.
 
 ---
 
