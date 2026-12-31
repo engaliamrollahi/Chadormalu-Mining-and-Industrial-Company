@@ -25,7 +25,8 @@
   <a href="#-تصاویر-و-اسکرینشات-بخشهای-اصلی-برنامه"><b>📸 اسکرین‌شات‌ها</b></a> •
   <a href="#-امنیت-و-بررسی-اصالت-apk"><b>🔐 امنیت APK</b></a> •
   <a href="#-معماری-و-فناوریها-tech-stack"><b>🛠️ فناوری‌ها</b></a> •
-  <a href="#-توضیح-مخصوص-برنامهنویس-راهنمای-۰-تا-۱۰۰-مخزن"><b>👨‍💻 راهنمای برنامه‌نویس</b></a>
+  <a href="#-توضیح-مخصوص-برنامهنویس-راهنمای-۰-تا-۱۰۰-مخزن"><b>👨‍💻 راهنمای برنامه‌نویس</b></a> •
+  <a href="help/Readme.MD"><b>📚 آموزش ۰ تا ۱۰۰ (help/)</b></a>
 </p>
 
 </div>
@@ -332,6 +333,7 @@ apksigner verify --print-certs ChadormaluSuperApp.apk
 | `app/src/main/assets/` | داده‌های JSON آفلاین باندل‌شده داخل APK | [assets/Readme.MD](app/src/main/assets/Readme.MD) |
 | `dlc/` | **تمام** بسته‌های قابل‌بروزرسانی (آزمون، کتابخانه، سورس ۳D، صوت) | [dlc/Readme.MD](dlc/Readme.MD) |
 | `docs/` | اسکرین‌شات‌ها، معماری یونیتی و گزارش‌های ممیزی (`reports/`) | [docs/Readme.MD](docs/Readme.MD) |
+| `help/` | **آموزش کامل ۰ تا ۱۰۰:** خروجی یونیتی روی ویندوز، اندروید استودیو، منوها و آپدیت `dlc/` | [help/Readme.MD](help/Readme.MD) |
 | `gradle/` | تنظیمات نسخه کتابخانه‌ها و Gradle Wrapper | [gradle/Readme.MD](gradle/Readme.MD) |
 | `unity_project/` | پروژه مستقل Unity 6 LTS + URP | [unity_project/Readme.MD](unity_project/Readme.MD) |
 | `public/` | دارایی‌های ایستا برای پیش‌نمایش وب | [public/Readme.MD](public/Readme.MD) |
@@ -356,7 +358,8 @@ apksigner verify --print-certs ChadormaluSuperApp.apk
 ### 🎮 راهنمای خروجی گرفتن از Unity 6 LTS (`:unityLibrary`)
 1. پوشه [`unity_project/`](unity_project/README_UNITY_POC.md) را با **Unity 6 LTS (`6000.0.45f1` + ماژول Android Build Support / NDK / IL2CPP)** روی کامپیوتر باز کنید.
 2. در **Project Settings → Player → Android** مقدار `Color Space = Linear`، `Graphics APIs = Vulkan / OpenGLES3`، `Target API = 36`، `Scripting Backend = IL2CPP` و `Architecture = ARM64` را تنظیم کنید (نام بسته کتابخانه را `com.unity3d.player` بگذارید و `applicationId` اپلیکیشن اصلی را تغییر ندهید).
-3. از منوی **Chadormalu → Export Android unityLibrary** خروجی `:unityLibrary` را بسازید و داخل ریشه مخزن گیت‌هاب یا فایل فشرده قرار دهید تا به `settings.gradle.kts` و `app/build.gradle.kts` متصل شود.
+3. از منوی **Chadormalu → Export Android unityLibrary** خروجی `:unityLibrary` را بسازید و پوشه **`unity_export/unityLibrary/`** (بدون `Library/` و `Temp/`) را داخل ریشه مخزن گیت‌هاب یا فایل فشرده قرار دهید تا به `settings.gradle.kts` و `app/build.gradle.kts` متصل شود.
+4. راهنمای قدم‌به‌قدم ویندوز، منوهای یونیتی، رفع خطا و لیست دقیق فایل‌های مجاز/ممنوع برای آپلود: **[`help/01_UNITY_EXPORT_AND_UPLOAD.md`](help/01_UNITY_EXPORT_AND_UPLOAD.md)**.
 
 ---
 
