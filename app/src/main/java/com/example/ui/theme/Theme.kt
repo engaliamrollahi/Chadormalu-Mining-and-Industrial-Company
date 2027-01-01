@@ -26,8 +26,8 @@ import com.example.data.WeatherEnvironmentMode
 import com.example.graphics.GraphicsQualityLevel
 
 data class AppVisualConfig(
-  val palette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
-  val primaryAccent: Color = RoyalTurquoise,
+  val palette: AppColorPalette = AppColorPalette.CHADORMALU_IDENTITY,
+  val primaryAccent: Color = CobaltAccent,
   val secondaryAccent: Color = ChadormaluAmber,
   val cornerRadius: Dp = 18.dp,
   val cornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
@@ -189,9 +189,9 @@ val ChadormaluShapes = buildShapes(CardCornerStyle.STANDARD)
 @Composable
 fun ChadormaluTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
-  palette: AppColorPalette = AppColorPalette.ROYAL_TURQUOISE,
-  customPrimaryHex: String = "#0D9488",
-  customSecondaryHex: String = "#D97706",
+  palette: AppColorPalette = AppColorPalette.CHADORMALU_IDENTITY,
+  customPrimaryHex: String = "#1D5B8C",
+  customSecondaryHex: String = "#E5A93B",
   fontChoice: AppFontChoice = AppFontChoice.VAZIRMATN,
   customFontPath: String = "",
   cornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,

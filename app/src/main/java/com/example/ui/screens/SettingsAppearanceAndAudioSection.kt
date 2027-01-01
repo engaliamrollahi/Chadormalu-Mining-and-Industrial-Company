@@ -106,7 +106,7 @@ internal fun SettingsThemePaletteContent(
     }
   }
 
-  StudioSubLabel(text = if (isEn) "Color Palettes (10 Presets + Custom Hex):" else "پالت رنگی برنامه (۱۰ تم متنوع و رنگ دلخواه):")
+  StudioSubLabel(text = if (isEn) "Color Palettes (11 Presets + Custom Hex):" else "پالت رنگی برنامه (۱۱ تم متنوع شامل هویت سازمانی چادرملو + رنگ دلخواه):")
   val presetPalettes = AppColorPalette.entries.filter { it != AppColorPalette.CUSTOM }
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     presetPalettes.chunked(2).forEach { pair ->

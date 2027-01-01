@@ -731,7 +731,19 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion93Through69() {
+  fun changelogRepository_containsVersion95Through69() {
+    val v95 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 95 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 95", v95)
+    assertEquals("95.0", v95!!.versionLabel)
+    assertTrue(v95.highlightsFa.isNotEmpty())
+    val v94 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 94 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 94", v94)
+    assertEquals("94.0", v94!!.versionLabel)
+    assertTrue(v94.highlightsFa.isNotEmpty())
+    val brandPalette = com.example.data.AppColorPalette.CHADORMALU_IDENTITY
+    assertEquals("#1D5B8C", brandPalette.primaryHex)
+    assertEquals("#E5A93B", brandPalette.secondaryHex)
+    assertEquals("#2EA8E0", brandPalette.accentHex)
     val v93 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 93 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 93", v93)
     assertEquals("93.0", v93!!.versionLabel)

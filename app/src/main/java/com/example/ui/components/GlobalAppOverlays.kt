@@ -34,8 +34,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
@@ -101,6 +99,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.BuildConfig
 import com.example.R
 import com.example.model.IndustrialCompaniesRepository
@@ -279,7 +278,7 @@ object GlobalSearchRepository {
         GlobalSearchItem(
           id = "sec_features",
           title = "ویژگی‌ها و امکانات برنامه",
-          subtitle = "مرور کامل ۱۶ قابلیت سوپر اپلیکیشن چادرملو",
+          subtitle = "مرور کامل ۲۰ قابلیت سوپر اپلیکیشن چادرملو",
           category = GlobalSearchCategory.SECTIONS,
           keywords = "features ویژگی امکانات",
           route = AppRoute.AppInfoDetail("features"),
@@ -627,6 +626,21 @@ fun GlobalMenuOverlay(
             testTag = "overlay_menu_updates",
             onClick = { onNavigate(AppRoute.AppUpdates) },
           ),
+          // Row 7: Unified DLC Manager & Exit tiles (matching all other menu tiles)
+          OverlayMenuTileSpec(
+            title = "DLC Manager",
+            icon = Icons.Rounded.AutoAwesomeMotion,
+            tileColor = Color(0xFF0891B2),
+            testTag = "overlay_menu_dlc_manager",
+            onClick = onOpenDlcManager,
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Exit" else "خروج",
+            icon = Icons.AutoMirrored.Rounded.ExitToApp,
+            tileColor = Color(0xFFDC2626),
+            testTag = "overlay_menu_exit",
+            onClick = onExitApp,
+          ),
         )
       }
 
@@ -670,7 +684,7 @@ fun GlobalMenuOverlay(
             .fillMaxSize()
             .widthIn(max = 520.dp)
             .align(Alignment.Center)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         // Header Row: Close X Button only
@@ -687,39 +701,39 @@ fun GlobalMenuOverlay(
               imageVector = Icons.Rounded.Close,
               contentDescription = if (isEn) "Close menu" else "بستن منو",
               tint = onOverlay,
-              modifier = Modifier.size(28.dp),
+              modifier = Modifier.size(26.dp),
             )
           }
         }
 
-        // Scrollable 3×6 Glassmorphic Square Icon Tile Grid (all menu items + relocated About & Updates)
+        // Single-screen Non-Scrolling 3-Column Glassmorphic Tile Grid (all 20 tiles including DLC Manager & Exit)
         BoxWithConstraints(
           modifier = Modifier.fillMaxWidth().weight(1f),
-          contentAlignment = Alignment.TopCenter,
+          contentAlignment = Alignment.Center,
         ) {
-          val gap = if (maxHeight < 420.dp) 8.dp else 10.dp
-          val cellW = (maxWidth - gap * 2) / 3f
-          val tileSize = cellW.coerceIn(84.dp, 128.dp)
+          val rowsCount = (tiles.size + 2) / 3
+          val gap = if (maxHeight < 520.dp) 6.dp else 7.dp
+          val cellW = ((maxWidth - gap * 2) / 3f).coerceAtLeast(68.dp)
+          val cellH = ((maxHeight - gap * (rowsCount - 1)) / rowsCount.toFloat()).coerceAtLeast(52.dp)
+          val tileWidth = cellW.coerceAtMost(132.dp)
+          val tileHeight = minOf(cellW * 0.92f, cellH).coerceIn(52.dp, 96.dp)
 
           Column(
-            modifier =
-              Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(gap),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             tiles.chunked(3).forEach { rowTiles ->
               Row(
-                horizontalArrangement = Arrangement.spacedBy(gap),
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
               ) {
                 rowTiles.forEach { spec ->
                   GlassMenuSquareTile(
                     spec = spec,
                     isDarkTheme = isDarkTheme,
-                    tileSize = tileSize,
+                    tileWidth = tileWidth,
+                    tileHeight = tileHeight,
                     onClick = {
                       onDismiss()
                       spec.onClick()
@@ -727,78 +741,6 @@ fun GlobalMenuOverlay(
                   )
                 }
               }
-            }
-          }
-        }
-
-        // Bottom Quick Actions: DLC Manager + Exit
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Surface(
-            onClick = {
-              onDismiss()
-              onOpenDlcManager()
-            },
-            shape = RoundedCornerShape(16.dp),
-            color = if (isDarkTheme) Color(0xFF0E7490).copy(alpha = 0.28f) else Color(0xFFE0F2FE),
-            border = BorderStroke(1.dp, Color(0xFF22D3EE).copy(alpha = if (isDarkTheme) 0.55f else 0.7f)),
-            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("overlay_menu_dlc_manager"),
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-              horizontalArrangement = Arrangement.Center,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Icon(
-                imageVector = Icons.Rounded.AutoAwesomeMotion,
-                contentDescription = "DLC Manager",
-                tint = if (isDarkTheme) Color(0xFF67E8F9) else Color(0xFF0369A1),
-                modifier = Modifier.size(20.dp),
-              )
-              Spacer(Modifier.width(8.dp))
-              Text(
-                text = "DLC Manager",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = if (isDarkTheme) Color.White else Color(0xFF0C4A6E),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-            }
-          }
-
-          Surface(
-            onClick = {
-              onDismiss()
-              onExitApp()
-            },
-            shape = RoundedCornerShape(16.dp),
-            color = if (isDarkTheme) Color(0xFF7F1D1D).copy(alpha = 0.35f) else Color(0xFFFEE2E2),
-            border = BorderStroke(1.dp, Color(0xFFF87171).copy(alpha = if (isDarkTheme) 0.6f else 0.75f)),
-            modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("overlay_menu_exit"),
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-              horizontalArrangement = Arrangement.Center,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
-                contentDescription = if (isEn) "Exit app" else "خروج از برنامه",
-                tint = if (isDarkTheme) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
-                modifier = Modifier.size(20.dp),
-              )
-              Spacer(Modifier.width(8.dp))
-              Text(
-                text = if (isEn) "Exit" else "خروج",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = if (isDarkTheme) Color(0xFFFECACA) else Color(0xFF991B1B),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
             }
           }
         }
@@ -811,7 +753,8 @@ fun GlobalMenuOverlay(
 private fun GlassMenuSquareTile(
   spec: OverlayMenuTileSpec,
   isDarkTheme: Boolean,
-  tileSize: androidx.compose.ui.unit.Dp,
+  tileWidth: androidx.compose.ui.unit.Dp,
+  tileHeight: androidx.compose.ui.unit.Dp,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -819,28 +762,44 @@ private fun GlassMenuSquareTile(
   val tileBorder = if (isDarkTheme) Color.White.copy(alpha = 0.16f) else Color(0xFFCBD5E1)
   val titleColor = if (isDarkTheme) Color.White else Color(0xFF0F172A)
 
-  val corner = (tileSize * 0.23f).coerceIn(14.dp, 26.dp)
-  val innerPad = (tileSize * 0.09f).coerceIn(4.dp, 14.dp)
-  val innerGap = (tileSize * 0.08f).coerceIn(3.dp, 12.dp)
-  val iconBox = (tileSize * 0.44f).coerceIn(28.dp, 58.dp)
-  val iconCorner = (iconBox * 0.31f).coerceIn(8.dp, 18.dp)
-  val iconSize = (iconBox * 0.52f).coerceIn(16.dp, 30.dp)
-  val lockPad = (tileSize * 0.08f).coerceIn(4.dp, 12.dp)
-  val lockSize = (tileSize * 0.20f).coerceIn(16.dp, 22.dp)
-  val lockIconSize = (lockSize * 0.59f).coerceIn(10.dp, 13.dp)
+  val refSize = minOf(tileWidth, tileHeight)
+  val corner = (refSize * 0.22f).coerceIn(12.dp, 20.dp)
+  val innerPadH = (tileWidth * 0.06f).coerceIn(4.dp, 8.dp)
+  val innerPadV = (tileHeight * 0.07f).coerceIn(3.dp, 8.dp)
+  val innerGap = (tileHeight * 0.06f).coerceIn(2.dp, 6.dp)
+  val iconBox = (refSize * 0.44f).coerceIn(24.dp, 40.dp)
+  val iconCorner = (iconBox * 0.30f).coerceIn(7.dp, 12.dp)
+  val iconSize = (iconBox * 0.54f).coerceIn(14.dp, 22.dp)
+  val lockPad = (refSize * 0.07f).coerceIn(3.dp, 6.dp)
+  val lockSize = (refSize * 0.22f).coerceIn(14.dp, 18.dp)
+  val lockIconSize = (lockSize * 0.58f).coerceIn(9.dp, 11.dp)
   val labelStyle =
-    when {
-      tileSize < 108.dp -> MaterialTheme.typography.labelSmall
-      else -> MaterialTheme.typography.titleSmall
-    }
+    MaterialTheme.typography.labelSmall.copy(
+      fontSize =
+        when {
+          refSize < 64.dp -> 9.5.sp
+          refSize < 78.dp -> 10.5.sp
+          else -> MaterialTheme.typography.labelSmall.fontSize
+        },
+      lineHeight =
+        when {
+          refSize < 64.dp -> 12.sp
+          else -> MaterialTheme.typography.labelSmall.lineHeight
+        },
+    )
 
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(corner),
     color = tileBg,
     border = BorderStroke(1.dp, tileBorder),
-    shadowElevation = if (isDarkTheme) 0.dp else 4.dp,
-    modifier = modifier.minimumInteractiveComponentSize().size(tileSize).testTag(spec.testTag),
+    shadowElevation = if (isDarkTheme) 0.dp else 3.dp,
+    modifier =
+      modifier
+        .minimumInteractiveComponentSize()
+        .width(tileWidth)
+        .height(tileHeight)
+        .testTag(spec.testTag),
   ) {
     Box(modifier = Modifier.fillMaxSize()) {
       if (spec.showLock) {
@@ -861,14 +820,14 @@ private fun GlassMenuSquareTile(
       }
 
       Column(
-        modifier = Modifier.fillMaxSize().padding(innerPad),
+        modifier = Modifier.fillMaxSize().padding(horizontal = innerPadH, vertical = innerPadV),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(innerGap, Alignment.CenterVertically),
       ) {
         Surface(
           shape = RoundedCornerShape(iconCorner),
           color = spec.tileColor,
-          shadowElevation = 6.dp,
+          shadowElevation = 4.dp,
           modifier = Modifier.size(iconBox),
         ) {
           Box(contentAlignment = Alignment.Center) {

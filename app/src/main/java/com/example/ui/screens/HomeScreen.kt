@@ -5,12 +5,15 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
@@ -82,9 +85,11 @@ import com.example.model.HomeHierarchyCatalog
 import com.example.ui.components.shimmerSheen
 import com.example.ui.components.springPressScale
 import com.example.ui.theme.ChadormaluAmber
+import com.example.ui.theme.CobaltAccent
 import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.LocalAppVisualConfig
 import com.example.ui.theme.IndustrialCyan
+import com.example.ui.theme.IndustrialDeepBlue
+import com.example.ui.theme.LocalAppVisualConfig
 import com.example.ui.theme.SolarSunGold
 import com.example.ui.theme.adaptiveColor
 import kotlinx.coroutines.delay
@@ -112,6 +117,7 @@ fun HomeScreen(
   modifier: Modifier = Modifier,
 ) {
   val haptics = LocalHapticFeedback.current
+  val visual = LocalAppVisualConfig.current
   var showWelcomeBanner by rememberSaveable { mutableStateOf(true) }
   var selectedPathRaw by rememberSaveable { mutableStateOf("") }
   val countdownFraction = remember { Animatable(1f) }
@@ -156,29 +162,27 @@ fun HomeScreen(
     }
   }
 
-  // Strictly non-scrolling viewport with ONLY:
-  // 1) Auto-hiding welcome banner (name + role(s))
-  // 2) Full-screen sliding in-place Industry / Mining -> Sub-units -> Power -> Solar 4 sites -> Specs & Photos!
   BoxWithConstraints(
     modifier = modifier.fillMaxSize().testTag("home_screen"),
     contentAlignment = Alignment.Center,
   ) {
     val isWide = maxWidth >= 600.dp
-    val gap = if (maxHeight < 600.dp) 8.dp else 10.dp
+    val isCompactHeight = maxHeight < 620.dp
+    val gap = if (isCompactHeight) 8.dp else 10.dp
 
     Column(
       modifier =
         Modifier
-          .widthIn(max = 920.dp)
+          .widthIn(max = 940.dp)
           .fillMaxSize()
           .padding(horizontal = 12.dp, vertical = 10.dp),
       verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-      // Auto-hiding Welcome Banner (fades out after ~5 seconds)
+      // Auto-hiding Corporate Welcome Banner (name + dual role(s))
       AnimatedVisibility(
         visible = showWelcomeBanner,
-        enter = fadeIn(tween(250)) + expandVertically(tween(250)),
-        exit = fadeOut(tween(520)) + shrinkVertically(tween(520)),
+        enter = fadeIn(tween(visual.scaledDuration(260))) + expandVertically(tween(visual.scaledDuration(260))),
+        exit = fadeOut(tween(visual.scaledDuration(480))) + shrinkVertically(tween(visual.scaledDuration(480))),
       ) {
         HomeWelcomeGreetingBanner(
           prefs = prefs,
@@ -194,8 +198,8 @@ fun HomeScreen(
       // Breadcrumb + Back bar when drilled into Industry/Mining
       AnimatedVisibility(
         visible = activeNode != null,
-        enter = fadeIn(tween(200)) + expandVertically(tween(200)),
-        exit = fadeOut(tween(180)) + shrinkVertically(tween(180)),
+        enter = fadeIn(tween(visual.scaledDuration(200))) + expandVertically(tween(visual.scaledDuration(200))),
+        exit = fadeOut(tween(visual.scaledDuration(180))) + shrinkVertically(tween(visual.scaledDuration(180))),
       ) {
         HomeBreadcrumbBar(
           pathNodes = resolvedPath,
@@ -214,15 +218,19 @@ fun HomeScreen(
         )
       }
 
-      // Sliding In-Place Content Area (fills 100% of remaining viewport height — ZERO empty space!)
+      // Sliding In-Place Content Area
       AnimatedContent(
         targetState = resolvedPath,
         transitionSpec = {
           val forward = targetState.size >= initialState.size
+          val d = visual.scaledDuration(290)
           val enter =
-            slideInHorizontally(tween(280)) { if (forward) -it / 3 else it / 3 } + fadeIn(tween(240))
+            slideInHorizontally(
+              animationSpec = if (d <= 0) tween(0) else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+            ) { if (forward) -it / 3 else it / 3 } + fadeIn(tween(visual.scaledDuration(240)))
           val exit =
-            slideOutHorizontally(tween(240)) { if (forward) it / 3 else -it / 3 } + fadeOut(tween(180))
+            slideOutHorizontally(tween(visual.scaledDuration(220))) { if (forward) it / 3 else -it / 3 } +
+              fadeOut(tween(visual.scaledDuration(170)))
           enter togetherWith exit
         },
         label = "home_sliding_drilldown",
@@ -231,64 +239,99 @@ fun HomeScreen(
         val node = currentPath.lastOrNull()
         when {
           node == null -> {
-            // Root: ONLY the 2 dramatic Industrial & Mining division cards filling 100% of the screen
-            if (isWide) {
-              Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(gap),
-              ) {
-                DivisionRootCard(
-                  node = HomeHierarchyCatalog.industrialRootNode,
-                  icon = Icons.Rounded.Factory,
-                  testTag = "industrial_complex_card",
-                  onClick = {
-                    triggerHaptic()
-                    selectedPathRaw = HomeHierarchyCatalog.industrialRootNode.id
-                  },
-                  modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                DivisionRootCard(
-                  node = HomeHierarchyCatalog.miningRootNode,
-                  icon = Icons.Rounded.Landscape,
-                  testTag = "mining_complex_card",
-                  onClick = {
-                    triggerHaptic()
-                    selectedPathRaw = HomeHierarchyCatalog.miningRootNode.id
-                  },
-                  modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-              }
-            } else {
-              Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(gap),
-              ) {
-                DivisionRootCard(
-                  node = HomeHierarchyCatalog.industrialRootNode,
-                  icon = Icons.Rounded.Factory,
-                  testTag = "industrial_complex_card",
-                  onClick = {
-                    triggerHaptic()
-                    selectedPathRaw = HomeHierarchyCatalog.industrialRootNode.id
-                  },
+            Column(
+              modifier = Modifier.fillMaxSize(),
+              verticalArrangement = Arrangement.spacedBy(gap),
+            ) {
+              // 1. Hero Industry & Mining Division Cards
+              if (isWide) {
+                Row(
                   modifier = Modifier.fillMaxWidth().weight(1f),
-                )
-                DivisionRootCard(
-                  node = HomeHierarchyCatalog.miningRootNode,
-                  icon = Icons.Rounded.Landscape,
-                  testTag = "mining_complex_card",
-                  onClick = {
-                    triggerHaptic()
-                    selectedPathRaw = HomeHierarchyCatalog.miningRootNode.id
-                  },
+                  horizontalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                  DivisionRootCard(
+                    node = HomeHierarchyCatalog.industrialRootNode,
+                    icon = Icons.Rounded.Factory,
+                    entryDelayMs = 0,
+                    testTag = "industrial_complex_card",
+                    onClick = {
+                      triggerHaptic()
+                      selectedPathRaw = HomeHierarchyCatalog.industrialRootNode.id
+                    },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                  )
+                  DivisionRootCard(
+                    node = HomeHierarchyCatalog.miningRootNode,
+                    icon = Icons.Rounded.Landscape,
+                    entryDelayMs = 55,
+                    testTag = "mining_complex_card",
+                    onClick = {
+                      triggerHaptic()
+                      selectedPathRaw = HomeHierarchyCatalog.miningRootNode.id
+                    },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                  )
+                }
+              } else {
+                Column(
                   modifier = Modifier.fillMaxWidth().weight(1f),
-                )
+                  verticalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                  DivisionRootCard(
+                    node = HomeHierarchyCatalog.industrialRootNode,
+                    icon = Icons.Rounded.Factory,
+                    entryDelayMs = 0,
+                    testTag = "industrial_complex_card",
+                    onClick = {
+                      triggerHaptic()
+                      selectedPathRaw = HomeHierarchyCatalog.industrialRootNode.id
+                    },
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                  )
+                  DivisionRootCard(
+                    node = HomeHierarchyCatalog.miningRootNode,
+                    icon = Icons.Rounded.Landscape,
+                    entryDelayMs = 55,
+                    testTag = "mining_complex_card",
+                    onClick = {
+                      triggerHaptic()
+                      selectedPathRaw = HomeHierarchyCatalog.miningRootNode.id
+                    },
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                  )
+                }
               }
+
+              // 2. Chadormalu Corporate KPI Strip (hidden only on very short split-screen heights)
+              if (!isCompactHeight) {
+                HomeCorporateStatsRibbon()
+              }
+
+              // 3. Modern Quick-Access Cards (2x2 compact / 4x1 tablet)
+              HomeQuickAccessSection(
+                isWide = isWide,
+                isGuestMode = isGuestMode,
+                onAiStudioClick = {
+                  triggerHaptic()
+                  onAiStudioClick()
+                },
+                onLiveWalkthroughClick = {
+                  triggerHaptic()
+                  onLiveWalkthroughClick()
+                },
+                onLibraryClick = {
+                  triggerHaptic()
+                  onLibraryClick()
+                },
+                onSystemsClick = {
+                  triggerHaptic()
+                  onSystemsClick()
+                },
+              )
             }
           }
 
           node.isLeaf -> {
-            // Leaf Details: public photos gallery + specs grid right inside Home (no new screen!)
             HomeNodeDetailView(
               node = node,
               onOpenFullPage =
@@ -303,7 +346,6 @@ fun HomeScreen(
           }
 
           else -> {
-            // Intermediate Sub-Units: balanced full-height photo grid (2 cols, auto rows!)
             HomeChildrenPhotoGrid(
               children = node.children,
               gap = gap,
@@ -327,12 +369,13 @@ private fun HomeWelcomeGreetingBanner(
   progress: Float,
   onClick: () -> Unit,
 ) {
+  val visual = LocalAppVisualConfig.current
   val interaction = remember { MutableInteractionSource() }
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val mutedInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
-  val bgStart = adaptiveColor(Color(0xFF0E233C), Color(0xFFFFFFFF))
-  val bgEnd = adaptiveColor(Color(0xFF09172A), Color(0xFFEFF6FF))
-  val borderTint = adaptiveColor(IndustrialCyan.copy(alpha = 0.48f), Color(0xFF0284C7).copy(alpha = 0.30f))
+  val titleInk = adaptiveColor(Color.White, MaterialTheme.colorScheme.onSurface)
+  val mutedInk = adaptiveColor(Color(0xFFCBD5E1), MaterialTheme.colorScheme.onSurfaceVariant)
+  val bgStart = adaptiveColor(IndustrialDeepBlue, MaterialTheme.colorScheme.surface)
+  val bgEnd = adaptiveColor(Color(0xFF0A1D33), MaterialTheme.colorScheme.surfaceVariant)
+  val borderTint = adaptiveColor(ChadormaluAmber.copy(alpha = 0.50f), CobaltAccent.copy(alpha = 0.28f))
 
   val fullName =
     if (isGuestMode) "بازدید کننده سازمانی گرامی"
@@ -341,15 +384,15 @@ private fun HomeWelcomeGreetingBanner(
   val secondaryRole = if (isGuestMode) "" else prefs.userSecondaryRole.trim()
 
   Surface(
-    shape = RoundedCornerShape(18.dp),
+    shape = RoundedCornerShape((visual.cornerRadius).coerceIn(14.dp, 24.dp)),
     color = bgStart,
     border = BorderStroke(1.2.dp, borderTint),
-    shadowElevation = 5.dp,
+    shadowElevation = if (visual.batterySaver) 2.dp else 6.dp,
     modifier =
       Modifier
         .fillMaxWidth()
         .springPressScale(interaction)
-        .clip(RoundedCornerShape(18.dp))
+        .clip(RoundedCornerShape((visual.cornerRadius).coerceIn(14.dp, 24.dp)))
         .clickable(interactionSource = interaction, indication = null, onClick = onClick)
         .testTag("home_welcome_banner"),
   ) {
@@ -363,12 +406,22 @@ private fun HomeWelcomeGreetingBanner(
         drawCircle(
           brush =
             Brush.radialGradient(
-              colors = listOf(IndustrialCyan.copy(alpha = 0.22f), Color.Transparent),
-              center = Offset(size.width * 0.1f, size.height * 0.5f),
-              radius = size.width * 0.35f,
+              colors = listOf(IndustrialCyan.copy(alpha = if (visual.isDarkTheme) 0.24f else 0.14f), Color.Transparent),
+              center = Offset(size.width * 0.12f, size.height * 0.45f),
+              radius = size.width * 0.38f,
             ),
-          center = Offset(size.width * 0.1f, size.height * 0.5f),
-          radius = size.width * 0.35f,
+          center = Offset(size.width * 0.12f, size.height * 0.45f),
+          radius = size.width * 0.38f,
+        )
+        drawCircle(
+          brush =
+            Brush.radialGradient(
+              colors = listOf(ChadormaluAmber.copy(alpha = if (visual.isDarkTheme) 0.14f else 0.10f), Color.Transparent),
+              center = Offset(size.width * 0.90f, size.height * 0.15f),
+              radius = size.width * 0.28f,
+            ),
+          center = Offset(size.width * 0.90f, size.height * 0.15f),
+          radius = size.width * 0.28f,
         )
       }
 
@@ -380,9 +433,9 @@ private fun HomeWelcomeGreetingBanner(
         ) {
           Surface(
             shape = CircleShape,
-            color = adaptiveColor(Color.White.copy(alpha = 0.08f), Color(0xFFE0F2FE)),
-            border = BorderStroke(1.dp, adaptiveColor(Color.White.copy(alpha = 0.22f), Color(0xFF7DD3FC))),
-            modifier = Modifier.size(40.dp),
+            color = adaptiveColor(Color.White.copy(alpha = 0.08f), Color(0xFFEFF6FF)),
+            border = BorderStroke(1.3.dp, Brush.linearGradient(listOf(IndustrialCyan, ChadormaluAmber))),
+            modifier = Modifier.size(42.dp),
           ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(5.dp)) {
               Image(
@@ -422,7 +475,7 @@ private fun HomeWelcomeGreetingBanner(
                 text = primaryRole,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = adaptiveColor(Color(0xFF7DD3FC), Color(0xFF0369A1)),
+                color = adaptiveColor(Color(0xFF7DD3FC), CobaltAccent),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
               )
@@ -443,15 +496,15 @@ private fun HomeWelcomeGreetingBanner(
           modifier =
             Modifier
               .fillMaxWidth()
-              .height(2.5.dp)
-              .background(Color.White.copy(alpha = 0.10f)),
+              .height(3.dp)
+              .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
         ) {
           Box(
             modifier =
               Modifier
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
                 .fillMaxHeight()
-                .background(Brush.horizontalGradient(listOf(IndustrialCyan, SolarSunGold, ChadormaluAmber))),
+                .background(Brush.horizontalGradient(listOf(CobaltAccent, IndustrialCyan, SolarSunGold, ChadormaluAmber))),
           )
         }
       }
@@ -466,10 +519,15 @@ private fun HomeBreadcrumbBar(
   onHome: () -> Unit,
   onJumpToDepth: (Int) -> Unit,
 ) {
+  val visual = LocalAppVisualConfig.current
+  val barBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val mutedInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+
   Surface(
-    shape = RoundedCornerShape(14.dp),
-    color = adaptiveColor(Color(0xFF0E2036), Color(0xFFF1F5F9)),
-    border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.35f)),
+    shape = RoundedCornerShape((visual.cornerRadius - 4.dp).coerceIn(10.dp, 18.dp)),
+    color = barBg,
+    border = BorderStroke(1.dp, visual.resolvedCardBorder(IndustrialCyan)),
     modifier = Modifier.fillMaxWidth().testTag("home_breadcrumb_bar"),
   ) {
     Row(
@@ -489,7 +547,7 @@ private fun HomeBreadcrumbBar(
           horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "بازگشت", tint = IndustrialCyan, modifier = Modifier.size(16.dp))
-          Text("بازگشت", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = adaptiveColor(Color.White, Color(0xFF0F172A)))
+          Text("بازگشت", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = titleInk)
         }
       }
 
@@ -501,13 +559,13 @@ private fun HomeBreadcrumbBar(
         pathNodes.forEachIndexed { idx, node ->
           val isLast = idx == pathNodes.lastIndex
           if (idx > 0) {
-            Text("›", color = IndustrialCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+            Text("›", color = ChadormaluAmber, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
           }
           Text(
             text = node.title,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (isLast) FontWeight.ExtraBold else FontWeight.Medium,
-            color = if (isLast) adaptiveColor(Color.White, Color(0xFF0F172A)) else adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569)),
+            color = if (isLast) titleInk else mutedInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier =
@@ -523,10 +581,10 @@ private fun HomeBreadcrumbBar(
       Surface(
         onClick = onHome,
         shape = CircleShape,
-        color = adaptiveColor(Color.White.copy(alpha = 0.08f), Color.White),
-        modifier = Modifier.minimumInteractiveComponentSize().size(36.dp).testTag("home_slide_root_btn"),
+        color = ChadormaluAmber.copy(alpha = 0.14f),
+        modifier = Modifier.minimumInteractiveComponentSize().testTag("home_slide_root_btn"),
       ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
           Icon(Icons.Rounded.Home, contentDescription = "صفحه اصلی", tint = ChadormaluAmber, modifier = Modifier.size(18.dp))
         }
       }
@@ -538,113 +596,156 @@ private fun HomeBreadcrumbBar(
 private fun DivisionRootCard(
   node: HomeExplorerNode,
   icon: ImageVector,
+  entryDelayMs: Int,
   testTag: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val accentColor = Color(node.accentHex)
   val visual = LocalAppVisualConfig.current
+  val animScale = visual.effectiveDurationScale
   val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
   val interactionSource = remember { MutableInteractionSource() }
   val borderColor = visual.resolvedCardBorder(accentColor)
+  val corporateTint = if (node.id == HomeHierarchyCatalog.industrialRootNode.id) Color(0xFF0A1D33) else Color(0xFF28130C)
+  var visible by remember { mutableStateOf(animScale <= 0f) }
 
-  Card(
-    onClick = onClick,
-    interactionSource = interactionSource,
-    modifier =
-      modifier
-        .springPressScale(interactionSource)
-        .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
-        .testTag(testTag),
-    shape = RoundedCornerShape(visual.cornerRadius),
-    elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) 8.dp else 4.dp),
-    border = BorderStroke(if (is3d) 1.5.dp else 1.2.dp, borderColor),
+  LaunchedEffect(entryDelayMs, animScale) {
+    if (animScale <= 0f) {
+      visible = true
+    } else {
+      delay((entryDelayMs * animScale).toLong().coerceAtMost(120L))
+      visible = true
+    }
+  }
+
+  AnimatedVisibility(
+    visible = visible,
+    enter =
+      fadeIn(tween(visual.scaledDuration(280))) +
+        slideInVertically(
+          animationSpec =
+            spring(
+              dampingRatio = Spring.DampingRatioLowBouncy,
+              stiffness = Spring.StiffnessMediumLow,
+            ),
+        ) { it / 12 },
+    modifier = modifier,
   ) {
-    Box(
+    Card(
+      onClick = onClick,
+      interactionSource = interactionSource,
       modifier =
         Modifier
           .fillMaxSize()
-          .then(
-            if (!is3d) Modifier
-            else
-              Modifier.drawBehind {
-                drawLine(
-                  color = visual.resolvedBottomLipColor(),
-                  start = Offset(12.dp.toPx(), size.height - 2.5.dp.toPx()),
-                  end = Offset(size.width - 12.dp.toPx(), size.height - 2.5.dp.toPx()),
-                  strokeWidth = 4.5.dp.toPx(),
-                )
-              },
-          ),
+          .springPressScale(interactionSource, pressedScale = 0.975f)
+          .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
+          .testTag(testTag),
+      shape = RoundedCornerShape(visual.cornerRadius),
+      elevation = CardDefaults.cardElevation(defaultElevation = if (is3d && !visual.batterySaver) 8.dp else 4.dp),
+      border = BorderStroke(if (is3d) 1.5.dp else 1.2.dp, borderColor),
     ) {
-      DrawableBannerImage(
-        imageRes = node.heroImageRes,
-        contentDescription = node.title,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize(),
-      )
       Box(
         modifier =
-          Modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-              listOf(
-                Color.Black.copy(alpha = 0.08f),
-                Color.Black.copy(alpha = 0.25f),
-                Color.Black.copy(alpha = 0.88f),
+          Modifier
+            .fillMaxSize()
+            .then(
+              if (!is3d) Modifier
+              else
+                Modifier.drawBehind {
+                  drawLine(
+                    color = visual.resolvedBottomLipColor(),
+                    start = Offset(12.dp.toPx(), size.height - 2.5.dp.toPx()),
+                    end = Offset(size.width - 12.dp.toPx(), size.height - 2.5.dp.toPx()),
+                    strokeWidth = 4.5.dp.toPx(),
+                  )
+                },
+            ),
+      ) {
+        DrawableBannerImage(
+          imageRes = node.heroImageRes,
+          contentDescription = node.title,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+          modifier =
+            Modifier.fillMaxSize().background(
+              Brush.verticalGradient(
+                listOf(
+                  corporateTint.copy(alpha = 0.14f),
+                  corporateTint.copy(alpha = 0.30f),
+                  corporateTint.copy(alpha = 0.90f),
+                ),
               ),
             ),
-          ),
-      )
+        )
 
-      Surface(
-        shape = RoundedCornerShape(50),
-        color = accentColor.copy(alpha = 0.92f),
-        modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-          verticalAlignment = Alignment.CenterVertically,
+        Surface(
+          shape = RoundedCornerShape(50),
+          color = accentColor.copy(alpha = 0.94f),
+          border = BorderStroke(1.dp, Color.White.copy(alpha = 0.30f)),
+          modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
         ) {
-          Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-          Spacer(modifier = Modifier.width(5.dp))
-          Text(node.badge, style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+          Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(node.badge, style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+          }
         }
-      }
 
-      Column(
-        modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-      ) {
-        Text(
-          text = node.title,
-          style = MaterialTheme.typography.headlineSmall,
-          fontWeight = FontWeight.ExtraBold,
-          color = Color.White,
-        )
-        Text(
-          text = node.subtitle,
-          style = MaterialTheme.typography.bodySmall,
-          color = Color.White.copy(alpha = 0.90f),
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+        Column(
+          modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(14.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           Text(
-            text = "لمس برای نمایش کشویی زیرمجموعه‌ها",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color.White.copy(alpha = 0.95f),
+            text = node.title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
           )
+          Text(
+            text = node.subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.90f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Spacer(modifier = Modifier.height(2.dp))
           Surface(
-            shape = CircleShape,
-            color = accentColor.copy(alpha = 0.92f),
-            modifier = Modifier.size(34.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = Color.White.copy(alpha = 0.14f),
+            border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.24f)),
+            modifier = Modifier.fillMaxWidth(),
           ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "مشاهده زیرمجموعه‌ها", tint = Color.White, modifier = Modifier.size(18.dp))
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = "مشاهده کشویی زیرمجموعه‌ها",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+              )
+              Surface(
+                shape = CircleShape,
+                color = accentColor,
+                modifier = Modifier.size(28.dp),
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = "مشاهده زیرمجموعه‌ها",
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp),
+                  )
+                }
+              }
             }
           }
         }

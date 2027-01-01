@@ -1,5 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,8 +43,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,11 +62,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.model.HomeExplorerNode
 import com.example.ui.components.springPressScale
+import com.example.ui.theme.LocalAppVisualConfig
 import com.example.ui.theme.adaptiveColor
+import kotlinx.coroutines.delay
 
 /**
- * Balanced photo grid filling 100% of available height inside HomeScreen without scrolling
- * (1 col stacked when 2 children, 2 cols balanced when 3+ children).
+ * Balanced photo grid filling 100% of available height inside HomeScreen without scrolling,
+ * enhanced with smooth staggered spring entrance and Settings-driven styling (v94.0).
  */
 @Composable
 internal fun HomeChildrenPhotoGrid(
@@ -71,14 +84,15 @@ internal fun HomeChildrenPhotoGrid(
     modifier = modifier.testTag("home_children_grid"),
     verticalArrangement = Arrangement.spacedBy(gap),
   ) {
-    rows.forEach { rowItems ->
+    rows.forEachIndexed { rowIdx, rowItems ->
       Row(
         modifier = Modifier.fillMaxWidth().weight(1f),
         horizontalArrangement = Arrangement.spacedBy(gap),
       ) {
-        rowItems.forEach { child ->
+        rowItems.forEachIndexed { colIdx, child ->
           ExplorerPhotoCard(
             node = child,
+            index = rowIdx * columns + colIdx,
             isHeroSize = columns == 1,
             onClick = { onSelectChild(child) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -95,104 +109,130 @@ internal fun HomeChildrenPhotoGrid(
 @Composable
 private fun ExplorerPhotoCard(
   node: HomeExplorerNode,
+  index: Int,
   isHeroSize: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val accent = Color(node.accentHex)
+  val visual = LocalAppVisualConfig.current
+  val animScale = visual.effectiveDurationScale
   val interaction = remember { MutableInteractionSource() }
+  var visible by remember(node.id) { mutableStateOf(animScale <= 0f) }
 
-  Card(
-    onClick = onClick,
-    interactionSource = interaction,
-    shape = RoundedCornerShape(18.dp),
-    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-    border = BorderStroke(1.1.dp, accent.copy(alpha = 0.50f)),
-    modifier =
-      modifier
-        .springPressScale(interaction)
-        .testTag("home_node_${node.id}"),
+  LaunchedEffect(node.id, animScale) {
+    if (animScale <= 0f) {
+      visible = true
+    } else {
+      delay(((index * 32L) * animScale).toLong().coerceAtMost(180L))
+      visible = true
+    }
+  }
+
+  AnimatedVisibility(
+    visible = visible,
+    enter =
+      fadeIn(tween(visual.scaledDuration(220))) +
+        scaleIn(
+          initialScale = 0.94f,
+          animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        ),
+    modifier = modifier,
   ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-      DrawableBannerImage(
-        imageRes = node.heroImageRes,
-        contentDescription = node.title,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize(),
-      )
-      Box(
-        modifier =
-          Modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-              listOf(
-                Color.Black.copy(alpha = 0.10f),
-                Color.Black.copy(alpha = 0.30f),
-                Color.Black.copy(alpha = 0.88f),
+    Card(
+      onClick = onClick,
+      interactionSource = interaction,
+      shape = RoundedCornerShape(visual.cornerRadius),
+      elevation = CardDefaults.cardElevation(defaultElevation = if (visual.batterySaver) 2.dp else 5.dp),
+      border = BorderStroke(1.2.dp, visual.resolvedCardBorder(accent)),
+      modifier =
+        Modifier
+          .fillMaxSize()
+          .springPressScale(interaction)
+          .testTag("home_node_${node.id}"),
+    ) {
+      Box(modifier = Modifier.fillMaxSize()) {
+        DrawableBannerImage(
+          imageRes = node.heroImageRes,
+          contentDescription = node.title,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+          modifier =
+            Modifier.fillMaxSize().background(
+              Brush.verticalGradient(
+                listOf(
+                  Color(0xFF0A1D33).copy(alpha = 0.12f),
+                  Color(0xFF0A1D33).copy(alpha = 0.30f),
+                  Color(0xFF0A1D33).copy(alpha = 0.88f),
+                ),
               ),
             ),
-          ),
-      )
-
-      Surface(
-        shape = RoundedCornerShape(50),
-        color = accent.copy(alpha = 0.90f),
-        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-          if (!node.isLeaf) {
-            Icon(Icons.Rounded.Layers, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-          }
-          Text(
-            text = node.badge,
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-          )
-        }
-      }
-
-      Column(
-        modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(if (isHeroSize) 14.dp else 9.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-      ) {
-        Text(
-          text = node.title,
-          style = if (isHeroSize) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.ExtraBold,
-          color = Color.White,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
         )
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+
+        Surface(
+          shape = RoundedCornerShape(50),
+          color = accent.copy(alpha = 0.92f),
+          border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.28f)),
+          modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+          ) {
+            if (!node.isLeaf) {
+              Icon(Icons.Rounded.Layers, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+            }
+            Text(
+              text = node.badge,
+              style = MaterialTheme.typography.labelSmall,
+              color = Color.White,
+              fontWeight = FontWeight.Bold,
+              maxLines = 1,
+            )
+          }
+        }
+
+        Column(
+          modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(if (isHeroSize) 14.dp else 9.dp),
+          verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
           Text(
-            text = node.subtitle,
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.88f),
-            maxLines = 1,
+            text = node.title,
+            style = if (isHeroSize) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
           )
-          Surface(
-            shape = CircleShape,
-            color = Color.White.copy(alpha = 0.22f),
-            modifier = Modifier.size(if (isHeroSize) 30.dp else 22.dp),
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
           ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = "مشاهده",
-                tint = Color.White,
-                modifier = Modifier.size(if (isHeroSize) 16.dp else 13.dp),
-              )
+            Text(
+              text = node.subtitle,
+              style = MaterialTheme.typography.labelSmall,
+              color = Color.White.copy(alpha = 0.88f),
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.weight(1f),
+            )
+            Surface(
+              shape = CircleShape,
+              color = accent.copy(alpha = 0.86f),
+              modifier = Modifier.size(if (isHeroSize) 30.dp else 22.dp),
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(
+                  imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                  contentDescription = "مشاهده",
+                  tint = Color.White,
+                  modifier = Modifier.size(if (isHeroSize) 16.dp else 13.dp),
+                )
+              }
             }
           }
         }
@@ -202,7 +242,7 @@ private fun ExplorerPhotoCard(
 }
 
 /**
- * In-place leaf detail panel showing public photo gallery + verified specs grid right on Home.
+ * In-place leaf detail panel showing public photo gallery with smooth crossfade + specs grid right on Home.
  */
 @Composable
 internal fun HomeNodeDetailView(
@@ -211,35 +251,45 @@ internal fun HomeNodeDetailView(
   modifier: Modifier = Modifier,
 ) {
   val accent = Color(node.accentHex)
+  val visual = LocalAppVisualConfig.current
   val gallery = node.galleryRes.ifEmpty { listOf(node.heroImageRes) }
   var selectedPhotoIdx by remember(node.id) { mutableIntStateOf(0) }
   val activePhoto = gallery.getOrElse(selectedPhotoIdx) { node.heroImageRes }
-  val cardBg = adaptiveColor(Color(0xFF0E2138), Color.White)
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val mutedInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF475569))
+  val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val mutedInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
 
   Column(
     modifier = modifier.testTag("home_node_detail_${node.id}"),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    // 1. Hero Public Photo (updates immediately when user taps any thumbnail)
+    // 1. Hero Public Photo with smooth AnimatedContent crossfade
     Card(
-      shape = RoundedCornerShape(20.dp),
-      elevation = CardDefaults.cardElevation(defaultElevation = 5.dp),
-      border = BorderStroke(1.2.dp, accent.copy(alpha = 0.50f)),
+      shape = RoundedCornerShape(visual.cornerRadius),
+      elevation = CardDefaults.cardElevation(defaultElevation = if (visual.batterySaver) 2.dp else 5.dp),
+      border = BorderStroke(1.2.dp, visual.resolvedCardBorder(accent)),
       modifier = Modifier.fillMaxWidth().weight(1.05f),
     ) {
       Box(modifier = Modifier.fillMaxSize()) {
-        DrawableBannerImage(
-          imageRes = activePhoto,
-          contentDescription = node.title,
-          contentScale = ContentScale.Crop,
+        AnimatedContent(
+          targetState = activePhoto,
+          transitionSpec = {
+            fadeIn(tween(visual.scaledDuration(260))) togetherWith fadeOut(tween(visual.scaledDuration(200)))
+          },
+          label = "home_detail_photo_crossfade",
           modifier = Modifier.fillMaxSize(),
-        )
+        ) { photoRes ->
+          DrawableBannerImage(
+            imageRes = photoRes,
+            contentDescription = node.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+          )
+        }
         Box(
           modifier =
             Modifier.fillMaxSize().background(
-              Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.08f), Color.Black.copy(alpha = 0.82f))),
+              Brush.verticalGradient(listOf(Color(0xFF0A1D33).copy(alpha = 0.10f), Color(0xFF0A1D33).copy(alpha = 0.84f))),
             ),
         )
         Surface(
@@ -284,7 +334,7 @@ internal fun HomeNodeDetailView(
                 .clip(RoundedCornerShape(12.dp))
                 .border(
                   width = if (isSelected) 2.2.dp else 1.dp,
-                  color = if (isSelected) accent else Color.White.copy(alpha = 0.22f),
+                  color = if (isSelected) accent else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
                   shape = RoundedCornerShape(12.dp),
                 )
                 .clickable { selectedPhotoIdx = idx }
@@ -301,11 +351,11 @@ internal fun HomeNodeDetailView(
       }
     }
 
-    // 3. Public Specs & Summary Card (compact 2-column grid filling bottom area cleanly)
+    // 3. Public Specs & Summary Card (Settings-driven)
     Surface(
-      shape = RoundedCornerShape(18.dp),
+      shape = RoundedCornerShape(visual.cornerRadius),
       color = cardBg,
-      border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+      border = BorderStroke(1.dp, visual.resolvedCardBorder(accent)),
       modifier = Modifier.fillMaxWidth().weight(1f),
     ) {
       Column(
@@ -330,7 +380,7 @@ internal fun HomeNodeDetailView(
                 pairRow.forEach { spec ->
                   Surface(
                     shape = RoundedCornerShape(11.dp),
-                    color = adaptiveColor(Color.White.copy(alpha = 0.06f), Color(0xFFF1F5F9)),
+                    color = adaptiveColor(Color.White.copy(alpha = 0.06f), MaterialTheme.colorScheme.surfaceVariant),
                     border = BorderStroke(0.8.dp, accent.copy(alpha = 0.28f)),
                     modifier = Modifier.weight(1f),
                   ) {
