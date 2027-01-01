@@ -46,6 +46,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Factory
@@ -113,6 +114,7 @@ import com.example.model.LiveWalkthroughRepository
 import com.example.model.SiteView3dRepository
 import com.example.model.SolarPlantsPortfolioRepository
 import com.example.navigation.AppRoute
+import com.example.ui.theme.LocalAppVisualConfig
 
 enum class GlobalSearchCategory(val labelFa: String) {
   ALL("همه"),
@@ -468,6 +470,7 @@ private data class OverlayMenuTileSpec(
   val tileColor: Color,
   val testTag: String,
   val showLock: Boolean = false,
+  val showDownloadBadge: Boolean = false,
   val onClick: () -> Unit,
 )
 
@@ -477,6 +480,8 @@ fun GlobalMenuOverlay(
   isDarkTheme: Boolean,
   isEn: Boolean,
   isGuestMode: Boolean,
+  examInstalled: Boolean = false,
+  walkthroughInstalled: Boolean = false,
   onDismiss: () -> Unit,
   onNavigate: (AppRoute) -> Unit,
   onOpenRules: () -> Unit = {},
@@ -486,6 +491,7 @@ fun GlobalMenuOverlay(
   onToggleTheme: () -> Unit,
   onToggleLanguage: () -> Unit,
 ) {
+  val visual = LocalAppVisualConfig.current
   AnimatedVisibility(
     visible = visible,
     enter = fadeIn() + scaleIn(initialScale = 0.96f),
@@ -494,9 +500,9 @@ fun GlobalMenuOverlay(
     BackHandler(enabled = visible, onBack = onDismiss)
 
     val tiles =
-      remember(isEn, isGuestMode) {
+      remember(isEn, isGuestMode, examInstalled, walkthroughInstalled) {
         listOf(
-          // Row 1: Core
+          // Row 1: Core & Account
           OverlayMenuTileSpec(
             title = if (isEn) "Home" else "صفحه اصلی",
             icon = Icons.Rounded.Home,
@@ -513,21 +519,6 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.Profile) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Gemini AI" else "هوش مصنوعی",
-            icon = Icons.Rounded.AutoAwesome,
-            tileColor = Color(0xFFA855F7),
-            testTag = "overlay_menu_ai",
-            onClick = { onNavigate(AppRoute.AiStudio) },
-          ),
-          OverlayMenuTileSpec(
-            title = if (isEn) "News" else "اخبار",
-            icon = Icons.Rounded.Campaign,
-            tileColor = Color(0xFFEA580C),
-            testTag = "overlay_menu_news",
-            onClick = { onNavigate(AppRoute.CompanyNews) },
-          ),
-          // Row 2: Personnel & Portal
-          OverlayMenuTileSpec(
             title = if (isEn) "Systems" else "سامانه‌ها",
             icon = Icons.Rounded.Language,
             tileColor = Color(0xFF06B6D4),
@@ -536,30 +527,22 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.Systems) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Portal" else "پورتال",
-            icon = Icons.Rounded.AutoStories,
-            tileColor = Color(0xFFE08A00),
-            testTag = "overlay_menu_portal",
-            showLock = isGuestMode,
-            onClick = { onNavigate(AppRoute.Library) },
+            title = if (isEn) "Gemini AI" else "هوش مصنوعی",
+            icon = Icons.Rounded.AutoAwesome,
+            tileColor = Color(0xFFA855F7),
+            testTag = "overlay_menu_ai",
+            onClick = { onNavigate(AppRoute.AiStudio) },
           ),
+          // Row 2: 3D & Virtual Exploration
           OverlayMenuTileSpec(
             title = if (isEn) "3D Tour" else "پیمایش ۳بعدی",
             icon = Icons.Rounded.ViewInAr,
             tileColor = Color(0xFF14B8A6),
             testTag = "overlay_menu_live_walkthrough",
             showLock = isGuestMode,
+            showDownloadBadge = !walkthroughInstalled,
             onClick = { onNavigate(AppRoute.LiveWalkthrough) },
           ),
-          OverlayMenuTileSpec(
-            title = if (isEn) "Exam" else "آزمون تخصصی",
-            icon = Icons.Rounded.Quiz,
-            tileColor = Color(0xFFF43F5E),
-            testTag = "overlay_menu_exam",
-            showLock = isGuestMode,
-            onClick = { onNavigate(AppRoute.Exam) },
-          ),
-          // Row 3: Merged Portal Tools
           OverlayMenuTileSpec(
             title = if (isEn) "3D Sites" else "سایت‌های ۳بعدی",
             icon = Icons.Rounded.Public,
@@ -583,14 +566,24 @@ fun GlobalMenuOverlay(
             testTag = "overlay_menu_virtual_tour",
             onClick = { onNavigate(AppRoute.VirtualTour) },
           ),
+          // Row 3: Learning, Exam & Tools
           OverlayMenuTileSpec(
-            title = if (isEn) "Stats" else "آمار تولید",
-            icon = Icons.Rounded.Assessment,
-            tileColor = Color(0xFF0D9488),
-            testTag = "overlay_menu_production_stats",
-            onClick = { onNavigate(AppRoute.ProductionStats) },
+            title = if (isEn) "Portal" else "پورتال",
+            icon = Icons.Rounded.AutoStories,
+            tileColor = Color(0xFFE08A00),
+            testTag = "overlay_menu_portal",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.Library) },
           ),
-          // Row 4: Search/Barcode • Guide • Settings • About Dev
+          OverlayMenuTileSpec(
+            title = if (isEn) "Exam" else "آزمون تخصصی",
+            icon = Icons.Rounded.Quiz,
+            tileColor = Color(0xFFF43F5E),
+            testTag = "overlay_menu_exam",
+            showLock = isGuestMode,
+            showDownloadBadge = !examInstalled,
+            onClick = { onNavigate(AppRoute.Exam) },
+          ),
           OverlayMenuTileSpec(
             title = if (isEn) "Barcode" else "جستجو و بارکد",
             icon = Icons.Rounded.QrCodeScanner,
@@ -600,27 +593,20 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.EquipmentSearch) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Guide" else "راهنما",
-            icon = Icons.AutoMirrored.Rounded.MenuBook,
-            tileColor = Color(0xFFD97706),
-            testTag = "overlay_menu_guide",
-            onClick = { onNavigate(AppRoute.Guide) },
+            title = if (isEn) "Stats" else "آمار تولید",
+            icon = Icons.Rounded.Assessment,
+            tileColor = Color(0xFF0D9488),
+            testTag = "overlay_menu_production_stats",
+            onClick = { onNavigate(AppRoute.ProductionStats) },
           ),
+          // Row 4: News, Updates & Downloads
           OverlayMenuTileSpec(
-            title = if (isEn) "Settings" else "تنظیمات",
-            icon = Icons.Rounded.Settings,
-            tileColor = Color(0xFF64748B),
-            testTag = "overlay_menu_settings",
-            onClick = { onNavigate(AppRoute.Settings) },
+            title = if (isEn) "News" else "اخبار",
+            icon = Icons.Rounded.Campaign,
+            tileColor = Color(0xFFEA580C),
+            testTag = "overlay_menu_news",
+            onClick = { onNavigate(AppRoute.CompanyNews) },
           ),
-          OverlayMenuTileSpec(
-            title = if (isEn) "Developer" else "توسعه‌دهنده",
-            icon = Icons.Rounded.Info,
-            tileColor = Color(0xFF2563EB),
-            testTag = "overlay_menu_about",
-            onClick = { onNavigate(AppRoute.About) },
-          ),
-          // Row 5: Recent Changes • Updates • Rules • FAQ
           OverlayMenuTileSpec(
             title = if (isEn) "Changes" else "تغییرات اخیر",
             icon = Icons.Rounded.History,
@@ -636,11 +622,19 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.AppUpdates) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Rules" else "قوانین",
-            icon = Icons.Rounded.Gavel,
-            tileColor = Color(0xFF3B82F6),
-            testTag = "overlay_menu_rules",
-            onClick = onOpenRules,
+            title = "DLC Manager",
+            icon = Icons.Rounded.AutoAwesomeMotion,
+            tileColor = Color(0xFF0891B2),
+            testTag = "overlay_menu_dlc_manager",
+            onClick = onOpenDlcManager,
+          ),
+          // Row 5: Help, Rules & Privacy
+          OverlayMenuTileSpec(
+            title = if (isEn) "Guide" else "راهنما",
+            icon = Icons.AutoMirrored.Rounded.MenuBook,
+            tileColor = Color(0xFFD97706),
+            testTag = "overlay_menu_guide",
+            onClick = { onNavigate(AppRoute.Guide) },
           ),
           OverlayMenuTileSpec(
             title = if (isEn) "FAQ" else "سوالات متداول",
@@ -649,14 +643,21 @@ fun GlobalMenuOverlay(
             testTag = "overlay_menu_faq",
             onClick = onOpenFaq,
           ),
-          // Row 6: Thanks • Company • Sources • Features
           OverlayMenuTileSpec(
-            title = if (isEn) "Thanks" else "تشکر ویژه",
-            icon = Icons.Rounded.Favorite,
-            tileColor = Color(0xFF0D9488),
-            testTag = "overlay_menu_thanks",
-            onClick = { onNavigate(AppRoute.AppInfoDetail("thanks")) },
+            title = if (isEn) "Rules" else "قوانین",
+            icon = Icons.Rounded.Gavel,
+            tileColor = Color(0xFF3B82F6),
+            testTag = "overlay_menu_rules",
+            onClick = onOpenRules,
           ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Privacy" else "حریم خصوصی",
+            icon = Icons.Rounded.Security,
+            tileColor = Color(0xFF1D4ED8),
+            testTag = "overlay_menu_privacy",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("privacy")) },
+          ),
+          // Row 6: About & References
           OverlayMenuTileSpec(
             title = if (isEn) "Company" else "درباره شرکت",
             icon = Icons.Rounded.Business,
@@ -665,11 +666,11 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.AboutCompany) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Sources" else "منابع",
-            icon = Icons.AutoMirrored.Rounded.MenuBook,
-            tileColor = Color(0xFF4F46E5),
-            testTag = "overlay_menu_sources",
-            onClick = { onNavigate(AppRoute.AppInfoDetail("sources")) },
+            title = if (isEn) "Developer" else "توسعه‌دهنده",
+            icon = Icons.Rounded.Info,
+            tileColor = Color(0xFF2563EB),
+            testTag = "overlay_menu_about",
+            onClick = { onNavigate(AppRoute.About) },
           ),
           OverlayMenuTileSpec(
             title = if (isEn) "Features" else "ویژگی‌ها",
@@ -678,13 +679,20 @@ fun GlobalMenuOverlay(
             testTag = "overlay_menu_features",
             onClick = { onNavigate(AppRoute.AppInfoDetail("features")) },
           ),
-          // Row 7: Privacy • Devices • DLC • Exit
           OverlayMenuTileSpec(
-            title = if (isEn) "Privacy" else "حریم خصوصی",
-            icon = Icons.Rounded.Security,
-            tileColor = Color(0xFF1D4ED8),
-            testTag = "overlay_menu_privacy",
-            onClick = { onNavigate(AppRoute.AppInfoDetail("privacy")) },
+            title = if (isEn) "Sources" else "منابع",
+            icon = Icons.AutoMirrored.Rounded.MenuBook,
+            tileColor = Color(0xFF4F46E5),
+            testTag = "overlay_menu_sources",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("sources")) },
+          ),
+          // Row 7: Meta, Devices, Settings & Exit
+          OverlayMenuTileSpec(
+            title = if (isEn) "Thanks" else "تشکر ویژه",
+            icon = Icons.Rounded.Favorite,
+            tileColor = Color(0xFF0D9488),
+            testTag = "overlay_menu_thanks",
+            onClick = { onNavigate(AppRoute.AppInfoDetail("thanks")) },
           ),
           OverlayMenuTileSpec(
             title = if (isEn) "Devices" else "دستگاه‌ها",
@@ -694,11 +702,11 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.AppInfoDetail("devices")) },
           ),
           OverlayMenuTileSpec(
-            title = "DLC Manager",
-            icon = Icons.Rounded.AutoAwesomeMotion,
-            tileColor = Color(0xFF0891B2),
-            testTag = "overlay_menu_dlc_manager",
-            onClick = onOpenDlcManager,
+            title = if (isEn) "Settings" else "تنظیمات",
+            icon = Icons.Rounded.Settings,
+            tileColor = Color(0xFF64748B),
+            testTag = "overlay_menu_settings",
+            onClick = { onNavigate(AppRoute.Settings) },
           ),
           OverlayMenuTileSpec(
             title = if (isEn) "Exit" else "خروج",
@@ -711,24 +719,35 @@ fun GlobalMenuOverlay(
       }
 
     val scrimBrush =
-      if (isDarkTheme) {
-        Brush.verticalGradient(
-          listOf(
-            Color(0xFF061121).copy(alpha = 0.94f),
-            Color(0xFF0B1F38).copy(alpha = 0.93f),
-            Color(0xFF040D1A).copy(alpha = 0.96f),
-          ),
-        )
-      } else {
-        Brush.verticalGradient(
-          listOf(
-            Color(0xFFF8FAFC).copy(alpha = 0.96f),
-            Color(0xFFEFF4FA).copy(alpha = 0.96f),
-            Color(0xFFE2E8F0).copy(alpha = 0.97f),
-          ),
-        )
+      when {
+        visual.highContrast && isDarkTheme ->
+          Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF050505)))
+        visual.highContrast && !isDarkTheme ->
+          Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF8FAFC)))
+        isDarkTheme ->
+          Brush.verticalGradient(
+            listOf(
+              Color(0xFF061121).copy(alpha = 0.96f),
+              Color(0xFF0B1F38).copy(alpha = 0.95f),
+              Color(0xFF040D1A).copy(alpha = 0.97f),
+            ),
+          )
+        else ->
+          Brush.verticalGradient(
+            listOf(
+              Color(0xFFF8FAFC).copy(alpha = 0.98f),
+              Color(0xFFEFF4FA).copy(alpha = 0.98f),
+              Color(0xFFE2E8F0).copy(alpha = 0.99f),
+            ),
+          )
       }
-    val onOverlay = if (isDarkTheme) Color.White else Color(0xFF0F172A)
+    val onOverlay =
+      when {
+        visual.highContrast && isDarkTheme -> Color.White
+        visual.highContrast && !isDarkTheme -> Color.Black
+        isDarkTheme -> Color.White
+        else -> Color(0xFF0F172A)
+      }
 
     Box(
       modifier =
@@ -825,9 +844,10 @@ private fun GlassMenuSquareTile(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val tileBg = if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color.White
-  val tileBorder = if (isDarkTheme) Color.White.copy(alpha = 0.16f) else Color(0xFFCBD5E1)
-  val titleColor = if (isDarkTheme) Color.White else Color(0xFF0F172A)
+  val visual = LocalAppVisualConfig.current
+  val tileBg = visual.resolvedCardContainer(if (isDarkTheme) Color(0xFF0F1E33) else Color.White)
+  val tileBorder = visual.resolvedCardBorder(spec.tileColor)
+  val titleColor = visual.resolvedCardContentColor(if (isDarkTheme) Color.White else Color(0xFF0F172A))
 
   val refSize = minOf(tileWidth, tileHeight)
   val corner = (refSize * 0.22f).coerceIn(12.dp, 20.dp)
@@ -859,8 +879,8 @@ private fun GlassMenuSquareTile(
     onClick = onClick,
     shape = RoundedCornerShape(corner),
     color = tileBg,
-    border = BorderStroke(1.dp, tileBorder),
-    shadowElevation = if (isDarkTheme) 0.dp else 3.dp,
+    border = BorderStroke(visual.resolvedCardBorderWidth, tileBorder),
+    shadowElevation = if (isDarkTheme || visual.highContrast) 0.dp else 3.dp,
     modifier =
       modifier
         .minimumInteractiveComponentSize()
@@ -869,6 +889,24 @@ private fun GlassMenuSquareTile(
         .testTag(spec.testTag),
   ) {
     Box(modifier = Modifier.fillMaxSize()) {
+      if (spec.showDownloadBadge) {
+        Surface(
+          shape = CircleShape,
+          color = Color(0xFF0284C7),
+          border = BorderStroke(1.dp, Color.White),
+          modifier = Modifier.align(Alignment.TopStart).padding(lockPad).size(lockSize),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Rounded.CloudDownload,
+              contentDescription = "نیاز به دانلود از DLC",
+              tint = Color.White,
+              modifier = Modifier.size(lockIconSize),
+            )
+          }
+        }
+      }
+
       if (spec.showLock) {
         Surface(
           shape = CircleShape,
@@ -950,12 +988,19 @@ fun GlobalSearchOverlay(
       GlobalSearchRepository.filter(query, selectedCategory)
     }
 
-    val overlayBg = if (isDarkTheme) Color(0xFF061121).copy(alpha = 0.95f) else Color(0xFFF8FAFC).copy(alpha = 0.97f)
-    val cardBg = if (isDarkTheme) Color.White.copy(alpha = 0.07f) else Color.White
-    val cardBorder = if (isDarkTheme) Color.White.copy(alpha = 0.12f) else Color(0xFFCBD5E1)
-    val titleInk = if (isDarkTheme) Color.White else Color(0xFF0F172A)
-    val mutedInk = if (isDarkTheme) Color(0xFF94A3B8) else Color(0xFF475569)
-    val accentBlue = if (isDarkTheme) Color(0xFF38BDF8) else Color(0xFF0284C7)
+    val visual = LocalAppVisualConfig.current
+    val overlayBg =
+      when {
+        visual.highContrast && isDarkTheme -> Color(0xFF000000)
+        visual.highContrast && !isDarkTheme -> Color(0xFFFFFFFF)
+        isDarkTheme -> Color(0xFF061121).copy(alpha = 0.96f)
+        else -> Color(0xFFF8FAFC).copy(alpha = 0.98f)
+      }
+    val cardBg = visual.resolvedCardContainer(if (isDarkTheme) Color(0xFF0F1E33) else Color.White)
+    val cardBorder = visual.resolvedCardBorder(visual.primaryAccent)
+    val titleInk = visual.resolvedCardContentColor(if (isDarkTheme) Color.White else Color(0xFF0F172A))
+    val mutedInk = visual.resolvedCardSubtextColor(if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF334155))
+    val accentBlue = visual.resolvedActionColor(if (isDarkTheme) Color(0xFF38BDF8) else Color(0xFF0284C7))
 
     Box(
       modifier =

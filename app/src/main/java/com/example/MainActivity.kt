@@ -75,9 +75,12 @@ import com.example.navigation.AppRoute
 import com.example.ui.components.AppTopBar
 import com.example.ui.components.PlayInAppUpdateHost
 import com.example.ui.components.RoyalGeometricBackdrop
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.ViewInAr
+import com.example.dlc.DlcHubManager
+import com.example.dlc.DlcRequiredGateCard
 import com.example.ui.screens.AboutCompanyScreen
-import com.example.ui.screens.AboutFaqDialog
-import com.example.ui.screens.AboutRulesDialog
 import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.AchievementsHallScreen
 import com.example.ui.screens.AiAssistantScreen
@@ -89,8 +92,10 @@ import com.example.ui.screens.ChangelogDetailScreen
 import com.example.ui.screens.CompanyNewsScreen
 import com.example.ui.screens.EquipmentSearchPane
 import com.example.ui.screens.ExamScreen
+import com.example.ui.screens.FaqScreen
 import com.example.ui.screens.GuideScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.RulesScreen
 import com.example.ui.screens.IndustrialComplexScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.LiveWalkthroughScreen
@@ -196,8 +201,10 @@ class MainActivity : ComponentActivity() {
       var showExitConfirm by remember { mutableStateOf(false) }
       var showGlobalDlcHub by remember { mutableStateOf(false) }
       var expandGraphicEngineDlc by remember { mutableStateOf(false) }
-      var showGlobalRulesDialog by remember { mutableStateOf(false) }
-      var showGlobalFaqDialog by remember { mutableStateOf(false) }
+      var dlcRefreshTick by remember { mutableStateOf(0) }
+      val dlcStatuses = remember(dlcRefreshTick) { DlcHubManager.readAllLocalStatuses(context) }
+      val examInstalled = dlcStatuses["exam"]?.installed == true
+      val walkthroughInstalled = dlcStatuses["walkthrough_3d"]?.installed == true
       var activeCelebration by remember { mutableStateOf<UiCelebrationEvent?>(null) }
       var showGraphicsBenchmark by rememberSaveable { mutableStateOf(false) }
       var autoBenchmarkAttempted by rememberSaveable { mutableStateOf(false) }
@@ -240,6 +247,7 @@ class MainActivity : ComponentActivity() {
       ) {
         ChadormaluTheme(
           darkTheme = isDarkTheme,
+          highContrast = prefs.highContrastMode,
           palette = prefs.colorPalette,
           customPrimaryHex = prefs.customPrimaryHex,
           customSecondaryHex = prefs.customSecondaryHex,
@@ -342,6 +350,8 @@ class MainActivity : ComponentActivity() {
               dest.hasRoute<AppRoute.Settings>() -> UiText.settingsTitle(localeCtx) to UiText.settingsSubtitle(localeCtx)
               dest.hasRoute<AppRoute.About>() -> UiText.tabAbout(localeCtx) to "معرفی علی امراللهی، راه‌های ارتباطی و حمایت مالی"
               dest.hasRoute<AppRoute.AppUpdates>() -> "آپدیت و بروزرسانی" to "دریافت و بررسی نسخه جدید از گوگل‌پلی و گیت‌هاب"
+              dest.hasRoute<AppRoute.Faq>() -> "سوالات متداول" to "راهنمای سریع پاسخ به سوالات پرتکرار نسخه ${BuildConfig.VERSION_NAME}"
+              dest.hasRoute<AppRoute.Rules>() -> "قوانین و مقررات" to "اصول دسترسی، امنیت، DLC ایمن و حریم خصوصی"
               dest.hasRoute<AppRoute.AppInfoDetail>() -> {
                 val sid = backStackEntry?.toRoute<AppRoute.AppInfoDetail>()?.sectionId ?: AppInfoSectionIds.FEATURES
                 AppInfoSectionIds.titleFor(sid)
@@ -499,6 +509,19 @@ class MainActivity : ComponentActivity() {
                           },
                           onGoToHome = { navigateToTab(AppRoute.Home) },
                         )
+                      } else if (!walkthroughInstalled) {
+                        DlcRequiredGateCard(
+                          moduleId = "walkthrough_3d",
+                          sectionTitle = "پیمایش زنده ۳بعدی",
+                          description = "برای سبک نگه‌داشتن برنامه، فایل‌های مدل، بافت و نقشه‌های پیمایش سه‌بعدی داخل برنامه ذخیره نشده‌اند. در صورت نیاز این بسته را یک‌بار از DLC Manager دانلود کنید.",
+                          moduleBadge = "نیاز به دانلود بسته پیمایش ۳بعدی",
+                          icon = Icons.Rounded.ViewInAr,
+                          accentColor = Color(0xFF14B8A6),
+                          testTagPrefix = "walkthrough_3d",
+                          onOpenDlcManager = { showGlobalDlcHub = true },
+                          onRecheck = { dlcRefreshTick++ },
+                          onGoBack = { navController.popBackStack() },
+                        )
                       } else {
                         LiveWalkthroughScreen(
                           onBack = { navController.popBackStack() },
@@ -604,6 +627,19 @@ class MainActivity : ComponentActivity() {
                             Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
                           },
                           onGoToHome = { navigateToTab(AppRoute.Home) },
+                        )
+                      } else if (!examInstalled) {
+                        DlcRequiredGateCard(
+                          moduleId = "exam",
+                          sectionTitle = "آزمون تخصصی (۴ سطح)",
+                          description = "بسته بانک سوالات آزمون تخصصی به‌صورت پیش‌فرض در برنامه نصب نیست تا حجم برنامه کم بماند. برای دسترسی به سطوح مبتدی، متوسط، سخت و خیلی سخت، این بسته را از DLC Manager دانلود کنید.",
+                          moduleBadge = "نیاز به دانلود بسته آزمون (Exam DLC)",
+                          icon = Icons.Rounded.Quiz,
+                          accentColor = Color(0xFFF43F5E),
+                          testTagPrefix = "exam",
+                          onOpenDlcManager = { showGlobalDlcHub = true },
+                          onRecheck = { dlcRefreshTick++ },
+                          onGoBack = { navController.popBackStack() },
                         )
                       } else {
                         ExamScreen(
@@ -742,6 +778,16 @@ class MainActivity : ComponentActivity() {
                           navController.navigate(AppRoute.ChangelogGroup(groupIdx))
                         },
                       )
+                    }
+
+                    composable<AppRoute.Faq> {
+                      BackHandler { navController.popBackStack() }
+                      FaqScreen()
+                    }
+
+                    composable<AppRoute.Rules> {
+                      BackHandler { navController.popBackStack() }
+                      RulesScreen()
                     }
 
                     composable<AppRoute.AppInfoDetail> { backEntry ->
@@ -903,6 +949,8 @@ class MainActivity : ComponentActivity() {
                 isDarkTheme = isDarkTheme,
                 isEn = prefs.language == AppLanguage.ENGLISH,
                 isGuestMode = prefs.isGuestMode,
+                examInstalled = examInstalled,
+                walkthroughInstalled = walkthroughInstalled,
                 onDismiss = { showGlobalMenu = false },
                 onNavigate = { targetRoute ->
                   when (targetRoute) {
@@ -919,8 +967,8 @@ class MainActivity : ComponentActivity() {
                     else -> navController.navigate(targetRoute)
                   }
                 },
-                onOpenRules = { showGlobalRulesDialog = true },
-                onOpenFaq = { showGlobalFaqDialog = true },
+                onOpenRules = { navController.navigate(AppRoute.Rules) },
+                onOpenFaq = { navController.navigate(AppRoute.Faq) },
                 onOpenDlcManager = { showGlobalDlcHub = true },
                 onExitApp = { showExitConfirm = true },
                 onToggleTheme = {
@@ -1000,16 +1048,9 @@ class MainActivity : ComponentActivity() {
               onDismiss = {
                 showGlobalDlcHub = false
                 expandGraphicEngineDlc = false
+                dlcRefreshTick++
               },
             )
-          }
-
-          if (showGlobalRulesDialog) {
-            AboutRulesDialog(onDismiss = { showGlobalRulesDialog = false })
-          }
-
-          if (showGlobalFaqDialog) {
-            AboutFaqDialog(onDismiss = { showGlobalFaqDialog = false })
           }
         }
       }

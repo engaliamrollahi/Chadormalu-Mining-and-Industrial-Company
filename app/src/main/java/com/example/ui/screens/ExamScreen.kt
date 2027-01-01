@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Checklist
@@ -44,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +56,7 @@ import com.example.model.ExamBankRepository
 import com.example.model.ExamDiscipline
 import com.example.model.ExamDivision
 import com.example.model.ExamFilterSelection
+import com.example.model.ExamLevel
 import com.example.model.ExamPlantUnit
 import com.example.model.ExamQuestionMode
 import com.example.model.ExamSector
@@ -64,6 +68,7 @@ import com.example.ui.theme.ChadormaluAmber
 import com.example.ui.theme.EmeraldEco
 import com.example.ui.theme.IronTerracotta
 import com.example.ui.theme.IndustrialCyan
+import com.example.ui.theme.LocalAppVisualConfig
 import com.example.viewmodel.AppViewModel
 
 @Composable
@@ -84,6 +89,7 @@ fun ExamScreen(
   var systemGroupName by rememberSaveable { mutableStateOf<String?>(null) }
   var subSystemName by rememberSaveable { mutableStateOf<String?>(null) }
   var disciplineName by rememberSaveable { mutableStateOf<String?>(null) }
+  var levelName by rememberSaveable { mutableStateOf<String?>(null) }
   var onlyShiftEngineer by rememberSaveable { mutableStateOf(false) }
   var searchQuery by rememberSaveable { mutableStateOf("") }
   var shuffleSeed by rememberSaveable { mutableIntStateOf(0) }
@@ -96,6 +102,7 @@ fun ExamScreen(
       systemGroup = systemGroupName?.let { n -> ExamSystemGroup.entries.firstOrNull { it.name == n } },
       subSystem = subSystemName?.let { n -> ExamSubSystem.entries.firstOrNull { it.name == n } },
       discipline = disciplineName?.let { n -> ExamDiscipline.entries.firstOrNull { it.name == n } },
+      level = levelName?.let { n -> ExamLevel.entries.firstOrNull { it.name == n } },
       onlyShiftEngineer = onlyShiftEngineer,
       searchQuery = searchQuery,
     )
@@ -107,12 +114,16 @@ fun ExamScreen(
     systemGroupName = next.systemGroup?.name
     subSystemName = next.subSystem?.name
     disciplineName = next.discipline?.name
+    levelName = next.level?.name
     onlyShiftEngineer = next.onlyShiftEngineer
     searchQuery = next.searchQuery
   }
 
   val baseMcqList = remember(currentFilter) { ExamBankRepository.filterMcq(currentFilter) }
   val baseDescList = remember(currentFilter) { ExamBankRepository.filterDescriptive(currentFilter) }
+  val noLevelFilter = remember(currentFilter) { currentFilter.copy(level = null) }
+  val mcqAllLevels = remember(noLevelFilter) { ExamBankRepository.filterMcq(noLevelFilter) }
+  val descAllLevels = remember(noLevelFilter) { ExamBankRepository.filterDescriptive(noLevelFilter) }
 
   val mcqQuestions =
     remember(baseMcqList, shuffleSeed) {
@@ -188,6 +199,102 @@ fun ExamScreen(
           onClick = { selectedModeName = ExamQuestionMode.DESCRIPTIVE.name },
           modifier = Modifier.weight(1f),
         )
+      }
+    }
+
+    // 4-Level Difficulty Bar: مبتدی • متوسط • سخت • خیلی سخت (+ همه سطوح)
+    item {
+      val visual = LocalAppVisualConfig.current
+      val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+      val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+      val subInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+      val borderCol = visual.resolvedCardBorder(visual.primaryAccent)
+      val levelCounts =
+        remember(activeMode, mcqAllLevels, descAllLevels) {
+          val pool =
+            if (activeMode == ExamQuestionMode.MULTIPLE_CHOICE) mcqAllLevels.map { it.level }
+            else descAllLevels.map { it.level }
+          ExamLevel.entries.associateWith { lvl -> pool.count { it == lvl } } to pool.size
+        }
+
+      Surface(
+        shape = RoundedCornerShape(visual.cornerRadius),
+        color = cardBg,
+        border = BorderStroke(visual.resolvedCardBorderWidth, borderCol),
+        modifier = Modifier.fillMaxWidth().testTag("exam_level_selector"),
+      ) {
+        Column(
+          modifier = Modifier.padding(12.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            text = "سطح دشواری آزمون (مبتدی تا خیلی سخت):",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = titleInk,
+          )
+          Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            val allSelected = currentFilter.level == null
+            val allAccent = visual.resolvedActionColor(IndustrialCyan)
+            Surface(
+              onClick = { applyFilter(currentFilter.copy(level = null)) },
+              shape = RoundedCornerShape(12.dp),
+              color = if (allSelected) allAccent else Color.Transparent,
+              border = BorderStroke(if (allSelected || visual.highContrast) 1.5.dp else 1.dp, if (allSelected) allAccent else borderCol),
+              modifier = Modifier.minimumInteractiveComponentSize().testTag("exam_level_ALL"),
+            ) {
+              Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+              ) {
+                Text(
+                  text = "همه سطوح",
+                  style = MaterialTheme.typography.labelMedium,
+                  fontWeight = FontWeight.Bold,
+                  color = if (allSelected) (if (visual.isDarkTheme && visual.highContrast) Color.Black else Color.White) else titleInk,
+                )
+                Text(
+                  text = "${levelCounts.second} سوال",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = if (allSelected) (if (visual.isDarkTheme && visual.highContrast) Color.Black else Color.White.copy(alpha = 0.9f)) else subInk,
+                )
+              }
+            }
+
+            ExamLevel.entries.forEach { lvl ->
+              val selected = currentFilter.level == lvl
+              val lvlColor = visual.resolvedActionColor(Color(lvl.badgeHex))
+              val count = levelCounts.first[lvl] ?: 0
+              Surface(
+                onClick = { applyFilter(currentFilter.withLevel(lvl)) },
+                shape = RoundedCornerShape(12.dp),
+                color = if (selected) lvlColor else Color.Transparent,
+                border = BorderStroke(if (selected || visual.highContrast) 1.5.dp else 1.dp, if (selected) lvlColor else borderCol),
+                modifier = Modifier.minimumInteractiveComponentSize().testTag("exam_level_${lvl.name}"),
+              ) {
+                Column(
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                  horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                  Text(
+                    text = lvl.titleFa,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (selected) (if (visual.isDarkTheme && visual.highContrast) Color.Black else Color.White) else titleInk,
+                  )
+                  Text(
+                    text = "$count سوال",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) (if (visual.isDarkTheme && visual.highContrast) Color.Black else Color.White.copy(alpha = 0.9f)) else subInk,
+                  )
+                }
+              }
+            }
+          }
+        }
       }
     }
 

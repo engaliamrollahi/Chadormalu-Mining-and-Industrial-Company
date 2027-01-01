@@ -269,6 +269,7 @@ data class UserPreferencesState(
   val fontScaleMode: FontScaleMode = FontScaleMode.NORMAL,
   val cardCornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
   val cardFrameStyle: CardFrameStyle = CardFrameStyle.LIGHT_GLASS,
+  val highContrastMode: Boolean = false,
   val weatherMode: WeatherEnvironmentMode = WeatherEnvironmentMode.OFF,
   val tiles3dEnabled: Boolean = true,
 
@@ -400,6 +401,7 @@ class UserPreferencesRepository(private val context: Context) {
     val FONT_SCALE = stringPreferencesKey("font_scale")
     val CORNER_STYLE = stringPreferencesKey("corner_style")
     val CARD_FRAME_STYLE = stringPreferencesKey("card_frame_style")
+    val HIGH_CONTRAST_MODE = booleanPreferencesKey("high_contrast_mode")
     val WEATHER_MODE = stringPreferencesKey("weather_mode")
     val TILES_3D_ENABLED = booleanPreferencesKey("tiles_3d_enabled")
 
@@ -556,6 +558,7 @@ class UserPreferencesRepository(private val context: Context) {
           fontScaleMode = enumOrDefault(prefs[Keys.FONT_SCALE], FontScaleMode.NORMAL),
           cardCornerStyle = enumOrDefault(prefs[Keys.CORNER_STYLE], CardCornerStyle.STANDARD),
           cardFrameStyle = enumOrDefault(prefs[Keys.CARD_FRAME_STYLE], CardFrameStyle.LIGHT_GLASS),
+          highContrastMode = prefs[Keys.HIGH_CONTRAST_MODE] ?: false,
           weatherMode = enumOrDefault(prefs[Keys.WEATHER_MODE], WeatherEnvironmentMode.OFF),
           tiles3dEnabled = prefs[Keys.TILES_3D_ENABLED] ?: true,
           speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.TURBO),
@@ -1061,6 +1064,10 @@ class UserPreferencesRepository(private val context: Context) {
 
   suspend fun setCardFrameStyle(style: CardFrameStyle) {
     context.dataStore.edit { it[Keys.CARD_FRAME_STYLE] = style.name }
+  }
+
+  suspend fun setHighContrastMode(enabled: Boolean) {
+    context.dataStore.edit { it[Keys.HIGH_CONTRAST_MODE] = enabled }
   }
 
   suspend fun setWeatherMode(mode: WeatherEnvironmentMode) {

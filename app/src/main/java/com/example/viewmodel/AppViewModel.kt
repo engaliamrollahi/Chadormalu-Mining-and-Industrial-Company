@@ -318,6 +318,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     viewModelScope.launch { repository.setCardFrameStyle(style) }
   }
 
+  fun setHighContrastMode(enabled: Boolean) {
+    viewModelScope.launch { repository.setHighContrastMode(enabled) }
+  }
+
   fun setWeatherMode(mode: WeatherEnvironmentMode) {
     viewModelScope.launch { repository.setWeatherMode(mode) }
   }

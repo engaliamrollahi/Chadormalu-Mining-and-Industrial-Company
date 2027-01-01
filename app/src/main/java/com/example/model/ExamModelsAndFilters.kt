@@ -19,6 +19,33 @@ enum class ExamDifficulty(val label: String) {
   TROUBLESHOOTING("حوادث و عیب‌یابی"),
 }
 
+enum class ExamLevel(
+  val titleFa: String,
+  val shortFa: String,
+  val badgeHex: Long,
+) {
+  BEGINNER("مبتدی", "مبتدی", 0xFF10B981L),
+  INTERMEDIATE("متوسط", "متوسط", 0xFF0EA5E9L),
+  HARD("سخت", "سخت", 0xFFF59E0BL),
+  VERY_HARD("خیلی سخت", "خیلی سخت", 0xFFEF4444L),
+}
+
+fun resolveExamLevel(
+  id: String,
+  difficulty: ExamDifficulty,
+  isShiftEngineer: Boolean = false,
+): ExamLevel {
+  val digits = id.filter { it.isDigit() }.toIntOrNull() ?: id.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }
+  return when (difficulty) {
+    ExamDifficulty.OPERATOR ->
+      if (isShiftEngineer || digits % 3 == 0) ExamLevel.INTERMEDIATE else ExamLevel.BEGINNER
+    ExamDifficulty.ENGINEERING ->
+      if (isShiftEngineer || digits % 2 == 0) ExamLevel.HARD else ExamLevel.INTERMEDIATE
+    ExamDifficulty.TROUBLESHOOTING ->
+      if (isShiftEngineer || digits % 2 == 0) ExamLevel.VERY_HARD else ExamLevel.HARD
+  }
+}
+
 enum class ExamSector(val title: String) {
   INDUSTRIAL("صنعتی"),
   MINING("معدنی"),
@@ -132,6 +159,7 @@ data class ExamFilterSelection(
   val systemGroup: ExamSystemGroup? = null,
   val subSystem: ExamSubSystem? = null,
   val discipline: ExamDiscipline? = null,
+  val level: ExamLevel? = null,
   val onlyShiftEngineer: Boolean = false,
   val searchQuery: String = "",
 ) {
@@ -143,12 +171,13 @@ data class ExamFilterSelection(
         systemGroup != null ||
         subSystem != null ||
         discipline != null ||
+        level != null ||
         onlyShiftEngineer ||
         searchQuery.isNotBlank()
 
   fun withSector(next: ExamSector?): ExamFilterSelection =
-    if (next == sector) ExamFilterSelection(discipline = discipline, onlyShiftEngineer = onlyShiftEngineer, searchQuery = searchQuery)
-    else ExamFilterSelection(sector = next, discipline = discipline, onlyShiftEngineer = onlyShiftEngineer, searchQuery = searchQuery)
+    if (next == sector) ExamFilterSelection(discipline = discipline, level = level, onlyShiftEngineer = onlyShiftEngineer, searchQuery = searchQuery)
+    else ExamFilterSelection(sector = next, discipline = discipline, level = level, onlyShiftEngineer = onlyShiftEngineer, searchQuery = searchQuery)
 
   fun withDivision(next: ExamDivision?): ExamFilterSelection =
     if (next == division) copy(division = null, plantUnit = null, systemGroup = null, subSystem = null)
@@ -187,6 +216,9 @@ data class ExamFilterSelection(
   fun withDiscipline(next: ExamDiscipline?): ExamFilterSelection =
     if (next == discipline) copy(discipline = null) else copy(discipline = next)
 
+  fun withLevel(next: ExamLevel?): ExamFilterSelection =
+    if (next == level) copy(level = null) else copy(level = next)
+
   fun activePathLabel(): String {
     val parts =
       buildList {
@@ -196,6 +228,7 @@ data class ExamFilterSelection(
         systemGroup?.let { add(it.title) }
         subSystem?.let { add(it.title) }
         discipline?.let { add("رشته: ${it.title}") }
+        level?.let { add("سطح: ${it.titleFa}") }
         if (onlyShiftEngineer) add("بانک مهندس شیفت")
       }
     return if (parts.isEmpty()) "تمام حوزه‌های صنعتی و معدنی (۱۰۰۰ سوال)" else parts.joinToString(" ← ")
@@ -213,7 +246,10 @@ data class ExamMcqQuestion(
   val explanation: String,
   val discipline: ExamDiscipline = scope.defaultDiscipline(),
   val isShiftEngineer: Boolean = false,
-)
+) {
+  val level: ExamLevel
+    get() = resolveExamLevel(id, difficulty, isShiftEngineer)
+}
 
 data class ExamDescriptiveQuestion(
   val id: String,
@@ -226,7 +262,10 @@ data class ExamDescriptiveQuestion(
   val sampleModelAnswer: String,
   val discipline: ExamDiscipline = scope.defaultDiscipline(),
   val isShiftEngineer: Boolean = false,
-)
+) {
+  val level: ExamLevel
+    get() = resolveExamLevel(id, difficulty, isShiftEngineer)
+}
 
 data class DescriptiveEvaluationResult(
   val matchedConcepts: List<String>,
@@ -305,6 +344,7 @@ object ExamBankRepository {
     return examMcqBankQuestions.filter { item ->
       item.scope.matches(filter) &&
         (filter.discipline == null || item.discipline == filter.discipline) &&
+        (filter.level == null || item.level == filter.level) &&
         (!filter.onlyShiftEngineer || item.isShiftEngineer) &&
         (
           q.isEmpty() ||
@@ -312,6 +352,7 @@ object ExamBankRepository {
             item.kksOrCode.contains(q, ignoreCase = true) ||
             item.explanation.contains(q, ignoreCase = true) ||
             item.discipline.title.contains(q, ignoreCase = true) ||
+            item.level.titleFa.contains(q, ignoreCase = true) ||
             item.scope.breadcrumbText().contains(q, ignoreCase = true)
           )
     }
@@ -322,6 +363,7 @@ object ExamBankRepository {
     return examDescriptiveBankQuestions.filter { item ->
       item.scope.matches(filter) &&
         (filter.discipline == null || item.discipline == filter.discipline) &&
+        (filter.level == null || item.level == filter.level) &&
         (!filter.onlyShiftEngineer || item.isShiftEngineer) &&
         (
           q.isEmpty() ||
@@ -329,6 +371,7 @@ object ExamBankRepository {
             item.kksOrCode.contains(q, ignoreCase = true) ||
             item.sampleModelAnswer.contains(q, ignoreCase = true) ||
             item.discipline.title.contains(q, ignoreCase = true) ||
+            item.level.titleFa.contains(q, ignoreCase = true) ||
             item.scope.breadcrumbText().contains(q, ignoreCase = true)
           )
     }

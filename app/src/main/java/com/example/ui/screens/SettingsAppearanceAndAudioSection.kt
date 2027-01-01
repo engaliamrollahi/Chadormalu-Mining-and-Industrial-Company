@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -105,6 +106,17 @@ internal fun SettingsThemePaletteContent(
       )
     }
   }
+
+  StudioToggleRow(
+    icon = Icons.Rounded.Contrast,
+    title = if (isEn) "High Contrast Mode" else "حالت کنتراست بالا (خوانایی حداکثری)",
+    subtitle =
+      if (isEn) "Solid high-contrast backgrounds, vivid borders, and crisp black/white text across all themes"
+      else "پس‌زمینه کاملاً واضح، کادر پررنگ و متن سفید/مشکی با حداکثر خوانایی در تمام تم‌ها",
+    checked = prefs.highContrastMode,
+    onCheckedChange = appViewModel::setHighContrastMode,
+    testTag = "high_contrast_toggle",
+  )
 
   StudioSubLabel(text = if (isEn) "Color Palettes (11 Presets + Custom Hex):" else "پالت رنگی برنامه (۱۱ تم متنوع شامل هویت سازمانی چادرملو + رنگ دلخواه):")
   val presetPalettes = AppColorPalette.entries.filter { it != AppColorPalette.CUSTOM }

@@ -34,6 +34,8 @@ sealed interface AppRoute {
   @Serializable data object EquipmentSearch : AppRoute
   @Serializable data object RecentChanges : AppRoute
   @Serializable data object AppUpdates : AppRoute
+  @Serializable data object Faq : AppRoute
+  @Serializable data object Rules : AppRoute
   @Serializable data class AppInfoDetail(val sectionId: String) : AppRoute
   @Serializable data class ChangelogGroup(val groupIndex: Int) : AppRoute
 }

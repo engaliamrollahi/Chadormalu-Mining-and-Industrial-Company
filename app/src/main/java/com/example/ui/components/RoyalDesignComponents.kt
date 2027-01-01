@@ -72,7 +72,7 @@ fun RoyalGeometricBackdrop(
   val secondary = MaterialTheme.colorScheme.secondary
   val bgColor = MaterialTheme.colorScheme.background
 
-  val drawBackdrop = !visual.batterySaver && visual.graphicsQuality != GraphicsQuality.LOW
+  val drawBackdrop = !visual.batterySaver && !visual.highContrast && visual.graphicsQuality != GraphicsQuality.LOW
 
   Box(
     modifier =
@@ -133,7 +133,9 @@ fun RoyalGeometricBackdrop(
             },
         ),
   ) {
-    LiveWeatherSceneryOverlay(weatherMode = visual.weatherMode)
+    if (!visual.highContrast) {
+      LiveWeatherSceneryOverlay(weatherMode = visual.weatherMode)
+    }
     content()
   }
 }
@@ -169,15 +171,15 @@ fun Elevated3DBevelCard(
   val resolvedBg = containerColor ?: visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
   val resolvedBorder = visual.resolvedCardBorder(accentColor)
   val resolvedContent =
-    if (containerColor != null) {
-      MaterialTheme.colorScheme.onSurface
-    } else {
-      visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+    when {
+      visual.highContrast -> visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+      containerColor != null -> MaterialTheme.colorScheme.onSurface
+      else -> visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
     }
 
   val topRim =
-    if (visual.isDarkTheme) Color.White.copy(alpha = if (is3d) 0.28f else 0.10f)
-    else Color.White.copy(alpha = if (is3d) 0.72f else 0.25f)
+    if (visual.isDarkTheme) Color.White.copy(alpha = if (is3d && !visual.highContrast) 0.28f else 0.08f)
+    else Color.White.copy(alpha = if (is3d && !visual.highContrast) 0.72f else 0.20f)
   val bottomBevel = visual.resolvedBottomLipColor()
   val pressOffsetY = if (isPressed && is3d && visual.effectiveDurationScale > 0f) 2.5f else 0f
 
@@ -185,9 +187,9 @@ fun Elevated3DBevelCard(
     shape = cornerShape,
     color = resolvedBg,
     contentColor = resolvedContent,
-    tonalElevation = if (visual.batterySaver || !is3d) 1.dp else 4.dp,
-    shadowElevation = if (visual.batterySaver || !is3d) 2.dp else 10.dp,
-    border = BorderStroke(if (is3d) 1.3.dp else 1.dp, resolvedBorder),
+    tonalElevation = if (visual.batterySaver || visual.highContrast || !is3d) 0.dp else 4.dp,
+    shadowElevation = if (visual.batterySaver || visual.highContrast || !is3d) 0.dp else 10.dp,
+    border = BorderStroke(if (visual.highContrast) visual.resolvedCardBorderWidth else if (is3d) 1.3.dp else 1.dp, resolvedBorder),
     modifier =
       modifier
         .fillMaxWidth()
@@ -197,7 +199,7 @@ fun Elevated3DBevelCard(
           translationY = pressOffsetY.dp.toPx()
         }
         .clip(cornerShape)
-        .shimmerSheen(is3d && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
+        .shimmerSheen(is3d && !visual.highContrast && visual.animationLevel == AnimationLevel.FULL && !visual.batterySaver)
         .then(
           if (onClick != null) {
             Modifier.clickable(

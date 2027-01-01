@@ -515,11 +515,13 @@ internal fun ExamMcqQuestionCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }
-        Surface(shape = RoundedCornerShape(8.dp), color = ChadormaluAmber.copy(alpha = 0.14f)) {
+        val levelColor = Color(question.level.badgeHex)
+        Surface(shape = RoundedCornerShape(8.dp), color = levelColor.copy(alpha = 0.18f)) {
           Text(
-            text = question.difficulty.label,
+            text = "سطح: ${question.level.titleFa}",
             style = MaterialTheme.typography.labelSmall,
-            color = ChadormaluAmber,
+            fontWeight = FontWeight.Bold,
+            color = levelColor,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }
@@ -710,11 +712,13 @@ internal fun ExamDescriptiveQuestionCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }
-        Surface(shape = RoundedCornerShape(8.dp), color = IndustrialCyan.copy(alpha = 0.14f)) {
+        val levelColor = Color(question.level.badgeHex)
+        Surface(shape = RoundedCornerShape(8.dp), color = levelColor.copy(alpha = 0.18f)) {
           Text(
-            text = question.difficulty.label,
+            text = "سطح: ${question.level.titleFa}",
             style = MaterialTheme.typography.labelSmall,
-            color = IndustrialCyan,
+            fontWeight = FontWeight.Bold,
+            color = levelColor,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }

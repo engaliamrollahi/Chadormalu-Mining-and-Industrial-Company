@@ -46,49 +46,72 @@ import com.example.ui.theme.LocalAppVisualConfig
 internal object SettingsStudioColors {
   private val isDark: Boolean
     @Composable get() = LocalAppVisualConfig.current.isDarkTheme
+  private val isHc: Boolean
+    @Composable get() = LocalAppVisualConfig.current.highContrast
 
   val CardBg: Color
     @Composable get() = LocalAppVisualConfig.current.resolvedCardContainer(MaterialTheme.colorScheme.surface)
   val SubCardBg: Color
     @Composable get() =
-      if (isDark) lerp(CardBg, Color.White, 0.06f)
-      else lerp(CardBg, Color(0xFF0F172A), 0.045f)
+      when {
+        isHc && isDark -> Color(0xFF141414)
+        isHc && !isDark -> Color(0xFFF3F4F6)
+        isDark -> lerp(CardBg, Color.White, 0.08f)
+        else -> lerp(CardBg, Color(0xFF0F172A), 0.045f)
+      }
   val ElevatedTileBg: Color
     @Composable get() =
-      if (isDark) lerp(CardBg, Color.White, 0.11f)
-      else lerp(CardBg, Color(0xFF0F172A), 0.08f)
+      when {
+        isHc && isDark -> Color(0xFF1E1E1E)
+        isHc && !isDark -> Color(0xFFE5E7EB)
+        isDark -> lerp(CardBg, Color.White, 0.13f)
+        else -> lerp(CardBg, Color(0xFF0F172A), 0.08f)
+      }
   val CardBorder: Color
     @Composable get() = LocalAppVisualConfig.current.resolvedCardBorder(LocalAppVisualConfig.current.primaryAccent)
   val SubBorder: Color
-    @Composable get() = CardBorder.copy(alpha = (CardBorder.alpha * 0.78f).coerceAtLeast(0.25f))
+    @Composable get() =
+      if (isHc) CardBorder else CardBorder.copy(alpha = (CardBorder.alpha * 0.85f).coerceAtLeast(0.32f))
   val TealActive: Color
     @Composable get() = LocalAppVisualConfig.current.resolvedActionColor(LocalAppVisualConfig.current.primaryAccent)
   val TealBorder: Color
-    @Composable get() = lerp(TealActive, Color.White, 0.18f)
+    @Composable get() = if (isHc) TealActive else lerp(TealActive, Color.White, 0.18f)
   val AmberActiveBg: Color
-    @Composable get() = if (isDark) Color(0xFF473715) else Color(0xFFFEF3C7)
+    @Composable get() =
+      when {
+        isHc && isDark -> Color(0xFF332900)
+        isHc && !isDark -> Color(0xFFFEF08A)
+        isDark -> Color(0xFF473715)
+        else -> Color(0xFFFEF3C7)
+      }
   val AmberBorder: Color
     @Composable get() = Color(0xFFD97706)
   val SelectedBlueBg: Color
-    @Composable get() = CyanAccent.copy(alpha = if (isDark) 0.22f else 0.12f)
+    @Composable get() = CyanAccent.copy(alpha = if (isHc) 0.28f else if (isDark) 0.24f else 0.14f)
   val CyanAccent: Color
     @Composable get() = LocalAppVisualConfig.current.resolvedActionColor(LocalAppVisualConfig.current.primaryAccent)
   val MutedText: Color
     @Composable get() = LocalAppVisualConfig.current.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
   val BodyText: Color
-    @Composable get() = LocalAppVisualConfig.current.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface).copy(alpha = 0.92f)
+    @Composable get() = LocalAppVisualConfig.current.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
   val TitleText: Color
     @Composable get() = LocalAppVisualConfig.current.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
   val BadgeBg: Color
-    @Composable get() = if (isDark) Color(0xFF0A1626).copy(alpha = 0.7f) else Color(0xFFE2E8F0)
+    @Composable get() =
+      when {
+        isHc && isDark -> Color(0xFF262626)
+        isHc && !isDark -> Color(0xFFE5E7EB)
+        isDark -> Color(0xFF0A1626).copy(alpha = 0.82f)
+        else -> Color(0xFFE2E8F0)
+      }
   val SwitchUncheckedTrack: Color
     @Composable get() = if (isDark) Color(0xFF1E293B) else Color(0xFFCBD5E1)
   val SwitchCheckedThumb: Color
     @Composable get() = if (isDark) Color(0xFF082F49) else Color.White
   val SwitchCheckedTrack: Color
-    @Composable get() = lerp(CyanAccent, Color.White, if (isDark) 0.3f else 0f)
+    @Composable get() = lerp(CyanAccent, Color.White, if (isDark && !isHc) 0.25f else 0f)
   val SwitchUncheckedThumb: Color
-    @Composable get() = if (isDark) Color(0xFF64748B) else Color(0xFFFFFFFF)
+    @Composable get() = if (isDark) Color(0xFFE2E8F0) else Color(0xFFFFFFFF)
 }
 
 @Composable
@@ -111,8 +134,8 @@ internal fun StudioAccordionCard(
   Surface(
     shape = RoundedCornerShape(visual.cornerRadius),
     color = SettingsStudioColors.CardBg,
-    border = BorderStroke(1.1.dp, borderColor),
-    shadowElevation = if (visual.tiles3dEnabled && !visual.batterySaver) 4.dp else 1.5.dp,
+    border = BorderStroke(visual.resolvedCardBorderWidth, borderColor),
+    shadowElevation = if (visual.tiles3dEnabled && !visual.batterySaver && !visual.highContrast) 4.dp else 1.dp,
     modifier = Modifier.fillMaxWidth().testTag(testTag),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {

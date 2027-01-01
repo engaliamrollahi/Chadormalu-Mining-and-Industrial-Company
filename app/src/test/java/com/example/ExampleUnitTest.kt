@@ -1462,4 +1462,29 @@ class ExampleUnitTest {
     assertEquals(1024, applied2022.unityShadowResolution)
     assertTrue(applied2026.reflectionQuality >= 3)
   }
+
+  @Test
+  fun v99Features_fourExamLevelsAndHighContrastConfig() {
+    val allMcq = com.example.model.ExamBankRepository.filterMcq(com.example.model.ExamFilterSelection())
+    val allDesc = com.example.model.ExamBankRepository.filterDescriptive(com.example.model.ExamFilterSelection())
+    assertEquals(500, allMcq.size)
+    assertEquals(500, allDesc.size)
+
+    com.example.model.ExamLevel.entries.forEach { lvl ->
+      val mcqForLevel = com.example.model.ExamBankRepository.filterMcq(com.example.model.ExamFilterSelection(level = lvl))
+      val descForLevel = com.example.model.ExamBankRepository.filterDescriptive(com.example.model.ExamFilterSelection(level = lvl))
+      assertTrue("Expected non-empty MCQ for $lvl", mcqForLevel.isNotEmpty())
+      assertTrue("Expected non-empty Descriptive for $lvl", descForLevel.isNotEmpty())
+      assertTrue(mcqForLevel.all { it.level == lvl })
+      assertTrue(descForLevel.all { it.level == lvl })
+    }
+
+    assertFalse(com.example.data.UserPreferencesState().highContrastMode)
+    val hcDark = com.example.ui.theme.AppVisualConfig(isDarkTheme = true, highContrast = true)
+    val hcLight = com.example.ui.theme.AppVisualConfig(isDarkTheme = false, highContrast = true)
+    assertEquals(androidx.compose.ui.graphics.Color(0xFFFFFFFF), hcDark.resolvedCardContentColor(androidx.compose.ui.graphics.Color.Gray))
+    assertEquals(androidx.compose.ui.graphics.Color(0xFF000000), hcLight.resolvedCardContentColor(androidx.compose.ui.graphics.Color.Gray))
+    assertEquals(2f, hcDark.resolvedCardBorderWidth.value)
+    assertTrue(com.example.model.ChangelogRepository.allReleases.any { it.versionNumber == 99 })
+  }
 }

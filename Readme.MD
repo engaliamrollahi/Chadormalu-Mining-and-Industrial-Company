@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=flat-square&logo=jetpackcompose" alt="Jetpack Compose" />
   <img src="https://img.shields.io/badge/AI-Google%20Gemini%20(Firebase%20AI%20Logic)-0E7490?style=flat-square" alt="Google Gemini" />
   <img src="https://img.shields.io/badge/ABI-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-0284C7?style=flat-square" alt="Supported ABIs" />
-  <img src="https://img.shields.io/badge/Version-98.0-D97706?style=flat-square" alt="Version 98.0" />
+  <img src="https://img.shields.io/badge/Version-99.0-D97706?style=flat-square" alt="Version 99.0" />
   <img src="https://img.shields.io/badge/Graphics-OpenGL%20%7C%20Unity%20%7C%20Unreal-7C3AED?style=flat-square" alt="Graphics Engines" />
   <img src="https://img.shields.io/badge/Updates-GitHub%20%2B%20Play%20In--App-0F172A?style=flat-square&logo=github" alt="Updates" />
   <img src="https://img.shields.io/badge/DLC-Data%20Only%20(SHA--256)-10B981?style=flat-square" alt="DLC SHA-256" />
@@ -36,12 +36,13 @@
 
 ## ✨ معرفی کلی
 
-**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. در **نسخه 98.0 (`versionCode = 98`)** قابلیت‌های جدید زیر به برنامه اضافه و به‌روزرسانی شده‌اند:
+**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. در **نسخه 99.0 (`versionCode = 99`)** قابلیت‌های جدید زیر به برنامه اضافه و به‌روزرسانی شده‌اند:
 
-- **انتقال `unity_project/` و تبدیل برای Unity 2022 تا 2026 (نسخه 98.0):** پروژه اصلی یونیتی به [`dlc/graphic_engine/unity/2026/unity_project/`](dlc/graphic_engine/unity/2026/unity_project/Readme.MD) منتقل و نسخه‌های منطبق برای **`2022`** (`2022.1.24f1` / URP `13.1.9`)، **`2023`** (`2023.2.20f1` / URP `16.0.6`)، **`2024`** (`6000.0.45f1` / URP `17.0.3`)، **`2025`** (`6000.1.0f1` / URP `17.1.0`) و **`2026`** (`6000.3.0f1` / URP `17.3.0`) به همراه پوشه `renders/` و اسکریپت [`sync_manifest.py`](dlc/graphic_engine/sync_manifest.py) ساخته شدند. با دانلود هر نسخه از `DLC Manager`، پارامترهای رندر و مدل `.glb` داخل `renders/` واقعاً روی موتور OpenGL ES نمای سه‌بعدی اعمال می‌شوند.
+- **دریافت اختیاری آزمون و پیمایش ۳بعدی از DLC + نشانگر دانلود منو (نسخه 99.0):** بخش‌های «آزمون تخصصی» و «پیمایش زنده ۳بعدی» تا قبل از دانلود از `DLC Manager` مسدود (`DlcRequiredGateCard`) هستند و کنار آیکون آن‌ها در منوی اصلی علامت دانلود نمایش داده می‌شود.
+- **سطح‌بندی ۴گانه آزمون + صفحات مستقل FAQ و قوانین + منوی مرتب‌شده (نسخه 99.0):** تفکیک کامل ۱۰۰۰ سوال آزمون (تستی و تشریحی) به ۴ سطح **مبتدی**، **متوسط**، **سخت** و **خیلی سخت**، انتقال **سوالات متداول** و **قوانین** به صفحات تمام‌صفحه مستقل (بدون افتادن روی خانه)، و چیدمان موضوعی ۲۸ آیکون منوی ۴×۷ بدون اسکرول.
+- **حالت کنتراست بالا و اصلاح خوانایی متن‌ها در تمام تم‌ها (نسخه 99.0):** افزودن کلید «حالت کنتراست بالا» در تنظیمات ← ظاهر و تم و بهبود نسبت کنتراست پس‌زمینه/کادر/متن در تمام سبک‌های «شیشه‌ای»، «آبی کوییز»، روشن و تاریک.
+- **انتقال `unity_project/` و تبدیل برای Unity 2022 تا 2026 (نسخه 98.0):** پروژه اصلی یونیتی به [`dlc/graphic_engine/unity/2026/unity_project/`](dlc/graphic_engine/unity/2026/unity_project/Readme.MD) منتقل و نسخه‌های منطبق برای **`2022`** تا **`2026`** به همراه پوشه `renders/` و اسکریپت [`sync_manifest.py`](dlc/graphic_engine/sync_manifest.py) ساخته شدند.
 - **۳ موتور گرافیکی + پوشه [`dlc/graphic_engine/`](dlc/graphic_engine/Readme.MD) (نسخه 97.0):** انتخاب میان **OpenGL ES** (پیش‌فرض داخلی)، **Unity 2022 تا 2026** و **Unreal Engine 4، 5 و 6** در تنظیمات و `DLC Manager`.
-- **اصلاح AI App Check و نمایشگر توکن + تایمر ریست (نسخه 96.0):** رفع خطای App Check در بیلد انتشار و نمایش زنده میزان توکن باقی‌مانده روزانه و شمارش معکوس تا شارژ مجدد نیمه‌شب.
-- **سبک کادر سراسری «شیشه‌ای» و «آبی کوییز» و منوی ۴×۷ (۲۸ کاشی بدون اسکرول):** انتقال **اخبار**، **تغییرات اخیر** و ابزارهای **پورتال** به منوی یک‌صفحه، بازنویسی راهنمای مبتدی ۰ تا ۱۰۰، ۳ فرمت ارسال مستقیم و ۲۰ منبع لینک‌دار `HTTPS`.
 
 تمام محتوای قابل‌بروزرسانی درون پوشه واحد [`dlc/`](dlc/Readme.MD) تجمیع شده است (**۵ ماژول، ۱۲۲ فایل داده ایمن با هش `SHA-256`**).
 

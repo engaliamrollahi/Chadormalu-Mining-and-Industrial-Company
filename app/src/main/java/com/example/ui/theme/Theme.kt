@@ -41,6 +41,7 @@ data class AppVisualConfig(
   val batterySaver: Boolean = false,
   val hapticsEnabled: Boolean = true,
   val isDarkTheme: Boolean = true,
+  val highContrast: Boolean = false,
 ) {
   val effectiveDurationScale: Float
     get() =
@@ -51,76 +52,112 @@ data class AppVisualConfig(
         else -> speedPreset.durationScale
       }
 
+  val resolvedCardBorderWidth: Dp
+    get() = if (highContrast) 2.dp else 1.dp
+
   fun scaledDuration(baseMs: Int): Int = (baseMs * effectiveDurationScale).toInt().coerceAtLeast(0)
 
-  fun resolvedCardContainer(defaultSurface: Color): Color =
-    when (frameStyle) {
+  fun resolvedCardContainer(defaultSurface: Color): Color {
+    if (highContrast) {
+      return if (isDarkTheme) Color(0xFF0A0A0A) else Color(0xFFFFFFFF)
+    }
+    return when (frameStyle) {
       CardFrameStyle.LIGHT_GLASS ->
-        if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color.White
+        if (isDarkTheme) Color(0xFF0F1E33).copy(alpha = 0.88f) else Color.White
       CardFrameStyle.QUIZ_BLUE ->
-        if (isDarkTheme) Color(0xFF103774) else Color(0xFFEFF6FF)
-      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF0E4466) else Color(0xFFF0F9FF)
+        if (isDarkTheme) Color(0xFF103774) else Color(0xFFEAF3FF)
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF0C3E5E) else Color(0xFFEDF8FF)
       CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFF0A1931) else Color(0xFFFFFBEB)
       CardFrameStyle.THEME_MATCH -> defaultSurface
     }
+  }
 
-  fun resolvedCardBorder(accentColor: Color): Color =
-    when (frameStyle) {
+  fun resolvedCardBorder(accentColor: Color): Color {
+    if (highContrast) {
+      return if (isDarkTheme) Color(0xFFFFD600) else Color(0xFF0033CC)
+    }
+    return when (frameStyle) {
       CardFrameStyle.LIGHT_GLASS ->
-        if (isDarkTheme) Color.White.copy(alpha = 0.16f) else Color(0xFFCBD5E1)
+        if (isDarkTheme) Color.White.copy(alpha = 0.24f) else Color(0xFF94A3B8)
       CardFrameStyle.QUIZ_BLUE ->
-        if (isDarkTheme) Color(0xFF3B82F6).copy(alpha = 0.72f) else Color(0xFF2563EB).copy(alpha = 0.52f)
+        if (isDarkTheme) Color(0xFF60A5FA).copy(alpha = 0.82f) else Color(0xFF1D4ED8).copy(alpha = 0.58f)
       CardFrameStyle.SKY_BLUE ->
-        if (isDarkTheme) Color(0xFF38BDF8).copy(alpha = 0.72f) else Color(0xFF0284C7).copy(alpha = 0.38f)
+        if (isDarkTheme) Color(0xFF38BDF8).copy(alpha = 0.80f) else Color(0xFF0369A1).copy(alpha = 0.45f)
       CardFrameStyle.NAVY_GOLD ->
-        if (isDarkTheme) Color(0xFFFBBF24).copy(alpha = 0.78f) else Color(0xFFD97706).copy(alpha = 0.45f)
-      CardFrameStyle.THEME_MATCH -> accentColor.copy(alpha = 0.42f)
+        if (isDarkTheme) Color(0xFFFBBF24).copy(alpha = 0.88f) else Color(0xFFB45309).copy(alpha = 0.52f)
+      CardFrameStyle.THEME_MATCH -> accentColor.copy(alpha = if (isDarkTheme) 0.56f else 0.48f)
     }
+  }
 
-  fun resolvedCardContentColor(defaultOnSurface: Color): Color =
-    when (frameStyle) {
-      CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color.White else Color(0xFF0F172A)
-      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color.White else Color(0xFF0F172A)
-      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color.White else Color(0xFF0F172A)
-      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color.White else Color(0xFF0B2545)
-      CardFrameStyle.THEME_MATCH -> defaultOnSurface
+  fun resolvedCardContentColor(defaultOnSurface: Color): Color {
+    if (highContrast) {
+      return if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF000000)
     }
-
-  fun resolvedCardSubtextColor(defaultVariant: Color): Color =
-    when (frameStyle) {
-      CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF475569)
-      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFFE0ECFF) else Color(0xFF1E3A8A)
-      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFFFDE68A) else Color(0xFF5C4012)
-      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFFE0F2FE) else Color(0xFF1E3A5F)
-      CardFrameStyle.THEME_MATCH -> defaultVariant
+    return when (frameStyle) {
+      CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF0F172A)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF111827)
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFFFFFFFF) else Color(0xFF082032)
+      CardFrameStyle.THEME_MATCH -> if (isDarkTheme) Color(0xFFF8FAFC) else defaultOnSurface
     }
+  }
 
-  fun resolvedBottomLipColor(): Color =
-    when (frameStyle) {
+  fun resolvedCardSubtextColor(defaultVariant: Color): Color {
+    if (highContrast) {
+      return if (isDarkTheme) Color(0xFFFFE57F) else Color(0xFF111827)
+    }
+    return when (frameStyle) {
+      CardFrameStyle.LIGHT_GLASS -> if (isDarkTheme) Color(0xFFE2E8F0) else Color(0xFF334155)
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFFEAF2FF) else Color(0xFF1E3A8A)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFFFEF08A) else Color(0xFF451A03)
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFFE0F2FE) else Color(0xFF0C4A6E)
+      CardFrameStyle.THEME_MATCH -> if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF334155)
+    }
+  }
+
+  fun resolvedBottomLipColor(): Color {
+    if (highContrast) {
+      return if (isDarkTheme) Color(0xFFFFD600) else Color(0xFF0033CC)
+    }
+    return when (frameStyle) {
       CardFrameStyle.LIGHT_GLASS ->
-        if (isDarkTheme) Color.White.copy(alpha = 0.14f) else Color(0xFFCBD5E1).copy(alpha = 0.7f)
-      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFF071F48) else Color(0xFF93C5FD)
-      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF06263B) else Color(0xFF7DD3FC)
-      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFFB45309) else Color(0xFFFCD34D)
+        if (isDarkTheme) Color.White.copy(alpha = 0.18f) else Color(0xFF94A3B8).copy(alpha = 0.72f)
+      CardFrameStyle.QUIZ_BLUE -> if (isDarkTheme) Color(0xFF071F48) else Color(0xFF60A5FA)
+      CardFrameStyle.SKY_BLUE -> if (isDarkTheme) Color(0xFF06263B) else Color(0xFF38BDF8)
+      CardFrameStyle.NAVY_GOLD -> if (isDarkTheme) Color(0xFFB45309) else Color(0xFFF59E0B)
       CardFrameStyle.THEME_MATCH ->
-        if (isDarkTheme) RoyalWood.copy(alpha = 0.48f) else Color(0xFFCBD5E1).copy(alpha = 0.65f)
+        if (isDarkTheme) RoyalWood.copy(alpha = 0.56f) else Color(0xFF94A3B8).copy(alpha = 0.68f)
     }
+  }
 
-  fun resolvedActionColor(accentColor: Color): Color =
-    when {
-      isDarkTheme && (frameStyle == CardFrameStyle.QUIZ_BLUE || frameStyle == CardFrameStyle.NAVY_GOLD) ->
-        Color(0xFFFBBF24)
-      !isDarkTheme && frameStyle == CardFrameStyle.QUIZ_BLUE -> Color(0xFF1D4ED8)
-      !isDarkTheme && frameStyle == CardFrameStyle.NAVY_GOLD -> Color(0xFFB45309)
-      else -> accentColor
+  fun resolvedActionColor(accentColor: Color): Color {
+    if (highContrast) {
+      return if (isDarkTheme) Color(0xFFFFD600) else Color(0xFF0033CC)
     }
+    return when {
+      isDarkTheme && (frameStyle == CardFrameStyle.QUIZ_BLUE || frameStyle == CardFrameStyle.NAVY_GOLD) ->
+        Color(0xFFFCD34D)
+      !isDarkTheme && frameStyle == CardFrameStyle.QUIZ_BLUE -> Color(0xFF1D4ED8)
+      !isDarkTheme && frameStyle == CardFrameStyle.NAVY_GOLD -> Color(0xFF92400E)
+      !isDarkTheme && frameStyle == CardFrameStyle.SKY_BLUE -> Color(0xFF0369A1)
+      isDarkTheme -> lerp(accentColor, Color.White, 0.24f)
+      else -> lerp(accentColor, Color.Black, 0.12f)
+    }
+  }
 }
 
 val LocalAppVisualConfig = compositionLocalOf { AppVisualConfig() }
 
 @Composable
-fun adaptiveColor(dark: Color, light: Color): Color =
-  if (LocalAppVisualConfig.current.isDarkTheme) dark else light
+fun adaptiveColor(dark: Color, light: Color): Color {
+  val visual = LocalAppVisualConfig.current
+  return when {
+    visual.highContrast && visual.isDarkTheme -> Color.White
+    visual.highContrast && !visual.isDarkTheme -> Color.Black
+    visual.isDarkTheme -> dark
+    else -> light
+  }
+}
 
 fun buildShapes(style: CardCornerStyle): Shapes {
   val base = style.cornerDp.dp
@@ -135,52 +172,97 @@ fun buildShapes(style: CardCornerStyle): Shapes {
 
 private fun buildDynamicScheme(
   darkTheme: Boolean,
+  highContrast: Boolean,
   primary: Color,
   secondary: Color,
   tertiary: Color,
 ): ColorScheme {
+  if (highContrast) {
+    return if (darkTheme) {
+      darkColorScheme(
+        primary = Color(0xFFFFD600),
+        onPrimary = Color(0xFF000000),
+        primaryContainer = Color(0xFF1A1A00),
+        onPrimaryContainer = Color(0xFFFFF59D),
+        secondary = Color(0xFF00E5FF),
+        onSecondary = Color(0xFF000000),
+        secondaryContainer = Color(0xFF002029),
+        onSecondaryContainer = Color(0xFFB2EBF2),
+        tertiary = Color(0xFF69F0AE),
+        background = Color(0xFF000000),
+        onBackground = Color(0xFFFFFFFF),
+        surface = Color(0xFF0A0A0A),
+        onSurface = Color(0xFFFFFFFF),
+        surfaceVariant = Color(0xFF161616),
+        onSurfaceVariant = Color(0xFFFFE57F),
+        outline = Color(0xFFFFD600),
+        outlineVariant = Color(0xFFFFFFFF).copy(alpha = 0.72f),
+      )
+    } else {
+      lightColorScheme(
+        primary = Color(0xFF0033CC),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFDCE7FF),
+        onPrimaryContainer = Color(0xFF001452),
+        secondary = Color(0xFF7C2D12),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFFFEDD5),
+        onSecondaryContainer = Color(0xFF431407),
+        tertiary = Color(0xFF065F46),
+        background = Color(0xFFFFFFFF),
+        onBackground = Color(0xFF000000),
+        surface = Color(0xFFFFFFFF),
+        onSurface = Color(0xFF000000),
+        surfaceVariant = Color(0xFFF3F4F6),
+        onSurfaceVariant = Color(0xFF111827),
+        outline = Color(0xFF0033CC),
+        outlineVariant = Color(0xFF000000).copy(alpha = 0.65f),
+      )
+    }
+  }
   return if (darkTheme) {
     val bg = lerp(DarkBackground, primary, 0.08f)
     val surface = lerp(DarkSurface, primary, 0.07f)
     val surfaceVariant = lerp(DarkSurfaceVariant, primary, 0.12f)
     darkColorScheme(
-      primary = lerp(primary, Color.White, 0.18f),
+      primary = lerp(primary, Color.White, 0.24f),
       onPrimary = Color(0xFF041418),
       primaryContainer = lerp(surfaceVariant, primary, 0.35f),
       onPrimaryContainer = Color(0xFFE0F7FA),
-      secondary = lerp(secondary, Color.White, 0.12f),
-      onSecondary = Color(0xFF221203),
+      secondary = lerp(secondary, Color.White, 0.16f),
+      onSecondary = Color(0xFF1F1002),
       secondaryContainer = lerp(Color(0xFF2B1C10), secondary, 0.30f),
       onSecondaryContainer = Color(0xFFFFE7CE),
-      tertiary = tertiary,
+      tertiary = lerp(tertiary, Color.White, 0.14f),
       background = bg,
-      onBackground = DarkOnSurface,
+      onBackground = Color(0xFFF8FAFC),
       surface = surface,
-      onSurface = DarkOnSurface,
+      onSurface = Color(0xFFF8FAFC),
       surfaceVariant = surfaceVariant,
-      onSurfaceVariant = DarkOnSurfaceVariant,
-      outline = lerp(DarkOutline, primary, 0.25f),
+      onSurfaceVariant = Color(0xFFE2E8F0),
+      outline = lerp(DarkOutline, primary, 0.30f),
     )
   } else {
     val bg = lerp(LightBackground, primary, 0.04f)
     val surfaceVariant = lerp(LightSurfaceVariant, primary, 0.07f)
+    val darkPrimary = lerp(primary, Color.Black, 0.12f)
     lightColorScheme(
-      primary = primary,
+      primary = darkPrimary,
       onPrimary = Color.White,
       primaryContainer = lerp(Color.White, primary, 0.18f),
-      onPrimaryContainer = lerp(Color.Black, primary, 0.65f),
-      secondary = secondary,
+      onPrimaryContainer = lerp(Color.Black, primary, 0.55f),
+      secondary = lerp(secondary, Color.Black, 0.14f),
       onSecondary = Color.White,
       secondaryContainer = lerp(Color.White, secondary, 0.22f),
-      onSecondaryContainer = lerp(Color.Black, secondary, 0.70f),
+      onSecondaryContainer = lerp(Color.Black, secondary, 0.55f),
       tertiary = tertiary,
       background = bg,
-      onBackground = LightOnSurface,
+      onBackground = Color(0xFF0F172A),
       surface = LightSurface,
-      onSurface = LightOnSurface,
+      onSurface = Color(0xFF0F172A),
       surfaceVariant = surfaceVariant,
-      onSurfaceVariant = LightOnSurfaceVariant,
-      outline = lerp(LightOutline, primary, 0.20f),
+      onSurfaceVariant = Color(0xFF334155),
+      outline = lerp(LightOutline, primary, 0.24f),
     )
   }
 }
@@ -190,6 +272,7 @@ val ChadormaluShapes = buildShapes(CardCornerStyle.STANDARD)
 @Composable
 fun ChadormaluTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
+  highContrast: Boolean = false,
   palette: AppColorPalette = AppColorPalette.CHADORMALU_IDENTITY,
   customPrimaryHex: String = "#1D5B8C",
   customSecondaryHex: String = "#E5A93B",
@@ -231,8 +314,8 @@ fun ChadormaluTheme(
     }
 
   val colorScheme =
-    remember(darkTheme, primaryColor, secondaryColor, tertiaryColor) {
-      buildDynamicScheme(darkTheme, primaryColor, secondaryColor, tertiaryColor)
+    remember(darkTheme, highContrast, primaryColor, secondaryColor, tertiaryColor) {
+      buildDynamicScheme(darkTheme, highContrast, primaryColor, secondaryColor, tertiaryColor)
     }
 
   val typography =
@@ -245,6 +328,7 @@ fun ChadormaluTheme(
   val visualConfig =
     remember(
       darkTheme,
+      highContrast,
       palette,
       primaryColor,
       secondaryColor,
@@ -275,6 +359,7 @@ fun ChadormaluTheme(
         batterySaver = batterySaver,
         hapticsEnabled = hapticsEnabled,
         isDarkTheme = darkTheme,
+        highContrast = highContrast,
       )
     }
 
