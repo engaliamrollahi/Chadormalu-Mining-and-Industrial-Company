@@ -86,6 +86,9 @@ internal fun SettingsGraphicsSection(
   val isVariantInstalled = remember(selectedVariant.variantId) {
     DlcHubManager.isEngineVariantInstalled(context, selectedVariant.variantId)
   }
+  val appliedProfile = remember(selectedVariant.variantId, isVariantInstalled) {
+    com.example.graphics.GraphicsProfileApplier.loadDownloadedProfile(context, selectedVariant.variantId)
+  }
   Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     GraphicsEngineType.entries.forEach { engine ->
       val selected = selectedEngine == engine
@@ -136,12 +139,24 @@ internal fun SettingsGraphicsSection(
       )
       Text(
         text =
+          if (selectedVariant.engineType == GraphicsEngineType.UNITY) {
+            "مسیر پروژه و رندرها: dlc/${selectedVariant.dlcFolderRelative}/unity_project/ و renders/"
+          } else {
+            "مسیر پروفایل و رندرها: dlc/${selectedVariant.dlcFolderRelative}/"
+          },
+        style = MaterialTheme.typography.labelSmall,
+        color = SettingsStudioColors.CyanAccent,
+      )
+      Text(
+        text =
           if (selectedVariant.isBuiltIn) {
-            "وضعیت: نصب‌شده به‌صورت پیش‌فرض روی برنامه (پوشه dlc/${selectedVariant.dlcFolderRelative}/)"
+            "وضعیت: فعال به‌صورت پیش‌فرض (${appliedProfile.summaryFa})"
+          } else if (appliedProfile.isLoadedFromDlc) {
+            "وضعیت: دانلود و روی نمای ۳بعدی اعمال شد — ${appliedProfile.summaryFa}"
           } else if (isVariantInstalled) {
             "وضعیت: پروفایل داده از DLC Manager دانلود شده است."
           } else {
-            "وضعیت: هنوز دانلود نشده است — برای کاهش حجم، از پوشه graphic_engine در DLC Manager دریافت می‌شود."
+            "وضعیت: هنوز دانلود نشده است — برای دانلود و اعمال گرافیک از پوشه graphic_engine در DLC Manager اقدام کنید."
           },
         style = MaterialTheme.typography.labelSmall,
         color = if (isVariantInstalled) Color(0xFF10B981) else Color(0xFFF59E0B),

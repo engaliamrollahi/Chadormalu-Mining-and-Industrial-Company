@@ -17,5 +17,19 @@
     "Vulkan",
     "OpenGLES3"
   ],
-  "notesFa": "مقیاس‌دهی دینامیک فریم، سایه‌های نرم Cascade 4 و مدیریت حرارتی نسل جدید"
+  "notesFa": "مقیاس‌دهی دینامیک فریم، سایه‌های نرم Cascade 4 و مدیریت حرارتی نسل جدید",
+  "unityEditorTarget": "6000.3.0f1",
+  "urpVersion": "17.3.0",
+  "unityProjectPath": "graphic_engine/unity/2026/unity_project",
+  "rendersFolder": "graphic_engine/unity/2026/renders",
+  "rendersIndex": "graphic_engine/unity/2026/renders/renders_index.json",
+  "runtimeHints": {
+    "renderScaleMultiplier": 1.0,
+    "fogMultiplier": 1.18,
+    "aoMultiplier": 1.25,
+    "maxShadowResolution": 4096,
+    "anisotropyCap": 16,
+    "reflectionQualityFloor": 3,
+    "targetFpsHint": 60
+  }
 }

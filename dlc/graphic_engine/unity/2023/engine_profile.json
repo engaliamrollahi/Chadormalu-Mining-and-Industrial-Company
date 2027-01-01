@@ -17,5 +17,19 @@
     "Vulkan",
     "OpenGLES3"
   ],
-  "notesFa": "نورپردازی Forward+، بازتاب بهبودیافته خورشید و پشتیبانی اولیه از glTFast 6"
+  "notesFa": "نورپردازی Forward+، بازتاب بهبودیافته خورشید و پشتیبانی اولیه از glTFast 6",
+  "unityEditorTarget": "2023.2.20f1",
+  "urpVersion": "16.0.6",
+  "unityProjectPath": "graphic_engine/unity/2023/unity_project",
+  "rendersFolder": "graphic_engine/unity/2023/renders",
+  "rendersIndex": "graphic_engine/unity/2023/renders/renders_index.json",
+  "runtimeHints": {
+    "renderScaleMultiplier": 0.96,
+    "fogMultiplier": 0.96,
+    "aoMultiplier": 0.95,
+    "maxShadowResolution": 2048,
+    "anisotropyCap": 4,
+    "reflectionQualityFloor": 1,
+    "targetFpsHint": 45
+  }
 }

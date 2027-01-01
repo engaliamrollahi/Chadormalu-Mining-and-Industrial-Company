@@ -17,5 +17,19 @@
     "Vulkan",
     "OpenGLES3"
   ],
-  "notesFa": "Adaptive Probe Volumes (APV)، بافت‌های ASTC باکیفیت و نور غیرمستقیم هوشمند"
+  "notesFa": "Adaptive Probe Volumes (APV)، بافت‌های ASTC باکیفیت و نور غیرمستقیم هوشمند",
+  "unityEditorTarget": "6000.1.0f1",
+  "urpVersion": "17.1.0",
+  "unityProjectPath": "graphic_engine/unity/2025/unity_project",
+  "rendersFolder": "graphic_engine/unity/2025/renders",
+  "rendersIndex": "graphic_engine/unity/2025/renders/renders_index.json",
+  "runtimeHints": {
+    "renderScaleMultiplier": 1.0,
+    "fogMultiplier": 1.08,
+    "aoMultiplier": 1.15,
+    "maxShadowResolution": 4096,
+    "anisotropyCap": 8,
+    "reflectionQualityFloor": 2,
+    "targetFpsHint": 60
+  }
 }

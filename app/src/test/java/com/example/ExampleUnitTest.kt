@@ -735,7 +735,11 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion97Through69() {
+  fun changelogRepository_containsVersion98Through69() {
+    val v98 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 98 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 98", v98)
+    assertEquals("98.0", v98!!.versionLabel)
+    assertTrue(v98.highlightsFa.isNotEmpty())
     val v97 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 97 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 97", v97)
     assertEquals("97.0", v97!!.versionLabel)
@@ -1402,5 +1406,60 @@ class ExampleUnitTest {
     val now = 1_000_000L
     val later = now + (2L * 3600L + 5L * 60L + 9L) * 1000L
     assertEquals("02:05:09", com.example.ai.AiTokenQuotaManager.formatCountdown(later, now))
+  }
+
+  @Test
+  fun graphicsProfileApplier_appliesUnity2022And2026ProfilesDifferently() {
+    val base = GraphicsQualityLevel.HIGH.config()
+    val u2022 =
+      com.example.graphics.GraphicsProfileApplier.parseFromJson(
+        variantId = "unity_2022",
+        engineProfileJson =
+          """
+          {
+            "unityEditorTarget": "2022.1.24f1",
+            "runtimeHints": {
+              "renderScaleMultiplier": 0.92,
+              "fogMultiplier": 0.90,
+              "aoMultiplier": 0.85,
+              "maxShadowResolution": 1024,
+              "anisotropyCap": 4,
+              "reflectionQualityFloor": 1,
+              "targetFpsHint": 30
+            }
+          }
+          """.trimIndent(),
+        renderPipelineJson = """{"pipeline": "URP 14 • Forward"}""",
+      )
+    val u2026 =
+      com.example.graphics.GraphicsProfileApplier.parseFromJson(
+        variantId = "unity_2026",
+        engineProfileJson =
+          """
+          {
+            "unityEditorTarget": "6000.3.0f1",
+            "runtimeHints": {
+              "renderScaleMultiplier": 1.0,
+              "fogMultiplier": 1.18,
+              "aoMultiplier": 1.25,
+              "maxShadowResolution": 4096,
+              "anisotropyCap": 16,
+              "reflectionQualityFloor": 3,
+              "targetFpsHint": 60
+            }
+          }
+          """.trimIndent(),
+        renderPipelineJson = """{"pipeline": "URP Next-Gen • Dynamic"}""",
+      )
+    val applied2022 = com.example.graphics.GraphicsProfileApplier.applyToPresetConfig(base, u2022)
+    val applied2026 = com.example.graphics.GraphicsProfileApplier.applyToPresetConfig(base, u2026)
+
+    assertTrue(u2022.isLoadedFromDlc)
+    assertTrue(u2026.isLoadedFromDlc)
+    assertTrue(applied2026.renderResolutionScale > applied2022.renderResolutionScale)
+    assertTrue(applied2026.fogEnd > applied2022.fogEnd)
+    assertTrue(applied2026.aoStrength > applied2022.aoStrength)
+    assertEquals(1024, applied2022.unityShadowResolution)
+    assertTrue(applied2026.reflectionQuality >= 3)
   }
 }

@@ -61,9 +61,9 @@ object UnityRuntimeBridge {
         supportedAbis = supportedAbis,
         runtimeClassPresent = false,
         detailMessageFa =
-          "کلاس‌های $UNITY_6_PLAYER_CLASS یا $LEGACY_UNITY_PLAYER_CLASS در این نسخه یافت نشدند. پروژه Unity در پوشه unity_project/ نیازمند نصب com.unity.cloud.gltfast (6.14.1)، Export صحنه ChadormaluSolarPlant.unity در Unity 6 LTS + Android NDK/CMake است.",
+          "کلاس‌های $UNITY_6_PLAYER_CLASS یا $LEGACY_UNITY_PLAYER_CLASS در این نسخه یافت نشدند. پروژه Unity در پوشه dlc/graphic_engine/unity/2026/unity_project/ (و نسخه‌های 2022 تا 2025) نیازمند نصب com.unity.cloud.gltfast (6.14.1) و Export صحنه ChadormaluSolarPlant.unity در Unity Editor + Android NDK/CMake است.",
         detailMessageEn =
-          "Neither $UNITY_6_PLAYER_CLASS nor $LEGACY_UNITY_PLAYER_CLASS is linked in this build. unity_project/ must be exported via Unity 6 LTS + NDK/CMake.",
+          "Neither $UNITY_6_PLAYER_CLASS nor $LEGACY_UNITY_PLAYER_CLASS is linked in this build. dlc/graphic_engine/unity/2026/unity_project/ must be exported via Unity Editor + NDK/CMake.",
       )
     }
 

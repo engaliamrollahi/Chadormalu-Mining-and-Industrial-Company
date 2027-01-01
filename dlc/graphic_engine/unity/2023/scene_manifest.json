@@ -56,5 +56,7 @@
       "skyProfile": "Yazd_Desert_Clear",
       "recommendedTier": 6
     }
-  ]
+  ],
+  "unityProjectPath": "graphic_engine/unity/2023/unity_project",
+  "rendersIndex": "graphic_engine/unity/2023/renders/renders_index.json"
 }

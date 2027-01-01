@@ -38,6 +38,7 @@ fun Gl3dWalkthroughViewport(
   state: WalkthroughEntityState,
   highAerialCamera: Boolean,
   graphicsQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
+  appliedProfile: com.example.graphics.AppliedGraphicsEngineProfile? = null,
   qualityPreset: Gl3dQualityPreset = Gl3dQualityPreset.AUTO,
   satelliteEnabled: Boolean = false,
   shadowsEnabled: Boolean = true,
@@ -57,7 +58,13 @@ fun Gl3dWalkthroughViewport(
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
   val isLowRam = remember(context) { Gl3dLodAndMemoryManager.detectLowRamDevice(context) }
-  val graphicsConfig = remember(graphicsQualityLevel) { graphicsQualityLevel.config() }
+  val graphicsConfig =
+    remember(graphicsQualityLevel, appliedProfile) {
+      com.example.graphics.GraphicsProfileApplier.applyToPresetConfig(
+        graphicsQualityLevel.config(),
+        appliedProfile,
+      )
+    }
 
   var projectedLabels by remember(world.id) { mutableStateOf<List<ProjectedLabel3d>>(emptyList()) }
   var glViewRef by remember { mutableStateOf<GLSurfaceView?>(null) }

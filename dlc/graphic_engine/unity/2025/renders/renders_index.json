@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2025",
+  "year": 2025,
+  "updatedAt": "2027-01-01",
+  "noteFa": "فایل‌های رندر و مدل‌های سه‌بعدی خروجی‌شده از Unity 2025 را در این پوشه قرار دهید و در آرایه assets ثبت کنید.",
+  "allowedExtensions": [
+    "glb",
+    "gltf",
+    "png",
+    "jpg",
+    "jpeg",
+    "webp"
+  ],
+  "primaryGlbModel": "",
+  "skyboxPreview": "",
+  "assets": []
+}

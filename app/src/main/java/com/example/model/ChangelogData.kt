@@ -91,12 +91,28 @@ object ChangelogRepository {
           "یکسان‌سازی و فشرده‌سازی منوی سه‌خطی یک‌صفحه بدون اسکرول (نسخه ۹۵.۰): تبدیل «DLC Manager» و «خروج» به کاشی‌های شیشه‌ای هم‌شکل داخل شبکه ۳ ستونه (۲۰ کاشی در ۷ ردیف) و اندازه‌بندی پویا با BoxWithConstraints تا تمام آیکون‌ها در یک صفحه بدون نیاز به اسکرول جا شوند",
           "اصلاح App Check هوش مصنوعی و افزودن نمایشگر توکن + تایمر ریست، سبک کادر سراسری «شیشه‌ای» و «آبی کوییز»، منوی ۴×۷ (۲۸ کاشی)، آموزش صفر تا صد مبتدی، ارسال مستقیم ۳ فرمتی، ادغام آپدیت گوگل‌پلی و گیت‌هاب و لینک‌دار کردن ۲۰ منبع (نسخه ۹۶.۰)",
           "افزودن ۳ موتور گرافیکی (OpenGL پیش‌فرض، Unity 2022–2026 و Unreal Engine 4/5/6) همراه با پوشه داده dlc/graphic_engine/ در DLC Manager برای دانلود انتخابی هر نسخه و رفع خطای انتشار Play Console با ارتقای versionCode به ۹۷ (نسخه ۹۷.۰)",
+          "انتقال unity_project/ به dlc/graphic_engine/unity/2026/، ساخت نسخه‌های منطبق یونیتی برای 2022 تا 2025، افزودن پوشه renders/ و اسکریپت sync_manifest.py و اعمال واقعی پروفایل‌های دانلودشده گرافیک روی موتور OpenGL ES نمای سه‌بعدی (نسخه ۹۸.۰)",
         ),
     )
   }
 
   private val staticReleases: List<ChangelogReleaseEntry> =
     listOf(
+      ChangelogReleaseEntry(
+        versionNumber = 98,
+        versionLabel = "98.0",
+        jalaliDate = toPersianDigits(JalaliCalendarHelper.todayJalali().formatted()),
+        gregorianDate = "2027-01-01",
+        headlineFa = "انتقال unity_project به dlc/graphic_engine/unity/2026، تبدیل برای 2022–2025 و اعمال واقعی پروفایل‌های DLC",
+        headlineEn = "Moved unity_project to dlc/graphic_engine/unity/2026, Converted 2022–2025 Variants & Applied Live DLC Profiles",
+        highlightsFa =
+          listOf(
+            "انتقال کامل پوشه `unity_project/` از ریشه مخزن به **`dlc/graphic_engine/unity/2026/unity_project/`** (`6000.3.0f1` / URP `17.3.0`) و به‌روزرسانی `unity_project.zip`",
+            "تولید و سازگار کردن پروژه‌های مجزای یونیتی برای تمام سال‌های **2022** (`2022.1.24f1` / URP `13.1.9`)، **2023** (`2023.2.20f1` / URP `16.0.6`)، **2024** (`6000.0.45f1` / URP `17.0.3`) و **2025** (`6000.1.0f1` / URP `17.1.0`) داخل پوشه سال خودشان",
+            "ایجاد پوشه **`renders/`** و `renders_index.json` داخل تمام پوشه‌های Unity و Unreal به همراه اسکریپت `dlc/graphic_engine/sync_manifest.py` برای به‌روزرسانی سریع هش‌های `SHA-256` (۵۴ فایل داده ایمن در `dlc/manifest.json`، بدون نمایه کردن فایل‌های اجرایی یا `.cs`)",
+            "افزودن **`GraphicsProfileApplier`** برای اعمال واقعی پارامترهای رندر (وضوح، سایه، مه، AO، فیلتر ناهمسانگرد، بازتاب، نرخ فریم) و بارگذاری خودکار مدل‌های `.glb` داخل پوشه `renders/` پس از دانلود کاربر از `DLC Manager`",
+          ),
+      ),
       ChangelogReleaseEntry(
         versionNumber = 97,
         versionLabel = "97.0",

@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4285F4?style=flat-square&logo=jetpackcompose" alt="Jetpack Compose" />
   <img src="https://img.shields.io/badge/AI-Google%20Gemini%20(Firebase%20AI%20Logic)-0E7490?style=flat-square" alt="Google Gemini" />
   <img src="https://img.shields.io/badge/ABI-ARMv7%20%7C%20ARM64%20%7C%20x86%20%7C%20x86__64-0284C7?style=flat-square" alt="Supported ABIs" />
-  <img src="https://img.shields.io/badge/Version-97.0-D97706?style=flat-square" alt="Version 97.0" />
+  <img src="https://img.shields.io/badge/Version-98.0-D97706?style=flat-square" alt="Version 98.0" />
   <img src="https://img.shields.io/badge/Graphics-OpenGL%20%7C%20Unity%20%7C%20Unreal-7C3AED?style=flat-square" alt="Graphics Engines" />
   <img src="https://img.shields.io/badge/Updates-GitHub%20%2B%20Play%20In--App-0F172A?style=flat-square&logo=github" alt="Updates" />
   <img src="https://img.shields.io/badge/DLC-Data%20Only%20(SHA--256)-10B981?style=flat-square" alt="DLC SHA-256" />
@@ -36,15 +36,14 @@
 
 ## ✨ معرفی کلی
 
-**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. در **نسخه 97.0 (`versionCode = 97`)** قابلیت‌های جدید زیر به برنامه اضافه و به‌روزرسانی شده‌اند:
+**سوپر اپلیکیشن شرکت معدنی و صنعتی چادرملو** یک اپلیکیشن اندرویدی بومی، مهندسی و کاربردی است که توسط **مهندس علی امراللهی** طراحی و توسعه داده شده است. در **نسخه 98.0 (`versionCode = 98`)** قابلیت‌های جدید زیر به برنامه اضافه و به‌روزرسانی شده‌اند:
 
-- **۳ موتور گرافیکی + پوشه [`dlc/graphic_engine/`](dlc/graphic_engine/Readme.MD) (نسخه 97.0):** انتخاب میان **OpenGL ES** (پیش‌فرض و بومی داخل برنامه)، پروفایل‌های سالانه **Unity 2022 تا 2026** و پروفایل‌های **Unreal Engine 4، 5 و 6** (مشتق‌شده از یونیتی) با امکان دانلود انتخابی، بروزرسانی و حذف هر نسخه از پوشه «گرافیک انجین» در `DLC Manager`. تمام ۳۶ فایل این پوشه صرفاً داده ایمن (`JSON`/`MD`) با هش `SHA-256` هستند.
-- **اصلاح AI App Check و نمایشگر توکن + تایمر ریست (نسخه 96.0):** رفع خطای App Check در بیلد انتشار و نمایش زنده میزان توکن باقی‌مانده روزانه و شمارش معکوس تا شارژ مجدد نیمه‌شب داخل صفحه دستیار هوشمند.
-- **سبک کادر سراسری «شیشه‌ای» و «آبی کوییز» (نسخه 96.0):** هماهنگ‌سازی تمام کادرهای برنامه با سبک پیش‌فرض **«شیشه‌ای»** (هم‌رنگ منو) و گزینه **«آبی کوییز»** در تنظیمات.
-- **منوی فشرده ۴×۷ (۲۸ کاشی بدون اسکرول):** انتقال **اخبار**، **تغییرات اخیر** و ابزارهای بالای **پورتال** (حذف عبارت کتابخانه از نام) به شبکه یک‌صفحه منوی سه‌خطی.
-- **راهنمای مبتدی ۰ تا ۱۰۰ و مدرن‌سازی تنظیمات/آپدیت/منابع:** بازنویسی کامل راهنما برای مبتدی‌ها، ارسال مستقیم و ذخیره فایل در ۳ فرمت **`APK` / `XAPK` / `AAB`**، حذف مایکت/کافه‌بازار/DLC از آپدیت و ادغام کارت‌های گوگل‌پلی و گیت‌هاب، و ارائه ۲۰ منبع لینک‌دار `HTTPS`.
+- **انتقال `unity_project/` و تبدیل برای Unity 2022 تا 2026 (نسخه 98.0):** پروژه اصلی یونیتی به [`dlc/graphic_engine/unity/2026/unity_project/`](dlc/graphic_engine/unity/2026/unity_project/Readme.MD) منتقل و نسخه‌های منطبق برای **`2022`** (`2022.1.24f1` / URP `13.1.9`)، **`2023`** (`2023.2.20f1` / URP `16.0.6`)، **`2024`** (`6000.0.45f1` / URP `17.0.3`)، **`2025`** (`6000.1.0f1` / URP `17.1.0`) و **`2026`** (`6000.3.0f1` / URP `17.3.0`) به همراه پوشه `renders/` و اسکریپت [`sync_manifest.py`](dlc/graphic_engine/sync_manifest.py) ساخته شدند. با دانلود هر نسخه از `DLC Manager`، پارامترهای رندر و مدل `.glb` داخل `renders/` واقعاً روی موتور OpenGL ES نمای سه‌بعدی اعمال می‌شوند.
+- **۳ موتور گرافیکی + پوشه [`dlc/graphic_engine/`](dlc/graphic_engine/Readme.MD) (نسخه 97.0):** انتخاب میان **OpenGL ES** (پیش‌فرض داخلی)، **Unity 2022 تا 2026** و **Unreal Engine 4، 5 و 6** در تنظیمات و `DLC Manager`.
+- **اصلاح AI App Check و نمایشگر توکن + تایمر ریست (نسخه 96.0):** رفع خطای App Check در بیلد انتشار و نمایش زنده میزان توکن باقی‌مانده روزانه و شمارش معکوس تا شارژ مجدد نیمه‌شب.
+- **سبک کادر سراسری «شیشه‌ای» و «آبی کوییز» و منوی ۴×۷ (۲۸ کاشی بدون اسکرول):** انتقال **اخبار**، **تغییرات اخیر** و ابزارهای **پورتال** به منوی یک‌صفحه، بازنویسی راهنمای مبتدی ۰ تا ۱۰۰، ۳ فرمت ارسال مستقیم و ۲۰ منبع لینک‌دار `HTTPS`.
 
-تمام محتوای قابل‌بروزرسانی نیز درون پوشه واحد [`dlc/`](dlc/Readme.MD) تجمیع شده است (**۵ ماژول، ۱۰۴ فایل با هش `SHA-256`**).
+تمام محتوای قابل‌بروزرسانی درون پوشه واحد [`dlc/`](dlc/Readme.MD) تجمیع شده است (**۵ ماژول، ۱۲۲ فایل داده ایمن با هش `SHA-256`**).
 
 ---
 
@@ -346,7 +345,7 @@ apksigner verify --print-certs ChadormaluSuperApp.apk
 | `docs/` | اسکرین‌شات‌ها، معماری یونیتی و گزارش‌های ممیزی (`reports/`) | [docs/Readme.MD](docs/Readme.MD) |
 | `help/` | **آموزش کامل ۰ تا ۱۰۰:** خروجی یونیتی روی ویندوز، اندروید استودیو، منوها و آپدیت `dlc/` | [help/Readme.MD](help/Readme.MD) |
 | `gradle/` | تنظیمات نسخه کتابخانه‌ها و Gradle Wrapper | [gradle/Readme.MD](gradle/Readme.MD) |
-| `unity_project/` | پروژه مستقل Unity (`2022.1.24f1` / `6 LTS` + URP) • **[دانلود مستقیم `unity_project.zip`](unity_project.zip)** | [unity_project/Readme.MD](unity_project/Readme.MD) |
+| `dlc/graphic_engine/unity/` | پروژه‌های مجزای Unity `2022` تا `2026` (`unity_project/` + `renders/`) • **[دانلود مستقیم `unity_project.zip`](unity_project.zip)** | [graphic_engine/Readme.MD](dlc/graphic_engine/Readme.MD) |
 | `public/` | دارایی‌های ایستا برای پیش‌نمایش وب | [public/Readme.MD](public/Readme.MD) |
 
 ### ⚡ کامپایل سریع در ۴ قدم
@@ -366,11 +365,11 @@ apksigner verify --print-certs ChadormaluSuperApp.apk
    ```
 *(هرگز `applicationId`، `namespace` و `signingConfigs` در `app/build.gradle.kts` را تغییر ندهید.)*
 
-### 🎮 راهنمای خروجی گرفتن از Unity 6 LTS (`:unityLibrary`)
-1. پوشه [`unity_project/`](unity_project/README_UNITY_POC.md) را با **Unity 6 LTS (`6000.0.45f1` + ماژول Android Build Support / NDK / IL2CPP)** روی کامپیوتر باز کنید.
-2. در **Project Settings → Player → Android** مقدار `Color Space = Linear`، `Graphics APIs = Vulkan / OpenGLES3`، `Target API = 36`، `Scripting Backend = IL2CPP` و `Architecture = ARM64` را تنظیم کنید (نام بسته کتابخانه را `com.unity3d.player` بگذارید و `applicationId` اپلیکیشن اصلی را تغییر ندهید).
-3. از منوی **Chadormalu → Export Android unityLibrary** خروجی `:unityLibrary` را بسازید و پوشه **`unity_export/unityLibrary/`** (بدون `Library/` و `Temp/`) را داخل ریشه مخزن گیت‌هاب یا فایل فشرده قرار دهید تا به `settings.gradle.kts` و `app/build.gradle.kts` متصل شود.
-4. راهنمای قدم‌به‌قدم ویندوز، منوهای یونیتی، رفع خطا و لیست دقیق فایل‌های مجاز/ممنوع برای آپلود: **[`help/01_UNITY_EXPORT_AND_UPLOAD.md`](help/01_UNITY_EXPORT_AND_UPLOAD.md)**.
+### 🎮 راهنمای خروجی گرفتن و قرار دادن رندرهای Unity (`2022` تا `2026`)
+1. پوشه پروژه سال مورد نظر خود را مثلاً [`dlc/graphic_engine/unity/2026/unity_project/`](dlc/graphic_engine/unity/2026/unity_project/README_UNITY_POC.md) (یا `2022`، `2023`، `2024`، `2025`) با همان نسخه Unity Editor و ماژول Android Build Support باز کنید.
+2. خروجی‌های رندر و مدل‌های `.glb` / `.gltf` / `.png` / `.jpg` / `.webp` را در پوشه `renders/` همان سال (مثلاً `dlc/graphic_engine/unity/2026/renders/`) قرار داده و در `renders_index.json` ثبت کنید.
+3. از ریشه مخزن دستور `python dlc/graphic_engine/sync_manifest.py` را اجرا کنید تا هش‌های `SHA-256` داخل `dlc/manifest.json` به‌روز شوند (فایل‌های اجرایی و `.cs` در مانیفست موبایل قرار نمی‌گیرند).
+4. پس از push به گیت‌هاب، هر کاربری که آن نسخه را از `DLC Manager` دانلود کند، تنظیمات رندر و فایل `.glb` آن به‌صورت خودکار روی نمای سه‌بعدی اعمال می‌شود. راهنمای تکمیلی: **[`help/01_UNITY_EXPORT_AND_UPLOAD.md`](help/01_UNITY_EXPORT_AND_UPLOAD.md)**.
 
 ---
 

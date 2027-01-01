@@ -17,5 +17,19 @@
     "Vulkan",
     "OpenGLES3"
   ],
-  "notesFa": "معماری Render Graph، GPU Resident Drawer و بهینه‌سازی حرارتی موبایل"
+  "notesFa": "معماری Render Graph، GPU Resident Drawer و بهینه‌سازی حرارتی موبایل",
+  "unityEditorTarget": "6000.0.45f1",
+  "urpVersion": "17.0.3",
+  "unityProjectPath": "graphic_engine/unity/2024/unity_project",
+  "rendersFolder": "graphic_engine/unity/2024/renders",
+  "rendersIndex": "graphic_engine/unity/2024/renders/renders_index.json",
+  "runtimeHints": {
+    "renderScaleMultiplier": 1.0,
+    "fogMultiplier": 1.0,
+    "aoMultiplier": 1.05,
+    "maxShadowResolution": 2048,
+    "anisotropyCap": 8,
+    "reflectionQualityFloor": 2,
+    "targetFpsHint": 60
+  }
 }

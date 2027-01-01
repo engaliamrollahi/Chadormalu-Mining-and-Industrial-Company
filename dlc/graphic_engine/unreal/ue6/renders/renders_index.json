@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unreal",
+  "variantId": "ue6",
+  "updatedAt": "2027-01-01",
+  "noteFa": "فایل‌های رندر و مدل‌های سه‌بعدی خروجی‌شده برای UE6 را در این پوشه قرار دهید.",
+  "allowedExtensions": [
+    "glb",
+    "gltf",
+    "png",
+    "jpg",
+    "jpeg",
+    "webp"
+  ],
+  "primaryGlbModel": "",
+  "skyboxPreview": "",
+  "assets": []
+}

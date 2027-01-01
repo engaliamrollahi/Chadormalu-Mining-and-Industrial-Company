@@ -256,6 +256,10 @@ private fun OpenWorld3dViewport(
     remember(context, activeEngineVariant.variantId) {
       com.example.dlc.DlcHubManager.isEngineVariantInstalled(context, activeEngineVariant.variantId)
     }
+  val appliedEngineProfile =
+    remember(context, activeEngineVariant.variantId, isEngineVariantInstalled) {
+      com.example.graphics.GraphicsProfileApplier.loadDownloadedProfile(context, activeEngineVariant.variantId)
+    }
   var playerX by remember(world.id) { mutableFloatStateOf(world.spawnX) }
   var playerY by remember(world.id) { mutableFloatStateOf(world.spawnY) }
   var playerHeading by remember(world.id) { mutableFloatStateOf(-1.57f) }
@@ -300,6 +304,21 @@ private fun OpenWorld3dViewport(
   var glbStatusMessage by remember { mutableStateOf<String?>(null) }
   var glbWarnings by remember { mutableStateOf<List<String>>(emptyList()) }
   var show3dContentUpdater by remember { mutableStateOf(false) }
+
+  // Auto-load primary GLB dropped inside dlc/graphic_engine/{engine}/{ver}/renders/ when DLC pack is active
+  LaunchedEffect(appliedEngineProfile.primaryGlbFile?.absolutePath) {
+    val glbFile = appliedEngineProfile.primaryGlbFile ?: return@LaunchedEffect
+    if (customGlbModel != null) return@LaunchedEffect
+    val parsed =
+      withContext(Dispatchers.IO) {
+        GlbGltfLoader.loadFromDocumentUri(context, Uri.fromFile(glbFile))
+      }
+    parsed.onSuccess { model ->
+      customGlbModel = model
+      glbStatusMessage = "رندر ${activeEngineVariant.titleFa} از پوشه renders/ بارگذاری شد (${model.totalVertices} رأس)"
+      glbWarnings = model.warnings
+    }
+  }
 
   val glbPickerLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -527,6 +546,7 @@ private fun OpenWorld3dViewport(
       world = world,
       highAerialCamera = highAerialCamera,
       graphicsQualityLevel = graphicsLevel,
+      appliedProfile = appliedEngineProfile,
       satelliteEnabled = satelliteEnabled,
       shadowsEnabled = shadowsEnabled,
       cameraPitchDeg = cameraPitchDeg,
@@ -704,6 +724,7 @@ private fun OpenWorld3dViewport(
                     Text(
                       text =
                         when {
+                          appliedEngineProfile.isLoadedFromDlc -> "اعمال‌شده • DLC"
                           activeEngineVariant.isBuiltIn -> "داخلی"
                           isEngineVariantInstalled -> "آماده • DLC"
                           else -> "دانلود از DLC"
@@ -712,6 +733,7 @@ private fun OpenWorld3dViewport(
                       fontWeight = FontWeight.Bold,
                       color =
                         when {
+                          appliedEngineProfile.isLoadedFromDlc -> Color(0xFF67E8F9)
                           activeEngineVariant.isBuiltIn -> EmeraldEco
                           isEngineVariantInstalled -> Color(0xFF67E8F9)
                           else -> ChadormaluAmber

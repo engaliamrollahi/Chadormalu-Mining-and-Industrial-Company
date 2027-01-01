@@ -17,5 +17,19 @@
     "Vulkan",
     "OpenGLES3"
   ],
-  "notesFa": "سایه‌های سبک موبایل، Forward کلاسیک، سازگار با Unity 2022.1.24f1 و 2022.3 LTS"
+  "notesFa": "سایه‌های سبک موبایل، Forward کلاسیک، سازگار با Unity 2022.1.24f1 و 2022.3 LTS",
+  "unityEditorTarget": "2022.1.24f1",
+  "urpVersion": "13.1.9",
+  "unityProjectPath": "graphic_engine/unity/2022/unity_project",
+  "rendersFolder": "graphic_engine/unity/2022/renders",
+  "rendersIndex": "graphic_engine/unity/2022/renders/renders_index.json",
+  "runtimeHints": {
+    "renderScaleMultiplier": 0.92,
+    "fogMultiplier": 0.9,
+    "aoMultiplier": 0.85,
+    "maxShadowResolution": 1024,
+    "anisotropyCap": 4,
+    "reflectionQualityFloor": 1,
+    "targetFpsHint": 30
+  }
 }

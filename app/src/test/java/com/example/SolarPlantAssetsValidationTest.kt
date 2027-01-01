@@ -15,11 +15,13 @@ class SolarPlantAssetsValidationTest {
   private fun resolveModelsDir(): File {
     val candidates =
       listOf(
-        File("../unity_project/Assets/_Chadormalu/Art/Models"),
-        File("unity_project/Assets/_Chadormalu/Art/Models"),
+        File("../dlc/graphic_engine/unity/2026/unity_project/Assets/_Chadormalu/Art/Models"),
+        File("dlc/graphic_engine/unity/2026/unity_project/Assets/_Chadormalu/Art/Models"),
+        File("../dlc/graphic_engine/unity/2022/unity_project/Assets/_Chadormalu/Art/Models"),
+        File("dlc/graphic_engine/unity/2022/unity_project/Assets/_Chadormalu/Art/Models"),
       )
     return candidates.firstOrNull { it.isDirectory }
-      ?: error("Could not locate unity_project/Assets/_Chadormalu/Art/Models from ${File(".").absolutePath}")
+      ?: error("Could not locate dlc/graphic_engine/unity/2026/unity_project/Assets/_Chadormalu/Art/Models from ${File(".").absolutePath}")
   }
 
   @Test
