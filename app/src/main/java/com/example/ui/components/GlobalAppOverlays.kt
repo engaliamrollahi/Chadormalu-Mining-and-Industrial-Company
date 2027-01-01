@@ -39,16 +39,19 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.HelpCenter
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoAwesomeMotion
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Factory
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Landscape
@@ -56,8 +59,11 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.PanoramaHorizontal
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
@@ -157,10 +163,10 @@ object GlobalSearchRepository {
       add(
         GlobalSearchItem(
           id = "sec_portal",
-          title = "پورتال (کتابخانه فنی)",
-          subtitle = "درختواره تجهیزات CH/KKS، نمای ۳بعدی، CAD 3D و آزمون",
+          title = "پورتال",
+          subtitle = "درختواره تجهیزات CH/KKS",
           category = GlobalSearchCategory.SECTIONS,
-          keywords = "portal library پورتال کتابخانه درختواره kks آزمون بارکد cad",
+          keywords = "portal پورتال درختواره kks تجهیزات",
           route = AppRoute.Library,
           accentColor = Color(0xFFF59E0B),
           icon = Icons.Rounded.AutoStories,
@@ -490,7 +496,7 @@ fun GlobalMenuOverlay(
     val tiles =
       remember(isEn, isGuestMode) {
         listOf(
-          // Row 1: Home • Profile (locked for guest) • Gemini AI
+          // Row 1: Core
           OverlayMenuTileSpec(
             title = if (isEn) "Home" else "صفحه اصلی",
             icon = Icons.Rounded.Home,
@@ -507,13 +513,20 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.Profile) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Gemini AI" else "دستیار جمنای",
+            title = if (isEn) "Gemini AI" else "هوش مصنوعی",
             icon = Icons.Rounded.AutoAwesome,
             tileColor = Color(0xFFA855F7),
             testTag = "overlay_menu_ai",
             onClick = { onNavigate(AppRoute.AiStudio) },
           ),
-          // Row 2 (directly beneath Profile — locked for guest): Systems • 3D View • Portal
+          OverlayMenuTileSpec(
+            title = if (isEn) "News" else "اخبار",
+            icon = Icons.Rounded.Campaign,
+            tileColor = Color(0xFFEA580C),
+            testTag = "overlay_menu_news",
+            onClick = { onNavigate(AppRoute.CompanyNews) },
+          ),
+          // Row 2: Personnel & Portal
           OverlayMenuTileSpec(
             title = if (isEn) "Systems" else "سامانه‌ها",
             icon = Icons.Rounded.Language,
@@ -523,14 +536,6 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.Systems) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "3D View" else "نمای سه‌بعدی",
-            icon = Icons.Rounded.ViewInAr,
-            tileColor = Color(0xFF14B8A6),
-            testTag = "overlay_menu_live_walkthrough",
-            showLock = isGuestMode,
-            onClick = { onNavigate(AppRoute.LiveWalkthrough) },
-          ),
-          OverlayMenuTileSpec(
             title = if (isEn) "Portal" else "پورتال",
             icon = Icons.Rounded.AutoStories,
             tileColor = Color(0xFFE08A00),
@@ -538,11 +543,66 @@ fun GlobalMenuOverlay(
             showLock = isGuestMode,
             onClick = { onNavigate(AppRoute.Library) },
           ),
-          // Row 3: Guide • Settings • About Developer
+          OverlayMenuTileSpec(
+            title = if (isEn) "3D Tour" else "پیمایش ۳بعدی",
+            icon = Icons.Rounded.ViewInAr,
+            tileColor = Color(0xFF14B8A6),
+            testTag = "overlay_menu_live_walkthrough",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.LiveWalkthrough) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Exam" else "آزمون تخصصی",
+            icon = Icons.Rounded.Quiz,
+            tileColor = Color(0xFFF43F5E),
+            testTag = "overlay_menu_exam",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.Exam) },
+          ),
+          // Row 3: Merged Portal Tools
+          OverlayMenuTileSpec(
+            title = if (isEn) "3D Sites" else "سایت‌های ۳بعدی",
+            icon = Icons.Rounded.Public,
+            tileColor = Color(0xFF0284C7),
+            testTag = "overlay_menu_site_3d",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.SiteView3d) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "CAD Maps" else "نقشه سه‌بعدی",
+            icon = Icons.Rounded.ViewInAr,
+            tileColor = Color(0xFF059669),
+            testTag = "overlay_menu_cad_3d",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.Cad3dBlueprints) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Panorama" else "تور مجازی",
+            icon = Icons.Rounded.PanoramaHorizontal,
+            tileColor = Color(0xFFF59E0B),
+            testTag = "overlay_menu_virtual_tour",
+            onClick = { onNavigate(AppRoute.VirtualTour) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Stats" else "آمار تولید",
+            icon = Icons.Rounded.Assessment,
+            tileColor = Color(0xFF0D9488),
+            testTag = "overlay_menu_production_stats",
+            onClick = { onNavigate(AppRoute.ProductionStats) },
+          ),
+          // Row 4: Search/Barcode • Guide • Settings • About Dev
+          OverlayMenuTileSpec(
+            title = if (isEn) "Barcode" else "جستجو و بارکد",
+            icon = Icons.Rounded.QrCodeScanner,
+            tileColor = Color(0xFF3B82F6),
+            testTag = "overlay_menu_barcode",
+            showLock = isGuestMode,
+            onClick = { onNavigate(AppRoute.EquipmentSearch) },
+          ),
           OverlayMenuTileSpec(
             title = if (isEn) "Guide" else "راهنما",
             icon = Icons.AutoMirrored.Rounded.MenuBook,
-            tileColor = Color(0xFFF59E0B),
+            tileColor = Color(0xFFD97706),
             testTag = "overlay_menu_guide",
             onClick = { onNavigate(AppRoute.Guide) },
           ),
@@ -554,15 +614,29 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.Settings) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "About Developer" else "درباره توسعه دهنده",
+            title = if (isEn) "Developer" else "توسعه‌دهنده",
             icon = Icons.Rounded.Info,
             tileColor = Color(0xFF2563EB),
             testTag = "overlay_menu_about",
             onClick = { onNavigate(AppRoute.About) },
           ),
-          // Row 4 (relocated from About with exact icons): Rules • FAQ • Special Thanks
+          // Row 5: Recent Changes • Updates • Rules • FAQ
           OverlayMenuTileSpec(
-            title = if (isEn) "Rules" else "قوانین و مقررات",
+            title = if (isEn) "Changes" else "تغییرات اخیر",
+            icon = Icons.Rounded.History,
+            tileColor = Color(0xFFEC4899),
+            testTag = "overlay_menu_recent_changes",
+            onClick = { onNavigate(AppRoute.RecentChanges) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Updates" else "آپدیت",
+            icon = Icons.Rounded.SystemUpdate,
+            tileColor = Color(0xFF0E7490),
+            testTag = "overlay_menu_updates",
+            onClick = { onNavigate(AppRoute.AppUpdates) },
+          ),
+          OverlayMenuTileSpec(
+            title = if (isEn) "Rules" else "قوانین",
             icon = Icons.Rounded.Gavel,
             tileColor = Color(0xFF3B82F6),
             testTag = "overlay_menu_rules",
@@ -575,16 +649,16 @@ fun GlobalMenuOverlay(
             testTag = "overlay_menu_faq",
             onClick = onOpenFaq,
           ),
+          // Row 6: Thanks • Company • Sources • Features
           OverlayMenuTileSpec(
-            title = if (isEn) "Special Thanks" else "تشکر ویژه",
+            title = if (isEn) "Thanks" else "تشکر ویژه",
             icon = Icons.Rounded.Favorite,
             tileColor = Color(0xFF0D9488),
             testTag = "overlay_menu_thanks",
             onClick = { onNavigate(AppRoute.AppInfoDetail("thanks")) },
           ),
-          // Row 5 (relocated from About with exact icons): Company • Sources • Features
           OverlayMenuTileSpec(
-            title = if (isEn) "About Company" else "درباره شرکت",
+            title = if (isEn) "Company" else "درباره شرکت",
             icon = Icons.Rounded.Business,
             tileColor = Color(0xFFD97706),
             testTag = "overlay_menu_company",
@@ -604,7 +678,7 @@ fun GlobalMenuOverlay(
             testTag = "overlay_menu_features",
             onClick = { onNavigate(AppRoute.AppInfoDetail("features")) },
           ),
-          // Row 6 (relocated from About + Updates hub): Privacy • Connected Devices • Updates
+          // Row 7: Privacy • Devices • DLC • Exit
           OverlayMenuTileSpec(
             title = if (isEn) "Privacy" else "حریم خصوصی",
             icon = Icons.Rounded.Security,
@@ -613,20 +687,12 @@ fun GlobalMenuOverlay(
             onClick = { onNavigate(AppRoute.AppInfoDetail("privacy")) },
           ),
           OverlayMenuTileSpec(
-            title = if (isEn) "Devices" else "دستگاه های متصل",
+            title = if (isEn) "Devices" else "دستگاه‌ها",
             icon = Icons.Rounded.Devices,
             tileColor = Color(0xFF059669),
             testTag = "overlay_menu_connected_devices",
             onClick = { onNavigate(AppRoute.AppInfoDetail("devices")) },
           ),
-          OverlayMenuTileSpec(
-            title = if (isEn) "Updates" else "آپدیت و بروزرسانی",
-            icon = Icons.Rounded.SystemUpdate,
-            tileColor = Color(0xFF0E7490),
-            testTag = "overlay_menu_updates",
-            onClick = { onNavigate(AppRoute.AppUpdates) },
-          ),
-          // Row 7: Unified DLC Manager & Exit tiles (matching all other menu tiles)
           OverlayMenuTileSpec(
             title = "DLC Manager",
             icon = Icons.Rounded.AutoAwesomeMotion,
@@ -706,24 +772,25 @@ fun GlobalMenuOverlay(
           }
         }
 
-        // Single-screen Non-Scrolling 3-Column Glassmorphic Tile Grid (all 20 tiles including DLC Manager & Exit)
+        // Single-screen Non-Scrolling 4x7 Glassmorphic Tile Grid (all 28 unique tiles)
         BoxWithConstraints(
           modifier = Modifier.fillMaxWidth().weight(1f),
           contentAlignment = Alignment.Center,
         ) {
-          val rowsCount = (tiles.size + 2) / 3
-          val gap = if (maxHeight < 520.dp) 6.dp else 7.dp
-          val cellW = ((maxWidth - gap * 2) / 3f).coerceAtLeast(68.dp)
+          val cols = 4
+          val rowsCount = (tiles.size + cols - 1) / cols
+          val gap = if (maxHeight < 520.dp) 5.dp else 7.dp
+          val cellW = ((maxWidth - gap * (cols - 1)) / cols.toFloat()).coerceAtLeast(62.dp)
           val cellH = ((maxHeight - gap * (rowsCount - 1)) / rowsCount.toFloat()).coerceAtLeast(52.dp)
-          val tileWidth = cellW.coerceAtMost(132.dp)
-          val tileHeight = minOf(cellW * 0.92f, cellH).coerceIn(52.dp, 96.dp)
+          val tileWidth = cellW.coerceAtMost(108.dp)
+          val tileHeight = minOf(cellW * 0.96f, cellH).coerceIn(52.dp, 88.dp)
 
           Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            tiles.chunked(3).forEach { rowTiles ->
+            tiles.chunked(cols).forEach { rowTiles ->
               Row(
                 horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,

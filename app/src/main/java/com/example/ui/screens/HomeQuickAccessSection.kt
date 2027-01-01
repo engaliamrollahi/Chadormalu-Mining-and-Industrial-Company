@@ -233,8 +233,8 @@ internal fun HomeQuickAccessSection(
         ),
         HomeQuickAccessItem(
           id = "portal_library",
-          title = "پورتال و کتابخانه",
-          subtitle = "KKS • PDF • آمار",
+          title = "پورتال",
+          subtitle = "KKS • درختواره تجهیزات",
           icon = Icons.Rounded.AutoStories,
           gradientStart = EmeraldEco,
           gradientEnd = Color(0xFF0F766E),
@@ -243,8 +243,8 @@ internal fun HomeQuickAccessSection(
         ),
         HomeQuickAccessItem(
           id = "systems",
-          title = "سامانه‌ها و اخبار",
-          subtitle = "ورزش • تچاد • فید",
+          title = "سامانه‌ها",
+          subtitle = "رفاهی • بیمه • سازمانی",
           icon = Icons.Rounded.Apps,
           gradientStart = CobaltAccent,
           gradientEnd = IndustrialCyan,

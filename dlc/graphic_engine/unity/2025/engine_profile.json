@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2025",
+  "year": 2025,
+  "versionLabel": "2025",
+  "titleFa": "Unity 2025 (Unity 6.1–6.2)",
+  "titleEn": "Unity 2025 / 6.1–6.2",
+  "minUnityEditorVersion": "6000.1.0f1+",
+  "renderPipelineVersion": "URP 17.2+",
+  "isBuiltIn": false,
+  "downloadViaDlc": true,
+  "dataOnlyPolicy": "SAFE_JSON_CONFIG_NO_EXECUTABLE",
+  "updatedAt": "2027-01-01",
+  "colorSpace": "Linear",
+  "graphicsApis": [
+    "Vulkan",
+    "OpenGLES3"
+  ],
+  "notesFa": "Adaptive Probe Volumes (APV)، بافت‌های ASTC باکیفیت و نور غیرمستقیم هوشمند"
+}

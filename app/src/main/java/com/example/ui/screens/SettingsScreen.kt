@@ -257,7 +257,11 @@ fun SettingsScreen(
 
           SettingsCategory.SPEED_BATTERY -> {
             SettingsDetailContainer {
-              SettingsSpeedAndBatteryContent(prefs = prefs, appViewModel = appViewModel)
+              SettingsSpeedAndBatteryContent(
+                prefs = prefs,
+                appViewModel = appViewModel,
+                onOpenDlcHub = { showDlcHub = true },
+              )
               HorizontalDivider(color = SettingsStudioColors.SubBorder.copy(alpha = 0.7f))
               Button(
                 onClick = { show3dUpdater = true },
@@ -295,9 +299,9 @@ fun SettingsScreen(
             SettingsDetailContainer {
               SettingsShareAndExportContent(
                 packageDiag = packageDiag,
-                onDirectShare = {
+                onDirectShare = { fmt ->
                   scope.launch {
-                    val res = AppShareExporter.shareApplicationPackage(context, ExportPackageFormat.AUTO_UNIVERSAL)
+                    val res = AppShareExporter.shareApplicationPackage(context, fmt)
                     Toast.makeText(context, res.message, Toast.LENGTH_SHORT).show()
                   }
                 },
@@ -313,25 +317,6 @@ fun SettingsScreen(
                   }
                 },
               )
-              HorizontalDivider(color = SettingsStudioColors.SubBorder.copy(alpha = 0.7f))
-              Button(
-                onClick = { show3dUpdater = true },
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SettingsStudioColors.TealActive, contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth().testTag("settings_open_3d_updater_export_btn"),
-              ) {
-                Icon(Icons.Rounded.CloudSync, contentDescription = null)
-                Text("  بروزرسانی محتوای ۳D از مسیر dlc/walkthrough_3d/source گیت‌هاب", fontWeight = FontWeight.Bold)
-              }
-              Button(
-                onClick = { showDlcHub = true },
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SettingsStudioColors.CyanAccent, contentColor = Color(0xFF04131E)),
-                modifier = Modifier.fillMaxWidth().testTag("settings_open_dlc_hub_export_btn"),
-              ) {
-                Icon(Icons.Rounded.AutoAwesomeMotion, contentDescription = null)
-                Text("  مرکز یکپارچه بسته‌های DLC (پوشه dlc گیت‌هاب)", fontWeight = FontWeight.Bold)
-              }
             }
           }
 

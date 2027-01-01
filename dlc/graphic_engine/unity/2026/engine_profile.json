@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2026",
+  "year": 2026,
+  "versionLabel": "2026",
+  "titleFa": "Unity 2026 (Unity 6.3+)",
+  "titleEn": "Unity 2026 / 6.3+ Next-Gen",
+  "minUnityEditorVersion": "6000.3.0f1+",
+  "renderPipelineVersion": "URP Next-Gen",
+  "isBuiltIn": false,
+  "downloadViaDlc": true,
+  "dataOnlyPolicy": "SAFE_JSON_CONFIG_NO_EXECUTABLE",
+  "updatedAt": "2027-01-01",
+  "colorSpace": "Linear",
+  "graphicsApis": [
+    "Vulkan",
+    "OpenGLES3"
+  ],
+  "notesFa": "مقیاس‌دهی دینامیک فریم، سایه‌های نرم Cascade 4 و مدیریت حرارتی نسل جدید"
+}

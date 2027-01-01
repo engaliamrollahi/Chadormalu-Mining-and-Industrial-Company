@@ -254,19 +254,22 @@ fun PlayInAppUpdateHost(
 fun PlayDeltaUpdateCard(
   controller: PlayInAppUpdateController,
   modifier: Modifier = Modifier,
+  embedded: Boolean = false,
 ) {
   val context = LocalContext.current
   val updateLauncher = rememberPlayUpdateLauncher(controller)
   val state by controller.state.collectAsStateWithLifecycle()
   val pkgDiag = remember { AppShareExporter.inspectInstalledPackage(context) }
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val subInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+  val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
 
-  Surface(
-    shape = RoundedCornerShape(18.dp),
-    color = Color(0xFF0E233A),
-    border = BorderStroke(1.2.dp, Color(0xFF38BDF8).copy(alpha = 0.58f)),
-    modifier = modifier.fillMaxWidth().testTag("play_delta_update_card"),
-  ) {
-    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  val innerContent: @Composable () -> Unit = {
+    Column(
+      modifier = if (embedded) Modifier.fillMaxWidth() else Modifier.padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -278,7 +281,7 @@ fun PlayDeltaUpdateCard(
             text = "آپدیت کم‌حجم و تفاضلی گوگل‌پلی",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = titleInk,
           )
         }
         Surface(shape = RoundedCornerShape(50), color = Color(0xFF12415E)) {
@@ -397,6 +400,21 @@ fun PlayDeltaUpdateCard(
           }
         }
       }
+    }
+  }
+
+  if (embedded) {
+    Box(modifier = modifier.fillMaxWidth().testTag("play_delta_update_card")) {
+      innerContent()
+    }
+  } else {
+    Surface(
+      shape = RoundedCornerShape(visual.cornerRadius),
+      color = cardBg,
+      border = BorderStroke(1.2.dp, Color(0xFF38BDF8).copy(alpha = 0.58f)),
+      modifier = modifier.fillMaxWidth().testTag("play_delta_update_card"),
+    ) {
+      innerContent()
     }
   }
 }

@@ -328,7 +328,7 @@ object Gl3dTerrainGeoProvider {
               connectTimeout = 4500
               readTimeout = 4500
               requestMethod = "GET"
-              setRequestProperty("User-Agent", "ChadormaluSuperApp/95.0 (Android)")
+              setRequestProperty("User-Agent", "ChadormaluSuperApp/97.0 (Android)")
             }
           try {
             if (conn.responseCode in 200..299) {

@@ -116,6 +116,9 @@ fun LiveWalkthroughScreen(
   onSelectGlobalGraphicsLevel: (GraphicsQualityLevel) -> Unit = {},
   onUnityBenchmarkCompleted: (com.example.graphics.GraphicsBenchmarkResult) -> Unit = {},
   onUnityRuntimeActiveTierChanged: (GraphicsQualityLevel) -> Unit = {},
+  graphicsEngineType: com.example.graphics.GraphicsEngineType = com.example.graphics.GraphicsEngineType.OPENGL,
+  graphicsEngineVariantId: String = com.example.graphics.GraphicsEngineCatalog.DEFAULT_VARIANT_ID,
+  onOpenGraphicEngineDlc: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   var selectedWorldId by rememberSaveable { mutableStateOf(LiveWalkthroughRepository.allWorlds.first().id) }
@@ -133,6 +136,9 @@ fun LiveWalkthroughScreen(
           world = world,
           showLabels = showLabels,
           graphicsLevel = globalGraphicsLevel,
+          graphicsEngineType = graphicsEngineType,
+          graphicsEngineVariantId = graphicsEngineVariantId,
+          onOpenGraphicEngineDlc = onOpenGraphicEngineDlc,
           onSelectGraphicsLevel = onSelectGlobalGraphicsLevel,
           onUnityBenchmarkCompleted = onUnityBenchmarkCompleted,
           onUnityRuntimeActiveTierChanged = onUnityRuntimeActiveTierChanged,
@@ -229,6 +235,9 @@ private fun OpenWorld3dViewport(
   world: WalkthroughWorldSpec,
   showLabels: Boolean,
   graphicsLevel: GraphicsQualityLevel,
+  graphicsEngineType: com.example.graphics.GraphicsEngineType,
+  graphicsEngineVariantId: String,
+  onOpenGraphicEngineDlc: () -> Unit,
   onSelectGraphicsLevel: (GraphicsQualityLevel) -> Unit,
   onUnityBenchmarkCompleted: (com.example.graphics.GraphicsBenchmarkResult) -> Unit,
   onUnityRuntimeActiveTierChanged: (GraphicsQualityLevel) -> Unit,
@@ -239,6 +248,14 @@ private fun OpenWorld3dViewport(
 ) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
+  val activeEngineVariant =
+    remember(graphicsEngineVariantId) {
+      com.example.graphics.GraphicsEngineCatalog.findVariant(graphicsEngineVariantId)
+    }
+  val isEngineVariantInstalled =
+    remember(context, activeEngineVariant.variantId) {
+      com.example.dlc.DlcHubManager.isEngineVariantInstalled(context, activeEngineVariant.variantId)
+    }
   var playerX by remember(world.id) { mutableFloatStateOf(world.spawnX) }
   var playerY by remember(world.id) { mutableFloatStateOf(world.spawnY) }
   var playerHeading by remember(world.id) { mutableFloatStateOf(-1.57f) }
@@ -641,6 +658,68 @@ private fun OpenWorld3dViewport(
                   }
                 }
 
+                // Active graphics engine badge + direct DLC download action for Unity/Unreal profiles
+                Surface(
+                  onClick = {
+                    if (!activeEngineVariant.isBuiltIn && !isEngineVariantInstalled) {
+                      showQuickTools = false
+                      onOpenGraphicEngineDlc()
+                    } else {
+                      showQuickTools = false
+                      showEngineInspector = true
+                    }
+                  },
+                  shape = RoundedCornerShape(12.dp),
+                  color =
+                    if (!isEngineVariantInstalled && !activeEngineVariant.isBuiltIn) {
+                      ChadormaluAmber.copy(alpha = 0.18f)
+                    } else {
+                      Color(0xDC0E2238)
+                    },
+                  border =
+                    BorderStroke(
+                      1.dp,
+                      if (!isEngineVariantInstalled && !activeEngineVariant.isBuiltIn) {
+                        ChadormaluAmber.copy(alpha = 0.8f)
+                      } else {
+                        IndustrialCyan.copy(alpha = 0.55f)
+                      },
+                    ),
+                  modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("walkthrough_graphics_engine_badge"),
+                ) {
+                  Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                  ) {
+                    Text(
+                      text = "موتور: ${graphicsEngineType.titleFa} (${activeEngineVariant.versionLabel})",
+                      style = MaterialTheme.typography.labelSmall,
+                      fontWeight = FontWeight.Bold,
+                      color = Color.White,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                      modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                      text =
+                        when {
+                          activeEngineVariant.isBuiltIn -> "داخلی"
+                          isEngineVariantInstalled -> "آماده • DLC"
+                          else -> "دانلود از DLC"
+                        },
+                      style = MaterialTheme.typography.labelSmall,
+                      fontWeight = FontWeight.Bold,
+                      color =
+                        when {
+                          activeEngineVariant.isBuiltIn -> EmeraldEco
+                          isEngineVariantInstalled -> Color(0xFF67E8F9)
+                          else -> ChadormaluAmber
+                        },
+                    )
+                  }
+                }
+
                 WalkthroughCameraControlsColumn(
                   dayPhase = dayPhase,
                   aerialOverlayEnabled = highAerialCamera,
@@ -714,7 +793,8 @@ private fun OpenWorld3dViewport(
               text =
                 String.format(
                   Locale.US,
-                  "%d FPS • %dm%s",
+                  "%s • %d FPS • %dm%s",
+                  activeEngineVariant.versionLabel.substringBefore(" "),
                   gpuStats.fps,
                   elevationM,
                   if (world.mapScaleLabelFa.isNotBlank()) " • ${world.mapScaleLabelFa.substringAfter("• ").trim()}" else "",

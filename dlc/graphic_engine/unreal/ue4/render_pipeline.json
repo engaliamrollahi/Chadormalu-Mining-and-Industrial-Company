@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unreal",
+  "variantId": "ue4",
+  "pipeline": "Mobile Forward • ES3.1",
+  "derivedFromUnity": "unity/2022, unity/2023",
+  "lumenGlobalIllumination": false,
+  "naniteVirtualizedGeometry": false,
+  "antiAliasing": "FXAA / Mobile MSAA 2x",
+  "toneMapping": "ACES Filmic (UE Color Pipeline)",
+  "shadows": {
+    "mode": "Cascaded Shadow Maps",
+    "cascades": 2,
+    "maxResolution": 1024
+  },
+  "textures": {
+    "androidCompression": "ASTC 6x6",
+    "virtualTexturing": false,
+    "anisotropyCap": 4
+  },
+  "scalability": {
+    "mobileThermalThrottling": true,
+    "dynamicScreenPercentage": true,
+    "targetFrameRate": 30
+  }
+}

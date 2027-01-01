@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unreal",
+  "variantId": "ue5",
+  "pipeline": "Lumen • Nanite • TSR",
+  "derivedFromUnity": "unity/2024, unity/2025",
+  "lumenGlobalIllumination": true,
+  "naniteVirtualizedGeometry": true,
+  "antiAliasing": "TSR (Temporal Super Resolution)",
+  "toneMapping": "ACES Filmic (UE Color Pipeline)",
+  "shadows": {
+    "mode": "Virtual Shadow Maps",
+    "cascades": 3,
+    "maxResolution": 2048
+  },
+  "textures": {
+    "androidCompression": "ASTC 5x5",
+    "virtualTexturing": true,
+    "anisotropyCap": 8
+  },
+  "scalability": {
+    "mobileThermalThrottling": true,
+    "dynamicScreenPercentage": true,
+    "targetFrameRate": 60
+  }
+}

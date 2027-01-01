@@ -5,10 +5,10 @@ enum class CardFrameStyle(
   val titleEn: String,
   val descFa: String,
 ) {
-  QUIZ_BLUE("آبی کوییز", "Quiz Blue", "کارت آبی درخشان با کنتراست سفید و طلایی"),
+  LIGHT_GLASS("شیشه‌ای", "Glass", "هماهنگ با کادرهای شیشه‌ای منوی برنامه"),
+  QUIZ_BLUE("آبی کوییز", "Quiz Blue", "کارت‌های آبی درخشان با کنتراست سفید و طلایی"),
   SKY_BLUE("آبی آسمانی", "Sky Blue", "کادر آبی آسمانی شفاف و ملایم"),
   NAVY_GOLD("آبی سرمه‌ای طلایی", "Navy & Gold", "سرمه‌ای عمیق با لبه و قاب طلایی"),
-  LIGHT_GLASS("شیشه‌ای روشن", "Light Glass", "شیشه بلوری نیمه‌شفاف با درخشش لبه"),
   THEME_MATCH("هماهنگ با تم", "Theme Match", "هم‌رنگ با پالت رنگی انتخاب‌شده"),
 }
 

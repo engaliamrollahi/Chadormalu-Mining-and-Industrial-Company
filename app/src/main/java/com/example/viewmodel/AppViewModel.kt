@@ -32,6 +32,8 @@ import com.example.data.UserPreferencesRepository
 import com.example.data.UserPreferencesState
 import com.example.data.WeatherEnvironmentMode
 import com.example.graphics.GraphicsBenchmarkResult
+import com.example.graphics.GraphicsEngineCatalog
+import com.example.graphics.GraphicsEngineType
 import com.example.graphics.GraphicsQualityLevel
 import com.example.util.DeviceTelemetryHelper
 import java.io.File
@@ -380,6 +382,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
   fun setGraphicsQualityLevel(level: GraphicsQualityLevel, isManualOverride: Boolean = true) {
     viewModelScope.launch { repository.setGraphicsQualityLevel(level, isManualOverride) }
+  }
+
+  fun setGraphicsEngine(engineType: GraphicsEngineType, variantId: String = GraphicsEngineCatalog.defaultVariantFor(engineType).variantId) {
+    viewModelScope.launch { repository.setGraphicsEngine(engineType, variantId) }
   }
 
   fun setRuntimeActiveQualityLevel(level: GraphicsQualityLevel) {

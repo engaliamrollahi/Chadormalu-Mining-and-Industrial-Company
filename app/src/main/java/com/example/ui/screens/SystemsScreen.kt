@@ -24,8 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Icon
@@ -80,7 +78,6 @@ fun SystemsScreen(
   initialPhoneNumber: String = "",
   onUnlockAsPersonnel: (nationalCode: String, phoneNumber: String) -> Unit = { _, _ -> },
   onGoToHome: () -> Unit = {},
-  onOpenCompanyNews: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   if (isGuestLocked) {
@@ -181,7 +178,6 @@ fun SystemsScreen(
       SystemsSubView.CATEGORIES -> {
         SystemsCategoryHub(
           onSelectCategory = { selectedCategoryName = it.name },
-          onOpenCompanyNews = onOpenCompanyNews,
           modifier = modifier,
         )
       }
@@ -192,7 +188,6 @@ fun SystemsScreen(
 @Composable
 private fun SystemsCategoryHub(
   onSelectCategory: (SystemPortalCategory) -> Unit,
-  onOpenCompanyNews: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val visual = com.example.ui.theme.LocalAppVisualConfig.current
@@ -233,82 +228,6 @@ private fun SystemsCategoryHub(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       StaggeredEntrance(index = 0) {
-        Surface(
-          shape = RoundedCornerShape(visual.cornerRadius),
-          color = cardBg,
-          border = BorderStroke(if (is3d) 1.2.dp else 1.dp, newsBorder),
-          shadowElevation = if (is3d && !visual.batterySaver) 4.dp else 1.5.dp,
-          modifier =
-            Modifier
-              .fillMaxWidth()
-              .clickable(onClick = onOpenCompanyNews)
-              .testTag("systems_open_company_news_card"),
-        ) {
-          Row(
-            modifier =
-              Modifier
-                .fillMaxWidth()
-                .background(
-                  androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(
-                      ChadormaluAmber.copy(alpha = if (visual.isDarkTheme) 0.14f else 0.08f),
-                      androidx.compose.ui.graphics.Color.Transparent,
-                    ),
-                  ),
-                )
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-          ) {
-            Surface(
-              shape = RoundedCornerShape(14.dp),
-              color = androidx.compose.ui.graphics.Color.Transparent,
-              shadowElevation = 3.dp,
-              modifier = Modifier.size(46.dp),
-            ) {
-              Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                  Modifier
-                    .fillMaxSize()
-                    .background(
-                      androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(androidx.compose.ui.graphics.Color(0xFFF59E0B), androidx.compose.ui.graphics.Color(0xFFEA580C)),
-                      ),
-                    ),
-              ) {
-                Icon(
-                  imageVector = Icons.Rounded.Campaign,
-                  contentDescription = null,
-                  tint = androidx.compose.ui.graphics.Color.White,
-                  modifier = Modifier.size(23.dp),
-                )
-              }
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(
-                text = "آخرین اخبار و اطلاعیه‌های چادرملو",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = titleInk,
-              )
-              Text(
-                text = "دریافت آنلاین اطلاعیه‌های شرکت و لینک‌های رسمی کدال و بورس",
-                style = MaterialTheme.typography.bodySmall,
-                color = mutedInk,
-              )
-            }
-            Icon(
-              imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-              contentDescription = "مشاهده اخبار",
-              tint = ChadormaluAmber,
-              modifier = Modifier.size(22.dp),
-            )
-          }
-        }
-      }
-
-      StaggeredEntrance(index = 1) {
         UnitSubSectionTilesGrid(
           unitTitle = "سامانه‌ها",
           tiles = categoryTiles,
@@ -390,8 +309,7 @@ private fun SystemsCategoryPortalsList(
       UnitSubSectionTilesGrid(
         unitTitle = category.title,
         tiles = portalTiles,
-        headerTitle = category.title,
-        headerSubtitle = category.subtitle,
+        showHeader = false,
         onSelectTile = { tile ->
           if (tile.key == KEY_INSURANCE_ENTRY) {
             onOpenInsurance()
@@ -450,8 +368,7 @@ private fun InsuranceCompaniesList(
       UnitSubSectionTilesGrid(
         unitTitle = "بیمه",
         tiles = companyTiles,
-        headerTitle = "بخش‌های بیمه چادرملو",
-        headerSubtitle = "بیمه معلم یا بیمه البرز را برای مشاهده صفحه اصلی و پورتال انتخاب کنید",
+        showHeader = false,
         onSelectTile = { tile ->
           InsuranceCompany.entries.firstOrNull { it.name == tile.key }?.let(onSelectCompany)
         },
@@ -508,8 +425,7 @@ private fun InsuranceCompanyPortalsList(
       UnitSubSectionTilesGrid(
         unitTitle = company.title,
         tiles = portalTiles,
-        headerTitle = company.title,
-        headerSubtitle = company.subtitle,
+        showHeader = false,
         onSelectTile = { tile ->
           portals.firstOrNull { it.id == tile.key }?.let(onSelectPortal)
         },

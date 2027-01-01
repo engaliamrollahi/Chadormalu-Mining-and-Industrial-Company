@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2024",
+  "year": 2024,
+  "versionLabel": "2024",
+  "titleFa": "Unity 2024 (Unity 6.0)",
+  "titleEn": "Unity 2024 / 6.0 LTS (6000.0)",
+  "minUnityEditorVersion": "6000.0.45f1+",
+  "renderPipelineVersion": "URP 17.0",
+  "isBuiltIn": false,
+  "downloadViaDlc": true,
+  "dataOnlyPolicy": "SAFE_JSON_CONFIG_NO_EXECUTABLE",
+  "updatedAt": "2027-01-01",
+  "colorSpace": "Linear",
+  "graphicsApis": [
+    "Vulkan",
+    "OpenGLES3"
+  ],
+  "notesFa": "معماری Render Graph، GPU Resident Drawer و بهینه‌سازی حرارتی موبایل"
+}

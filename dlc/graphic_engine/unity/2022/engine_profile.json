@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2022",
+  "year": 2022,
+  "versionLabel": "2022",
+  "titleFa": "Unity 2022 (LTS)",
+  "titleEn": "Unity 2022.3 LTS / 2022.1.24f1",
+  "minUnityEditorVersion": "2022.1.24f1+",
+  "renderPipelineVersion": "URP 14.0",
+  "isBuiltIn": false,
+  "downloadViaDlc": true,
+  "dataOnlyPolicy": "SAFE_JSON_CONFIG_NO_EXECUTABLE",
+  "updatedAt": "2027-01-01",
+  "colorSpace": "Linear",
+  "graphicsApis": [
+    "Vulkan",
+    "OpenGLES3"
+  ],
+  "notesFa": "سایه‌های سبک موبایل، Forward کلاسیک، سازگار با Unity 2022.1.24f1 و 2022.3 LTS"
+}

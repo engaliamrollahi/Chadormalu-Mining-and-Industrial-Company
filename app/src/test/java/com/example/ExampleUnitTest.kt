@@ -517,7 +517,11 @@ class ExampleUnitTest {
       "https://raw.githubusercontent.com/engaliamrollahi/Chadormalu-Mining-and-Industrial-Company/main/dlc/manifest.json",
       com.example.dlc.DlcHubManager.MANIFEST_URL,
     )
-    assertEquals(4, com.example.dlc.DlcHubManager.defaultModuleSummaries.size)
+    assertEquals(5, com.example.dlc.DlcHubManager.defaultModuleSummaries.size)
+    assertTrue(com.example.dlc.DlcHubManager.defaultModuleSummaries.any { it.moduleId == "graphic_engine" })
+    assertTrue(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("graphic_engine/unity/2023/engine_profile.json"))
+    assertTrue(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("graphic_engine/unreal/ue5/scene_manifest.json"))
+    assertFalse(com.example.dlc.DlcHubManager.isSafeRelativeAssetPath("graphic_engine/unity/2024/libunity.so"))
     val parsed =
       com.example.dlc.DlcHubManager.parseMasterManifest(
         """
@@ -731,7 +735,15 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun changelogRepository_containsVersion95Through69() {
+  fun changelogRepository_containsVersion97Through69() {
+    val v97 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 97 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 97", v97)
+    assertEquals("97.0", v97!!.versionLabel)
+    assertTrue(v97.highlightsFa.isNotEmpty())
+    val v96 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 96 }
+    assertNotNull("Expected explicit ChangelogReleaseEntry for version 96", v96)
+    assertEquals("96.0", v96!!.versionLabel)
+    assertTrue(v96.highlightsFa.isNotEmpty())
     val v95 = ChangelogRepository.allReleases.firstOrNull { it.versionNumber == 95 }
     assertNotNull("Expected explicit ChangelogReleaseEntry for version 95", v95)
     assertEquals("95.0", v95!!.versionLabel)
@@ -1336,5 +1348,59 @@ class ExampleUnitTest {
         isLowRamDevice = true,
       ) != com.example.ui.walkthrough3d.Gl3dLodTier.HIGH,
     )
+  }
+
+  @Test
+  fun graphicsEngineCatalog_definesOpenGlUnity2022To2026AndUnreal456() {
+    val all = com.example.graphics.GraphicsEngineCatalog.allVariants
+    assertEquals(9, all.size)
+    assertEquals(com.example.graphics.GraphicsEngineType.OPENGL, com.example.graphics.GraphicsEngineCatalog.findVariant(null).engineType)
+    assertTrue(com.example.graphics.GraphicsEngineCatalog.findVariant("opengl_es").isBuiltIn)
+
+    val unity = com.example.graphics.GraphicsEngineCatalog.variantsFor(com.example.graphics.GraphicsEngineType.UNITY)
+    assertEquals(listOf("2022", "2023", "2024", "2025", "2026"), unity.map { it.versionLabel })
+    assertTrue(unity.none { it.isBuiltIn })
+
+    val unreal = com.example.graphics.GraphicsEngineCatalog.variantsFor(com.example.graphics.GraphicsEngineType.UNREAL)
+    assertEquals(listOf("ue4", "ue5", "ue6"), unreal.map { it.variantId })
+    assertTrue(unreal.none { it.isBuiltIn })
+
+    val fakeModule =
+      com.example.dlc.DlcHubManager.DlcModuleDescriptor(
+        moduleId = "graphic_engine",
+        titleFa = "گرافیک انجین",
+        titleEn = "Graphics",
+        version = 1,
+        versionLabel = "1.0.0",
+        descriptionFa = "",
+        playDeliveryNoteFa = "",
+        fileCount = 3,
+        totalBytes = 300L,
+        files =
+          listOf(
+            com.example.dlc.DlcHubManager.DlcFileEntry("graphic_engine/unity/2023/engine_profile.json", 100L),
+            com.example.dlc.DlcHubManager.DlcFileEntry("graphic_engine/unity/2024/engine_profile.json", 100L),
+            com.example.dlc.DlcHubManager.DlcFileEntry("graphic_engine/unreal/ue5/engine_profile.json", 100L),
+          ),
+      )
+    assertEquals(1, com.example.dlc.DlcHubManager.filesForEngineVariant(fakeModule, "unity_2023").size)
+    assertEquals(1, com.example.dlc.DlcHubManager.filesForEngineVariant(fakeModule, "ue5").size)
+  }
+
+  @Test
+  fun v96Features_glassDefaultStyleSourcesAndAiTokenCountdown() {
+    assertEquals(
+      com.example.data.CardFrameStyle.LIGHT_GLASS,
+      com.example.data.UserPreferencesState().cardFrameStyle,
+    )
+    assertEquals(20, com.example.ui.screens.appSourceReferences.size)
+    assertTrue(
+      com.example.ui.screens.appSourceReferences.all { src ->
+        src.url.startsWith("https://")
+      },
+    )
+    val now = 1_000_000L
+    val later = now + (2L * 3600L + 5L * 60L + 9L) * 1000L
+    assertEquals("02:05:09", com.example.ai.AiTokenQuotaManager.formatCountdown(later, now))
   }
 }

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "engineType": "opengl",
+  "pipeline": "Native GLES Forward + PBR-Lite",
+  "shadingModel": "Blinn-Phong + Fresnel Rim + Hemisphere IBL",
+  "shadows": {
+    "mode": "Projected + Ground AO",
+    "cascades": 1,
+    "maxDistanceMeters": 420
+  },
+  "postProcessing": {
+    "toneMapping": "ACES-Approx",
+    "fog": "Linear/Exp Distance Haze",
+    "antiAliasing": "EGL MSAA (Tier-gated)"
+  },
+  "textures": {
+    "preferredFormat": "RGBA8888 / ETC2",
+    "anisotropyMax": 8,
+    "maxSize": 1024
+  },
+  "terrain": {
+    "worldScale": "Real Google Maps km-scale",
+    "satelliteTiles": "Web Mercator z14-z16"
+  }
+}

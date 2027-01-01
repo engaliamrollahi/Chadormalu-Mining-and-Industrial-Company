@@ -81,18 +81,19 @@ internal fun AboutConnectedDevicesAccordion(
   onRemoveDevice: (String) -> Unit,
   onCopyValue: (String, String) -> Unit,
 ) {
-  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
-  val cardBorder = adaptiveColor(Color(0xFF234A6E), Color(0xFFCBD5E1))
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val cardBorder = visual.resolvedCardBorder(EmeraldEco)
   val pillBg = adaptiveColor(Color(0xFF1A3550), Color(0xFFE0F2FE))
   val syncBg = adaptiveColor(Color(0xFF132944), Color(0xFFF8FAFC))
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val bodyInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
   val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
   val greenInk = adaptiveColor(Color(0xFF34D399), Color(0xFF047857))
   val cyanInk = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7))
 
   Surface(
-    shape = RoundedCornerShape(20.dp),
+    shape = RoundedCornerShape(visual.cornerRadius),
     color = cardBg,
     border = BorderStroke(1.dp, cardBorder),
     modifier = Modifier.fillMaxWidth().testTag("accordion_connected_devices"),

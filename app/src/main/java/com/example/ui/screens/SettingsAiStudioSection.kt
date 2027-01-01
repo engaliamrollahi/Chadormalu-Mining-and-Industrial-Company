@@ -96,7 +96,7 @@ internal fun SettingsAdvisorCard(
       val res =
         DualAiRepository.generateOneShot(
           prompt =
-            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۹۵.۰ — یکسان‌سازی «DLC Manager» و «خروج» با سایر کاشی‌های منوی سه‌خطی و کوچک‌سازی پویای تمام ۲۰ کاشی در ۳ ستون برای جای‌گیری کامل در یک صفحه بدون اسکرول؛ همراه با بازطراحی صفحه اصلی و پالت پیش‌فرض «هویت سازمانی چادرملو» نسخه ۹۴.۰ و مقیاس واقعی گوگل‌مپ ۵ دنیای پیمایش سه‌بعدی تا ۴.۴×۳.۹ km نسخه ۹۳.۰) است. وضعیت فعلی: گوینده=${prefs.ttsEngineMode.titleFa}، هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، پیمایش زنده=OpenGL ES 2.0 + ۱۰ سطح گرافیک یکپارچه با Unity 6 LTS (هدف=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa}، فعال=${prefs.runtimeActiveQualityLevel.tierIndex}/10، پیشنهادی=${prefs.benchmarkRecommendedLevel.tierIndex}/10، کیفیت تطبیقی=${prefs.adaptiveQualityEnabled}، منبع بنچمارک=${prefs.benchmarkSource}، بنچمارک Unity تکمیل‌شده=${prefs.unityBenchmarkCompleted}). مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
+            "کاربر داخل تنظیمات اپلیکیشن صنعتی چادرملو (نسخه ۹۷.۰ — شامل ۳ موتور گرافیکی OpenGL پیش‌فرض، Unity 2022 تا 2026 و Unreal Engine 4/5/6 در پوشه dlc/graphic_engine، رفع App Check و نمایشگر توکن روزانه هوش مصنوعی، سبک کادر «شیشه‌ای» و «آبی کوییز»، منوی ۴×۷ با ۲۸ کاشی بدون اسکرول، آموزش ۰ تا ۱۰۰ مبتدی، ارسال مستقیم ۳ فرمتی APK/XAPK/AAB و ادغام گوگل‌پلی و گیت‌هاب) است. وضعیت فعلی: موتور گرافیکی=${prefs.graphicsEngineVariantId}، گوینده=${prefs.ttsEngineMode.titleFa}، هوش مصنوعی=Google Gemini (۱۱ مدل شامل جمنای ۴ هلیوم)، کیفیت گرافیک=${prefs.graphicsQualityLevel.tierIndex}/10 ${prefs.graphicsQualityLevel.titleFa} (فعال=${prefs.runtimeActiveQualityLevel.tierIndex}/10، پیشنهادی=${prefs.benchmarkRecommendedLevel.tierIndex}/10، تطبیقی=${prefs.adaptiveQualityEnabled})، مدل=$activeModel، لحن=${prefs.aiPersona.titleFa}، تم=${prefs.themeMode.name}، سبک کادر=${prefs.cardFrameStyle.titleFa}، آب‌وهوا=${prefs.weatherMode.name}، ذخیره باتری=${prefs.batterySaver}، سرعت=${prefs.speedPreset.titleFa}. لطفاً دقیق، کاربردی و کوتاه پاسخ بده: $q",
           prefs = prefs,
         )
       answer = res.getOrElse { it.localizedMessage ?: "خطا در دریافت راهنمایی" }
@@ -279,7 +279,7 @@ internal fun SettingsAiAccordionContent(
               },
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = if (vpnState.isVpnActive) Color(0xFF34D399) else Color.White,
+            color = if (vpnState.isVpnActive) Color(0xFF059669) else SettingsStudioColors.TitleText,
           )
           Text(
             text =
@@ -290,7 +290,7 @@ internal fun SettingsAiAccordionContent(
                 else "جمنای با Firebase App Check مستقیم متصل است؛ در صورت محدودیت شبکه از VPN استفاده کنید."
               },
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFFCBD5E1),
+            color = SettingsStudioColors.MutedText,
           )
         }
       }
@@ -675,7 +675,7 @@ internal fun SettingsAiAccordionContent(
     contentPadding = PaddingValues(vertical = 10.dp),
     modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("reset_ai_defaults_btn"),
   ) {
-    Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
+    Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(18.dp))
     Spacer(Modifier.width(6.dp))
     Text("بازنشانی تنظیمات هوش مصنوعی به پیش‌فرض", style = MaterialTheme.typography.labelMedium, color = SettingsStudioColors.BodyText)
   }

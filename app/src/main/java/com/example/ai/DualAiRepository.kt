@@ -29,8 +29,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
 private const val TAG = "DualAiRepository"
-private const val PRIMARY_TIMEOUT_MS = 28_000L
-private const val FALLBACK_TIMEOUT_MS = 38_000L
+private const val PRIMARY_TIMEOUT_MS = 25_000L
+private const val FALLBACK_TIMEOUT_MS = 35_000L
 
 val GEMINI_AVAILABLE_MODELS: List<Pair<String, String>> =
   GOOGLE_AI_ALL_MODELS.map { it.id to "${it.titleFa} (${it.tier.shortPaidBadgeFa})" }
@@ -52,7 +52,11 @@ private val TRANSIENT_SERVER_ERROR_PHRASES =
 
 sealed interface AiStreamChunk {
   data class Delta(val accumulated: String) : AiStreamChunk
-  data class Complete(val fullText: String, val providerLabel: String) : AiStreamChunk
+  data class Complete(
+    val fullText: String,
+    val providerLabel: String,
+    val totalTokens: Int? = null,
+  ) : AiStreamChunk
   data class Failure(val message: String) : AiStreamChunk
 }
 
@@ -168,9 +172,9 @@ object DualAiRepository {
     val lower = msg.lowercase()
     return when {
       "404" in lower || "not found" in lower || "not supported" in lower ->
-        "مدل ${spec.titleFa} ($modelName) در حال حاضر روی این پروژه فعال نیست. لطفاً یک مدل رایگان (مثل جمنای ۴ هیدروژن) انتخاب کنید."
-      "403" in lower || "app check" in lower ->
-        "خطای دسترسی یا App Check برای مدل $modelName. وضعیت اتصال و تنظیمات حساب گوگل را بررسی کنید."
+        "مدل ${spec.titleFa} ($modelName) در حال حاضر روی این پروژه فعال نیست. لطفاً مدل «جمنای ۴ هیدروژن» یا «۳.۵ فلش لایت» را انتخاب کنید."
+      "403" in lower || "app check" in lower || "attestation" in lower || "recaptcha" in lower ->
+        "خطای تأیید هویت App Check در مدل $modelName. لطفاً: ۱) اتصال اینترنت/VPN را بررسی کنید، ۲) مطمئن شوید آخرین نسخه رسمی از گوگل‌پلی نصب شده و ۳) چند لحظه بعد دوباره تلاش کنید."
       "billing" in lower || "blaze" in lower ->
         "مدل ${spec.titleFa} نیازمند فعال بودن اشتراک/طرح پولی Google AI (${spec.tier.shortPaidBadgeFa}) یا Firebase Blaze است."
       msg.isNotBlank() -> msg
@@ -204,6 +208,7 @@ object DualAiRepository {
         }
 
       var usedModelLabel = primaryName
+      var reportedTokens: Int? = null
       val finalText =
         try {
           val primaryModel = createGeminiModel(primaryName, prefs, systemText)
@@ -211,6 +216,8 @@ object DualAiRepository {
             val chat = primaryModel.startChat(history = firebaseHistory)
             val sb = StringBuilder()
             chat.sendMessageStream(prompt).collect { chunk ->
+              val count = chunk.usageMetadata?.totalTokenCount
+              if (count != null && count > 0) reportedTokens = count
               val delta = chunk.text
               if (!delta.isNullOrEmpty()) {
                 sb.append(delta)
@@ -223,9 +230,12 @@ object DualAiRepository {
           currentCoroutineContext().ensureActive()
           Log.w(TAG, "Primary Gemini timed out; failing over to $fallbackName", e)
           usedModelLabel = "$fallbackName (Failover)"
-          runGeminiFallback(fallbackName, prefs, systemText, firebaseHistory, prompt) { partial ->
-            emit(AiStreamChunk.Delta(partial))
-          }
+          val (fbText, fbTokens) =
+            runGeminiFallback(fallbackName, prefs, systemText, firebaseHistory, prompt) { partial ->
+              emit(AiStreamChunk.Delta(partial))
+            }
+          reportedTokens = fbTokens
+          fbText
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
@@ -236,13 +246,16 @@ object DualAiRepository {
           }
           Log.w(TAG, "Primary Gemini transient error; failing over to $fallbackName", e)
           usedModelLabel = "$fallbackName (Failover)"
-          runGeminiFallback(fallbackName, prefs, systemText, firebaseHistory, prompt) { partial ->
-            emit(AiStreamChunk.Delta(partial))
-          }
+          val (fbText, fbTokens) =
+            runGeminiFallback(fallbackName, prefs, systemText, firebaseHistory, prompt) { partial ->
+              emit(AiStreamChunk.Delta(partial))
+            }
+          reportedTokens = fbTokens
+          fbText
         }
 
       if (finalText.isNotBlank()) {
-        emit(AiStreamChunk.Complete(finalText.trim(), "Gemini ($usedModelLabel)"))
+        emit(AiStreamChunk.Complete(finalText.trim(), "Gemini ($usedModelLabel)", reportedTokens))
       } else {
         emit(AiStreamChunk.Failure("پاسخی از مدل دریافت نشد. لطفاً دوباره تلاش کنید."))
       }
@@ -255,20 +268,25 @@ object DualAiRepository {
     history: List<Content>,
     prompt: String,
     onPartial: suspend (String) -> Unit,
-  ): String {
+  ): Pair<String, Int?> {
     val fallbackModel = createGeminiModel(modelName, prefs, systemText)
-    return withTimeout(FALLBACK_TIMEOUT_MS) {
-      val chat = fallbackModel.startChat(history = history)
-      val sb = StringBuilder()
-      chat.sendMessageStream(prompt).collect { chunk ->
-        val delta = chunk.text
-        if (!delta.isNullOrEmpty()) {
-          sb.append(delta)
-          onPartial(sb.toString())
+    var totalTokens: Int? = null
+    val text =
+      withTimeout(FALLBACK_TIMEOUT_MS) {
+        val chat = fallbackModel.startChat(history = history)
+        val sb = StringBuilder()
+        chat.sendMessageStream(prompt).collect { chunk ->
+          val count = chunk.usageMetadata?.totalTokenCount
+          if (count != null && count > 0) totalTokens = count
+          val delta = chunk.text
+          if (!delta.isNullOrEmpty()) {
+            sb.append(delta)
+            onPartial(sb.toString())
+          }
         }
+        sb.toString()
       }
-      sb.toString()
-    }
+    return text to totalTokens
   }
 
   /**
@@ -287,10 +305,11 @@ object DualAiRepository {
       val fallbackName = "gemini-3.5-flash-lite"
       try {
         val systemText = buildSystemInstructionText(prefs, extraSystemContext)
-        val output =
+        val (output, usedTokens) =
           try {
             withTimeout(PRIMARY_TIMEOUT_MS) {
-              createGeminiModel(modelName, prefs, systemText).generateContent(prompt).text.orEmpty().trim()
+              val res = createGeminiModel(modelName, prefs, systemText).generateContent(prompt)
+              res.text.orEmpty().trim() to res.usageMetadata?.totalTokenCount
             }
           } catch (e: CancellationException) {
             throw e
@@ -299,12 +318,18 @@ object DualAiRepository {
               return@withContext Result.failure(IllegalStateException(formatFriendlyGeminiError(e, modelName), e))
             }
             withTimeout(FALLBACK_TIMEOUT_MS) {
-              createGeminiModel(fallbackName, prefs, systemText).generateContent(prompt).text.orEmpty().trim()
+              val res = createGeminiModel(fallbackName, prefs, systemText).generateContent(prompt)
+              res.text.orEmpty().trim() to res.usageMetadata?.totalTokenCount
             }
           }
         if (output.isBlank()) {
           Result.failure(IllegalStateException("پاسخی دریافت نشد"))
         } else {
+          AiTokenQuotaManager.recordUsage(
+            reportedTotalTokens = usedTokens,
+            promptText = prompt,
+            responseText = output,
+          )
           Result.success(output)
         }
       } catch (e: CancellationException) {

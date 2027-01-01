@@ -16,12 +16,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -39,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,7 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AppLanguage
 import com.example.data.UserPreferencesState
+import com.example.dlc.DlcHubManager
 import com.example.graphics.BenchmarkSource
+import com.example.graphics.GraphicsEngineCatalog
+import com.example.graphics.GraphicsEngineType
 import com.example.graphics.GraphicsQualityLevel
 import com.example.graphics.MetricMeasurementSource
 import com.example.ui.theme.adaptiveColor
@@ -59,13 +65,106 @@ import java.util.Locale
 internal fun SettingsGraphicsSection(
   prefs: UserPreferencesState,
   appViewModel: AppViewModel,
+  onOpenDlcHub: () -> Unit = {},
 ) {
+  val context = LocalContext.current
   val isEn = prefs.language == AppLanguage.ENGLISH
   val activeLevel = prefs.graphicsQualityLevel
   val activeCfg = activeLevel.config()
   val sourceEnum = remember(prefs.benchmarkSource) { BenchmarkSource.fromStorageName(prefs.benchmarkSource) }
   val gpuSourceEnum = remember(prefs.benchmarkGpuTimingSource) { MetricMeasurementSource.fromStorageName(prefs.benchmarkGpuTimingSource) }
   var lastRerunClickMs by remember { mutableLongStateOf(0L) }
+
+  // 3-Engine Selector: OpenGL (default) / Unity (2022–2026 DLC) / Unreal Engine (4/5/6 DLC)
+  StudioSubLabel(
+    icon = Icons.Rounded.ViewInAr,
+    text = if (isEn) "Graphics Engine (3 Engines):" else "موتور گرافیکی برنامه (۳ موتور):",
+    tint = Color(0xFF38BDF8),
+  )
+  val selectedEngine = prefs.graphicsEngineType
+  val selectedVariant = GraphicsEngineCatalog.findVariant(prefs.graphicsEngineVariantId)
+  val isVariantInstalled = remember(selectedVariant.variantId) {
+    DlcHubManager.isEngineVariantInstalled(context, selectedVariant.variantId)
+  }
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    GraphicsEngineType.entries.forEach { engine ->
+      val selected = selectedEngine == engine
+      StudioSelectPill(
+        label = if (isEn) engine.titleEn else engine.titleFa,
+        selected = selected,
+        onClick = {
+          val defaultVar = GraphicsEngineCatalog.defaultVariantFor(engine)
+          appViewModel.setGraphicsEngine(engine, defaultVar.variantId)
+        },
+        modifier = Modifier.weight(1f),
+        testTag = "graphics_engine_type_${engine.id}",
+      )
+    }
+  }
+  val engineVariants = GraphicsEngineCatalog.variantsFor(selectedEngine)
+  if (engineVariants.size > 1) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      engineVariants.forEach { variant ->
+        val varSelected = selectedVariant.variantId == variant.variantId
+        StudioSelectPill(
+          label = variant.versionLabel,
+          selected = varSelected,
+          onClick = { appViewModel.setGraphicsEngine(selectedEngine, variant.variantId) },
+          modifier = Modifier.weight(1f),
+          testTag = "graphics_engine_variant_${variant.variantId}",
+        )
+      }
+    }
+  }
+  Surface(
+    shape = RoundedCornerShape(14.dp),
+    color = SettingsStudioColors.SubCardBg,
+    border = BorderStroke(1.dp, if (isVariantInstalled) Color(0xFF10B981).copy(alpha = 0.5f) else Color(0xFFF59E0B).copy(alpha = 0.6f)),
+    modifier = Modifier.fillMaxWidth().testTag("graphics_engine_status_card"),
+  ) {
+    Column(modifier = Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Text(
+        text = "${selectedVariant.titleFa} • ${selectedVariant.pipelineLabel}",
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
+        color = SettingsStudioColors.TitleText,
+      )
+      Text(
+        text = selectedVariant.subtitleFa,
+        style = MaterialTheme.typography.labelSmall,
+        color = SettingsStudioColors.MutedText,
+      )
+      Text(
+        text =
+          if (selectedVariant.isBuiltIn) {
+            "وضعیت: نصب‌شده به‌صورت پیش‌فرض روی برنامه (پوشه dlc/${selectedVariant.dlcFolderRelative}/)"
+          } else if (isVariantInstalled) {
+            "وضعیت: پروفایل داده از DLC Manager دانلود شده است."
+          } else {
+            "وضعیت: هنوز دانلود نشده است — برای کاهش حجم، از پوشه graphic_engine در DLC Manager دریافت می‌شود."
+          },
+        style = MaterialTheme.typography.labelSmall,
+        color = if (isVariantInstalled) Color(0xFF10B981) else Color(0xFFF59E0B),
+      )
+      if (!selectedVariant.isBuiltIn) {
+        OutlinedButton(
+          onClick = onOpenDlcHub,
+          shape = RoundedCornerShape(10.dp),
+          border = BorderStroke(1.dp, SettingsStudioColors.CyanAccent.copy(alpha = 0.6f)),
+          modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("graphics_engine_open_dlc_btn"),
+        ) {
+          Icon(Icons.Rounded.CloudDownload, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(16.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(
+            text = if (isVariantInstalled) "مدیریت / بروزرسانی ${selectedVariant.titleFa} در DLC" else "دانلود ${selectedVariant.titleFa} از DLC Manager",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = SettingsStudioColors.TitleText,
+          )
+        }
+      }
+    }
+  }
 
   // Header & active mode pill
   Row(

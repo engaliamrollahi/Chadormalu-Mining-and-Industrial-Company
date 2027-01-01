@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2022",
+  "pipeline": "URP 14.0 • Forward",
+  "renderGraphEnabled": false,
+  "gpuResidentDrawer": false,
+  "renderingPath": "Forward",
+  "antiAliasing": "FXAA / MSAA 2x",
+  "toneMapping": "ACES Filmic",
+  "shadows": {
+    "cascades": 1,
+    "softShadows": false,
+    "baseResolution": 512,
+    "maxResolution": 2048
+  },
+  "textures": {
+    "androidCompression": "ETC2/ASTC 6x6",
+    "streamingMipmaps": true,
+    "anisotropyCap": 4
+  },
+  "adaptivePerformance": {
+    "targetFrameRate": 30,
+    "thermalGovernor": true,
+    "dynamicResolution": false
+  }
+}

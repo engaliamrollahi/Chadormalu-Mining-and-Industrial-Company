@@ -160,6 +160,18 @@ object DlcHubManager {
         totalBytes = 0L,
         files = emptyList(),
       ),
+      DlcModuleDescriptor(
+        moduleId = com.example.graphics.GraphicsEngineCatalog.MODULE_ID,
+        titleFa = "گرافیک انجین (OpenGL • Unity 2022–2026 • Unreal 4/5/6)",
+        titleEn = "Graphics Engine Profiles DLC (graphic_engine)",
+        version = 1,
+        versionLabel = "1.0.0",
+        descriptionFa = "پوشه گرافیک انجین شامل پروفایل OpenGL پیش‌فرض، بسته‌های سالانه Unity 2022 تا 2026 و پروفایل‌های Unreal Engine 4، 5 و 6 با دانلود انتخابی هر نسخه.",
+        playDeliveryNoteFa = "فقط پروفایل داده JSON/MD؛ بدون فایل اجرایی APK/SO/DEX.",
+        fileCount = 0,
+        totalBytes = 0L,
+        files = emptyList(),
+      ),
     )
 
   fun isSafeRelativeAssetPath(rawPath: String): Boolean {
@@ -262,6 +274,91 @@ object DlcHubManager {
       saveVersionsMap(root, map)
       true
     }.getOrDefault(false)
+  }
+
+  fun filesForEngineVariant(
+    module: DlcModuleDescriptor,
+    variantId: String,
+  ): List<DlcFileEntry> {
+    val variant = com.example.graphics.GraphicsEngineCatalog.findVariant(variantId)
+    val prefix = variant.dlcFolderRelative.trim('/').lowercase(Locale.US) + "/"
+    return module.files.filter { it.path.replace('\\', '/').lowercase(Locale.US).startsWith(prefix) }
+  }
+
+  fun isEngineVariantInstalled(context: Context, variantId: String): Boolean {
+    val variant = com.example.graphics.GraphicsEngineCatalog.findVariant(variantId)
+    if (variant.isBuiltIn) return true
+    val dir = resolveSafeFolder(storageRoot(context), variant.dlcFolderRelative) ?: return false
+    return dir.exists() && dir.walkTopDown().any { it.isFile && isSafeRelativeAssetPath(it.relativeTo(storageRoot(context)).path) }
+  }
+
+  fun readEngineVariantStatus(context: Context, variantId: String): LocalModuleStatus {
+    val variant = com.example.graphics.GraphicsEngineCatalog.findVariant(variantId)
+    val root = storageRoot(context)
+    val dir = resolveSafeFolder(root, variant.dlcFolderRelative)
+    val files =
+      if (dir != null && dir.exists()) {
+        dir.walkTopDown().filter { it.isFile && isSafeRelativeAssetPath(it.relativeTo(root).path) }.toList()
+      } else {
+        emptyList()
+      }
+    val installed = variant.isBuiltIn || files.isNotEmpty()
+    return LocalModuleStatus(
+      moduleId = variant.variantId,
+      installed = installed,
+      version = if (installed) 1 else 0,
+      versionLabel = if (variant.isBuiltIn && files.isEmpty()) "پیش‌فرض" else if (files.isNotEmpty()) variant.versionLabel else "دانلودنشده",
+      fileCount = files.size,
+      totalBytes = files.sumOf { it.length() },
+    )
+  }
+
+  fun readAllEngineVariantStatuses(context: Context): Map<String, LocalModuleStatus> =
+    com.example.graphics.GraphicsEngineCatalog.allVariants.associate { v ->
+      v.variantId to readEngineVariantStatus(context, v.variantId)
+    }
+
+  fun clearEngineVariantCache(context: Context, variantId: String): Boolean {
+    val variant = com.example.graphics.GraphicsEngineCatalog.findVariant(variantId)
+    val dir = resolveSafeFolder(storageRoot(context), variant.dlcFolderRelative) ?: return false
+    return runCatching {
+      if (dir.exists()) dir.deleteRecursively() else true
+    }.getOrDefault(false)
+  }
+
+  suspend fun syncEngineVariant(
+    context: Context,
+    module: DlcModuleDescriptor,
+    variantId: String,
+    deltaOnlyFiles: List<DlcFileEntry>? = null,
+    onProgress: (done: Int, total: Int, currentName: String) -> Unit,
+  ): SyncModuleResult {
+    val variant = com.example.graphics.GraphicsEngineCatalog.findVariant(variantId)
+    val variantFiles = filesForEngineVariant(module, variantId)
+    val scopedDelta =
+      if (deltaOnlyFiles != null) {
+        val allowedPaths = variantFiles.map { it.path }.toSet()
+        deltaOnlyFiles.filter { it.path in allowedPaths }
+      } else {
+        variantFiles
+      }
+    val scopedModule =
+      module.copy(
+        titleFa = variant.titleFa,
+        fileCount = variantFiles.size,
+        totalBytes = variantFiles.sumOf { it.sizeBytes.coerceAtLeast(0L) },
+        files = variantFiles,
+      )
+    return syncModule(context, scopedModule, scopedDelta, onProgress).copy(moduleId = variant.variantId)
+  }
+
+  private fun resolveSafeFolder(root: File, relativeFolder: String): File? {
+    val clean = relativeFolder.trim().replace('\\', '/').trim('/')
+    if (clean.isEmpty() || clean.contains("..") || clean.contains('\u0000')) return null
+    val normalizedRoot = root.canonicalFile
+    val candidate = File(normalizedRoot, clean).canonicalFile
+    if (!candidate.path.startsWith(normalizedRoot.path + File.separator)) return null
+    return candidate
   }
 
   suspend fun checkForDeltaUpdates(context: Context): CheckResult =

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unreal",
+  "variantId": "ue5",
+  "derivedFromUnity": "unity/2024, unity/2025",
+  "tiers": [
+    {
+      "tier": 1,
+      "id": "ULTRA_LOW",
+      "titleFa": "بسیار پایین",
+      "sgViewDistanceQuality": 0,
+      "sgShadowQuality": 0,
+      "sgGlobalIlluminationQuality": 0,
+      "sgEffectsQuality": 0,
+      "rScreenPercentage": 55,
+      "targetFps": 30
+    },
+    {
+      "tier": 2,
+      "id": "VERY_LOW",
+      "titleFa": "خیلی پایین",
+      "sgViewDistanceQuality": 0,
+      "sgShadowQuality": 0,
+      "sgGlobalIlluminationQuality": 0,
+      "sgEffectsQuality": 0,
+      "rScreenPercentage": 60,
+      "targetFps": 30
+    },
+    {
+      "tier": 3,
+      "id": "LOW",
+      "titleFa": "پایین",
+      "sgViewDistanceQuality": 1,
+      "sgShadowQuality": 1,
+      "sgGlobalIlluminationQuality": 0,
+      "sgEffectsQuality": 0,
+      "rScreenPercentage": 65,
+      "targetFps": 30
+    },
+    {
+      "tier": 4,
+      "id": "LOW_MEDIUM",
+      "titleFa": "پایین-متوسط",
+      "sgViewDistanceQuality": 1,
+      "sgShadowQuality": 1,
+      "sgGlobalIlluminationQuality": 0,
+      "sgEffectsQuality": 1,
+      "rScreenPercentage": 70,
+      "targetFps": 60
+    },
+    {
+      "tier": 5,
+      "id": "MEDIUM",
+      "titleFa": "متوسط",
+      "sgViewDistanceQuality": 1,
+      "sgShadowQuality": 1,
+      "sgGlobalIlluminationQuality": 1,
+      "sgEffectsQuality": 1,
+      "rScreenPercentage": 75,
+      "targetFps": 60
+    },
+    {
+      "tier": 6,
+      "id": "MEDIUM_HIGH",
+      "titleFa": "متوسط-بالا",
+      "sgViewDistanceQuality": 2,
+      "sgShadowQuality": 2,
+      "sgGlobalIlluminationQuality": 1,
+      "sgEffectsQuality": 1,
+      "rScreenPercentage": 80,
+      "targetFps": 60
+    },
+    {
+      "tier": 7,
+      "id": "HIGH",
+      "titleFa": "بالا",
+      "sgViewDistanceQuality": 2,
+      "sgShadowQuality": 2,
+      "sgGlobalIlluminationQuality": 1,
+      "sgEffectsQuality": 2,
+      "rScreenPercentage": 85,
+      "targetFps": 60
+    },
+    {
+      "tier": 8,
+      "id": "VERY_HIGH",
+      "titleFa": "خیلی بالا",
+      "sgViewDistanceQuality": 2,
+      "sgShadowQuality": 3,
+      "sgGlobalIlluminationQuality": 2,
+      "sgEffectsQuality": 2,
+      "rScreenPercentage": 90,
+      "targetFps": 60
+    },
+    {
+      "tier": 9,
+      "id": "ULTRA",
+      "titleFa": "اولترا",
+      "sgViewDistanceQuality": 3,
+      "sgShadowQuality": 3,
+      "sgGlobalIlluminationQuality": 2,
+      "sgEffectsQuality": 3,
+      "rScreenPercentage": 95,
+      "targetFps": 60
+    },
+    {
+      "tier": 10,
+      "id": "MAXIMUM",
+      "titleFa": "حداکثر",
+      "sgViewDistanceQuality": 3,
+      "sgShadowQuality": 3,
+      "sgGlobalIlluminationQuality": 2,
+      "sgEffectsQuality": 3,
+      "rScreenPercentage": 100,
+      "targetFps": 60
+    }
+  ]
+}

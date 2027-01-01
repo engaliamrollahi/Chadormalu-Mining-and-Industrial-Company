@@ -9,23 +9,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Assessment
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Campaign
-import androidx.compose.material.icons.rounded.PanoramaHorizontal
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.QrCodeScanner
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,19 +27,11 @@ import com.example.model.EquipmentCatalog
 import com.example.model.TrainingTreeNode
 import com.example.model.TrainingTreeRepository
 import com.example.ui.components.GuestLockedSectionGate
-import com.example.ui.components.MiniSquareMenuTile
 import com.example.ui.components.SubSectionBackBar
-import com.example.ui.theme.ChadormaluAmber
-import com.example.ui.theme.EmeraldEco
-import com.example.ui.theme.IronTerracotta
-import com.example.ui.theme.IndustrialCyan
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AppViewModel
 
 private enum class LibraryToolTab(val title: String, val testTag: String) {
-  VIEW_3D("نمای سه بعدی کامل (۱۳ سایت)", "library_tab_view3d"),
-  BLUEPRINTS_3D("نقشه‌های سه‌بعدی CAD (۱۲ نقشه)", "library_tab_cad3d"),
-  EXAM("آزمون و ارزشیابی تخصصی", "library_tab_exam"),
   SEARCH("جستجوی تجهیزات، بارکدخوان و بارکدساز", "library_tab_search"),
   AI_CHAT("دستیار هوش مصنوعی", "library_tab_ai"),
 }
@@ -67,9 +46,6 @@ fun LibraryScreen(
   initialPhoneNumber: String = "",
   onUnlockAsPersonnel: (nationalCode: String, phoneNumber: String) -> Unit = { _, _ -> },
   onGoToHome: () -> Unit = {},
-  onOpenProductionStats: () -> Unit = {},
-  onOpenVirtualTour: () -> Unit = {},
-  onOpenCompanyNews: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   if (isGuestLocked) {
@@ -140,24 +116,10 @@ fun LibraryScreen(
             )
           }
 
-          // Equipment Tree directly on the first page of Library with square quick-tool tiles scrolling at top
+          // Equipment Tree directly on the first page of Portal (quick tools moved to Global Menu)
           TrainingTreeBrowserPane(
             path = resolvedTreePath,
-            topHeader = {
-              LibraryQuickToolsSquareGrid(
-                onOpenView3d = { activeToolName = LibraryToolTab.VIEW_3D.name },
-                onOpenBlueprints3d = { activeToolName = LibraryToolTab.BLUEPRINTS_3D.name },
-                onOpenVirtualTour = onOpenVirtualTour,
-                onOpenProductionStats = onOpenProductionStats,
-                onOpenExam = { activeToolName = LibraryToolTab.EXAM.name },
-                onOpenSearch = {
-                  searchSubModeName = SearchSubMode.CATALOG.name
-                  activeToolName = LibraryToolTab.SEARCH.name
-                },
-                onOpenNews = onOpenCompanyNews,
-                onOpenAi = { activeToolName = LibraryToolTab.AI_CHAT.name },
-              )
-            },
+            topHeader = null,
             onSelectNode = { node -> treePathJoined = (treePathIds + node.id).joinToString("|") },
             onJumpToPathIndex = { idx ->
               treePathJoined =
@@ -192,19 +154,6 @@ fun LibraryScreen(
 
           Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (currentTool) {
-              LibraryToolTab.VIEW_3D -> SiteView3dPane()
-
-              LibraryToolTab.BLUEPRINTS_3D -> Cad3dBlueprintsGalleryPane()
-
-              LibraryToolTab.EXAM ->
-                ExamScreen(
-                  appViewModel = appViewModel,
-                  onAskAi = { prompt ->
-                    pendingAiPrompt = prompt
-                    activeToolName = LibraryToolTab.AI_CHAT.name
-                  },
-                )
-
               LibraryToolTab.SEARCH ->
                 EquipmentSearchPane(
                   activeMode = searchSubMode,
@@ -240,6 +189,7 @@ fun LibraryScreen(
                   prefs = prefs,
                   pendingPrompt = pendingAiPrompt,
                   onConsumePendingPrompt = { pendingAiPrompt = null },
+                  onQueryConsumed = { appViewModel?.consumeEnergyForAi() },
                 )
             }
           }
@@ -259,101 +209,4 @@ private fun resolveTreeNodesByIds(ids: List<String>): List<TrainingTreeNode> {
     candidates = node.children
   }
   return resolved
-}
-
-@Composable
-private fun LibraryQuickToolsSquareGrid(
-  onOpenView3d: () -> Unit,
-  onOpenBlueprints3d: () -> Unit,
-  onOpenVirtualTour: () -> Unit,
-  onOpenProductionStats: () -> Unit,
-  onOpenExam: () -> Unit,
-  onOpenSearch: () -> Unit,
-  onOpenNews: () -> Unit,
-  onOpenAi: () -> Unit,
-) {
-  Column(
-    modifier = Modifier.fillMaxWidth().testTag("library_quick_tools_grid"),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      MiniSquareMenuTile(
-        title = "نمای سه بعدی",
-        icon = Icons.Rounded.Public,
-        accentColor = androidx.compose.ui.graphics.Color(0xFF0EA5E9),
-        testTag = LibraryToolTab.VIEW_3D.testTag,
-        onClick = onOpenView3d,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-      MiniSquareMenuTile(
-        title = "نقشه‌های سه‌بعدی",
-        icon = Icons.Rounded.ViewInAr,
-        accentColor = androidx.compose.ui.graphics.Color(0xFF10B981),
-        testTag = LibraryToolTab.BLUEPRINTS_3D.testTag,
-        onClick = onOpenBlueprints3d,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-      MiniSquareMenuTile(
-        title = "تور مجازی پانوراما",
-        icon = Icons.Rounded.PanoramaHorizontal,
-        accentColor = androidx.compose.ui.graphics.Color(0xFFF59E0B),
-        testTag = "library_tab_virtual_tour",
-        onClick = onOpenVirtualTour,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-    }
-    Row(
-      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      MiniSquareMenuTile(
-        title = "نمودار آمار تولید",
-        icon = Icons.Rounded.Assessment,
-        accentColor = androidx.compose.ui.graphics.Color(0xFF14B8A6),
-        testTag = "library_tab_production_stats",
-        onClick = onOpenProductionStats,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-      MiniSquareMenuTile(
-        title = "آزمون تخصصی",
-        icon = Icons.Rounded.Quiz,
-        accentColor = androidx.compose.ui.graphics.Color(0xFFF43F5E),
-        testTag = LibraryToolTab.EXAM.testTag,
-        onClick = onOpenExam,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-      MiniSquareMenuTile(
-        title = "جستجو و بارکد",
-        icon = Icons.Rounded.QrCodeScanner,
-        accentColor = androidx.compose.ui.graphics.Color(0xFF3B82F6),
-        testTag = LibraryToolTab.SEARCH.testTag,
-        onClick = onOpenSearch,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-    }
-    Row(
-      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      MiniSquareMenuTile(
-        title = "اخبار و اطلاعیه‌ها",
-        icon = Icons.Rounded.Campaign,
-        accentColor = androidx.compose.ui.graphics.Color(0xFFEA580C),
-        testTag = "library_tab_company_news",
-        onClick = onOpenNews,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-      MiniSquareMenuTile(
-        title = "دستیار هوش مصنوعی",
-        icon = Icons.Rounded.AutoAwesome,
-        accentColor = androidx.compose.ui.graphics.Color(0xFFA855F7),
-        testTag = LibraryToolTab.AI_CHAT.testTag,
-        onClick = onOpenAi,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-    }
-  }
 }

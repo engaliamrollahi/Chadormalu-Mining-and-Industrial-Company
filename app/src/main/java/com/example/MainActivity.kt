@@ -84,8 +84,11 @@ import com.example.ui.screens.AiAssistantScreen
 import com.example.ui.screens.AppInfoSectionIds
 import com.example.ui.screens.AppInfoSectionsScreen
 import com.example.ui.screens.AppUpdatesScreen
+import com.example.ui.screens.Cad3dBlueprintsGalleryPane
 import com.example.ui.screens.ChangelogDetailScreen
 import com.example.ui.screens.CompanyNewsScreen
+import com.example.ui.screens.EquipmentSearchPane
+import com.example.ui.screens.ExamScreen
 import com.example.ui.screens.GuideScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.IndustrialComplexScreen
@@ -97,7 +100,10 @@ import com.example.ui.screens.PowerPlantHubScreen
 import com.example.ui.screens.PowerPlantsShowcaseScreen
 import com.example.ui.screens.ProductionStatsScreen
 import com.example.ui.screens.ProfileScreen
+import com.example.ui.screens.RecentChangesScreen
+import com.example.ui.screens.SearchSubMode
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SiteView3dPane
 import com.example.ui.screens.SolarPlantsHubScreen
 import com.example.ui.screens.SystemsScreen
 import com.example.ui.screens.UnitDetailScreen
@@ -189,6 +195,7 @@ class MainActivity : ComponentActivity() {
       var pendingAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
       var showExitConfirm by remember { mutableStateOf(false) }
       var showGlobalDlcHub by remember { mutableStateOf(false) }
+      var expandGraphicEngineDlc by remember { mutableStateOf(false) }
       var showGlobalRulesDialog by remember { mutableStateOf(false) }
       var showGlobalFaqDialog by remember { mutableStateOf(false) }
       var activeCelebration by remember { mutableStateOf<UiCelebrationEvent?>(null) }
@@ -318,18 +325,23 @@ class MainActivity : ComponentActivity() {
               dest.hasRoute<AppRoute.LiveWalkthrough>() ->
                 "پیمایش زنده (جهان‌باز ۳بعدی)" to "قدم زدن و رانندگی در نیروگاه‌ها و مجتمع‌های چادرملو"
               dest.hasRoute<AppRoute.Library>() ->
-                "پورتال (کتابخانه)" to "درختواره CH/KKS، نمای ۳بعدی، CAD 3D، آزمون و AI"
+                "پورتال" to "درختواره CH/KKS تجهیزات مجتمع‌ها و نیروگاه‌ها"
               dest.hasRoute<AppRoute.Systems>() -> "سامانه‌ها" to "رفاهی (تچاد، ورزش، بیمه) و سازمانی (ind.chadormalu.ir)"
+              dest.hasRoute<AppRoute.SiteView3d>() -> "سایت‌های ۳بعدی" to "نمای سه‌بعدی ۱۳ سایت صنعتی و معدنی"
+              dest.hasRoute<AppRoute.Cad3dBlueprints>() -> "نقشه سه‌بعدی" to "گالری ۱۲ نقشه سه‌بعدی CAD"
+              dest.hasRoute<AppRoute.Exam>() -> "آزمون تخصصی" to "بانک ۱۰۰۰ سوال ارزشیابی صنعتی و نیروگاهی"
+              dest.hasRoute<AppRoute.EquipmentSearch>() -> "جستجو و بارکد" to "اسکنر زنده، کاتالوگ CH/KKS و بارکدساز"
+              dest.hasRoute<AppRoute.RecentChanges>() -> "تغییرات اخیر" to "تاریخچه نسخه‌های ۱ تا ${BuildConfig.VERSION_NAME}"
               dest.hasRoute<AppRoute.AiStudio>() -> UiText.aiStudioTitle(localeCtx) to UiText.aiStudioSubtitle(localeCtx)
               dest.hasRoute<AppRoute.Profile>() -> UiText.tabProfile(localeCtx) to prefs.userDepartment
               dest.hasRoute<AppRoute.AchievementsHall>() -> "تالار افتخارات" to "۱۰۰ دستاورد و نشان مهندسی"
               dest.hasRoute<AppRoute.ProductionStats>() -> "نمودار آمار تولید سالانه" to "مقایسه روند تولید ۱۳۹۸ تا ۱۴۰۴ و ظرفیت اسمی"
               dest.hasRoute<AppRoute.VirtualTour>() -> "تور مجازی و گالری پانوراما" to "نماهای تعاملی معدن، کنسانتره، گندله و فولادسازی"
               dest.hasRoute<AppRoute.CompanyNews>() -> "آخرین اخبار و اطلاعیه‌ها" to "به‌روزرسانی آنلاین فید شرکت معدنی و صنعتی چادرملو"
-              dest.hasRoute<AppRoute.Guide>() -> UiText.tabGuide(localeCtx) to "آموزش و پرسش‌وپاسخ هوشمند"
+              dest.hasRoute<AppRoute.Guide>() -> UiText.tabGuide(localeCtx) to "آموزش ۰ تا ۱۰۰ کار با نسخه ${BuildConfig.VERSION_NAME}"
               dest.hasRoute<AppRoute.Settings>() -> UiText.settingsTitle(localeCtx) to UiText.settingsSubtitle(localeCtx)
               dest.hasRoute<AppRoute.About>() -> UiText.tabAbout(localeCtx) to "معرفی علی امراللهی، راه‌های ارتباطی و حمایت مالی"
-              dest.hasRoute<AppRoute.AppUpdates>() -> "آپدیت و بروزرسانی" to "بررسی زنده گیت‌هاب، فروشگاه‌ها و تاریخچه تغییرات"
+              dest.hasRoute<AppRoute.AppUpdates>() -> "آپدیت و بروزرسانی" to "دریافت و بررسی نسخه جدید از گوگل‌پلی و گیت‌هاب"
               dest.hasRoute<AppRoute.AppInfoDetail>() -> {
                 val sid = backStackEntry?.toRoute<AppRoute.AppInfoDetail>()?.sectionId ?: AppInfoSectionIds.FEATURES
                 AppInfoSectionIds.titleFor(sid)
@@ -500,6 +512,12 @@ class MainActivity : ComponentActivity() {
                           onUnityRuntimeActiveTierChanged = { activeTier ->
                             appViewModel.setRuntimeActiveQualityLevel(activeTier)
                           },
+                          graphicsEngineType = prefs.graphicsEngineType,
+                          graphicsEngineVariantId = prefs.graphicsEngineVariantId,
+                          onOpenGraphicEngineDlc = {
+                            expandGraphicEngineDlc = true
+                            showGlobalDlcHub = true
+                          },
                         )
                       }
                     }
@@ -517,9 +535,6 @@ class MainActivity : ComponentActivity() {
                           Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },
-                        onOpenProductionStats = { navController.navigate(AppRoute.ProductionStats) },
-                        onOpenVirtualTour = { navController.navigate(AppRoute.VirtualTour) },
-                        onOpenCompanyNews = { navController.navigate(AppRoute.CompanyNews) },
                       )
                     }
                     composable<AppRoute.Systems> {
@@ -534,8 +549,114 @@ class MainActivity : ComponentActivity() {
                           Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
                         },
                         onGoToHome = { navigateToTab(AppRoute.Home) },
-                        onOpenCompanyNews = { navController.navigate(AppRoute.CompanyNews) },
                       )
+                    }
+                    composable<AppRoute.SiteView3d> {
+                      BackHandler { navController.popBackStack() }
+                      if (prefs.isGuestMode) {
+                        GuestLockedSectionGate(
+                          sectionTitle = "سایت‌های ۳بعدی",
+                          testTagPrefix = "site_view_3d",
+                          initialNationalCode = prefs.personnelNationalCode,
+                          initialPhoneNumber = prefs.personnelPhoneNumber,
+                          onUnlockAsPersonnel = { natCode, phone ->
+                            appViewModel.loginAsPersonnel(natCode, phone)
+                            Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
+                          },
+                          onGoToHome = { navigateToTab(AppRoute.Home) },
+                        )
+                      } else {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                          SiteView3dPane()
+                        }
+                      }
+                    }
+                    composable<AppRoute.Cad3dBlueprints> {
+                      BackHandler { navController.popBackStack() }
+                      if (prefs.isGuestMode) {
+                        GuestLockedSectionGate(
+                          sectionTitle = "نقشه سه‌بعدی",
+                          testTagPrefix = "cad_3d_blueprints",
+                          initialNationalCode = prefs.personnelNationalCode,
+                          initialPhoneNumber = prefs.personnelPhoneNumber,
+                          onUnlockAsPersonnel = { natCode, phone ->
+                            appViewModel.loginAsPersonnel(natCode, phone)
+                            Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
+                          },
+                          onGoToHome = { navigateToTab(AppRoute.Home) },
+                        )
+                      } else {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                          Cad3dBlueprintsGalleryPane()
+                        }
+                      }
+                    }
+                    composable<AppRoute.Exam> {
+                      BackHandler { navController.popBackStack() }
+                      if (prefs.isGuestMode) {
+                        GuestLockedSectionGate(
+                          sectionTitle = "آزمون تخصصی",
+                          testTagPrefix = "exam_standalone",
+                          initialNationalCode = prefs.personnelNationalCode,
+                          initialPhoneNumber = prefs.personnelPhoneNumber,
+                          onUnlockAsPersonnel = { natCode, phone ->
+                            appViewModel.loginAsPersonnel(natCode, phone)
+                            Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
+                          },
+                          onGoToHome = { navigateToTab(AppRoute.Home) },
+                        )
+                      } else {
+                        ExamScreen(
+                          appViewModel = appViewModel,
+                          onAskAi = { prompt ->
+                            pendingAiPrompt = prompt
+                            navController.navigate(AppRoute.AiStudio)
+                          },
+                        )
+                      }
+                    }
+                    composable<AppRoute.EquipmentSearch> {
+                      BackHandler { navController.popBackStack() }
+                      if (prefs.isGuestMode) {
+                        GuestLockedSectionGate(
+                          sectionTitle = "جستجو و بارکد",
+                          testTagPrefix = "equipment_search_standalone",
+                          initialNationalCode = prefs.personnelNationalCode,
+                          initialPhoneNumber = prefs.personnelPhoneNumber,
+                          onUnlockAsPersonnel = { natCode, phone ->
+                            appViewModel.loginAsPersonnel(natCode, phone)
+                            Toast.makeText(context, "دسترسی پرسنل فعال شد", Toast.LENGTH_SHORT).show()
+                          },
+                          onGoToHome = { navigateToTab(AppRoute.Home) },
+                        )
+                      } else {
+                        var mode by rememberSaveable { mutableStateOf(SearchSubMode.CATALOG) }
+                        var genCode by rememberSaveable { mutableStateOf(com.example.model.EquipmentCatalog.items.first().code) }
+                        var genLabel by rememberSaveable { mutableStateOf(com.example.model.EquipmentCatalog.items.first().name) }
+                        EquipmentSearchPane(
+                          activeMode = mode,
+                          onModeChange = { mode = it },
+                          generatorCode = genCode,
+                          onGeneratorCodeChange = { genCode = it },
+                          generatorLabel = genLabel,
+                          onGeneratorLabelChange = { genLabel = it },
+                          onOpenInTrainingTree = { navController.navigate(AppRoute.Library) },
+                          onAskAiAboutEquipment = { item ->
+                            pendingAiPrompt =
+                              "مشخصات فنی، عملکرد و نکات نگهداری تجهیز ${item.name} با کد چادرملو ${item.code} و کد زیمنس ${item.siemensKksCode} در ${item.location} را توضیح بده."
+                            navController.navigate(AppRoute.AiStudio)
+                          },
+                          onAskAiAboutRawCode = { rawCode, matchedItem ->
+                            pendingAiPrompt =
+                              if (matchedItem != null) {
+                                "تجهیز ${matchedItem.name} (کد چادرملو ${matchedItem.code} / KKS ${matchedItem.siemensKksCode}) اسکن شد. کاربرد و نکات بازرسی فنی آن چیست؟"
+                              } else {
+                                "کد بارکد $rawCode مربوط به چه نوع تجهیز یا استانداردی در صنایع معدنی، نیروگاهی یا KKS زیمنس می‌تواند باشد؟"
+                              }
+                            navController.navigate(AppRoute.AiStudio)
+                          },
+                        )
+                      }
                     }
 
                     composable<AppRoute.AiStudio> {
@@ -610,12 +731,16 @@ class MainActivity : ComponentActivity() {
                     composable<AppRoute.AppUpdates> {
                       BackHandler { navController.popBackStack() }
                       AppUpdatesScreen(
+                        playUpdateController = playUpdateController,
+                      )
+                    }
+                    composable<AppRoute.RecentChanges> {
+                      BackHandler { navController.popBackStack() }
+                      RecentChangesScreen(
                         prefs = prefs,
                         onOpenChangelogGroup = { groupIdx ->
                           navController.navigate(AppRoute.ChangelogGroup(groupIdx))
                         },
-                        onOpenDlcManager = { showGlobalDlcHub = true },
-                        playUpdateController = playUpdateController,
                       )
                     }
 
@@ -871,7 +996,11 @@ class MainActivity : ComponentActivity() {
 
           if (showGlobalDlcHub) {
             com.example.dlc.DlcHubDialog(
-              onDismiss = { showGlobalDlcHub = false },
+              initialExpandGraphicEngine = expandGraphicEngineDlc,
+              onDismiss = {
+                showGlobalDlcHub = false
+                expandGraphicEngineDlc = false
+              },
             )
           }
 

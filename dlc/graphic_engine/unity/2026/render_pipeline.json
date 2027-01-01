@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2026",
+  "pipeline": "URP Next-Gen • RenderGraph + Dynamic Scale",
+  "renderGraphEnabled": true,
+  "gpuResidentDrawer": true,
+  "renderingPath": "RenderGraph + Dynamic Scale",
+  "antiAliasing": "STP / SMAA",
+  "toneMapping": "ACES Filmic",
+  "shadows": {
+    "cascades": 4,
+    "softShadows": true,
+    "baseResolution": 2048,
+    "maxResolution": 4096
+  },
+  "textures": {
+    "androidCompression": "ASTC 4x4 HDR",
+    "streamingMipmaps": true,
+    "anisotropyCap": 8
+  },
+  "adaptivePerformance": {
+    "targetFrameRate": 60,
+    "thermalGovernor": true,
+    "dynamicResolution": true
+  }
+}

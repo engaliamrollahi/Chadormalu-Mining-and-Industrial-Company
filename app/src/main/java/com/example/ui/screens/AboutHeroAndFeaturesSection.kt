@@ -103,8 +103,10 @@ private val chadormaluFeatures =
     AboutFeatureSpec(16, "۱۶. نسخه ۹۱.۰: درباره توسعه دهنده، منوی ۳×۶ کامل و مرکز آپدیت", "در نسخه ۹۱.۰ عنوان «درباره» به «درباره توسعه دهنده» تغییر یافت؛ قوانین، سوالات متداول، تشکر ویژه، درباره شرکت، منابع، ویژگی‌ها، حریم خصوصی و دستگاه‌های متصل با حفظ آیکون اصلی به منوی سه‌خطی منتقل شدند و کل بخش‌های آپدیت (گیت‌هاب، گوگل‌پلی، فروشگاه‌ها و تاریخچه نسخه‌ها) در صفحه مستقل «آپدیت و بروزرسانی» تجمیع شد.", Icons.Rounded.BarChart, Color(0xFF34D399)),
     AboutFeatureSpec(17, "۱۷. نسخه ۹۲.۰: هوش مصنوعی سمت‌محور، جنسیت خودکار و طراحی یکپارچه", "انتخاب خودکار جنسیت از نام پرسنل هنگام ورود، یکسان‌سازی مهمان با «بازدید کننده سازمانی»، بازطراحی استودیوی هوش مصنوعی با سوالات شخصی‌سازی‌شده بر اساس سمت(ها)، هماهنگی کامل سامانه‌ها (بدون کادر متنی بالا)، پورتال، راهنما و تنظیمات با ظاهر و آیکون‌های گرادیانی رنگی و خلوت‌سازی پیمایش سه‌بعدی با کشوی تاشوی «ابزارها».", Icons.Rounded.SmartToy, Color(0xFF38BDF8)),
     AboutFeatureSpec(18, "۱۸. نسخه ۹۳.۰: مقیاس واقعی پیمایش ۳بعدی بر اساس گوگل‌مپ", "بزرگ‌سازی ۵ دنیای سه‌بعدی به وسعت واقعی کیلومتری (مجتمع چادرملو ۴.۴×۳.۹ km، معدن ۲.۶×۲.۳ km، امید ۱.۵×۱.۳ km، سرو ۱.۲×۱.۱ km و پست ۴۰۰kV حدود ۸۸۰×۸۸۰ m)، جداسازی استاندارد ساختمان‌ها، انتخاب خودکار زوم کاشی ماهواره‌ای z14..z16 و همگام‌سازی کامل مه، دید، رادار مینی‌مپ و سرعت پیمایش.", Icons.Rounded.PhotoLibrary, Color(0xFFF59E0B)),
-    AboutFeatureSpec(19, "۱۹. نسخه ۹۴.۰: صفحه اصلی مدرن، دسترسی سریع و هویت سازمانی چادرملو", "بازطراحی صفحه اصلی با پالت پیش‌فرض «هویت سازمانی چادرملو» (#1D5B8C آبی فولادی، #E5A93B طلایی و #2EA8E0 فیروزه‌ای صنعتی)، نوار ظرفیت‌های کلیدی گروه، ۴ کارت دسترسی سریع مدرن (هوش مصنوعی جمنای، پیمایش ۳بعدی، پورتال و کتابخانه، سامانه‌ها و اخبار) با قفل مهمان، انیمیشن‌های فنری پله‌ای و گذار نرم گالری تصاویر.", Icons.Rounded.AutoStories, Color(0xFF1D5B8C)),
-    AboutFeatureSpec(20, "۲۰. نسخه ۹۵.۰: منوی ۳ ستونه یک‌صفحه بدون اسکرول با کاشی‌های یکسان DLC و خروج", "یکسان‌سازی «DLC Manager» و «خروج» با سایر کاشی‌های شیشه‌ای منوی سه‌خطی و کوچک‌سازی پویای تمام ۲۰ کاشی در همان چیدمان ۳ ستونه (۷ ردیف) با BoxWithConstraints تا همه آیکون‌ها در یک صفحه بدون اسکرول جا شوند.", Icons.Rounded.ViewCarousel, Color(0xFF0891B2)),
+    AboutFeatureSpec(19, "۱۹. نسخه ۹۴.۰: صفحه اصلی مدرن، دسترسی سریع و هویت سازمانی چادرملو", "بازطراحی صفحه اصلی با پالت پیش‌فرض «هویت سازمانی چادرملو» (#1D5B8C آبی فولادی، #E5A93B طلایی و #2EA8E0 فیروزه‌ای صنعتی)، نوار ظرفیت‌های کلیدی گروه، ۴ کارت دسترسی سریع مدرن با قفل مهمان، انیمیشن‌های فنری پله‌ای و گذار نرم گالری تصاویر.", Icons.Rounded.AutoStories, Color(0xFF1D5B8C)),
+    AboutFeatureSpec(20, "۲۰. نسخه ۹۵.۰: منوی فشرده یک‌صفحه بدون اسکرول", "یکسان‌سازی «DLC Manager» و «خروج» با سایر کاشی‌های شیشه‌ای منوی سه‌خطی و کوچک‌سازی پویای کاشی‌ها تا همه آیکون‌ها در یک صفحه بدون اسکرول جا شوند.", Icons.Rounded.ViewCarousel, Color(0xFF0891B2)),
+    AboutFeatureSpec(21, "۲۱. نسخه ۹۶.۰: رفع App Check و نمایشگر توکن هوش مصنوعی، سبک کادر «شیشه‌ای» و «آبی کوییز»، منوی ۴×۷ (۲۸ کاشی)", "اصلاح خواندن کلید reCAPTCHA در بیلد نهایی، افزودن شمارنده روزانه توکن‌های هوش مصنوعی و تایمر ریست، یکپارچه‌سازی تمام کادرهای برنامه با سبک «شیشه‌ای» (پیش‌فرض) و «آبی کوییز»، انتقال اخبار، تغییرات اخیر و ابزارهای پورتال به منو، آموزش صفر تا صد مبتدی در راهنما، ارسال مستقیم ۳ فرمتی، ادغام گوگل‌پلی و گیت‌هاب در آپدیت و لینک‌دار کردن ۲۰ منبع.", Icons.Rounded.AutoAwesome, IndustrialCyan),
+    AboutFeatureSpec(22, "۲۲. نسخه ۹۷.۰: سه موتور گرافیکی (OpenGL، Unity و Unreal Engine) و پوشه dlc/graphic_engine/", "انتخاب میان OpenGL ES پیش‌فرض (داخلی)، بسته‌های سالانه Unity 2022 تا 2026 و پروفایل‌های Unreal Engine 4 و 5 و 6 در تنظیمات گرافیک با دانلود انتخابی هر نسخه از پوشه «گرافیک انجین» در DLC Manager (فقط فایل داده ایمن JSON/MD با بررسی SHA-256).", Icons.Rounded.PhotoLibrary, ChadormaluAmber),
   )
 
 @Composable
@@ -112,29 +114,22 @@ internal fun AboutHeroDeveloperCard(
   onOpenUrl: (String) -> Unit,
   onCopyText: (String, String) -> Unit,
 ) {
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val bodyInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
   val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
 
   Surface(
-    shape = RoundedCornerShape(22.dp),
-    color = adaptiveColor(Color(0xFF0E1F34), Color.White),
+    shape = RoundedCornerShape(visual.cornerRadius),
+    color = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface),
     border = BorderStroke(1.2.dp, Color(0xFFE08A00).copy(alpha = 0.55f)),
-    shadowElevation = 6.dp,
+    shadowElevation = if (visual.tiles3dEnabled && !visual.batterySaver) 4.dp else 1.5.dp,
     modifier = Modifier.fillMaxWidth().testTag("about_hero_developer_card"),
   ) {
     Column(
       modifier =
         Modifier
           .fillMaxWidth()
-          .background(
-            Brush.verticalGradient(
-              listOf(
-                adaptiveColor(Color(0xFF132944), Color(0xFFFFFFFF)),
-                adaptiveColor(Color(0xFF0C1A2D), Color(0xFFF1F5F9)),
-              ),
-            ),
-          )
           .padding(16.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -349,14 +344,15 @@ internal fun AboutFeaturesAccordion(
   context: Context,
   prefs: UserPreferencesState,
 ) {
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val bodyInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
   val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
 
   Surface(
-    shape = RoundedCornerShape(20.dp),
-    color = adaptiveColor(Color(0xFF0F2136), Color.White),
-    border = BorderStroke(1.dp, adaptiveColor(Color(0xFF234A6E), Color(0xFFCBD5E1))),
+    shape = RoundedCornerShape(visual.cornerRadius),
+    color = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, visual.resolvedCardBorder(IndustrialCyan)),
     modifier = Modifier.fillMaxWidth().testTag("accordion_features"),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -15,7 +15,11 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# Firebase / Google Play Core / Credential Manager / ML Kit safety
+# Firebase / App Check / reCAPTCHA / Google Play Core / Credential Manager / ML Kit safety
+-keep class com.google.firebase.appcheck.** { *; }
+-dontwarn com.google.firebase.appcheck.**
+-keep class com.google.android.recaptcha.** { *; }
+-dontwarn com.google.android.recaptcha.**
 -keep class com.google.android.play.core.** { *; }
 -dontwarn com.google.android.play.core.**
 -dontwarn javax.annotation.**

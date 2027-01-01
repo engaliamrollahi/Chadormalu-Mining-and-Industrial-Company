@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -18,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Factory
@@ -26,6 +29,8 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,42 +57,34 @@ import com.example.ui.theme.IndustrialCyan
 import com.example.ui.theme.SolarSunGold
 import com.example.ui.theme.adaptiveColor
 
-private data class AboutSourceReference(
+internal data class AboutSourceReference(
   val number: Int,
   val title: String,
-  val detail: String,
-  val badge: String,
+  val url: String,
 )
 
-private val appSourceReferences =
+internal val appSourceReferences =
   listOf(
-    AboutSourceReference(1, "توربین گاز Siemens SGT5-2000E (V94.2)", "جزوه تخصصی بهره‌برداری عمومی و تخصصی توربین گاز V94.2 نیروگاه سرو", "۱۷۱ صفحه"),
-    AboutSourceReference(2, "نگهداری و بهره‌برداری نیروگاه خورشیدی امید", "کتابچه نسخه ۱ و ۱۲ SOP — علی امراللهی، عبدالرحمان امین، چنگیز رحمتی", "۴۵ صفحه"),
-    AboutSourceReference(3, "نگهداری و بهره‌برداری دستگاه سولارواش سی‌پی‌جی پارس", "کتابچه نسخه ۱ و برنامه PM — علی امراللهی، حمید پایدار، عباس بختیارپور", "۲۰ صفحه"),
-    AboutSourceReference(4, "فیزیک فتوولتائیک و نیروگاه‌های حرارتی خورشیدی", "جزوه تئوری سیستم‌های انرژی خورشیدی، منحنی I-V و مقایسه PV با CSP", "۸ صفحه"),
-    AboutSourceReference(5, "استاندارد بین‌المللی کدگذاری نیروگاهی KKS / RDS-PP (vgbe.energy)", "مستندات عمومی انجمن بین‌المللی VGB PowerTech در زمینه ساختار نام‌گذاری تجهیزات نیروگاهی (IEC 81346-10 / KKS) و واژگان پایه بهره‌برداری", "وب‌سایت رسمی"),
-    AboutSourceReference(6, "نقشه تک‌خطی برق عمومی سایت (Common Key SLD)", "معماری عمومی توزیع شینه‌های ۶.۶kV و ۴۰۰V تابلوهای مصرف داخلی مشترک (00BCC تا 00BUB)", "مرجع فنی"),
-    AboutSourceReference(7, "نقشه تک‌خطی برق توربین‌های گاز (GT 11-12 SLD)", "ساختار عمومی باس‌های 11/12BBE، 11/12BJA–BJB و 11/12BUB–BUE واحدهای گازی", "مرجع فنی"),
-    AboutSourceReference(8, "نقشه تک‌خطی برق بلوک بخار (Steam Key SLD)", "ساختار عمومی کلیدخانه‌های بلوک بخار 2GTG/1STG شامل 10BBE و 10BFA–BUB", "مرجع فنی"),
-    AboutSourceReference(9, "استاندارد بین‌المللی نقشه‌خوانی P&ID و علائم ANSI/ISA-5.1 (isa.org)", "وب‌سایت رسمی انجمن بین‌المللی اتوماسیون (ISA) — استاندارد جهانی نمادهای ابزاردقیق ۲۶ حرفی، شیرآلات و دیاگرام‌های فرآیندی P&ID", "استاندارد جهانی"),
-    AboutSourceReference(10, "سیستم خنک‌کاری اصلی، کندانسور هواخنک ACC و خلأ", "مستندات و مقالات مهندسی عمومی درباره داکت MAG، تانک‌های VDT/CRT، پمپ CEP، اجکتورها و گیربکس فن‌های ACC", "مقالات مهندسی"),
-    AboutSourceReference(11, "سیستم بای‌پس فشارقوی (HP) و فشارپایین (LP) توربین بخار", "تحلیل فنی شیرهای MAN42/43/62، مدهای ASA/USP، اسپری و حفاظت‌های بای‌پس سیکل ترکیبی", "مرجع فنی"),
-    AboutSourceReference(12, "سیستم بخار آب‌بند و گلند استیم توربین بخار (MAW)", "مبانی مهندسی کنترل هدر +۳۵/-۵ mbar، حلقه PI، تگ‌های KKS و منطق SGC آب‌بند", "مرجع فنی"),
-    AboutSourceReference(13, "سیستم درین و تخلیه کندانس توربین بخار (MAL)", "مبانی بهره‌برداری مخزن فلاش و نقاط تخلیه کندانس توربین بخار سری E-Type", "مرجع فنی"),
-    AboutSourceReference(14, "آماده‌سازی، استارت، شات‌دان و حفاظت بویلر بازیاب (HRSG)", "مقالات فنی کنترل سه‌عنصری، پرج سرد/گرم، توالی استارت و تریپ‌های حفاظتی بویلرهای بازیاب حرارت", "مقالات تخصصی"),
-    AboutSourceReference(15, "سیستم پمپ آب تغذیه بویلر دوفشاره (BFWP)", "مبانی بهره‌برداری پمپ‌های چندمرحله‌ای دوفشاره HP/LP، سوئیچ‌های KKS و حفاظت‌های کاویتاسیون", "مرجع فنی"),
-    AboutSourceReference(16, "مجوزهای استارت توربین بخار (SGC Turbine Release)", "مرور شروط عمومی صدور مجوز راه‌اندازی و ایمنی توربین‌های بخار سیکل ترکیبی", "مرجع فنی"),
-    AboutSourceReference(17, "برنامه استارت توربین بخار، حفاظت‌ها و LP Hood Spray", "مبانی توالی‌های استارت خودکار، حفاظت‌های ارتعاشی/حرارتی و کنترل دمای محفظه خروجی", "مرجع فنی"),
-    AboutSourceReference(18, "سامانه کنترل تنش حرارتی توربین بخار (TSE)", "مبانی مهندسی محاسبه تنش حرارتی روتور و پوسته و محدودیت نرخ بارگیری توربین بخار", "مرجع فنی"),
-    AboutSourceReference(19, "کنترلر دیجیتال توربین بخار (STC) و Start-Up Device", "اصول کنترل سرعت، بار و راه‌اندازی دیجیتال توربین‌های بخار نیروگاهی", "مرجع فنی"),
-    AboutSourceReference(20, "مقالات علمی فارسی نیروگاه سیکل ترکیبی (civilica.com & sid.ir)", "مقالات پژوهشی پایگاه‌های سیویلیکا و SID درباره تحلیل انرژی و اگزرژی، سیستم خنک‌کاری هوای ورودی، پایش وضعیت و راندمان سیکل ترکیبی", "مقالات فارسی"),
-    AboutSourceReference(21, "کتاب‌ها و منابع عمومی بهره‌برداری توربین بخار E-Type", "مراجع آموزشی عمومی نیروگاه‌های بخار شامل دایورتر دمپر، کنترلرهای ACS/MCS، تست شیرها و بویلر کمکی", "مرجع آموزشی"),
-    AboutSourceReference(22, "مشخصات فنی رسمی توربین گاز SGT5-2000E (siemens-energy.com)", "وب‌سایت رسمی زیمنس انرژی — دیتاشیت و ویژگی‌های عمومی توربین گاز SGT5-2000E (V94.2): کمپرسور ۱۶ طبقه، ۲ محفظه احتراق سیلو، توان و راندمان سیکل ترکیبی", "وب‌سایت رسمی"),
-    AboutSourceReference(23, "پورتال و منابع رسمی شرکت معدنی و صنعتی چادرملو", "اطلاعات رسمی مجتمع‌های معدن ساغند، صنعتی اردکان، پست ارفع و سایت chadormalu.com", "مرجع رسمی"),
-    AboutSourceReference(24, "مقالات مهندسی پایش وضعیت و روغن توربین (kordizade.com)", "۹ مقاله تخصصی شامل پایش روغن، وارنیش و BCA، تخلیه الکترواستاتیکی ESD، تمیزی ISO 4406، ویسکوزیته ISO VG، فیلتر و ITP، فیلتراسیون هوای V94.2، ارتعاشات ISO 10816 و بازدید برنرها", "۹ مقاله"),
-    AboutSourceReference(25, "روش‌های تولید فولاد در ایران (ahanmadan.com)", "تحلیل جامع زنجیره کوره بلند (BF-BOF) و احیای مستقیم + کوره قوس الکتریکی (DRI-EAF) و جایگاه فولادسازی اردکان", "۲ مقاله"),
-    AboutSourceReference(26, "فناوری بومی احیای مستقیم پِرِد (PERED)", "مقالات و پژوهش‌های عمومی درباره فناوری احیای مستقیم ایرانی Persian Reduction: تزریق دو داکته گاز، کاهش ۱۰ تا ۲۰٪ آب و انرژی و متالیزاسیون >۹۵٪", "مقاله علمی"),
-    AboutSourceReference(27, "مراجع آموزشی استاندارد کدگذاری KKS (IEC 81346)", "مبانی استاندارد بین‌المللی کدگذاری KKS توربین گاز و بخار منطبق با ساختار بلوک ۱ (11/12/10) و بلوک ۲ (21/22/20)", "استاندارد فنی"),
+    AboutSourceReference(1, "KKS / RDS-PP — VGB PowerTech (vgbe.energy)", "https://www.vgbe.energy/en/kks-rds-pp/"),
+    AboutSourceReference(2, "ANSI/ISA-5.1 P&ID Symbols — ISA (isa.org)", "https://www.isa.org/standards-and-publications/isa-standards/isa-standards-committees/isa5-1"),
+    AboutSourceReference(3, "Air-Cooled Condenser (ACC) — SPX Cooling", "https://spxcooling.com/air-cooled-condensers/"),
+    AboutSourceReference(4, "HP / LP Steam Turbine Bypass — Siemens Energy", "https://www.siemens-energy.com/global/en/home/products-services/product/steam-turbines.html"),
+    AboutSourceReference(5, "Steam Gland Seal System (MAW) — Energy-Tech", "https://www.power-eng.com/"),
+    AboutSourceReference(6, "Steam Turbine Drain System (MAL) — Power Magazine", "https://www.powermag.com/"),
+    AboutSourceReference(7, "HRSG Boiler Operation — HRSG User's Group", "https://www.hrsg.org/"),
+    AboutSourceReference(8, "Boiler Feed Water Pump (BFWP) — KSB", "https://www.ksb.com/en-global/applications/power-generation"),
+    AboutSourceReference(9, "Steam Turbine Start-Up (SGC) — Siemens Energy", "https://www.siemens-energy.com/global/en/home/products-services/product-offerings/steam-turbines.html"),
+    AboutSourceReference(10, "LP Hood Spray & Turbine Protection — GE Vernova", "https://www.gevernova.com/gas-power/products/steam-turbines"),
+    AboutSourceReference(11, "Turbine Stress Evaluator (TSE) — Siemens Energy", "https://www.siemens-energy.com/global/en/home/products-services/service/power-generation.html"),
+    AboutSourceReference(12, "Steam Turbine Controller (STC) — Emerson", "https://www.emerson.com/en-us/automation/control-and-safety-systems"),
+    AboutSourceReference(13, "مقالات علمی فارسی سیکل ترکیبی — Civilica", "https://civilica.com/"),
+    AboutSourceReference(14, "پایگاه اطلاعات علمی فارسی — SID", "https://www.sid.ir/"),
+    AboutSourceReference(15, "Siemens SGT5-2000E (V94.2) Official Datasheet", "https://www.siemens-energy.com/global/en/home/products-services/product/sgt5-2000e.html"),
+    AboutSourceReference(16, "وب‌سایت رسمی شرکت معدنی و صنعتی چادرملو", "https://www.chadormalu.com/"),
+    AboutSourceReference(17, "پایش وضعیت و روغن توربین — Kordizade", "https://kordizade.com/"),
+    AboutSourceReference(18, "روش‌های تولید فولاد در ایران — AhanMadan", "https://ahanmadan.com/"),
+    AboutSourceReference(19, "فناوری احیای مستقیم پِرِد (PERED) — MME", "https://www.mme.co.ir/"),
+    AboutSourceReference(20, "استاندارد کدگذاری تجهیزات IEC 81346 (KKS)", "https://www.iec.ch/"),
   )
 
 @Composable
@@ -198,9 +195,10 @@ internal fun AboutCompanyAccordion(
   onOpenCompanyAbout: () -> Unit,
   onOpenUrl: (String) -> Unit,
 ) {
-  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val bodyInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
   val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
   val dividerColor = adaptiveColor(Color(0xFF234A6E).copy(alpha = 0.5f), Color(0xFFE2E8F0))
   val amberInk = adaptiveColor(SolarSunGold, Color(0xFFB45309))
@@ -208,9 +206,9 @@ internal fun AboutCompanyAccordion(
   val blueIcon = adaptiveColor(Color(0xFF38BDF8), Color(0xFF0284C7))
 
   Surface(
-    shape = RoundedCornerShape(20.dp),
+    shape = RoundedCornerShape(visual.cornerRadius),
     color = cardBg,
-    border = BorderStroke(1.dp, ChadormaluAmber.copy(alpha = 0.5f)),
+    border = BorderStroke(1.dp, visual.resolvedCardBorder(ChadormaluAmber)),
     modifier = Modifier.fillMaxWidth().testTag("accordion_company"),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -306,21 +304,21 @@ internal fun AboutSourcesAccordion(
   expanded: Boolean,
   onToggleExpand: () -> Unit,
 ) {
-  val cardBg = adaptiveColor(Color(0xFF0F2136), Color.White)
-  val subCardBg = adaptiveColor(Color(0xFF142740), Color(0xFFF8FAFC))
-  val subCardBorder = adaptiveColor(Color(0xFF25456B), Color(0xFFCBD5E1))
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val bodyInk = adaptiveColor(Color(0xFFCBD5E1), Color(0xFF334155))
-  val mutedInk = adaptiveColor(Color(0xFF94A3B8), Color(0xFF475569))
-  val badgeBg = adaptiveColor(Color(0xFF1E3A5F), Color(0xFFE0E7FF))
-  val badgeInk = adaptiveColor(Color(0xFF93C5FD), Color(0xFF3730A3))
+  val context = LocalContext.current
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val subCardBg = adaptiveColor(Color.White.copy(alpha = 0.05f), Color(0xFFF8FAFC))
+  val subCardBorder = visual.resolvedCardBorder(Color(0xFF6366F1)).copy(alpha = 0.55f)
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val mutedInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+  val linkInk = adaptiveColor(Color(0xFF7DD3FC), Color(0xFF0284C7))
   val numBg = adaptiveColor(Color(0xFF4338CA).copy(alpha = 0.45f), Color(0xFFE0E7FF))
   val numInk = adaptiveColor(Color(0xFFE0E7FF), Color(0xFF312E81))
 
   Surface(
-    shape = RoundedCornerShape(20.dp),
+    shape = RoundedCornerShape(visual.cornerRadius),
     color = cardBg,
-    border = BorderStroke(1.dp, Color(0xFF6366F1).copy(alpha = 0.45f)),
+    border = BorderStroke(1.dp, visual.resolvedCardBorder(Color(0xFF6366F1))),
     modifier = Modifier.fillMaxWidth().testTag("accordion_sources"),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -338,7 +336,7 @@ internal fun AboutSourcesAccordion(
           Column {
             Text("منابع", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = titleInk)
             Text(
-              text = if (expanded) "فهرست کامل منابع فنی و مهندسی مرجع مجموعه چادرملو • برای بستن لمس کنید" else "فهرست منابع مرجع مجموعه و معرفی شرکت چادرملو • برای باز کردن لمس کنید",
+              text = "${appSourceReferences.size} وب‌سایت مرجع",
               style = MaterialTheme.typography.labelSmall,
               color = mutedInk,
             )
@@ -354,22 +352,20 @@ internal fun AboutSourcesAccordion(
 
       AnimatedVisibility(visible = expanded) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          HorizontalDivider(color = adaptiveColor(Color(0xFF234A6E).copy(alpha = 0.5f), Color(0xFFE2E8F0)))
-          Text(
-            text = "تمامی مستندات مهندسی، کتابچه‌های بهره‌برداری و نقشه‌های ارسالی زیر به عنوان منبع علمی و فنی در ساخت محتوای آموزشی، درختواره تجهیزات و واژه‌نامه استفاده شده‌اند:",
-            style = MaterialTheme.typography.bodySmall,
-            color = bodyInk,
-          )
+          HorizontalDivider(color = adaptiveColor(Color.White.copy(alpha = 0.14f), Color(0xFFE2E8F0)))
           appSourceReferences.forEach { src ->
             Surface(
+              onClick = {
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(src.url))) }
+              },
               shape = RoundedCornerShape(12.dp),
               color = subCardBg,
               border = BorderStroke(1.dp, subCardBorder),
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("source_item_${src.number}"),
             ) {
               Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.Top,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
               ) {
                 Surface(shape = RoundedCornerShape(8.dp), color = numBg, modifier = Modifier.size(28.dp)) {
@@ -378,29 +374,28 @@ internal fun AboutSourcesAccordion(
                   }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                  Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                  ) {
-                    Text(
-                      text = src.title,
-                      style = MaterialTheme.typography.labelLarge,
-                      fontWeight = FontWeight.Bold,
-                      color = titleInk,
-                      modifier = Modifier.weight(1f),
-                    )
-                    Surface(shape = RoundedCornerShape(6.dp), color = badgeBg) {
-                      Text(
-                        text = src.badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = badgeInk,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                      )
-                    }
-                  }
-                  Text(src.detail, style = MaterialTheme.typography.bodySmall, color = mutedInk)
+                  Text(
+                    text = src.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = titleInk,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                  Text(
+                    text = src.url,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = linkInk,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
                 }
+                Icon(
+                  imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                  contentDescription = "باز کردن سایت ${src.title}",
+                  tint = linkInk,
+                  modifier = Modifier.size(18.dp),
+                )
               }
             }
           }

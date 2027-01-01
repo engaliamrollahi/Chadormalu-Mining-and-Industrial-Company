@@ -34,12 +34,15 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Token
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -51,6 +54,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,10 +68,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ai.AiTokenQuotaManager
+import com.example.ai.AiTokenQuotaState
 import com.example.ai.CloudTtsEngine
 import com.example.ai.GoogleAiSubscriptionHelper
 import com.example.ai.RoleAiPromptSuggestion
@@ -81,6 +89,7 @@ import com.example.ui.theme.LocalAppVisualConfig
 import com.example.viewmodel.AiAssistantViewModel
 import com.example.viewmodel.AiResponseState
 import com.example.viewmodel.ChatMessage
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,9 +104,19 @@ fun AiAssistantScreen(
   val visual = LocalAppVisualConfig.current
   val messages by viewModel.messages.collectAsStateWithLifecycle()
   val responseState by viewModel.responseState.collectAsStateWithLifecycle()
+  val quotaState by viewModel.tokenQuotaState.collectAsStateWithLifecycle()
   val isSpeaking by CloudTtsEngine.isSpeaking.collectAsStateWithLifecycle()
   var inputText by rememberSaveable { mutableStateOf("") }
   val listState = rememberLazyListState()
+  var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+  LaunchedEffect(Unit) {
+    while (true) {
+      nowMs = System.currentTimeMillis()
+      AiTokenQuotaManager.resetIfDue(nowMs)
+      delay(1_000L)
+    }
+  }
 
   val personalized =
     remember(
@@ -262,6 +281,11 @@ fun AiAssistantScreen(
           }
         }
       }
+
+      AiTokenQuotaBanner(
+        quotaState = quotaState,
+        nowMs = nowMs,
+      )
 
       // Conversation area or personalized role-based launcher
       LazyColumn(
@@ -694,6 +718,118 @@ private fun ChatBubble(
             }
           }
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun AiTokenQuotaBanner(
+  quotaState: AiTokenQuotaState,
+  nowMs: Long,
+) {
+  val visual = LocalAppVisualConfig.current
+  val cardBg = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface)
+  val borderColor = visual.resolvedCardBorder(IndustrialCyan)
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val mutedInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+  val is3d = visual.tiles3dEnabled && visual.graphicsQuality != GraphicsQuality.LOW
+  val ratio = quotaState.remainingFraction
+  val barColor =
+    when {
+      ratio > 0.45f -> EmeraldEco
+      ratio > 0.15f -> ChadormaluAmber
+      else -> Color(0xFFEF4444)
+    }
+  val countdown = AiTokenQuotaManager.formatCountdown(quotaState.nextResetAtMs, nowMs)
+
+  Surface(
+    shape = RoundedCornerShape(visual.cornerRadius),
+    color = cardBg,
+    border = BorderStroke(if (is3d) 1.2.dp else 1.dp, borderColor),
+    shadowElevation = if (is3d && !visual.batterySaver) 3.dp else 1.dp,
+    modifier = Modifier.fillMaxWidth().testTag("ai_token_quota_card"),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      verticalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.Token,
+            contentDescription = null,
+            tint = barColor,
+            modifier = Modifier.size(18.dp),
+          )
+          Text(
+            text = "توکن باقی‌مانده: ${AiTokenQuotaManager.formatNumber(quotaState.remainingTokens)} از ${AiTokenQuotaManager.formatNumber(quotaState.dailyLimit)}",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = titleInk,
+          )
+        }
+        Surface(
+          shape = RoundedCornerShape(50),
+          color = IndustrialCyan.copy(alpha = if (visual.isDarkTheme) 0.18f else 0.12f),
+          border = BorderStroke(1.dp, IndustrialCyan.copy(alpha = 0.45f)),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Schedule,
+              contentDescription = null,
+              tint = IndustrialCyan,
+              modifier = Modifier.size(13.dp),
+            )
+            Text(
+              text = countdown,
+              style = MaterialTheme.typography.labelSmall,
+              fontFamily = FontFamily.Monospace,
+              fontWeight = FontWeight.Bold,
+              color = titleInk,
+            )
+          }
+        }
+      }
+
+      LinearProgressIndicator(
+        progress = { ratio },
+        color = barColor,
+        trackColor = if (visual.isDarkTheme) Color.White.copy(alpha = 0.12f) else Color(0xFFE2E8F0),
+        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+      )
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = "زمان شارژ مجدد: $countdown (هر شب ساعت ۰۰:۰۰)",
+          style = MaterialTheme.typography.labelSmall,
+          color = mutedInk,
+        )
+        Text(
+          text =
+            if (quotaState.requestCountToday > 0) {
+              "مصرف امروز: ${AiTokenQuotaManager.formatNumber(quotaState.usedTokens)} (${quotaState.requestCountToday} پیام)"
+            } else {
+              "سهمیه مصرف روزانه آماده"
+            },
+          style = MaterialTheme.typography.labelSmall,
+          color = mutedInk,
+        )
       }
     }
   }

@@ -118,14 +118,15 @@ fun PersonnelErrorReportDialog(
   var phoneNumber by rememberSaveable(enteredPhoneNumber) { mutableStateOf(enteredPhoneNumber) }
   var description by rememberSaveable { mutableStateOf("") }
 
-  val titleInk = adaptiveColor(Color.White, Color(0xFF0F172A))
-  val bodyInk = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF334155))
-  val borderInk = adaptiveColor(Color(0xFF335B85), Color(0xFFCBD5E1))
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
+  val titleInk = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface)
+  val bodyInk = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant)
+  val borderInk = visual.resolvedCardBorder(IndustrialCyan)
   val labelInk = adaptiveColor(Color(0xFF93C5FD), Color(0xFF475569))
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
+    containerColor = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface),
     titleContentColor = titleInk,
     textContentColor = bodyInk,
     title = {

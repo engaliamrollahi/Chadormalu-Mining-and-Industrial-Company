@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unity",
+  "variantId": "unity_2023",
+  "year": 2023,
+  "versionLabel": "2023",
+  "titleFa": "Unity 2023",
+  "titleEn": "Unity 2023.2",
+  "minUnityEditorVersion": "2023.2.0f1+",
+  "renderPipelineVersion": "URP 16.0",
+  "isBuiltIn": false,
+  "downloadViaDlc": true,
+  "dataOnlyPolicy": "SAFE_JSON_CONFIG_NO_EXECUTABLE",
+  "updatedAt": "2027-01-01",
+  "colorSpace": "Linear",
+  "graphicsApis": [
+    "Vulkan",
+    "OpenGLES3"
+  ],
+  "notesFa": "نورپردازی Forward+، بازتاب بهبودیافته خورشید و پشتیبانی اولیه از glTFast 6"
+}

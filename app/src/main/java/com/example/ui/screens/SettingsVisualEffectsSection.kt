@@ -191,10 +191,10 @@ internal fun SettingsWeatherEnvironmentPicker(
 
 private fun frameStyleSwatches(style: CardFrameStyle): Triple<Color, Color, Color> =
   when (style) {
+    CardFrameStyle.LIGHT_GLASS -> Triple(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.42f), Color(0xFFCBD5E1))
     CardFrameStyle.QUIZ_BLUE -> Triple(Color(0xFF103774), Color(0xFF3B82F6), Color(0xFFFBBF24))
     CardFrameStyle.SKY_BLUE -> Triple(Color(0xFF0E4466), Color(0xFF38BDF8), Color(0xFF7DD3FC))
     CardFrameStyle.NAVY_GOLD -> Triple(Color(0xFF0A1931), Color(0xFFFBBF24), Color(0xFFB45309))
-    CardFrameStyle.LIGHT_GLASS -> Triple(Color(0xFF334E70), Color(0xFFE2E8F0), Color(0xFF94A3B8))
     CardFrameStyle.THEME_MATCH -> Triple(Color(0xFF0F766E), Color(0xFF2DD4BF), Color(0xFF78350F))
   }
 

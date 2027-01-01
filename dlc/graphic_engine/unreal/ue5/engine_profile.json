@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unreal",
+  "variantId": "ue5",
+  "versionLabel": "UE5",
+  "titleFa": "Unreal Engine 5 (5.4–5.5)",
+  "titleEn": "Unreal Engine 5.4 / 5.5",
+  "unrealVersion": "5.4.4 / 5.5",
+  "derivedFromUnityProfiles": [
+    "unity/2024",
+    "unity/2025"
+  ],
+  "isBuiltIn": false,
+  "downloadViaDlc": true,
+  "dataOnlyPolicy": "SAFE_JSON_CONFIG_NO_EXECUTABLE",
+  "updatedAt": "2027-01-01",
+  "graphicsApis": [
+    "Vulkan Mobile",
+    "OpenGL ES 3.1/3.2"
+  ],
+  "notesFa": "بر اساس گرافیک Unity 2024 و 2025 با تنظیمات بازتاب و نورپردازی Lumen، هندسه هوشمند Nanite و مقیاس‌دهی TSR."
+}

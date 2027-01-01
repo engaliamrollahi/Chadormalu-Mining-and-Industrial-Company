@@ -88,12 +88,13 @@ private fun QuizBlue3DQuickButton(
   modifier: Modifier = Modifier,
   testTag: String,
 ) {
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
   Surface(
     onClick = onClick,
-    shape = RoundedCornerShape(16.dp),
-    color = adaptiveColor(Color(0xFF103774), Color.White),
-    border = BorderStroke(1.3.dp, adaptiveColor(Color(0xFF3B82F6).copy(alpha = 0.85f), Color(0xFF2563EB).copy(alpha = 0.4f))),
-    shadowElevation = 6.dp,
+    shape = RoundedCornerShape(visual.cornerRadius),
+    color = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.2.dp, visual.resolvedCardBorder(accent)),
+    shadowElevation = if (visual.tiles3dEnabled && !visual.batterySaver) 4.dp else 1.5.dp,
     modifier = modifier.minimumInteractiveComponentSize().testTag(testTag),
   ) {
     Column(
@@ -139,19 +140,20 @@ private fun QuizBlue3DQuickButton(
 
 @Composable
 fun AboutRulesDialog(onDismiss: () -> Unit) {
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
   val rules =
     listOf(
-      "۱. محتوای مهندسی و آموزشی داخل برنامه (۲۰ دوره تمام‌متن PDF، ۱۲ مقاله تخصصی، درختواره کد CH/KKS و ۱۰۰۰ سوال آزمون) صرفاً جهت آموزش، مرور فنی و ارتقای مهارت پرسنل و علاقه‌مندان است.",
-      "۲. ورود پرسنل با تطبیق کد ملی و شماره همراه ثبت‌شده انجام شده و در Google Password Manager ذخیره می‌شود؛ در حالت مهمان بخش «پروفایل» (شامل پورتال/کتابخانه فنی، پیمایش زنده ۳بعدی و سامانه‌های چادرملو) قفل است و مجتمع‌های صنعتی و معدنی روی خانه باز هستند.",
+      "۱. محتوای مهندسی و آموزشی داخل برنامه (درختواره کد CH/KKS، نقشه‌های ۳بعدی، آمار تولید و ۱۰۰۰ سوال آزمون) صرفاً جهت آموزش، مرور فنی و ارتقای مهارت پرسنل و علاقه‌مندان است.",
+      "۲. ورود پرسنل با تطبیق کد ملی و شماره همراه ثبت‌شده انجام شده و در Google Password Manager ذخیره می‌شود؛ در حالت مهمان بخش‌های پروفایل، پورتال، پیمایش زنده ۳بعدی و سامانه‌های چادرملو قفل هستند و مجتمع‌های صنعتی و معدنی روی خانه باز هستند.",
       "۳. در بخش سامانه‌های سازمانی، رفاهی و بیمه‌ای، اتصال مستقیماً به درگاه رسمی همان سازمان برقرار می‌شود؛ پرکردن خودکار کد ملی و شماره همراه تنها در دامنه‌های معتبر چادرملو انجام شده و دکمه ورود هیچ‌گاه به‌صورت خودکار فشرده نمی‌شود.",
       "۴. برای احترام به حریم خصوصی، برنامه تنها مجوزهای ضروری (دوربین برای اسکن بارکد و اینترنت برای AI و بروزرسانی) را استفاده می‌کند و هیچ SDK تبلیغاتی ندارد.",
     )
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
-    titleContentColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
-    textContentColor = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)),
+    containerColor = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface),
+    titleContentColor = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface),
+    textContentColor = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant),
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Rounded.Gavel, contentDescription = null, tint = adaptiveColor(Color(0xFF60A5FA), Color(0xFF2563EB)))
@@ -197,11 +199,12 @@ internal fun AboutGiftCodeDialog(
   var feedbackMsg by rememberSaveable { mutableStateOf("") }
   var isSuccess by rememberSaveable { mutableStateOf(false) }
 
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
-    titleContentColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
-    textContentColor = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)),
+    containerColor = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface),
+    titleContentColor = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface),
+    textContentColor = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant),
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Rounded.CardGiftcard, contentDescription = null, tint = Color(0xFFF59E0B))
@@ -294,29 +297,30 @@ internal fun AboutGiftCodeDialog(
 
 @Composable
 fun AboutFaqDialog(onDismiss: () -> Unit) {
+  val visual = com.example.ui.theme.LocalAppVisualConfig.current
   val faqs =
     listOf(
-      "تفاوت دسترسی پرسنل و مهمان و بخش «دستگاه های متصل» چیست؟" to
-        "پرسنل تاییدشده با وارد کردن کد ملی و شماره همراه ثبت‌شده به کل بخش‌ها دسترسی دارند؛ در حالت مهمان تنها کاشی «پروفایل» (که پورتال/کتابخانه، پیمایش زنده ۳بعدی و سامانه‌ها داخل آن هستند) نشان قفل دارد. در صفحه درباره ← دستگاه های متصل، این بخش و کارت هر گوشی به‌صورت پیش‌فرض بسته است.",
-      "منوی سه‌خطی، جستجوی سراسری و تم روشن/تاریک چطور کار می‌کنند؟" to
-        "در نسخه ۹۵.۰، تمام ۲۰ بخش منوی شیشه‌ای سه‌خطی (شامل «DLC Manager» و «خروج» با ظاهری کاملاً هم‌شکل با سایر دکمه‌ها) در همان چیدمان ۳ ستونه به‌صورت فشرده و پویا اندازه‌بندی شده‌اند تا همه آیکون‌ها در یک صفحه بدون اسکرول جا شوند. تم پیش‌فرض «مطابق سیستم» با پالت «هویت سازمانی چادرملو» است.",
-      "پورتال (کتابخانه فنی) و کاشی‌های داخلی کجا هستند؟" to
-        "بخش پورتال (نام جدید کتابخانه) در ردیف دوم منوی سه‌خطی (زیر پروفایل، قفل برای «بازدید کننده سازمانی») قرار دارد. ابزارهای بالای پورتال (نمای سه بعدی، نقشه‌ها، تور مجازی، نمودار تولید، اخبار، آزمون، جستجو و AI)، مسیر درختواره تجهیزات و بخش‌های جزئیات هر تجهیز همگی منظم و هماهنگ با تنظیمات ظاهر طراحی شده‌اند.",
-      "«پیمایش زنده (جهان‌باز ۳بعدی)» و «سامانه‌ها» کجا هستند؟" to
-        "هر دو بخش همراه «پورتال» در ردیف دوم منوی سه‌خطی قرار دارند. ۵ دنیای پیمایش زنده سه‌بعدی از مقیاس واقعی کیلومتری گوگل‌مپ (تا ۴.۴×۳.۹ km در مجتمع صنعتی چادرملو)، زوم ماهواره‌ای خودکار z14..z16، کشوی تاشوی «ابزارها»، نورپردازی Cook-Torrance PBR، ۱۰ سطح گرافیک و بروزرسانی داده ۳D از گیت‌هاب بهره می‌برند.",
-      "تفاوت مدل‌های رایگان و پولی جمنای و بررسی اشتراک گوگل چگونه است؟" to
-        "ChatGPT فعلاً حذف شده و برنامه به‌طور کامل از هوش مصنوعی گوگل (Firebase AI Logic + App Check) با ۱۱ مدل شامل «جمنای ۴ هیدروژن» و «جمنای ۴ هلیوم» (رایگان) استفاده می‌کند. کنار هر مدل وضعیت رایگان یا پولی (پلاس، پرو، اولترا) درج شده است.",
-      "تنظیمات پیش‌فرض برنامه و نحوه تغییر ظاهر و آب‌وهوا چگونه است؟" to
-        "صفحه تنظیمات فقط شامل ۸ کاشی مربعی دسته‌بندی است. تنظیمات پیش‌فرض: تم مطابق سیستم، پالت «هویت سازمانی چادرملو»، آب‌وهوای زنده خاموش و سرعت اجرای توربو. برای تغییر رنگ، قاب ۳بعدی و آب‌وهوا به «ظاهر و تم» و برای سرعت به «سرعت و باتری» مراجعه کنید.",
-      "آیا می‌توانم برنامه را برای همکارانم ارسال کنم؟" to
-        "بله، در تنظیمات ← اشتراک و خروجی می‌توانید فایل نصبی را مستقیم با Quick Share / تلگرام بفرستید یا در پوشه Download ذخیره کنید؛ همچنین مستندات و پیش‌نمایش بخش‌های اصلی برنامه در Readme.MD (نسخه ۹۵.۰) درج شده است.",
+      "تفاوت دسترسی پرسنل و مهمان چیست؟" to
+        "پرسنل تاییدشده با وارد کردن کد ملی و شماره همراه ثبت‌شده به کل بخش‌ها دسترسی دارند؛ در حالت مهمان بخش‌های پروفایل، پورتال، پیمایش زنده ۳بعدی، سامانه‌ها و ابزارهای تخصصی منو قفل هستند.",
+      "منوی ۴ ستونه و ۲۸ آیکون چه امکاناتی دارد؟" to
+        "در نسخه ۹۷.۰، تمام ۲۸ بخش برنامه (شامل اخبار، تغییرات اخیر، نمای ۳بعدی، نقشه‌های سه‌بعدی، تور مجازی، آمار تولید، آزمون تخصصی، جستجو و بارکد، DLC Manager و خروج) در یک صفحه فشرده ۴×۷ بدون اسکرول قرار دارند.",
+      "تفاوت سبک کادر «شیشه‌ای» و «آبی کوییز» چیست؟" to
+        "در تنظیمات ← ظاهر و تم می‌توانید سبک تمام کادرهای برنامه را یکجا تغییر دهید. سبک پیش‌فرض «شیشه‌ای» کاملاً هماهنگ با کادرهای منو است و با انتخاب «آبی کوییز» تمام کادرهای برنامه به آبی درخشان تغییر رنگ می‌دهند.",
+      "سه موتور گرافیکی (OpenGL، Unity و Unreal Engine) چطور کار می‌کنند؟" to
+        "موتور پیش‌فرض برنامه OpenGL ES است که داخل برنامه قرار دارد. برای استفاده از پروفایل‌های سالانه Unity (۲۰۲۲ تا ۲۰۲۶) یا Unreal Engine (نسخه‌های ۴، ۵ و ۶) می‌توانید از تنظیمات گرافیک یا پوشه «گرافیک انجین» در DLC Manager فقط نسخه دلخواه خود را دانلود کنید (فایل‌های دانلودی صرفاً داده پیکربندی JSON و مستندات ایمن هستند).",
+      "سهمیه و شمارنده توکن‌های هوش مصنوعی چگونه کار می‌کند؟" to
+        "در بالای صفحه دستیار هوش مصنوعی، میزان توکن باقی‌مانده روزانه و شمارش معکوس دقیق تا زمان ریست خودکار در نیمه‌شب نمایش داده می‌شود. اتصال هوش مصنوعی از طریق Firebase AI Logic و App Check محافظت می‌شود.",
+      "چطور برنامه را بروزرسانی کنیم یا برای همکاران بفرستیم؟" to
+        "بروزرسانی برنامه از طریق گوگل‌پلی و گیت‌هاب در بخش «آپدیت» متمرکز شده است. برای ارسال برنامه در تنظیمات ← اشتراک و خروجی می‌توانید در هر دو حالت «ارسال مستقیم» و «ذخیره فایل» یکی از ۳ فرمت APK، XAPK یا AAB را انتخاب کنید.",
+      "آیا می‌توانم برنامه را از ابتدا یاد بگیرم؟" to
+        "بله! بخش «راهنما» برای نسخه ۹۷.۰ به‌صورت کامل برای مبتدی‌ها و از صفر تا صد بازنویسی شده است.",
     )
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = adaptiveColor(Color(0xFF0F2136), Color.White),
-    titleContentColor = adaptiveColor(Color.White, Color(0xFF0F172A)),
-    textContentColor = adaptiveColor(Color(0xFFE2E8F0), Color(0xFF1E293B)),
+    containerColor = visual.resolvedCardContainer(MaterialTheme.colorScheme.surface),
+    titleContentColor = visual.resolvedCardContentColor(MaterialTheme.colorScheme.onSurface),
+    textContentColor = visual.resolvedCardSubtextColor(MaterialTheme.colorScheme.onSurfaceVariant),
     title = {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.AutoMirrored.Rounded.HelpCenter, contentDescription = null, tint = Color(0xFF10B981))

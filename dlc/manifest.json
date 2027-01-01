@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2027-01-01",
   "policyCompliance": "DATA_ONLY_NO_EXECUTABLE_APK_FROM_GITHUB",
   "descriptionFa": "مرکز یکپارچه بسته‌های داده DLC چادرملو شامل آزمون، کتابخانه، سورس سه‌بعدی و بسته‌های صوتی (بدون فایل اجرایی APK).",
-  "totalBytes": 3596042,
-  "totalFiles": 66,
+  "totalBytes": 3654615,
+  "totalFiles": 104,
   "modules": [
     {
       "moduleId": "exam",
@@ -399,6 +399,199 @@
           "path": "voice_packs/packs/fa-IR/phrases.json",
           "sizeBytes": 509,
           "sha256": "92482aae24a29feece641ccc20f1ba317224a10c49a45415b2899b7f186b4097"
+        }
+      ]
+    },
+    {
+      "moduleId": "graphic_engine",
+      "titleFa": "گرافیک انجین (OpenGL • Unity 2022–2026 • Unreal 4/5/6)",
+      "titleEn": "Graphics Engine Profiles DLC (graphic_engine)",
+      "version": 1,
+      "versionLabel": "1.0.0",
+      "descriptionFa": "پوشه گرافیک انجین شامل پروفایل OpenGL پیش‌فرض، بسته‌های سالانه Unity 2022 تا 2026 و پروفایل‌های Unreal Engine 4، 5 و 6 با دانلود انتخابی هر نسخه.",
+      "playDeliveryNoteFa": "فقط پروفایل داده JSON/MD؛ بدون فایل اجرایی APK/SO/DEX.",
+      "fileCount": 36,
+      "totalBytes": 57575,
+      "files": [
+        {
+          "path": "graphic_engine/Readme.MD",
+          "sizeBytes": 1381,
+          "sha256": "4df3d59c905b977d4dbc2c338cac622eb2ba736627418113b7879b2a884f4d55"
+        },
+        {
+          "path": "graphic_engine/opengl/engine_profile.json",
+          "sizeBytes": 684,
+          "sha256": "7c672d009eb3b47498a825b19e7a95635168aa4e5d309f2c5f676fef14ac8ab4"
+        },
+        {
+          "path": "graphic_engine/opengl/quality_tiers.json",
+          "sizeBytes": 2587,
+          "sha256": "622516134959fbe6b1a1e0b4750520fc0625d35db3631556b96aa616ba234130"
+        },
+        {
+          "path": "graphic_engine/opengl/render_pipeline.json",
+          "sizeBytes": 631,
+          "sha256": "2b977ba05eb9fcef20aaed42338d7b6fe5cc114a2e92d43bb4c4026a58632e5d"
+        },
+        {
+          "path": "graphic_engine/unity/2022/engine_profile.json",
+          "sizeBytes": 624,
+          "sha256": "7ab836ba6b993f07322a2038a039aaeba6db3e4696513f46ecb773747810a637"
+        },
+        {
+          "path": "graphic_engine/unity/2022/quality_tiers.json",
+          "sizeBytes": 3230,
+          "sha256": "66a7a36cb383f5dae511ae839b932826f4a88eae052cdf20cb033e993f93598b"
+        },
+        {
+          "path": "graphic_engine/unity/2022/render_pipeline.json",
+          "sizeBytes": 630,
+          "sha256": "46439b00dd5076383c96655989a36c91d031e3150a9ddc2d13ffb9cf694ee5cc"
+        },
+        {
+          "path": "graphic_engine/unity/2022/scene_manifest.json",
+          "sizeBytes": 2132,
+          "sha256": "db32515e10fd859fd1d104505bac73d0adbcde484c6ce6cbab8717e60e3f0380"
+        },
+        {
+          "path": "graphic_engine/unity/2023/engine_profile.json",
+          "sizeBytes": 609,
+          "sha256": "97e55a4662c0e3dec9b4c5706468eab9102714d655f3f3b15ff3e199463d9c41"
+        },
+        {
+          "path": "graphic_engine/unity/2023/quality_tiers.json",
+          "sizeBytes": 3230,
+          "sha256": "5cba6f54eb1b3ba111616f966931d858d36d564f0cf68650c2cb4b33dca46c0b"
+        },
+        {
+          "path": "graphic_engine/unity/2023/render_pipeline.json",
+          "sizeBytes": 622,
+          "sha256": "9b51f456a6037c8d1c6f117a54f564cbf6c95c858e5051bc18ccf116e588666b"
+        },
+        {
+          "path": "graphic_engine/unity/2023/scene_manifest.json",
+          "sizeBytes": 2132,
+          "sha256": "5691bd0fb31fdf77645ef7be940f661da0bb95b2ddcaefb5908845ef9f966ad5"
+        },
+        {
+          "path": "graphic_engine/unity/2024/engine_profile.json",
+          "sizeBytes": 615,
+          "sha256": "cf7bd064bb649841a126782a5115eb5ce1e2938b57a44846115a1f7c9e33c080"
+        },
+        {
+          "path": "graphic_engine/unity/2024/quality_tiers.json",
+          "sizeBytes": 3232,
+          "sha256": "28f824ec3c607b451693311a8dd297214f7f4272dc4807c70188cd5e3f669068"
+        },
+        {
+          "path": "graphic_engine/unity/2024/render_pipeline.json",
+          "sizeBytes": 648,
+          "sha256": "60061beb7bd213a6585bb5dd97af05fba49a5d2b7db6c97377dfc3f4691b0192"
+        },
+        {
+          "path": "graphic_engine/unity/2024/scene_manifest.json",
+          "sizeBytes": 2132,
+          "sha256": "b709d6500ae5db42a86b75552933c17cfadd5816801fb479cf4d4f27ebe778ba"
+        },
+        {
+          "path": "graphic_engine/unity/2025/engine_profile.json",
+          "sizeBytes": 626,
+          "sha256": "4f9989f6028bf45b8a1944b19a2c8975c5e47b2be78620ba714e4ddf6983434f"
+        },
+        {
+          "path": "graphic_engine/unity/2025/quality_tiers.json",
+          "sizeBytes": 3232,
+          "sha256": "b4095b1ef9039060f1ff2b5925e4d30acc130ae038765fc954265ae1e13ee164"
+        },
+        {
+          "path": "graphic_engine/unity/2025/render_pipeline.json",
+          "sizeBytes": 639,
+          "sha256": "7368b819d4197e62166281d9ac6addb68b77696195fcb94f2f985c7c78105340"
+        },
+        {
+          "path": "graphic_engine/unity/2025/scene_manifest.json",
+          "sizeBytes": 2132,
+          "sha256": "1aa1e1dd711f10dba4eafebe3195734cfdac3d37ee379853535755f3787edd73"
+        },
+        {
+          "path": "graphic_engine/unity/2026/engine_profile.json",
+          "sizeBytes": 643,
+          "sha256": "b6532b6fba879b98181314a138e8a65022d97637ce4b4db63603762cffcee505"
+        },
+        {
+          "path": "graphic_engine/unity/2026/quality_tiers.json",
+          "sizeBytes": 3232,
+          "sha256": "62c79241a433e0f310cbc6c25cf703369c80cb485ed9ba2d18a51f33fb513cdc"
+        },
+        {
+          "path": "graphic_engine/unity/2026/render_pipeline.json",
+          "sizeBytes": 666,
+          "sha256": "534a0eb47e91705edca1ece8bc4735c3e8b7f15ce9b79a83595d9b7c7f98bd40"
+        },
+        {
+          "path": "graphic_engine/unity/2026/scene_manifest.json",
+          "sizeBytes": 2132,
+          "sha256": "a25cc2b82ae05c85ef22d4ff02c9c083ef5a4e82258d46264c2d3aaced5e54d3"
+        },
+        {
+          "path": "graphic_engine/unreal/ue4/engine_profile.json",
+          "sizeBytes": 644,
+          "sha256": "5d9621d5488158d8c6540ad4b55ff182d109c11e08064cca76690904badc540f"
+        },
+        {
+          "path": "graphic_engine/unreal/ue4/quality_tiers.json",
+          "sizeBytes": 2871,
+          "sha256": "840daa614c5f07ab983fd598c687dc2e6c722824802fb2f16706321d0a07ea68"
+        },
+        {
+          "path": "graphic_engine/unreal/ue4/render_pipeline.json",
+          "sizeBytes": 670,
+          "sha256": "e041cd841d730f2c3f824fa78dcf337135598944a362239e74022b02e7014f37"
+        },
+        {
+          "path": "graphic_engine/unreal/ue4/scene_manifest.json",
+          "sizeBytes": 2189,
+          "sha256": "b9ab8c3e9da8c76acbaa50715e9780e10cf6183d4c5dc3c3ed72d812e2649dd1"
+        },
+        {
+          "path": "graphic_engine/unreal/ue5/engine_profile.json",
+          "sizeBytes": 673,
+          "sha256": "c8a64554ecbfeb56227d992da946457a34b2c288bf78593185686e1c271b2ef2"
+        },
+        {
+          "path": "graphic_engine/unreal/ue5/quality_tiers.json",
+          "sizeBytes": 2871,
+          "sha256": "ab99255d96e05306189c38fec4c6868f2e5c945a1b1e72092d9a860830da47f0"
+        },
+        {
+          "path": "graphic_engine/unreal/ue5/render_pipeline.json",
+          "sizeBytes": 676,
+          "sha256": "8ecf068c27f8b26e844898e720fb9d50bfa67d5f61252f2755d347faf15a23d1"
+        },
+        {
+          "path": "graphic_engine/unreal/ue5/scene_manifest.json",
+          "sizeBytes": 2189,
+          "sha256": "1e35a81bf41d27a6082d15b9bd2866cd6711eda6180e848fd8299bb465fdfb1e"
+        },
+        {
+          "path": "graphic_engine/unreal/ue6/engine_profile.json",
+          "sizeBytes": 649,
+          "sha256": "1a4fdf5e330e82b5d166f44d91326a4dc6582a7100a781357a7439f33d38d8f8"
+        },
+        {
+          "path": "graphic_engine/unreal/ue6/quality_tiers.json",
+          "sizeBytes": 2859,
+          "sha256": "32735bd80e0fc74e1796d33840556f9d0e7ba029b757f657c533881d5764f573"
+        },
+        {
+          "path": "graphic_engine/unreal/ue6/render_pipeline.json",
+          "sizeBytes": 686,
+          "sha256": "b084e3f4fb47950e53325caccb50339d1c5e03280ab7942137b7cfedaa201c0f"
+        },
+        {
+          "path": "graphic_engine/unreal/ue6/scene_manifest.json",
+          "sizeBytes": 2177,
+          "sha256": "aeec9acfb4a7323b71f86c552f560afef10f18daac43d525c0ff39baeccca422"
         }
       ]
     }

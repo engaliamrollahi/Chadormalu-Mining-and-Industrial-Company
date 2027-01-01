@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unreal",
+  "variantId": "ue4",
+  "derivedFromUnity": "unity/2022, unity/2023",
+  "sourceWorldsManifest": "../../walkthrough_3d/source/maps/worlds_index.json",
+  "assetPackageFormat": "glTF 2.0 (.glb) / Datasmith-compatible metadata",
+  "worlds": [
+    {
+      "id": "omid_solar",
+      "titleFa": "نیروگاه خورشیدی امید (۱۰ MW)",
+      "lat": 32.3137,
+      "lng": 54.0273,
+      "defaultModelPath": "dlc/walkthrough_3d/source/models/pv_tracker_table_lod0.glb",
+      "unrealMapName": "/Game/Chadormalu/omid_solar_UE4",
+      "lightingPreset": "Desert_Sun_Physical",
+      "recommendedTier": 6
+    },
+    {
+      "id": "sarv_ccpp",
+      "titleFa": "نیروگاه سیکل ترکیبی سرو (۴۹۲ MW)",
+      "lat": 32.3149,
+      "lng": 54.0252,
+      "defaultModelPath": "dlc/walkthrough_3d/source/models/control_building_lod0.glb",
+      "unrealMapName": "/Game/Chadormalu/sarv_ccpp_UE4",
+      "lightingPreset": "Industrial_Clear_Day",
+      "recommendedTier": 6
+    },
+    {
+      "id": "pellet_dri",
+      "titleFa": "گندله‌سازی و احیا مستقیم اردکان",
+      "lat": 32.3239,
+      "lng": 53.9721,
+      "defaultModelPath": "dlc/walkthrough_3d/source/models/control_building_lod0.glb",
+      "unrealMapName": "/Game/Chadormalu/pellet_dri_UE4",
+      "lightingPreset": "Industrial_Clear_Day",
+      "recommendedTier": 6
+    },
+    {
+      "id": "steel_arfa",
+      "titleFa": "فولادسازی چادرملو و پست ارفع",
+      "lat": 32.3198,
+      "lng": 54.0188,
+      "defaultModelPath": "dlc/walkthrough_3d/source/models/pad_transformer_lod0.glb",
+      "unrealMapName": "/Game/Chadormalu/steel_arfa_UE4",
+      "lightingPreset": "Industrial_Clear_Day",
+      "recommendedTier": 6
+    },
+    {
+      "id": "mining_complex",
+      "titleFa": "مجتمع معدنی چادرملو (ساغند)",
+      "lat": 32.281,
+      "lng": 55.5125,
+      "defaultModelPath": "dlc/walkthrough_3d/source/models/service_vehicle_proxy_lod0.glb",
+      "unrealMapName": "/Game/Chadormalu/mining_complex_UE4",
+      "lightingPreset": "Desert_Sun_Physical",
+      "recommendedTier": 6
+    }
+  ]
+}

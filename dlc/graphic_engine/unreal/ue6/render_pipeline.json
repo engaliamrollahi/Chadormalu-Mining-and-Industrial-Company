@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "engineType": "unreal",
+  "variantId": "ue6",
+  "pipeline": "Next-Gen Preview • Virtualized",
+  "derivedFromUnity": "unity/2026",
+  "lumenGlobalIllumination": true,
+  "naniteVirtualizedGeometry": true,
+  "antiAliasing": "TSR Next-Gen + Adaptive Frame Gen Profile",
+  "toneMapping": "ACES Filmic (UE Color Pipeline)",
+  "shadows": {
+    "mode": "Virtual Shadow Maps",
+    "cascades": 4,
+    "maxResolution": 4096
+  },
+  "textures": {
+    "androidCompression": "ASTC 4x4 HDR",
+    "virtualTexturing": true,
+    "anisotropyCap": 8
+  },
+  "scalability": {
+    "mobileThermalThrottling": true,
+    "dynamicScreenPercentage": true,
+    "targetFrameRate": 60
+  }
+}

@@ -299,7 +299,7 @@ internal fun SettingsFontsAndScaleContent(
         fontFamily = activeFontFamily,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
-        color = Color(0xFF7DD3FC),
+        color = SettingsStudioColors.CyanAccent,
         textAlign = TextAlign.Center,
       )
     }
@@ -413,8 +413,8 @@ private fun FontGridCard(
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(14.dp),
-    color = if (selected) Color(0xFF0E4954) else SettingsStudioColors.SubCardBg,
-    border = BorderStroke(if (selected) 1.3.dp else 1.dp, if (selected) Color(0xFF34D399) else SettingsStudioColors.SubBorder),
+    color = if (selected) SettingsStudioColors.SelectedBlueBg else SettingsStudioColors.SubCardBg,
+    border = BorderStroke(if (selected) 1.4.dp else 1.dp, if (selected) SettingsStudioColors.CyanAccent else SettingsStudioColors.SubBorder),
     modifier = modifier.minimumInteractiveComponentSize(),
   ) {
     Column(
@@ -431,12 +431,12 @@ private fun FontGridCard(
           fontFamily = fontFamily,
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.Bold,
-          color = Color.White,
+          color = SettingsStudioColors.TitleText,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
         if (selected) {
-          Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(16.dp))
+          Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = SettingsStudioColors.CyanAccent, modifier = Modifier.size(16.dp))
         }
       }
       Text(
@@ -597,7 +597,7 @@ internal fun SettingsAudioAndHapticsContent(
             Icon(
               imageVector = if (isSelected && prefs.musicEnabled) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow,
               contentDescription = "پخش قطعه",
-              tint = if (isSelected) SettingsStudioColors.CyanAccent else Color(0xFFCBD5E1),
+              tint = if (isSelected) SettingsStudioColors.CyanAccent else SettingsStudioColors.MutedText,
               modifier = Modifier.size(22.dp),
             )
           }

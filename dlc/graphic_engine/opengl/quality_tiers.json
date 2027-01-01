@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "engineType": "opengl",
+  "variantId": "opengl_es",
+  "tiers": [
+    {
+      "tier": 1,
+      "id": "ULTRA_LOW",
+      "titleFa": "بسیار پایین",
+      "renderScale": 0.55,
+      "shadowMapSize": 0,
+      "textureMaxPx": 256,
+      "anisotropy": 1,
+      "fogDistanceMeters": 880,
+      "targetFps": 30
+    },
+    {
+      "tier": 2,
+      "id": "VERY_LOW",
+      "titleFa": "خیلی پایین",
+      "renderScale": 0.6,
+      "shadowMapSize": 0,
+      "textureMaxPx": 256,
+      "anisotropy": 1,
+      "fogDistanceMeters": 1160,
+      "targetFps": 30
+    },
+    {
+      "tier": 3,
+      "id": "LOW",
+      "titleFa": "پایین",
+      "renderScale": 0.65,
+      "shadowMapSize": 512,
+      "textureMaxPx": 512,
+      "anisotropy": 1,
+      "fogDistanceMeters": 1440,
+      "targetFps": 60
+    },
+    {
+      "tier": 4,
+      "id": "LOW_MEDIUM",
+      "titleFa": "پایین-متوسط",
+      "renderScale": 0.7,
+      "shadowMapSize": 512,
+      "textureMaxPx": 512,
+      "anisotropy": 2,
+      "fogDistanceMeters": 1720,
+      "targetFps": 60
+    },
+    {
+      "tier": 5,
+      "id": "MEDIUM",
+      "titleFa": "متوسط",
+      "renderScale": 0.75,
+      "shadowMapSize": 512,
+      "textureMaxPx": 512,
+      "anisotropy": 2,
+      "fogDistanceMeters": 2000,
+      "targetFps": 60
+    },
+    {
+      "tier": 6,
+      "id": "MEDIUM_HIGH",
+      "titleFa": "متوسط-بالا",
+      "renderScale": 0.8,
+      "shadowMapSize": 1024,
+      "textureMaxPx": 512,
+      "anisotropy": 2,
+      "fogDistanceMeters": 2280,
+      "targetFps": 60
+    },
+    {
+      "tier": 7,
+      "id": "HIGH",
+      "titleFa": "بالا",
+      "renderScale": 0.85,
+      "shadowMapSize": 1024,
+      "textureMaxPx": 1024,
+      "anisotropy": 4,
+      "fogDistanceMeters": 2560,
+      "targetFps": 60
+    },
+    {
+      "tier": 8,
+      "id": "VERY_HIGH",
+      "titleFa": "خیلی بالا",
+      "renderScale": 0.9,
+      "shadowMapSize": 1024,
+      "textureMaxPx": 1024,
+      "anisotropy": 4,
+      "fogDistanceMeters": 2840,
+      "targetFps": 60
+    },
+    {
+      "tier": 9,
+      "id": "ULTRA",
+      "titleFa": "اولترا",
+      "renderScale": 0.95,
+      "shadowMapSize": 2048,
+      "textureMaxPx": 1024,
+      "anisotropy": 8,
+      "fogDistanceMeters": 3120,
+      "targetFps": 60
+    },
+    {
+      "tier": 10,
+      "id": "MAXIMUM",
+      "titleFa": "حداکثر",
+      "renderScale": 1.0,
+      "shadowMapSize": 2048,
+      "textureMaxPx": 1024,
+      "anisotropy": 8,
+      "fogDistanceMeters": 3400,
+      "targetFps": 60
+    }
+  ]
+}

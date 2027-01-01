@@ -75,6 +75,7 @@ import com.example.viewmodel.AppViewModel
 internal fun SettingsSpeedAndBatteryContent(
   prefs: UserPreferencesState,
   appViewModel: AppViewModel,
+  onOpenDlcHub: () -> Unit = {},
 ) {
   val isEn = prefs.language == AppLanguage.ENGLISH
 
@@ -135,6 +136,7 @@ internal fun SettingsSpeedAndBatteryContent(
   SettingsGraphicsSection(
     prefs = prefs,
     appViewModel = appViewModel,
+    onOpenDlcHub = onOpenDlcHub,
   )
 
   StudioToggleRow(
@@ -286,7 +288,7 @@ internal fun SettingsLanguageAndBehaviorContent(
         Column {
           Text(
             text =
-              if (prefs.isGuestMode) "حساب فعلی: مهمان (کتابخانه، سامانه‌ها و پروفایل قفل)"
+              if (prefs.isGuestMode) "حساب فعلی: مهمان (پورتال، سامانه‌ها و پروفایل قفل)"
               else "حساب فعلی: ${prefs.userName} (${LoginValidationUtil.maskNationalCode(prefs.personnelNationalCode)})",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
@@ -294,7 +296,7 @@ internal fun SettingsLanguageAndBehaviorContent(
           )
           Text(
             text =
-              if (prefs.isGuestMode) "لمس کنید تا با ورود پرسنل کتابخانه، سامانه‌ها و پروفایل را باز کنید"
+              if (prefs.isGuestMode) "لمس کنید تا با ورود پرسنل پورتال، سامانه‌ها و پروفایل را باز کنید"
               else "${prefs.userRole} • مدیریت کادرهای دستگاه‌های متصل در صفحه درباره • لمس برای تغییر حساب",
             style = MaterialTheme.typography.labelSmall,
             color = SettingsStudioColors.MutedText,
@@ -309,12 +311,13 @@ internal fun SettingsLanguageAndBehaviorContent(
 @Composable
 internal fun SettingsShareAndExportContent(
   packageDiag: PackageDiagnostics,
-  onDirectShare: () -> Unit,
+  onDirectShare: (ExportPackageFormat) -> Unit,
   onExportFormat: (ExportPackageFormat) -> Unit,
 ) {
+  var shareExpanded by rememberSaveable { mutableStateOf(true) }
   var exportExpanded by rememberSaveable { mutableStateOf(true) }
 
-  // Amber Package Status Info Box (matches Screenshot 1!)
+  // Package Status Info Box
   Surface(
     shape = RoundedCornerShape(14.dp),
     color = adaptiveColor(Color(0xFF282010), Color(0xFFFFFBEB)),
@@ -329,27 +332,71 @@ internal fun SettingsShareAndExportContent(
     )
   }
 
-  // Green Direct Share Card
+  // Direct Share Card with 3 Updated Formats (APK, XAPK, AAB)
   Surface(
-    onClick = onDirectShare,
     shape = RoundedCornerShape(16.dp),
-    color = adaptiveColor(Color(0xFF0E2C2C), Color(0xFFECFDF5)),
-    border = BorderStroke(1.2.dp, Color(0xFF10B981).copy(alpha = 0.65f)),
-    modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("share_apk_direct_button"),
+    color = SettingsStudioColors.SubCardBg,
+    border = BorderStroke(1.2.dp, Color(0xFF10B981).copy(alpha = 0.55f)),
+    modifier = Modifier.fillMaxWidth().testTag("share_apk_direct_card"),
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(14.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Surface(shape = RoundedCornerShape(12.dp), color = adaptiveColor(Color(0xFF065F46), Color(0xFF059669)), modifier = Modifier.size(40.dp)) {
-        Box(contentAlignment = Alignment.Center) {
-          Icon(Icons.Rounded.Share, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+    Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Row(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { shareExpanded = !shareExpanded },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+          Surface(shape = RoundedCornerShape(11.dp), color = adaptiveColor(Color(0xFF065F46), Color(0xFF059669)), modifier = Modifier.size(38.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+              Icon(Icons.Rounded.Share, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
+            }
+          }
+          Column {
+            Text("ارسال مستقیم", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = SettingsStudioColors.TitleText)
+            Text("انتخاب یکی از ۳ فرمت APK، XAPK یا AAB برای ارسال سریع به دیگران", style = MaterialTheme.typography.labelSmall, color = SettingsStudioColors.MutedText)
+          }
         }
+        Icon(
+          imageVector = if (shareExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+          contentDescription = null,
+          tint = SettingsStudioColors.MutedText,
+        )
       }
-      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("ارسال مستقیم", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = adaptiveColor(Color(0xFF6EE7B7), Color(0xFF065F46)))
-        Text("باز کردن برنامه‌های ارسال مثل SHAREit، Quick Share، تلگرام، بلوتوث و...", style = MaterialTheme.typography.labelSmall, color = adaptiveColor(Color(0xFFA7F3D0), Color(0xFF047857)))
+
+      AnimatedVisibility(visible = shareExpanded) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            text = "فرمت دلخواه را برای ارسال مستقیم انتخاب کنید (Quick Share، تلگرام، بلوتوث و...):",
+            style = MaterialTheme.typography.labelSmall,
+            color = SettingsStudioColors.MutedText,
+          )
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExportFormatTile(
+              title = "APK",
+              subtitle = "ارسال نصبی",
+              icon = Icons.Rounded.Android,
+              tint = Color(0xFF34D399),
+              onClick = { onDirectShare(ExportPackageFormat.APK_SINGLE) },
+              modifier = Modifier.weight(1f).testTag("share_apk_direct_button"),
+            )
+            ExportFormatTile(
+              title = "XAPK",
+              subtitle = "پکیج کامل",
+              icon = Icons.Rounded.FolderZip,
+              tint = Color(0xFF38BDF8),
+              onClick = { onDirectShare(ExportPackageFormat.XAPK_BUNDLE) },
+              modifier = Modifier.weight(1f).testTag("share_xapk_direct_button"),
+            )
+            ExportFormatTile(
+              title = "AAB",
+              subtitle = "بسته باندل",
+              icon = Icons.Rounded.Inventory2,
+              tint = Color(0xFFFBBF24),
+              onClick = { onDirectShare(ExportPackageFormat.AAB_ARCHIVE) },
+              modifier = Modifier.weight(1f).testTag("share_aab_direct_button"),
+            )
+          }
+        }
       }
     }
   }

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "engineType": "opengl",
+  "variantId": "opengl_es",
+  "versionLabel": "ES 2.0 / 3.0",
+  "titleFa": "OpenGL ES (پیش‌فرض داخلی)",
+  "titleEn": "OpenGL ES (Built-in Default)",
+  "isBuiltIn": true,
+  "dataOnlyPolicy": "SAFE_JSON_CONFIG_NO_EXECUTABLE",
+  "updatedAt": "2027-01-01",
+  "supportedApis": [
+    "OpenGL ES 2.0",
+    "OpenGL ES 3.0",
+    "EGL 1.4+"
+  ],
+  "defaultQualityTier": 7,
+  "targetFps": 60,
+  "notesFa": "موتور گرافیکی پیش‌فرض و بومی درون APK. این فایل‌ها برای همگام‌سازی مستندات و کالیبراسیون ۱۰ سطح گرافیکی استفاده می‌شوند."
+}

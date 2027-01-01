@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.graphics.GraphicsBenchmarkResult
+import com.example.graphics.GraphicsEngineCatalog
+import com.example.graphics.GraphicsEngineType
 import com.example.graphics.GraphicsPresetCatalog
 import com.example.graphics.GraphicsQualityLevel
 import com.example.util.LoginValidationUtil
@@ -266,7 +268,7 @@ data class UserPreferencesState(
   val customFontDisplayName: String = "",
   val fontScaleMode: FontScaleMode = FontScaleMode.NORMAL,
   val cardCornerStyle: CardCornerStyle = CardCornerStyle.STANDARD,
-  val cardFrameStyle: CardFrameStyle = CardFrameStyle.QUIZ_BLUE,
+  val cardFrameStyle: CardFrameStyle = CardFrameStyle.LIGHT_GLASS,
   val weatherMode: WeatherEnvironmentMode = WeatherEnvironmentMode.OFF,
   val tiles3dEnabled: Boolean = true,
 
@@ -276,6 +278,8 @@ data class UserPreferencesState(
   val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
   val graphicsQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
   val runtimeActiveQualityLevel: GraphicsQualityLevel = GraphicsQualityLevel.HIGH,
+  val graphicsEngineType: GraphicsEngineType = GraphicsEngineType.OPENGL,
+  val graphicsEngineVariantId: String = GraphicsEngineCatalog.DEFAULT_VARIANT_ID,
   val graphicsManualOverride: Boolean = false,
   val adaptiveQualityEnabled: Boolean = true,
   val benchmarkCompleted: Boolean = false,
@@ -404,6 +408,8 @@ class UserPreferencesRepository(private val context: Context) {
     val GRAPHICS_QUALITY = stringPreferencesKey("graphics_quality")
     val GRAPHICS_QUALITY_LEVEL = stringPreferencesKey("graphics_quality_level")
     val RUNTIME_ACTIVE_QUALITY_LEVEL = stringPreferencesKey("runtime_active_quality_level")
+    val GRAPHICS_ENGINE_TYPE = stringPreferencesKey("graphics_engine_type")
+    val GRAPHICS_ENGINE_VARIANT_ID = stringPreferencesKey("graphics_engine_variant_id")
     val GRAPHICS_MANUAL_OVERRIDE = booleanPreferencesKey("graphics_manual_override")
     val ADAPTIVE_QUALITY_ENABLED = booleanPreferencesKey("adaptive_quality_enabled")
     val BENCHMARK_COMPLETED = booleanPreferencesKey("benchmark_completed")
@@ -549,7 +555,7 @@ class UserPreferencesRepository(private val context: Context) {
           customFontDisplayName = prefs[Keys.CUSTOM_FONT_NAME] ?: "",
           fontScaleMode = enumOrDefault(prefs[Keys.FONT_SCALE], FontScaleMode.NORMAL),
           cardCornerStyle = enumOrDefault(prefs[Keys.CORNER_STYLE], CardCornerStyle.STANDARD),
-          cardFrameStyle = enumOrDefault(prefs[Keys.CARD_FRAME_STYLE], CardFrameStyle.QUIZ_BLUE),
+          cardFrameStyle = enumOrDefault(prefs[Keys.CARD_FRAME_STYLE], CardFrameStyle.LIGHT_GLASS),
           weatherMode = enumOrDefault(prefs[Keys.WEATHER_MODE], WeatherEnvironmentMode.OFF),
           tiles3dEnabled = prefs[Keys.TILES_3D_ENABLED] ?: true,
           speedPreset = enumOrDefault(prefs[Keys.SPEED_PRESET], AppSpeedPreset.TURBO),
@@ -560,6 +566,9 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.RUNTIME_ACTIVE_QUALITY_LEVEL],
             resolvedLevel,
           ),
+          graphicsEngineType = GraphicsEngineType.fromStorageName(prefs[Keys.GRAPHICS_ENGINE_TYPE]),
+          graphicsEngineVariantId =
+            GraphicsEngineCatalog.findVariant(prefs[Keys.GRAPHICS_ENGINE_VARIANT_ID]).variantId,
           graphicsManualOverride = prefs[Keys.GRAPHICS_MANUAL_OVERRIDE] ?: false,
           adaptiveQualityEnabled = prefs[Keys.ADAPTIVE_QUALITY_ENABLED] ?: true,
           benchmarkCompleted = prefs[Keys.BENCHMARK_COMPLETED] ?: false,
@@ -1093,6 +1102,15 @@ class UserPreferencesRepository(private val context: Context) {
     }
   }
 
+  suspend fun setGraphicsEngine(engineType: GraphicsEngineType, variantId: String) {
+    val safeVariant = GraphicsEngineCatalog.findVariant(variantId)
+    val resolvedType = if (safeVariant.engineType == engineType) engineType else safeVariant.engineType
+    context.dataStore.edit { prefs ->
+      prefs[Keys.GRAPHICS_ENGINE_TYPE] = resolvedType.name
+      prefs[Keys.GRAPHICS_ENGINE_VARIANT_ID] = safeVariant.variantId
+    }
+  }
+
   suspend fun setAdaptiveQualityEnabled(enabled: Boolean) {
     context.dataStore.edit { prefs ->
       prefs[Keys.ADAPTIVE_QUALITY_ENABLED] = enabled
@@ -1341,6 +1359,8 @@ class UserPreferencesRepository(private val context: Context) {
       prefs.remove(Keys.ANIMATION_LEVEL)
       prefs.remove(Keys.GRAPHICS_QUALITY)
       prefs.remove(Keys.GRAPHICS_QUALITY_LEVEL)
+      prefs.remove(Keys.GRAPHICS_ENGINE_TYPE)
+      prefs.remove(Keys.GRAPHICS_ENGINE_VARIANT_ID)
       prefs.remove(Keys.GRAPHICS_MANUAL_OVERRIDE)
       prefs.remove(Keys.BATTERY_SAVER)
       prefs.remove(Keys.MUSIC_ENABLED)

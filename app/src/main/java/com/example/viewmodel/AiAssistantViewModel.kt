@@ -39,7 +39,14 @@ class AiAssistantViewModel(application: Application) : AndroidViewModel(applicat
   private val _responseState = MutableStateFlow<AiResponseState>(AiResponseState.Idle)
   val responseState: StateFlow<AiResponseState> = _responseState.asStateFlow()
 
+  val tokenQuotaState: StateFlow<com.example.ai.AiTokenQuotaState> =
+    com.example.ai.AiTokenQuotaManager.state
+
   private var activeJob: Job? = null
+
+  init {
+    com.example.ai.AiTokenQuotaManager.ensureInitialized(application)
+  }
 
   fun sendMessage(
     userPrompt: String,
@@ -77,6 +84,11 @@ class AiAssistantViewModel(application: Application) : AndroidViewModel(applicat
               }
               is AiStreamChunk.Complete -> {
                 completed = true
+                com.example.ai.AiTokenQuotaManager.recordUsage(
+                  reportedTotalTokens = chunk.totalTokens,
+                  promptText = cleanPrompt,
+                  responseText = chunk.fullText,
+                )
                 conversationHistory.add(true to cleanPrompt)
                 conversationHistory.add(false to chunk.fullText)
                 _messages.value =
